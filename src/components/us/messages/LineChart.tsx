@@ -96,8 +96,8 @@ export const LineChart = ({
     <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} className="block w-full overflow-visible" role="img">
       {Array.from({ length: Math.floor(max / step) + 1 }, (_, index) => index * step).map(value => (
         <g key={value}>
-          <line x1={PADDING.left} x2={width - PADDING.right} y1={y(value)} y2={y(value)} className="stroke-neutral-700" />
-          <text x={PADDING.left - 8} y={y(value) + 3.5} textAnchor="end" className="fill-neutral-500 text-[10px]">
+          <line x1={PADDING.left} x2={width - PADDING.right} y1={y(value)} y2={y(value)} className="stroke-line" />
+          <text x={PADDING.left - 8} y={y(value) + 3.5} textAnchor="end" className="fill-subtle text-[10px]">
             {formatValue(value)}
           </text>
         </g>
@@ -105,7 +105,7 @@ export const LineChart = ({
 
       {points.map((point, index) =>
         index % labelEvery === 0 || index === points.length - 1 ? (
-          <text key={point.month} x={x(index)} y={height - 8} textAnchor="middle" className="fill-neutral-500 text-[10px]">
+          <text key={point.month} x={x(index)} y={height - 8} textAnchor="middle" className="fill-subtle text-[10px]">
             {formatMonth(point.month)}
           </text>
         ) : null
@@ -144,8 +144,10 @@ export const LineChart = ({
                 cx={x(index)}
                 cy={y(point[line.key])}
                 r={3.2}
-                fill={isPartial ? '#191919' : line.color}
-                stroke={isPartial ? line.color : '#191919'}
+                style={{
+                  fill: isPartial ? 'var(--color-surface)' : line.color,
+                  stroke: isPartial ? line.color : 'var(--color-surface)'
+                }}
                 strokeWidth={2}
               />
             );
@@ -158,7 +160,8 @@ export const LineChart = ({
           key={label.key}
           x={x(points.length - 1) + 9}
           y={label.y + 3.5}
-          fill={label.color}
+          // Blending toward the text color keeps small labels at AA contrast in both modes
+          style={{ fill: `color-mix(in srgb, ${label.color} 70%, var(--color-fg))` }}
           className="text-[11px] font-semibold"
         >
           {label.label}
@@ -171,7 +174,7 @@ export const LineChart = ({
           x2={x(hoverIndex)}
           y1={PADDING.top}
           y2={PADDING.top + innerHeight}
-          className="stroke-neutral-500"
+          className="stroke-muted"
         />
       )}
 

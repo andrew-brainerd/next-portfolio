@@ -23,8 +23,8 @@ export const Slideshow = ({ images, interval = 5000 }: SlideshowProps) => {
 
   if (images.length === 0) {
     return (
-      <div className="flex items-center justify-center h-[100dvh] bg-neutral-900">
-        <p className="text-white text-xl">No images available</p>
+      <div className="flex items-center justify-center h-[100dvh] bg-canvas">
+        <p className="text-fg text-xl">No images available</p>
       </div>
     );
   }

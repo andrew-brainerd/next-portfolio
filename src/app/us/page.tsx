@@ -59,10 +59,10 @@ export default function UsPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-[100dvh] bg-neutral-900">
+      <div className="flex items-center justify-center h-[100dvh] bg-canvas">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-white mx-auto mb-4"></div>
-          <p className="text-white text-xl">Loading...</p>
+          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-fg mx-auto mb-4"></div>
+          <p className="text-fg text-xl">Loading...</p>
         </div>
       </div>
     );
@@ -75,10 +75,10 @@ export default function UsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm touch-none">
           <button
             onClick={handleStart}
-            className="group relative px-8 py-4 sm:px-12 sm:py-6 text-white text-xl sm:text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 rounded-full hover:from-blue-700 hover:to-purple-700 active:from-blue-700 active:to-purple-700 transition-all duration-300 transform hover:scale-105 active:scale-95 shadow-2xl touch-manipulation"
+            className="group relative px-8 py-4 sm:px-12 sm:py-6 text-on-accent text-xl sm:text-2xl font-bold bg-accent rounded-full hover:bg-accent-hover active:bg-accent-hover transition-all duration-300 transform hover:scale-105 active:scale-95 shadow-2xl touch-manipulation"
           >
             <span className="relative z-10">Let Me In</span>
-            <div className="absolute inset-0 rounded-full bg-gradient-to-r from-blue-400 to-purple-400 opacity-0 group-hover:opacity-20 blur-xl transition-opacity"></div>
+            <div className="absolute inset-0 rounded-full bg-accent opacity-0 group-hover:opacity-20 blur-xl transition-opacity"></div>
           </button>
         </div>
       )}

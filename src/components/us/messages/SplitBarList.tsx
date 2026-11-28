@@ -44,12 +44,12 @@ export const SplitBarList = ({ items, meColor, herColor, herLabel }: SplitBarLis
             }
             onMouseLeave={hide}
           >
-            <div className="truncate text-right text-xs text-neutral-400">{item.label}</div>
-            <div className="flex h-3.5 gap-0.5 overflow-hidden rounded-sm bg-neutral-700/40">
+            <div className="truncate text-right text-xs text-muted">{item.label}</div>
+            <div className="flex h-3.5 gap-0.5 overflow-hidden rounded-sm bg-surface-raised">
               <div style={{ width: `${(item.me / max) * 100}%`, background: meColor }} />
               <div className="rounded-r-sm" style={{ width: `${(item.her / max) * 100}%`, background: herColor }} />
             </div>
-            <div className="text-right text-xs text-neutral-500">{formatCount(total)}</div>
+            <div className="text-right text-xs text-subtle">{formatCount(total)}</div>
           </div>
         );
       })}

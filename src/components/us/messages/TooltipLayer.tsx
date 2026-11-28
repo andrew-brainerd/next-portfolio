@@ -47,7 +47,7 @@ export const TooltipLayer = ({ children }: { children: ReactNode }) => {
         ref={boxRef}
         role="tooltip"
         aria-hidden={!tooltip}
-        className="pointer-events-none fixed z-50 max-w-[260px] rounded-lg border border-neutral-600 bg-neutral-800 px-3 py-2 text-xs shadow-xl transition-opacity duration-100"
+        className="pointer-events-none fixed z-50 max-w-[260px] rounded-lg border border-line bg-surface-raised px-3 py-2 text-xs shadow-xl transition-opacity duration-100"
         style={{ left: tooltip?.x ?? 0, top: tooltip?.y ?? 0, opacity: tooltip ? 1 : 0 }}
       >
         {tooltip?.content}
@@ -63,13 +63,13 @@ interface TooltipRowProps {
 }
 
 export const TooltipRow = ({ color, label, value }: TooltipRowProps) => (
-  <div className="flex items-center gap-2 text-neutral-300">
+  <div className="flex items-center gap-2 text-fg">
     {color && <span className="size-2.5 shrink-0 rounded-sm" style={{ background: color }} />}
     <span>{label}</span>
-    <b className="ml-auto pl-3 font-medium text-white">{value}</b>
+    <b className="ml-auto pl-3 font-medium text-fg">{value}</b>
   </div>
 );
 
 export const TooltipTitle = ({ children }: { children: ReactNode }) => (
-  <div className="mb-1 font-semibold text-white">{children}</div>
+  <div className="mb-1 font-semibold text-fg">{children}</div>
 );

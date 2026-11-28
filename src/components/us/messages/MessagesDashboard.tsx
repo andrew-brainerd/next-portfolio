@@ -29,7 +29,7 @@ const shortDate = (isoDate: string) =>
   new Date(`${isoDate}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' });
 
 const Chip = ({ children }: { children: ReactNode }) => (
-  <span className="rounded-md bg-neutral-700/40 px-2.5 py-1.5 text-xs text-neutral-300">{children}</span>
+  <span className="rounded-md bg-surface-raised px-2.5 py-1.5 text-xs text-fg">{children}</span>
 );
 
 export const MessagesDashboard = ({ stats }: MessagesDashboardProps) => {
@@ -47,13 +47,13 @@ export const MessagesDashboard = ({ stats }: MessagesDashboardProps) => {
   return (
     <TooltipLayer>
       <header className="mb-6">
-        <h1 className="font-oswald text-3xl uppercase tracking-wide text-white">
+        <h1 className="font-oswald text-3xl uppercase tracking-wide text-fg">
           {ME_LABEL} &amp; {herLabel}
         </h1>
-        <p className="mt-1 text-sm text-neutral-400">
-          <b className="font-medium text-white">{count(meta.real_messages)}</b> messages ·{' '}
-          <b className="font-medium text-white">{longDate(meta.first_message)}</b> →{' '}
-          <b className="font-medium text-white">{longDate(meta.last_message)}</b> · {count(meta.days_span)} days
+        <p className="mt-1 text-sm text-muted">
+          <b className="font-medium text-fg">{count(meta.real_messages)}</b> messages ·{' '}
+          <b className="font-medium text-fg">{longDate(meta.first_message)}</b> →{' '}
+          <b className="font-medium text-fg">{longDate(meta.last_message)}</b> · {count(meta.days_span)} days
         </p>
       </header>
 
@@ -90,19 +90,19 @@ export const MessagesDashboard = ({ stats }: MessagesDashboardProps) => {
           </div>
           <div className="flex flex-wrap gap-1.5">
             <Chip>
-              {ME_LABEL} <b className="text-white">{count(totals.words_me)}</b> words
+              {ME_LABEL} <b className="text-fg">{count(totals.words_me)}</b> words
             </Chip>
             <Chip>
-              {herLabel} <b className="text-white">{count(totals.words_her)}</b> words
+              {herLabel} <b className="text-fg">{count(totals.words_her)}</b> words
             </Chip>
             <Chip>
-              {ME_LABEL}&apos;s median message <b className="text-white">{stats.length.me.median} chars</b>
+              {ME_LABEL}&apos;s median message <b className="text-fg">{stats.length.me.median} chars</b>
             </Chip>
             <Chip>
-              {herLabel}&apos;s <b className="text-white">{stats.length[herKey].median} chars</b>
+              {herLabel}&apos;s <b className="text-fg">{stats.length[herKey].median} chars</b>
             </Chip>
           </div>
-          <p className="mt-4 text-xs leading-relaxed text-neutral-500">
+          <p className="mt-4 text-xs leading-relaxed text-subtle">
             {herLabel} sends more messages; {ME_LABEL} writes more words — his messages run longer (mean{' '}
             {stats.length.me.mean} vs {stats.length[herKey].mean} characters). {ME_LABEL} opens{' '}
             {count(stats.starts.me)} conversations after a six-hour lull to {herLabel}&apos;s {count(stats.starts[herKey])}.
@@ -117,20 +117,20 @@ export const MessagesDashboard = ({ stats }: MessagesDashboardProps) => {
           <Legend items={legendItems} />
           <div className="mb-4 flex flex-wrap gap-1.5">
             <Chip>
-              {ME_LABEL} median <b className="text-white">{formatDuration(latency.me.median_sec)}</b>
+              {ME_LABEL} median <b className="text-fg">{formatDuration(latency.me.median_sec)}</b>
             </Chip>
             <Chip>
-              {herLabel} median <b className="text-white">{formatDuration(latency[herKey].median_sec)}</b>
+              {herLabel} median <b className="text-fg">{formatDuration(latency[herKey].median_sec)}</b>
             </Chip>
             <Chip>
               {ME_LABEL} middle 50%{' '}
-              <b className="text-white">
+              <b className="text-fg">
                 {formatDuration(latency.me.p25_sec)}–{formatDuration(latency.me.p75_sec)}
               </b>
             </Chip>
             <Chip>
               {herLabel}{' '}
-              <b className="text-white">
+              <b className="text-fg">
                 {formatDuration(latency[herKey].p25_sec)}–{formatDuration(latency[herKey].p75_sec)}
               </b>
             </Chip>
@@ -165,7 +165,7 @@ export const MessagesDashboard = ({ stats }: MessagesDashboardProps) => {
             herLabel={herLabel}
             partialLast
           />
-          <p className="mt-2 text-xs text-neutral-500">
+          <p className="mt-2 text-xs text-subtle">
             The final point is a partial month — the data ends {longDate(meta.last_message)}, so{' '}
             {formatMonth(lastMonth.month)} covers only part of it. It is drawn hollow and dashed.
           </p>
@@ -224,7 +224,7 @@ export const MessagesDashboard = ({ stats }: MessagesDashboardProps) => {
           <Legend items={legendItems} />
           <div className="grid gap-x-8 gap-y-1.5 md:grid-cols-2">
             <div>
-              <p className="mb-2 text-xs text-neutral-500">More {ME_LABEL}</p>
+              <p className="mb-2 text-xs text-subtle">More {ME_LABEL}</p>
               <BarList
                 color={VIZ_ME}
                 items={stats.distinctive.me.slice(0, 10).map(word => ({
@@ -242,7 +242,7 @@ export const MessagesDashboard = ({ stats }: MessagesDashboardProps) => {
               />
             </div>
             <div>
-              <p className="mb-2 text-xs text-neutral-500">More {herLabel}</p>
+              <p className="mb-2 text-xs text-subtle">More {herLabel}</p>
               <BarList
                 color={VIZ_HER}
                 items={stats.distinctive.her.slice(0, 10).map(word => ({
@@ -280,14 +280,14 @@ export const MessagesDashboard = ({ stats }: MessagesDashboardProps) => {
           <Legend items={legendItems} />
           <div className="mb-4 flex flex-wrap gap-1.5">
             <Chip>
-              {herLabel} sent <b className="text-white">{count(emojiStats.total[herKey])}</b> emoji
+              {herLabel} sent <b className="text-fg">{count(emojiStats.total[herKey])}</b> emoji
             </Chip>
             <Chip>
-              {ME_LABEL} sent <b className="text-white">{count(emojiStats.total.me)}</b>
+              {ME_LABEL} sent <b className="text-fg">{count(emojiStats.total.me)}</b>
             </Chip>
             <Chip>
-              {ME_LABEL}&apos;s range is wider: <b className="text-white">{emojiStats.distinct.me}</b> distinct vs{' '}
-              <b className="text-white">{emojiStats.distinct[herKey]}</b>
+              {ME_LABEL}&apos;s range is wider: <b className="text-fg">{emojiStats.distinct.me}</b> distinct vs{' '}
+              <b className="text-fg">{emojiStats.distinct[herKey]}</b>
             </Chip>
           </div>
           <div className="grid gap-x-8 gap-y-1.5 md:grid-cols-2">
@@ -360,13 +360,13 @@ export const MessagesDashboard = ({ stats }: MessagesDashboardProps) => {
         </Card>
 
         <Card title="Links, photos, big days" className="lg:col-span-6">
-          <p className="mb-2 text-xs text-neutral-500">Most-shared domains</p>
+          <p className="mb-2 text-xs text-subtle">Most-shared domains</p>
           <BarList
             color={VIZ_ME}
             valueLabel="Links shared"
             items={stats.domains.slice(0, 8).map(([label, value]) => ({ label, value }))}
           />
-          <p className="mt-5 mb-2 text-xs text-neutral-500">Busiest days</p>
+          <p className="mt-5 mb-2 text-xs text-subtle">Busiest days</p>
           <BarList
             color={VIZ_ME}
             valueLabel="Messages"
@@ -383,7 +383,7 @@ export const MessagesDashboard = ({ stats }: MessagesDashboardProps) => {
         </Card>
       </div>
 
-      <footer className="mt-8 text-xs leading-relaxed text-neutral-500">
+      <footer className="mt-8 text-xs leading-relaxed text-subtle">
         Aggregated from a local iMessage export on {longDate(meta.generated_at)} — 1:1 threads only, group chats
         excluded. {count(meta.message_count)} rows total, of which {count(meta.real_messages)} are messages and{' '}
         {count(meta.reactions)} are tapbacks. Word and emoji counts exclude tapbacks, system events and URLs. Counts

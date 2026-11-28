@@ -20,8 +20,8 @@ export default async function UsMessagesPage() {
   if (!stats) {
     return (
       <div className="container mx-auto p-6">
-        <p className="text-neutral-400">
-          No message stats have been uploaded yet. Run <code className="text-neutral-300">pnpm upload:message-stats</code>{' '}
+        <p className="text-muted">
+          No message stats have been uploaded yet. Run <code className="text-fg">pnpm upload:message-stats</code>{' '}
           in brainerd-api.
         </p>
       </div>

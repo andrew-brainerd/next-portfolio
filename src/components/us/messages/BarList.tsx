@@ -44,17 +44,17 @@ export const BarList = ({ items, color, emoji = false, valueLabel = 'Uses' }: Ba
             onMouseLeave={hide}
           >
             <div
-              className={`truncate text-right ${emoji ? 'font-emoji text-lg leading-none' : 'text-xs text-neutral-400'}`}
+              className={`truncate text-right ${emoji ? 'font-emoji text-lg leading-none' : 'text-xs text-muted'}`}
             >
               {item.label}
             </div>
-            <div className="h-3.5 overflow-hidden rounded-sm bg-neutral-700/40">
+            <div className="h-3.5 overflow-hidden rounded-sm bg-surface-raised">
               <div
                 className="h-full rounded-r-sm"
                 style={{ width: `${Math.max((item.value / max) * 100, 1)}%`, background: color }}
               />
             </div>
-            <div className="text-right text-xs text-neutral-500">{display}</div>
+            <div className="text-right text-xs text-subtle">{display}</div>
           </div>
         );
       })}
