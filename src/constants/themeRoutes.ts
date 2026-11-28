@@ -8,6 +8,7 @@ export const THEME_MIGRATED_ROUTES: readonly string[] = [
   '/appearance',
   '/steam',
   '/apps',
+  '/condensate',
   '/addons',
   '/zillow',
   '/manga',

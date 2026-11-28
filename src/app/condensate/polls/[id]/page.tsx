@@ -35,16 +35,16 @@ export default async function CondensatePollPage({ params }: PollPageProps) {
     const preview = await getPollPreview(id);
     return (
       <div className="container mx-auto max-w-2xl p-6">
-        <h1 className="mb-2 text-3xl font-bold text-white">{preview?.title ?? 'Condensate poll'}</h1>
+        <h1 className="mb-2 text-3xl font-bold text-fg">{preview?.title ?? 'Condensate poll'}</h1>
         {preview ? (
-          <p className="mb-6 text-neutral-400">{previewDescription(preview)}</p>
+          <p className="mb-6 text-muted">{previewDescription(preview)}</p>
         ) : (
-          <p className="mb-6 text-neutral-400">That poll doesn’t exist any more.</p>
+          <p className="mb-6 text-muted">That poll doesn’t exist any more.</p>
         )}
         {preview && (
           <Link
             href={signIn}
-            className="rounded-lg bg-white/90 px-4 py-3 text-sm font-medium text-black hover:bg-white"
+            className="rounded-lg bg-accent px-4 py-3 text-sm font-medium text-on-accent hover:bg-accent-hover"
           >
             Sign in with Steam to vote
           </Link>
@@ -58,13 +58,13 @@ export default async function CondensatePollPage({ params }: PollPageProps) {
     <div className="container mx-auto max-w-2xl p-6">
       {result.ok ? (
         <>
-          <h1 className="mb-4 text-3xl font-bold text-white">{result.poll.title}</h1>
+          <h1 className="mb-4 text-3xl font-bold text-fg">{result.poll.title}</h1>
           <CondensatePoll initial={result.poll} />
         </>
       ) : (
         <>
-          <h1 className="mb-2 text-3xl font-bold text-white">Condensate poll</h1>
-          <p className="text-neutral-400">
+          <h1 className="mb-2 text-3xl font-bold text-fg">Condensate poll</h1>
+          <p className="text-muted">
             Condensate polls need a Steam account.{' '}
             <Link href={signIn} className="underline">
               Sign in with Steam

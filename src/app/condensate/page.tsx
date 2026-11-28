@@ -32,8 +32,8 @@ const Section = ({
   children: React.ReactNode;
 }) => (
   <section className="mb-10">
-    <h2 className="mb-2 text-xl font-semibold text-neutral-200">{title}</h2>
-    {description && <p className="mb-4 text-sm text-neutral-400">{description}</p>}
+    <h2 className="mb-2 text-xl font-semibold text-fg">{title}</h2>
+    {description && <p className="mb-4 text-sm text-muted">{description}</p>}
     {children}
   </section>
 );
@@ -46,8 +46,8 @@ const Downloads = async () => {
       <DownloadButtons manifest={manifest} platforms={CONDENSATE.platforms} appName={CONDENSATE.name} compact />
       <CondensateLinuxDownload manifest={linux} />
       {beta && (
-        <div className="mt-4 rounded-2xl border border-amber-400/30 bg-amber-400/5 p-4">
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-amber-300">Beta · {beta.version}</h3>
+        <div className="mt-4 rounded-2xl border border-warning/40 bg-warning/10 p-4">
+          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-warning">Beta · {beta.version}</h3>
           <DownloadButtons
             manifest={beta}
             platforms={CONDENSATE.platforms}
@@ -57,8 +57,8 @@ const Downloads = async () => {
         </div>
       )}
       {counts && <CondensateDownloadCounts counts={counts} />}
-      <p className="mt-3 text-sm text-neutral-500">
-        <Link href={APPS_CONDENSATE_ROUTE} className="underline hover:text-neutral-300">
+      <p className="mt-3 text-sm text-subtle">
+        <Link href={APPS_CONDENSATE_ROUTE} className="underline hover:text-fg">
           About Condensate and first-launch steps
         </Link>
       </p>
@@ -88,19 +88,19 @@ export default async function CondensateHomePage() {
           </div>
           <div>
             <h1 className="text-3xl font-bold">Condensate</h1>
-            <p className="text-neutral-400">Your devices, game nights and downloads.</p>
+            <p className="text-muted">Your devices, game nights and downloads.</p>
           </div>
         </div>
 
         {!account ? (
           <Section title="Link your Steam account">
-            <p className="mb-4 text-sm text-neutral-400">
+            <p className="mb-4 text-sm text-muted">
               Condensate uses your Steam account. Link Steam to this account in Settings to see your devices and game
               night polls here.
             </p>
             <Link
               href={SETTINGS_ROUTE}
-              className="inline-block rounded-lg bg-white/90 px-4 py-2 text-sm font-medium text-black hover:bg-white"
+              className="inline-block rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent-hover"
             >
               Go to Settings
             </Link>
@@ -108,14 +108,14 @@ export default async function CondensateHomePage() {
         ) : (
           <>
             <Section title="Account">
-              <div className="flex items-center gap-4 rounded-lg border border-neutral-700 px-4 py-3">
+              <div className="flex items-center gap-4 rounded-lg border border-line px-4 py-3">
                 {player?.avatarmedium && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={player.avatarmedium} alt="" width={48} height={48} className="h-12 w-12 rounded-md" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-white">{name ?? 'Steam account'}</p>
-                  <p className="font-mono text-xs text-neutral-500">{account.steamId}</p>
+                  <p className="truncate text-fg">{name ?? 'Steam account'}</p>
+                  <p className="font-mono text-xs text-subtle">{account.steamId}</p>
                 </div>
                 {account.features.length > 0 && (
                   <ul className="flex flex-wrap justify-end gap-2" aria-label="Features">
@@ -137,8 +137,8 @@ export default async function CondensateHomePage() {
               description="Computers and Steam Decks signed in to Condensate. A device you sign out has to sign in again."
             >
               <CondensateDevices initial={devices} />
-              <p className="mt-3 text-sm text-neutral-500">
-                <Link href={LINK_ROUTE} className="underline hover:text-neutral-300">
+              <p className="mt-3 text-sm text-subtle">
+                <Link href={LINK_ROUTE} className="underline hover:text-fg">
                   Link a new device
                 </Link>
               </p>
@@ -146,20 +146,20 @@ export default async function CondensateHomePage() {
 
             <Section title="Game nights" description="Polls you made, were invited to or voted in.">
               {shownPolls === null && (
-                <p className="text-sm text-red-400">Couldn’t load your polls. Try again in a moment.</p>
+                <p className="text-sm text-danger">Couldn’t load your polls. Try again in a moment.</p>
               )}
               {shownPolls?.length === 0 && (
-                <p className="text-sm text-neutral-500">
+                <p className="text-sm text-subtle">
                   No polls yet. Start one from Condensate’s Group tab under Game night.
                 </p>
               )}
               {shownPolls && shownPolls.length > 0 && (
-                <ul className="divide-y divide-neutral-700 rounded-lg border border-neutral-700">
+                <ul className="divide-y divide-line rounded-lg border border-line">
                   {shownPolls.map(poll => (
                     <li key={poll.pollId}>
                       <Link
                         href={condensatePollPath(poll.pollId)}
-                        className="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-white/5"
+                        className="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-surface-raised"
                       >
                         {poll.leader !== null ? (
                           // eslint-disable-next-line @next/next/no-img-element
@@ -171,11 +171,11 @@ export default async function CondensateHomePage() {
                             className="h-[43px] w-[92px] shrink-0 rounded object-cover"
                           />
                         ) : (
-                          <div className="h-[43px] w-[92px] shrink-0 rounded bg-neutral-800" />
+                          <div className="h-[43px] w-[92px] shrink-0 rounded bg-surface-raised" />
                         )}
                         <div className="min-w-0">
-                          <p className="truncate text-sm text-white">{poll.title}</p>
-                          <p className="truncate text-xs text-neutral-500">{pollSummary(poll, 'en-US')}</p>
+                          <p className="truncate text-sm text-fg">{poll.title}</p>
+                          <p className="truncate text-xs text-subtle">{pollSummary(poll, 'en-US')}</p>
                         </div>
                       </Link>
                     </li>
