@@ -3,47 +3,26 @@ import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
 import { GoogleAnalytics } from '@next/third-parties/google';
 
-import { headers } from 'next/headers';
 import { SiteChrome } from '@/components/SiteChrome';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
 import ThemeProvider from '@/providers/ThemeProvider';
 import { TOKEN_COOKIE, USER_COOKIE } from '@/constants/authentication';
 import { cookieUid, isSteamOnlyUid } from '@/utils/steamOnly';
+import { ACCENTS, ACCENT_NAMES, DEFAULT_ACCENT, THEME_PREFS_STORAGE_KEY } from '@/constants/accents';
+import { THEME_MIGRATED_ROUTES } from '@/constants/themeRoutes';
+import { buildAccentCss, buildThemeInitScript } from '@/utils/theme';
 import 'styles/index.css';
 
 const gaMeasurementId = process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID;
 
-const allThemes = ['ocean', 'lavender'];
+const accentCss = buildAccentCss(ACCENTS, DEFAULT_ACCENT);
 
-async function getRandomTheme() {
-  // Use a request-unique value to seed the pick
-  const hdrs = await headers();
-  const requestId = hdrs.get('x-request-id') || hdrs.get('x-vercel-id') || String(Date.now());
-  // Simple hash to get a stable-per-request index
-  let hash = 0;
-  for (let i = 0; i < requestId.length; i++) {
-    hash = (hash * 31 + requestId.charCodeAt(i)) | 0;
-  }
-  return allThemes[Math.abs(hash) % allThemes.length];
-}
-
-const themeScript = `
-(function() {
-  try {
-    var existing = sessionStorage.getItem('theme');
-    if (existing) {
-      document.documentElement.setAttribute('data-theme', existing);
-    } else {
-      var serverTheme = document.documentElement.getAttribute('data-theme');
-      if (serverTheme) sessionStorage.setItem('theme', serverTheme);
-    }
-    // Win95 mode is a separate, cross-session presentation mode. Apply before paint.
-    if (localStorage.getItem('win95Mode') === '1') {
-      document.documentElement.setAttribute('data-mode', 'win95');
-    }
-  } catch (e) {}
-})();
-`;
+const themeScript = buildThemeInitScript({
+  storageKey: THEME_PREFS_STORAGE_KEY,
+  accentNames: ACCENT_NAMES,
+  defaultAccent: DEFAULT_ACCENT,
+  migratedRoutes: THEME_MIGRATED_ROUTES
+});
 
 const oswald = Oswald({ subsets: ['latin'], display: 'swap', variable: '--font-oswald' });
 const pacifico = Pacifico({ subsets: ['latin'], weight: '400', display: 'swap', variable: '--font-pacifico' });
@@ -106,24 +85,25 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const token = cookieJar.get(TOKEN_COOKIE)?.value;
   const isLoggedIn = !!token;
   const isSteamOnly = isLoggedIn && isSteamOnlyUid(cookieUid(cookieJar.get(USER_COOKIE)?.value));
-  const randomTheme = await getRandomTheme();
 
   return (
     <html
       lang="en"
-      data-theme={randomTheme}
+      data-color-mode="dark"
+      data-accent={DEFAULT_ACCENT}
       className={`${roboto.variable} ${oswald.variable} ${pacifico.variable} ${garamond.variable}`}
       suppressHydrationWarning
     >
       <head>
+        <style dangerouslySetInnerHTML={{ __html: accentCss }} />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
-      <body className="bg-[#191919] text-[#ffffff] m-0 overflow-y-scroll">
+      <body className="bg-canvas text-fg m-0 overflow-y-scroll">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-brand-600 focus:text-white focus:px-4 focus:py-2 focus:rounded"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-accent focus:text-on-accent focus:px-4 focus:py-2 focus:rounded"
         >
           Skip to main content
         </a>

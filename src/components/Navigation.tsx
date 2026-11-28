@@ -33,17 +33,17 @@ interface NavigationProps {
 
 export const Navigation = ({ isLoggedIn, isSteamOnly, pathname }: NavigationProps) => {
   const links = isSteamOnly ? STEAM_ONLY_NAV_LINKS : NAV_LINKS;
-  const iconColor = 'text-white hover:text-brand-300';
+  const iconColor = 'text-fg hover:text-link';
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <nav className="bg-[var(--color-brand-300)]/10">
+    <nav className="border-b border-line/60 bg-surface/40">
       <div className="container mx-auto px-3 py-4">
         <div className="flex justify-between items-center">
           <Link
             href={isSteamOnly ? CONDENSATE_ROUTE : '/'}
             aria-label="Home"
-            className="hover:text-brand-300 transition-colors"
+            className="text-fg hover:text-link transition-colors"
           >
             <HomeIcon className="w-7 h-7" />
           </Link>

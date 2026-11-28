@@ -66,9 +66,11 @@ src/
 
 ### Theming
 
-- Color themes defined in `src/styles/index.css` via CSS custom properties under `@theme` and `html[data-theme]` selectors
-- Homepage gets a random theme per session (server-rendered, persisted in sessionStorage)
-- Other pages use the session theme
+- Light/dark mode + an accent color (spec: `docs/specs/theming.md`). `<html data-color-mode="light|dark" data-accent="<name>">`, set before paint by the inline script from `buildThemeInitScript` (`utils/theme.ts`) and kept in sync by `ThemeProvider`. `data-mode="win95"` is Win95 mode, not light/dark.
+- Preferences (`hooks/useTheme.ts`): `mode` = `system` (default) | `light` | `dark`, `accent` (default `ocean`), stored in `localStorage.themePrefs`.
+- Accents live in `constants/accents.ts` (scale + per-mode solid/hover/on/text shades). `buildAccentCss` turns them into a server-rendered `<style>`. `utils/contrast.test.ts` holds every accent × mode to WCAG AA, so a new accent must pass it.
+- Use the semantic token utilities in new and migrated code: `bg-canvas` (page), `bg-surface` (cards), `bg-surface-raised` (hover rows, inputs, popovers), `border-line`, `text-fg`, `text-muted`, `text-subtle`, `bg-accent` / `hover:bg-accent-hover` with `text-on-accent`, `text-link`, `bg-accent-soft`, `ring-focus`. Don't use raw `white`/`black`/`neutral-*`/`gray-*`/hex colors there.
+- Migration: only routes in `constants/themeRoutes.ts` (`THEME_MIGRATED_ROUTES`) follow light/dark; every other route is forced dark and still uses the legacy `brand-*` aliases (derived from the accent). Add a route there once its pages use only tokens.
 
 ## Related Projects
 

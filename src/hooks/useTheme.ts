@@ -1,54 +1,54 @@
 import { create } from 'zustand';
+import { ACCENT_NAMES, DEFAULT_ACCENT, THEME_PREFS_STORAGE_KEY } from '@/constants/accents';
+import type { AccentName, ColorModePreference, ThemePreferences } from '@/types/theme';
+import { parseThemePreferences } from '@/utils/theme';
 
-export type ThemeName = 'ocean' | 'lavender';
-
-export interface ThemeConfig {
-  name: ThemeName;
-  label: string;
-  primary: string;
-  secondary: string;
-  tertiary: string;
+interface ThemeStore extends ThemePreferences {
+  hydrated: boolean;
+  hydrate: () => void;
+  setMode: (mode: ColorModePreference) => void;
+  setAccent: (accent: AccentName) => void;
+  setPreferences: (preferences: ThemePreferences) => void;
 }
 
-export const themes: ThemeConfig[] = [
-  { name: 'ocean', label: 'Ocean', primary: '#217efd', secondary: '#84afea', tertiary: '#00429b' },
-  { name: 'lavender', label: 'Lavender', primary: '#a855f7', secondary: '#d8b4fe', tertiary: '#7e22ce' }
-];
-
-const THEME_STORAGE_KEY = 'theme';
-
-// Routes where theme should not be applied (use default styling)
-const EXCLUDED_ROUTES = ['/', '/us'];
-
-const isExcludedRoute = (): boolean => {
-  if (typeof window === 'undefined') return false;
-  return EXCLUDED_ROUTES.includes(window.location.pathname);
+const readStored = (): ThemePreferences => {
+  try {
+    return parseThemePreferences(
+      JSON.parse(localStorage.getItem(THEME_PREFS_STORAGE_KEY) ?? 'null'),
+      ACCENT_NAMES,
+      DEFAULT_ACCENT
+    );
+  } catch {
+    return { mode: 'system', accent: DEFAULT_ACCENT };
+  }
 };
 
-interface ThemeStore {
-  theme: ThemeName;
-  setTheme: (theme: ThemeName) => void;
-  initializeTheme: () => void;
-}
+const persist = (preferences: ThemePreferences) => {
+  try {
+    localStorage.setItem(THEME_PREFS_STORAGE_KEY, JSON.stringify(preferences));
+  } catch {
+    // Storage blocked (private mode); the choice still applies for this page view
+  }
+};
 
-export const useTheme = create<ThemeStore>(set => ({
-  theme: 'ocean',
-  setTheme: theme => {
-    if (typeof window !== 'undefined') {
-      sessionStorage.setItem(THEME_STORAGE_KEY, theme);
-      document.documentElement.setAttribute('data-theme', theme);
-    }
-    set({ theme });
+// <html> attributes are applied by ThemeProvider, which also knows the route and the system setting
+export const useTheme = create<ThemeStore>((set, get) => ({
+  mode: 'system',
+  accent: DEFAULT_ACCENT,
+  hydrated: false,
+  hydrate: () => set({ ...readStored(), hydrated: true }),
+  setMode: mode => {
+    const next = { mode, accent: get().accent };
+    persist(next);
+    set(next);
   },
-  initializeTheme: () => {
-    if (typeof window !== 'undefined') {
-      const stored = sessionStorage.getItem(THEME_STORAGE_KEY) as ThemeName | null;
-      const theme = stored && themes.some(t => t.name === stored) ? stored : 'ocean';
-      // Only apply theme to DOM if not on excluded route
-      if (!isExcludedRoute()) {
-        document.documentElement.setAttribute('data-theme', theme);
-      }
-      set({ theme });
-    }
+  setAccent: accent => {
+    const next = { mode: get().mode, accent };
+    persist(next);
+    set(next);
+  },
+  setPreferences: preferences => {
+    persist(preferences);
+    set(preferences);
   }
 }));

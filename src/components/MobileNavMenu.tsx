@@ -44,13 +44,13 @@ export const MobileNavMenu = ({ open, onClose, links }: MobileNavMenuProps) => {
         open ? 'opacity-100' : 'pointer-events-none opacity-0'
       }`}
     >
-      <div className="absolute inset-0 bg-neutral-950/95 backdrop-blur-md" onClick={onClose} />
+      <div className="absolute inset-0 bg-canvas/95 backdrop-blur-md" onClick={onClose} />
 
       <button
         type="button"
         onClick={onClose}
         aria-label="Close menu"
-        className="absolute right-3 top-4 z-10 text-white transition-colors hover:text-brand-300"
+        className="absolute right-3 top-4 z-10 text-fg transition-colors hover:text-link"
       >
         <CloseIcon className="h-7 w-7" />
       </button>
@@ -62,7 +62,7 @@ export const MobileNavMenu = ({ open, onClose, links }: MobileNavMenuProps) => {
             href={link.href}
             onClick={onClose}
             style={{ transitionDelay: open ? `${120 + index * 60}ms` : '0ms' }}
-            className={`flex w-full max-w-xs items-center gap-4 rounded-xl px-6 py-4 text-2xl font-semibold text-white transition-all duration-500 ease-out hover:bg-white/10 hover:text-brand-300 ${
+            className={`flex w-full max-w-xs items-center gap-4 rounded-xl px-6 py-4 text-2xl font-semibold text-fg transition-all duration-500 ease-out hover:bg-surface-raised hover:text-link ${
               open ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
             }`}
           >

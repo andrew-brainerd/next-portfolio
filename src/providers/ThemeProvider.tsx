@@ -1,18 +1,41 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useTheme, themes, ThemeName } from 'hooks/useTheme';
+import { useEffect, useSyncExternalStore } from 'react';
+import { usePathname } from 'next/navigation';
+import { useTheme } from 'hooks/useTheme';
+import { THEME_MIGRATED_ROUTES } from '@/constants/themeRoutes';
+import { effectiveColorMode } from '@/utils/theme';
 
-export default function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const { setTheme } = useTheme();
+const LIGHT_QUERY = '(prefers-color-scheme: light)';
+
+const subscribeToSystem = (onChange: () => void) => {
+  const query = window.matchMedia(LIGHT_QUERY);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+};
+
+const systemPrefersLight = () => window.matchMedia(LIGHT_QUERY).matches;
+
+interface ThemeProviderProps {
+  children: React.ReactNode;
+}
+
+export default function ThemeProvider({ children }: ThemeProviderProps) {
+  const pathname = usePathname();
+  const { mode, accent, hydrated, hydrate } = useTheme();
+  const prefersLight = useSyncExternalStore(subscribeToSystem, systemPrefersLight, () => false);
 
   useEffect(() => {
-    // Sync Zustand store with whatever the server set on <html>
-    const serverTheme = document.documentElement.getAttribute('data-theme') as ThemeName | null;
-    if (serverTheme && themes.some(t => t.name === serverTheme)) {
-      setTheme(serverTheme);
-    }
-  }, [setTheme]);
+    hydrate();
+  }, [hydrate]);
+
+  // Until hydrated, keep the attributes the inline <head> script set from localStorage
+  useEffect(() => {
+    if (!hydrated) return;
+    const root = document.documentElement;
+    root.setAttribute('data-color-mode', effectiveColorMode(mode, prefersLight, pathname, THEME_MIGRATED_ROUTES));
+    root.setAttribute('data-accent', accent);
+  }, [hydrated, mode, accent, prefersLight, pathname]);
 
   return <>{children}</>;
 }
