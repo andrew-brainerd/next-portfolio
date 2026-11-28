@@ -20,8 +20,8 @@ const SOURCE_LABEL: Record<PantryItem['source'], string> = {
 };
 
 const SOURCE_CLASS: Record<PantryItem['source'], string> = {
-  'manual': 'bg-neutral-700 text-neutral-200',
-  'instacart-scan': 'bg-brand-700 text-brand-100'
+  'manual': 'bg-surface-raised text-muted',
+  'instacart-scan': 'bg-accent-soft text-link'
 };
 
 export const ItemGrid = ({ pantry, onChanged }: ItemGridProps) => {
@@ -58,8 +58,8 @@ export const ItemGrid = ({ pantry, onChanged }: ItemGridProps) => {
 
   if (pantry.items.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-neutral-700 p-10 text-center">
-        <p className="text-neutral-300">No items yet. Add the first one above.</p>
+      <div className="rounded-lg border border-dashed border-line p-10 text-center">
+        <p className="text-muted">No items yet. Add the first one above.</p>
       </div>
     );
   }
@@ -71,12 +71,12 @@ export const ItemGrid = ({ pantry, onChanged }: ItemGridProps) => {
         return (
           <li
             key={item.id}
-            className="flex flex-col justify-between rounded-lg border border-neutral-700 bg-neutral-800 p-4"
+            className="flex flex-col justify-between rounded-lg border border-line bg-surface p-4"
           >
             <div className="mb-3 flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <h3 className="truncate font-semibold text-white">{item.name}</h3>
-                {item.category && <p className="mt-0.5 text-xs text-neutral-400">{item.category}</p>}
+                <h3 className="truncate font-semibold text-fg">{item.name}</h3>
+                {item.category && <p className="mt-0.5 text-xs text-muted">{item.category}</p>}
               </div>
               <IconButton
                 aria-label={`Remove ${item.name}`}
@@ -84,7 +84,7 @@ export const ItemGrid = ({ pantry, onChanged }: ItemGridProps) => {
                 disabled={isPending}
                 size="small"
               >
-                <DeleteIcon fontSize="small" sx={{ color: 'var(--color-neutral-400)' }} />
+                <DeleteIcon fontSize="small" sx={{ color: 'var(--color-muted)' }} />
               </IconButton>
             </div>
 
@@ -97,7 +97,7 @@ export const ItemGrid = ({ pantry, onChanged }: ItemGridProps) => {
               >
                 <RemoveIcon fontSize="small" />
               </IconButton>
-              <span className="min-w-[3ch] text-center font-mono text-lg text-white">{item.quantity}</span>
+              <span className="min-w-[3ch] text-center font-mono text-lg text-fg">{item.quantity}</span>
               <IconButton
                 aria-label={`Increase quantity of ${item.name}`}
                 onClick={() => adjustQuantity(item, 1)}
@@ -106,7 +106,7 @@ export const ItemGrid = ({ pantry, onChanged }: ItemGridProps) => {
               >
                 <AddIcon fontSize="small" />
               </IconButton>
-              {item.unit && <span className="text-sm text-neutral-400">{item.unit}</span>}
+              {item.unit && <span className="text-sm text-muted">{item.unit}</span>}
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
@@ -115,7 +115,7 @@ export const ItemGrid = ({ pantry, onChanged }: ItemGridProps) => {
               >
                 {SOURCE_LABEL[item.source]}
               </span>
-              <span className="rounded bg-neutral-700 px-1.5 py-0.5 text-[10px] text-neutral-300">
+              <span className="rounded bg-surface-raised px-1.5 py-0.5 text-[10px] text-muted">
                 Added by {memberName(item.addedByUserId)}
               </span>
             </div>

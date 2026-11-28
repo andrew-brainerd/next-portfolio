@@ -34,23 +34,23 @@ const subtitle = (game: RollWithMeGame, uid: string | undefined): string => {
 };
 
 const EmptyState = () => (
-  <div className="bg-neutral-900/60 border border-dashed border-neutral-700 rounded-xl p-10 text-center">
+  <div className="bg-surface/60 border border-dashed border-line rounded-xl p-10 text-center">
     <div className="flex justify-center mb-4 opacity-70">
       <DiceEmptyIcon className="w-16 h-16" />
     </div>
-    <p className="text-neutral-300 font-medium">No games yet</p>
-    <p className="text-neutral-500 text-sm mt-1">Start one above to roll your first dice.</p>
+    <p className="text-muted font-medium">No games yet</p>
+    <p className="text-subtle text-sm mt-1">Start one above to roll your first dice.</p>
   </div>
 );
 
 const SkeletonRow = () => (
-  <li className="bg-neutral-900/60 border border-neutral-800 rounded-xl p-4 flex items-center gap-4 animate-pulse">
-    <div className="w-10 h-10 bg-neutral-800 rounded-md" />
+  <li className="bg-surface/60 border border-line rounded-xl p-4 flex items-center gap-4 animate-pulse">
+    <div className="w-10 h-10 bg-surface-raised rounded-md" />
     <div className="flex-1 space-y-2">
-      <div className="h-4 w-32 bg-neutral-800 rounded" />
-      <div className="h-3 w-20 bg-neutral-800 rounded" />
+      <div className="h-4 w-32 bg-surface-raised rounded" />
+      <div className="h-3 w-20 bg-surface-raised rounded" />
     </div>
-    <div className="h-6 w-20 bg-neutral-800 rounded-full" />
+    <div className="h-6 w-20 bg-surface-raised rounded-full" />
   </li>
 );
 
@@ -69,13 +69,13 @@ const NewGameCard = ({ type, title, subtitle, illustration, disabled, onClick }:
     onClick={onClick}
     disabled={disabled}
     aria-label={`New ${type} game`}
-    className="group flex-1 bg-neutral-800/80 hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed border border-neutral-700 hover:border-brand-400 rounded-xl p-4 sm:p-5 text-left cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-lg"
+    className="group flex-1 bg-surface hover:bg-surface-raised disabled:opacity-50 disabled:cursor-not-allowed border border-line hover:border-accent/60 rounded-xl p-4 sm:p-5 text-left cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-lg"
   >
     <div className="flex items-center gap-3">
       <div className="flex-shrink-0">{illustration}</div>
       <div className="min-w-0">
-        <div className="text-white font-semibold">{title}</div>
-        <div className="text-neutral-400 text-xs sm:text-sm">{subtitle}</div>
+        <div className="text-fg font-semibold">{title}</div>
+        <div className="text-muted text-xs sm:text-sm">{subtitle}</div>
       </div>
     </div>
   </button>
@@ -125,7 +125,7 @@ export const Menu = () => {
   if (!user) {
     return (
       <div className="container mx-auto p-6">
-        <p className="text-neutral-300">Sign in to play Roll With Me.</p>
+        <p className="text-muted">Sign in to play Roll With Me.</p>
       </div>
     );
   }
@@ -133,7 +133,7 @@ export const Menu = () => {
   return (
     <div className="container mx-auto p-4 sm:p-6 max-w-3xl">
       <h1 className="text-2xl sm:text-3xl font-bold mb-1">Roll With Me</h1>
-      <p className="text-neutral-400 text-sm mb-6">A dice game for one or two.</p>
+      <p className="text-muted text-sm mb-6">A dice game for one or two.</p>
 
       <div className="flex flex-col sm:flex-row gap-3 mb-8">
         <NewGameCard
@@ -155,12 +155,12 @@ export const Menu = () => {
       </div>
 
       {error && (
-        <div className="mb-4 text-red-400 text-sm bg-red-500/10 border border-red-500/30 rounded-md px-3 py-2">
+        <div className="mb-4 text-danger text-sm bg-danger/10 border border-danger/30 rounded-md px-3 py-2">
           {error}
         </div>
       )}
 
-      <h2 className="text-lg font-semibold mb-3 text-neutral-200">Your games</h2>
+      <h2 className="text-lg font-semibold mb-3 text-fg">Your games</h2>
       {isLoading ? (
         <ul className="flex flex-col gap-2">
           <SkeletonRow />
@@ -182,7 +182,7 @@ export const Menu = () => {
             return (
               <li
                 key={game.id}
-                className="group relative bg-neutral-800/80 hover:bg-neutral-800 border border-neutral-700 hover:border-brand-400 rounded-xl transition-all hover:-translate-y-0.5 hover:shadow-md overflow-hidden"
+                className="group relative bg-surface hover:bg-surface-raised border border-line hover:border-accent/60 rounded-xl transition-all hover:-translate-y-0.5 hover:shadow-md overflow-hidden"
               >
                 <button
                   type="button"
@@ -191,17 +191,17 @@ export const Menu = () => {
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-white font-medium truncate">{subtitle(game, user.uid)}</span>
+                      <span className="text-fg font-medium truncate">{subtitle(game, user.uid)}</span>
                       <StatusPill variant={status.variant}>{status.label}</StatusPill>
                     </div>
-                    <div className="text-sm text-neutral-400">Score: {myScore}</div>
+                    <div className="text-sm text-muted">Score: {myScore}</div>
                   </div>
                 </button>
                 {isCreator && (
                   <button
                     type="button"
                     onClick={() => handleDelete(game.id)}
-                    className="absolute top-1/2 -translate-y-1/2 right-3 p-2 rounded-md text-neutral-500 hover:text-red-400 hover:bg-red-500/10 cursor-pointer opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                    className="absolute top-1/2 -translate-y-1/2 right-3 p-2 rounded-md text-subtle hover:text-danger hover:bg-danger/10 cursor-pointer opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
                     aria-label="Delete game"
                   >
                     <TrashIcon className="w-4 h-4" />

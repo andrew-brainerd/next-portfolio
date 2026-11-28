@@ -28,12 +28,12 @@ const GameSkeleton = () => (
   <div className="md:container md:mx-auto md:max-w-5xl md:px-6 md:py-6 px-4 pt-4">
     <div className="flex gap-2 sm:gap-3 justify-center my-4">
       {[0, 1, 2, 3, 4].map(i => (
-        <div key={i} className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-neutral-800 animate-pulse" />
+        <div key={i} className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-surface-raised animate-pulse" />
       ))}
     </div>
-    <div className="bg-neutral-900 border border-neutral-800 rounded-md p-4 max-w-md mx-auto space-y-2">
+    <div className="bg-surface border border-line rounded-md p-4 max-w-md mx-auto space-y-2">
       {Array.from({ length: 8 }).map((_, i) => (
-        <div key={i} className="h-7 bg-neutral-800 rounded animate-pulse" />
+        <div key={i} className="h-7 bg-surface-raised rounded animate-pulse" />
       ))}
     </div>
   </div>
@@ -124,7 +124,7 @@ export const Game = ({ gameId }: GameProps) => {
   if (!user) {
     return (
       <div className="container mx-auto p-6">
-        <p className="text-neutral-300">Sign in to view this game.</p>
+        <p className="text-muted">Sign in to view this game.</p>
       </div>
     );
   }
@@ -132,11 +132,11 @@ export const Game = ({ gameId }: GameProps) => {
   if (error || !game) {
     return (
       <div className="container mx-auto p-6">
-        <p className="text-red-400 mb-4">{error || 'Game not found'}</p>
+        <p className="text-danger mb-4">{error || 'Game not found'}</p>
         <button
           type="button"
           onClick={() => router.push(ROLL_WITH_ME_ROUTE)}
-          className="bg-neutral-700 hover:bg-neutral-600 text-white px-4 py-2 rounded-md cursor-pointer"
+          className="bg-surface-raised hover:bg-line text-fg px-4 py-2 rounded-md cursor-pointer"
         >
           Back to menu
         </button>
@@ -159,7 +159,7 @@ export const Game = ({ gameId }: GameProps) => {
             <button
               type="button"
               onClick={() => setIsInviteOpen(true)}
-              className="inline-flex items-center gap-1.5 text-xs text-neutral-400 hover:text-brand-400 cursor-pointer px-2 py-1 rounded-md hover:bg-neutral-800/60 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-link cursor-pointer px-2 py-1 rounded-md hover:bg-surface-raised transition-colors"
               aria-label="Invite a player"
             >
               <InviteIcon className="w-4 h-4" />

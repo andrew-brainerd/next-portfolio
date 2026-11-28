@@ -75,9 +75,9 @@ export const PantrySettings = ({ pantry, onChanged }: PantrySettingsProps) => {
   };
 
   return (
-    <div className="max-w-2xl space-y-8 rounded-xl border border-brand-200 bg-white p-6 text-neutral-900 shadow-sm">
+    <div className="max-w-2xl space-y-8 rounded-xl border border-line bg-surface p-6 text-fg shadow-sm">
       <section>
-        <h3 className="mb-2 text-lg font-semibold text-neutral-900">Rename</h3>
+        <h3 className="mb-2 text-lg font-semibold text-fg">Rename</h3>
         <div className="flex items-center gap-2">
           <TextField
             value={nameDraft}
@@ -94,9 +94,9 @@ export const PantrySettings = ({ pantry, onChanged }: PantrySettingsProps) => {
       </section>
 
       <section>
-        <h3 className="mb-2 text-lg font-semibold text-neutral-900">Transfer ownership</h3>
+        <h3 className="mb-2 text-lg font-semibold text-fg">Transfer ownership</h3>
         {otherMembers.length === 0 ? (
-          <p className="text-sm text-neutral-500">Invite another member first to transfer ownership.</p>
+          <p className="text-sm text-subtle">Invite another member first to transfer ownership.</p>
         ) : (
           <div className="flex items-center gap-2">
             <select
@@ -104,7 +104,7 @@ export const PantrySettings = ({ pantry, onChanged }: PantrySettingsProps) => {
               onChange={e => setTransferTo(e.target.value)}
               disabled={pending}
               aria-label="New owner"
-              className="flex-1 rounded border border-brand-300 bg-white px-3 py-2 text-neutral-900 outline-none focus:border-brand-600 disabled:opacity-60"
+              className="flex-1 rounded border border-line bg-surface px-3 py-2 text-fg outline-none focus:border-focus disabled:opacity-60"
             >
               <option value="" disabled>
                 Choose a member…
@@ -128,16 +128,20 @@ export const PantrySettings = ({ pantry, onChanged }: PantrySettingsProps) => {
       </section>
 
       <section>
-        <h3 className="mb-2 text-lg font-semibold text-red-700">Danger zone</h3>
-        <p className="mb-3 text-sm text-neutral-500">
+        <h3 className="mb-2 text-lg font-semibold text-danger">Danger zone</h3>
+        <p className="mb-3 text-sm text-subtle">
           Deleting the pantry removes all of its items and members for everyone.
         </p>
         <Button
           variant="outlined"
-          color="error"
           onClick={handleDelete}
           disabled={pending}
-          sx={{ textTransform: 'none' }}
+          sx={{
+            'textTransform': 'none',
+            'color': 'var(--color-danger)',
+            'borderColor': 'var(--color-danger)',
+            '&:hover': { borderColor: 'var(--color-danger)', backgroundColor: 'transparent' }
+          }}
         >
           Delete pantry
         </Button>

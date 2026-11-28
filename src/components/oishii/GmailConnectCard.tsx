@@ -32,11 +32,11 @@ export const GmailConnectCard = ({ connected, notice }: GmailConnectCardProps) =
   };
 
   return (
-    <section className="flex max-w-xl flex-col gap-3 rounded-xl border border-neutral-700 bg-neutral-800 p-6">
+    <section className="flex max-w-xl flex-col gap-3 rounded-xl border border-line bg-surface p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold text-white">Gmail</h2>
-          <p className="mt-1 text-sm text-neutral-300">
+          <h2 className="text-lg font-semibold text-fg">Gmail</h2>
+          <p className="mt-1 text-sm text-muted">
             {connected
               ? 'Connected — you can scan your inbox for Instacart receipts.'
               : 'Connect your Gmail to scan Instacart receipts into a pantry.'}

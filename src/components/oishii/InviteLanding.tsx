@@ -40,12 +40,12 @@ export const InviteLanding = ({ token, invite }: InviteLandingProps) => {
   const canJoin = !isRevoked && !isUsed;
 
   return (
-    <div className="mx-auto max-w-md rounded-xl border border-neutral-700 bg-neutral-800 p-6 text-center">
-      <h1 className="mb-2 text-2xl font-bold text-white">You’re invited</h1>
-      <p className="mb-1 text-neutral-300">
-        <span className="font-semibold text-white">{invite.inviterName}</span> invited you to join
+    <div className="mx-auto max-w-md rounded-xl border border-line bg-surface p-6 text-center">
+      <h1 className="mb-2 text-2xl font-bold text-fg">You’re invited</h1>
+      <p className="mb-1 text-muted">
+        <span className="font-semibold text-fg">{invite.inviterName}</span> invited you to join
       </p>
-      <p className="mb-6 text-xl font-semibold text-brand-400">{invite.pantryName}</p>
+      <p className="mb-6 text-xl font-semibold text-link">{invite.pantryName}</p>
 
       {isRevoked && (
         <Alert severity="warning" sx={{ mb: 3 }}>
@@ -73,7 +73,7 @@ export const InviteLanding = ({ token, invite }: InviteLandingProps) => {
           {accepting ? 'Joining...' : invite.alreadyMember ? 'Go to pantry' : 'Accept invite'}
         </Button>
       ) : (
-        <Link href={OISHII_ROUTE} className="text-brand-400 underline hover:text-brand-300">
+        <Link href={OISHII_ROUTE} className="text-link underline hover:opacity-80">
           Go to your pantries
         </Link>
       )}

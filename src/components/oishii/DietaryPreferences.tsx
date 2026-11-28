@@ -8,6 +8,7 @@ import Chip from '@mui/material/Chip';
 import { setPreferences } from '@/api/oishii';
 import { OISHII_DIETS, OISHII_INTOLERANCES } from '@/constants/oishii';
 import { containedButtonSx } from '@/components/scorebook/fieldStyles';
+import { toggleChipSx } from '@/components/oishii/chipStyles';
 import type { DietaryPreferences as DietaryPreferencesType } from '@/types/oishii';
 
 interface DietaryPreferencesProps {
@@ -51,16 +52,16 @@ export const DietaryPreferences = ({ initialPreferences }: DietaryPreferencesPro
   };
 
   return (
-    <section className="flex max-w-xl flex-col gap-4 rounded-xl border border-neutral-700 bg-neutral-800 p-6">
+    <section className="flex max-w-xl flex-col gap-4 rounded-xl border border-line bg-surface p-6">
       <div>
-        <h2 className="text-lg font-semibold text-white">Dietary preferences</h2>
-        <p className="mt-1 text-sm text-neutral-300">
+        <h2 className="text-lg font-semibold text-fg">Dietary preferences</h2>
+        <p className="mt-1 text-sm text-muted">
           Recipe ideas will hide anything that clashes with the diets and intolerances you pick here.
         </p>
       </div>
 
       <div>
-        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-400">Intolerances</h3>
+        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Intolerances</h3>
         <div className="flex flex-wrap gap-2">
           {OISHII_INTOLERANCES.map(value => {
             const selected = intolerances.includes(value);
@@ -69,10 +70,9 @@ export const DietaryPreferences = ({ initialPreferences }: DietaryPreferencesPro
                 key={value}
                 label={value}
                 clickable
-                color={selected ? 'primary' : 'default'}
                 variant={selected ? 'filled' : 'outlined'}
                 onClick={() => toggle(value, intolerances, setIntolerances)}
-                sx={{ textTransform: 'capitalize' }}
+                sx={{ ...toggleChipSx(selected), textTransform: 'capitalize' }}
               />
             );
           })}
@@ -80,7 +80,7 @@ export const DietaryPreferences = ({ initialPreferences }: DietaryPreferencesPro
       </div>
 
       <div>
-        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-400">Diets</h3>
+        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Diets</h3>
         <div className="flex flex-wrap gap-2">
           {OISHII_DIETS.map(value => {
             const selected = diets.includes(value);
@@ -89,10 +89,9 @@ export const DietaryPreferences = ({ initialPreferences }: DietaryPreferencesPro
                 key={value}
                 label={value}
                 clickable
-                color={selected ? 'primary' : 'default'}
                 variant={selected ? 'filled' : 'outlined'}
                 onClick={() => toggle(value, diets, setDiets)}
-                sx={{ textTransform: 'capitalize' }}
+                sx={{ ...toggleChipSx(selected), textTransform: 'capitalize' }}
               />
             );
           })}

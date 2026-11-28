@@ -25,7 +25,7 @@ export const SoundToggle = ({ className }: SoundToggleProps) => {
       aria-label={muted ? 'Unmute sound effects' : 'Mute sound effects'}
       aria-pressed={!muted}
       className={[
-        'inline-flex items-center justify-center w-9 h-9 rounded-md text-neutral-400 hover:text-brand-300 hover:bg-neutral-800/60 cursor-pointer transition-colors',
+        'inline-flex items-center justify-center w-9 h-9 rounded-md text-muted hover:text-link hover:bg-surface-raised cursor-pointer transition-colors',
         className ?? ''
       ].join(' ')}
     >

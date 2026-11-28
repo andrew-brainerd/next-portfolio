@@ -14,5 +14,13 @@ export const THEME_MIGRATED_ROUTES: readonly string[] = [
   '/manga',
   '/kalshme',
   '/board',
-  '/us'
+  '/us',
+  '/scorebook',
+  '/buzzed',
+  '/keiken',
+  '/peapod',
+  '/watch',
+  '/oishii',
+  '/roll-with-me',
+  '/j'
 ];

@@ -7,6 +7,7 @@ import Chip from '@mui/material/Chip';
 
 import { getRecipeIdeas } from '@/api/oishii';
 import { containedButtonSx } from '@/components/scorebook/fieldStyles';
+import { toggleChipSx, warningChipSx } from '@/components/oishii/chipStyles';
 import type { PantryDetail, RecipeIdeasResult } from '@/types/oishii';
 
 interface RecipeIdeasPanelProps {
@@ -49,7 +50,7 @@ export const RecipeIdeasPanel = ({ pantry }: RecipeIdeasPanelProps) => {
 
   if (isEmptyPantry) {
     return (
-      <div className="rounded-lg border border-dashed border-neutral-700 p-4 text-sm text-neutral-300">
+      <div className="rounded-lg border border-dashed border-line p-4 text-sm text-muted">
         Add some items to this pantry to get recipe ideas.
       </div>
     );
@@ -59,8 +60,8 @@ export const RecipeIdeasPanel = ({ pantry }: RecipeIdeasPanelProps) => {
 
   return (
     <div className="space-y-5">
-      <div className="max-w-2xl rounded-xl border border-neutral-700 bg-neutral-800 p-6">
-        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-400">Cooking for</h3>
+      <div className="max-w-2xl rounded-xl border border-line bg-surface p-6">
+        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Cooking for</h3>
         <div className="mb-4 flex flex-wrap gap-2">
           {pantry.members.map(member => {
             const selected = selectedIds.includes(member.userId);
@@ -69,9 +70,9 @@ export const RecipeIdeasPanel = ({ pantry }: RecipeIdeasPanelProps) => {
                 key={member.userId}
                 label={member.displayName}
                 clickable
-                color={selected ? 'primary' : 'default'}
                 variant={selected ? 'filled' : 'outlined'}
                 onClick={() => toggleMember(member.userId)}
+                sx={toggleChipSx(selected)}
               />
             );
           })}
@@ -85,7 +86,7 @@ export const RecipeIdeasPanel = ({ pantry }: RecipeIdeasPanelProps) => {
           {loading ? 'Finding recipes…' : 'Get recipe ideas'}
         </Button>
         {selectedIds.length === 0 && (
-          <p className="mt-2 text-xs text-neutral-500">Pick at least one person to cook for.</p>
+          <p className="mt-2 text-xs text-subtle">Pick at least one person to cook for.</p>
         )}
       </div>
 
@@ -95,15 +96,15 @@ export const RecipeIdeasPanel = ({ pantry }: RecipeIdeasPanelProps) => {
         <div className="space-y-4">
           {appliedRestrictions.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm text-neutral-400">Hiding recipes with:</span>
+              <span className="text-sm text-muted">Hiding recipes with:</span>
               {appliedRestrictions.map(restriction => (
-                <Chip key={restriction} label={restriction} size="small" color="warning" variant="outlined" />
+                <Chip key={restriction} label={restriction} size="small" variant="outlined" sx={warningChipSx} />
               ))}
             </div>
           )}
 
           {result.recipes.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-neutral-700 p-4 text-sm text-neutral-300">
+            <div className="rounded-lg border border-dashed border-line p-4 text-sm text-muted">
               No recipe ideas matched this pantry and these preferences. Try adding more items or loosening
               restrictions.
             </div>
@@ -112,7 +113,7 @@ export const RecipeIdeasPanel = ({ pantry }: RecipeIdeasPanelProps) => {
               {result.recipes.map(recipe => {
                 const readyToMake = recipe.missedIngredientCount === 0;
                 const card = (
-                  <div className="flex h-full flex-col overflow-hidden rounded-lg border border-neutral-700 bg-neutral-800 transition hover:border-brand-500">
+                  <div className="flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface transition hover:border-accent/60">
                     {recipe.image ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -122,24 +123,24 @@ export const RecipeIdeasPanel = ({ pantry }: RecipeIdeasPanelProps) => {
                         loading="lazy"
                       />
                     ) : (
-                      <div className="flex h-40 w-full items-center justify-center bg-neutral-900 text-neutral-600">
+                      <div className="flex h-40 w-full items-center justify-center bg-surface-raised text-subtle">
                         No image
                       </div>
                     )}
                     <div className="flex flex-1 flex-col gap-2 p-4">
-                      <h4 className="font-semibold text-white">{recipe.title}</h4>
+                      <h4 className="font-semibold text-fg">{recipe.title}</h4>
                       <div>
                         {readyToMake ? (
-                          <span className="inline-block rounded bg-green-900 px-2 py-0.5 text-xs font-medium text-green-200">
+                          <span className="inline-block rounded bg-success/15 px-2 py-0.5 text-xs font-medium text-success">
                             Ready to make
                           </span>
                         ) : (
-                          <span className="inline-block rounded bg-amber-900 px-2 py-0.5 text-xs font-medium text-amber-200">
+                          <span className="inline-block rounded bg-warning/15 px-2 py-0.5 text-xs font-medium text-warning">
                             {recipe.missedIngredientCount} missing
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-neutral-400">
+                      <p className="text-xs text-muted">
                         Uses {recipe.usedIngredientCount} pantry item
                         {recipe.usedIngredientCount === 1 ? '' : 's'} · {recipe.missedIngredientCount} to buy
                       </p>
@@ -148,7 +149,7 @@ export const RecipeIdeasPanel = ({ pantry }: RecipeIdeasPanelProps) => {
                           {recipe.diets.map(diet => (
                             <span
                               key={diet}
-                              className="rounded bg-neutral-700 px-1.5 py-0.5 text-[10px] font-medium capitalize text-neutral-200"
+                              className="rounded bg-surface-raised px-1.5 py-0.5 text-[10px] font-medium capitalize text-fg"
                             >
                               {diet}
                             </span>

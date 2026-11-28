@@ -54,7 +54,7 @@ export const AddItemForm = ({ pantryId, onAdded }: AddItemFormProps) => {
   };
 
   return (
-    <div className="max-w-2xl rounded-xl border border-brand-200 bg-white p-6 text-neutral-900 shadow-sm">
+    <div className="max-w-2xl rounded-xl border border-line bg-surface p-6 text-fg shadow-sm">
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField
           label="Item name"

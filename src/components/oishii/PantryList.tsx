@@ -43,8 +43,8 @@ export const PantryList = ({ initialPantries }: PantryListProps) => {
 
   return (
     <div className="space-y-8">
-      <section className="max-w-xl rounded-xl border border-brand-200 bg-white p-6 text-neutral-900 shadow-sm">
-        <h2 className="mb-3 text-lg font-semibold text-neutral-900">New pantry</h2>
+      <section className="max-w-xl rounded-xl border border-line bg-surface p-6 text-fg shadow-sm">
+        <h2 className="mb-3 text-lg font-semibold text-fg">New pantry</h2>
         <div className="flex items-center gap-2">
           <TextField
             label="Pantry name"
@@ -76,8 +76,8 @@ export const PantryList = ({ initialPantries }: PantryListProps) => {
       </section>
 
       {pantries.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-neutral-700 p-10 text-center">
-          <p className="text-neutral-300">No pantries yet. Create one above to get started.</p>
+        <div className="rounded-lg border border-dashed border-line p-10 text-center">
+          <p className="text-muted">No pantries yet. Create one above to get started.</p>
         </div>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -85,13 +85,13 @@ export const PantryList = ({ initialPantries }: PantryListProps) => {
             <li key={pantry.id}>
               <Link
                 href={`${OISHII_ROUTE}/${pantry.id}`}
-                className="block h-full rounded-lg border border-neutral-700 bg-neutral-800 p-5 transition hover:border-brand-500 hover:bg-neutral-700"
+                className="block h-full rounded-lg border border-line bg-surface p-5 transition hover:border-accent/60 hover:bg-surface-raised"
               >
-                <h2 className="mb-2 text-xl font-semibold text-white">{pantry.name}</h2>
-                <p className="text-sm text-neutral-300">
+                <h2 className="mb-2 text-xl font-semibold text-fg">{pantry.name}</h2>
+                <p className="text-sm text-muted">
                   {pantry.memberUserIds.length} member{pantry.memberUserIds.length === 1 ? '' : 's'}
                 </p>
-                <p className="mt-2 text-xs text-neutral-500">
+                <p className="mt-2 text-xs text-subtle">
                   Updated {new Date(pantry.updatedAt).toLocaleDateString()}
                 </p>
               </Link>

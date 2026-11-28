@@ -41,9 +41,9 @@ export const ScanButton = ({ pantryId, gmailConnected, onScanned }: ScanButtonPr
 
   if (!gmailConnected) {
     return (
-      <div className="rounded-lg border border-dashed border-neutral-700 p-4 text-sm text-neutral-300">
+      <div className="rounded-lg border border-dashed border-line p-4 text-sm text-muted">
         Connect your Gmail on the{' '}
-        <Link href={OISHII_ROUTE} className="text-brand-400 underline hover:text-brand-300">
+        <Link href={OISHII_ROUTE} className="text-link underline hover:opacity-80">
           Oishii home page
         </Link>{' '}
         to scan your Instacart receipts into this pantry.

@@ -80,13 +80,13 @@ export const Die = ({ face, isLocked, isRolling, isPlaceholder, disabled, onClic
   const baseClass =
     'relative aspect-square w-16 sm:w-20 rounded-2xl flex items-center justify-center border-2 transition-colors';
   const lockedClass = isLocked
-    ? 'bg-brand-700 border-brand-300 shadow-[0_0_0_3px_rgba(56,189,248,0.15)]'
+    ? 'bg-accent border-accent-hover ring-[3px] ring-accent/25'
     : 'bg-neutral-50 border-neutral-300';
   const interactivityClass = disabled
     ? 'cursor-not-allowed opacity-60'
-    : 'cursor-pointer hover:border-brand-400 active:scale-95';
+    : 'cursor-pointer hover:border-accent/60 active:scale-95';
 
-  const pipClass = isLocked ? 'fill-white' : 'fill-neutral-800';
+  const pipClass = isLocked ? 'fill-on-accent' : 'fill-neutral-800';
   const showPips = !isPlaceholder && displayFace >= 1 && displayFace <= 6;
 
   return (

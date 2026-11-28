@@ -51,8 +51,8 @@ export const GameOver = ({ game, myUid }: GameOverProps) => {
       >
         {headline}
       </motion.h1>
-      <p className="text-neutral-400 text-sm mb-6">{game.type === 'versus' ? 'Final scores' : 'Final score'}</p>
-      <div className="bg-neutral-900 border border-neutral-700 rounded-xl p-4 mb-6 text-left">
+      <p className="text-muted text-sm mb-6">{game.type === 'versus' ? 'Final scores' : 'Final score'}</p>
+      <div className="bg-surface border border-line rounded-xl p-4 mb-6 text-left">
         <div className="flex justify-between py-1">
           <span>{game.player1.name}</span>
           <span className="font-semibold">{p1Total}</span>
@@ -66,7 +66,7 @@ export const GameOver = ({ game, myUid }: GameOverProps) => {
       </div>
       <Link
         href={ROLL_WITH_ME_ROUTE}
-        className="inline-block bg-brand-500 hover:bg-brand-400 text-white px-5 py-2.5 rounded-md"
+        className="inline-block bg-accent hover:bg-accent-hover text-on-accent px-5 py-2.5 rounded-md"
       >
         Back to menu
       </Link>

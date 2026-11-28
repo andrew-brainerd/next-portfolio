@@ -32,7 +32,7 @@ export const InviteAccept = ({ gameId }: InviteAcceptProps) => {
   if (!ready) return null;
   if (!user) {
     return (
-      <div className="container mx-auto p-6 text-neutral-300">
+      <div className="container mx-auto p-6 text-muted">
         Please sign in to accept the invite.
       </div>
     );
@@ -43,17 +43,17 @@ export const InviteAccept = ({ gameId }: InviteAcceptProps) => {
       <h1 className="text-2xl font-bold mb-3">Joining game…</h1>
       {error ? (
         <>
-          <p className="text-red-400 mb-4">{error}</p>
+          <p className="text-danger mb-4">{error}</p>
           <button
             type="button"
             onClick={() => router.push(ROLL_WITH_ME_ROUTE)}
-            className="bg-neutral-700 hover:bg-neutral-600 text-white px-4 py-2 rounded-md cursor-pointer"
+            className="bg-surface-raised hover:bg-line text-fg px-4 py-2 rounded-md cursor-pointer"
           >
             Back to menu
           </button>
         </>
       ) : (
-        <p className="text-neutral-400">Hang tight, this only takes a moment.</p>
+        <p className="text-muted">Hang tight, this only takes a moment.</p>
       )}
     </div>
   );

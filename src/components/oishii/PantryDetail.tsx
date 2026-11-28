@@ -48,41 +48,41 @@ export const PantryDetail = ({ initialPantry, currentUserId, gmailConnected }: P
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="text-2xl font-bold text-white sm:text-3xl">{pantry.name}</h1>
-        <p className="mt-1 text-neutral-400">
+        <h1 className="text-2xl font-bold text-fg sm:text-3xl">{pantry.name}</h1>
+        <p className="mt-1 text-muted">
           {pantry.items.length} item{pantry.items.length === 1 ? '' : 's'} · {pantry.members.length} member
           {pantry.members.length === 1 ? '' : 's'}
         </p>
       </header>
 
       <section>
-        <h2 className="mb-3 text-xl font-semibold text-white">Scan for receipts</h2>
+        <h2 className="mb-3 text-xl font-semibold text-fg">Scan for receipts</h2>
         <ScanButton pantryId={pantry.id} gmailConnected={gmailConnected} onScanned={refresh} />
       </section>
 
       <section>
-        <h2 className="mb-3 text-xl font-semibold text-white">Add an item</h2>
+        <h2 className="mb-3 text-xl font-semibold text-fg">Add an item</h2>
         <AddItemForm pantryId={pantry.id} onAdded={refresh} />
       </section>
 
       <section>
-        <h2 className="mb-3 text-xl font-semibold text-white">Items</h2>
+        <h2 className="mb-3 text-xl font-semibold text-fg">Items</h2>
         <ItemGrid pantry={pantry} onChanged={refresh} />
       </section>
 
       <section>
-        <h2 className="mb-3 text-xl font-semibold text-white">Recipe ideas</h2>
+        <h2 className="mb-3 text-xl font-semibold text-fg">Recipe ideas</h2>
         <RecipeIdeasPanel pantry={pantry} />
       </section>
 
       <section>
-        <h2 className="mb-3 text-xl font-semibold text-white">Members</h2>
+        <h2 className="mb-3 text-xl font-semibold text-fg">Members</h2>
         <MembersPanel pantry={pantry} currentUserId={currentUserId} isOwner={isOwner} onChanged={refresh} />
       </section>
 
       {isOwner && (
         <section>
-          <h2 className="mb-3 text-xl font-semibold text-white">Settings</h2>
+          <h2 className="mb-3 text-xl font-semibold text-fg">Settings</h2>
           <PantrySettings pantry={pantry} onChanged={refresh} />
         </section>
       )}

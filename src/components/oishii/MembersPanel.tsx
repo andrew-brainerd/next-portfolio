@@ -96,26 +96,26 @@ export const MembersPanel = ({ pantry, currentUserId, isOwner, onChanged }: Memb
   };
 
   return (
-    <div className="max-w-2xl space-y-6 rounded-xl border border-neutral-700 bg-neutral-800 p-6">
+    <div className="max-w-2xl space-y-6 rounded-xl border border-line bg-surface p-6">
       <ul className="space-y-2">
         {pantry.members.map(member => {
           const isSelf = member.userId === currentUserId;
           return (
             <li
               key={member.userId}
-              className="flex items-center justify-between gap-3 rounded border border-neutral-700 bg-neutral-900 p-3"
+              className="flex items-center justify-between gap-3 rounded border border-line bg-surface-raised p-3"
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="truncate font-medium text-white">{member.displayName}</span>
+                  <span className="truncate font-medium text-fg">{member.displayName}</span>
                   {member.isOwner && (
-                    <span className="shrink-0 rounded bg-brand-700 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-100">
+                    <span className="shrink-0 rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-link">
                       Owner
                     </span>
                   )}
-                  {isSelf && <span className="shrink-0 text-xs text-neutral-500">you</span>}
+                  {isSelf && <span className="shrink-0 text-xs text-subtle">you</span>}
                 </div>
-                <p className="truncate text-xs text-neutral-400">{member.email}</p>
+                <p className="truncate text-xs text-muted">{member.email}</p>
               </div>
               {isOwner && !member.isOwner && (
                 <IconButton
@@ -124,7 +124,7 @@ export const MembersPanel = ({ pantry, currentUserId, isOwner, onChanged }: Memb
                   disabled={pendingAction === member.userId}
                   size="small"
                 >
-                  <DeleteIcon fontSize="small" sx={{ color: 'var(--color-neutral-400)' }} />
+                  <DeleteIcon fontSize="small" sx={{ color: 'var(--color-muted)' }} />
                 </IconButton>
               )}
               {!isOwner && isSelf && (
@@ -133,7 +133,7 @@ export const MembersPanel = ({ pantry, currentUserId, isOwner, onChanged }: Memb
                   size="small"
                   onClick={handleLeave}
                   disabled={pendingAction === currentUserId}
-                  sx={{ color: 'var(--color-neutral-300)', textTransform: 'none' }}
+                  sx={{ color: 'var(--color-muted)', textTransform: 'none' }}
                 >
                   Leave
                 </Button>
@@ -147,20 +147,20 @@ export const MembersPanel = ({ pantry, currentUserId, isOwner, onChanged }: Memb
         <>
           {pantry.pendingInvites.length > 0 && (
             <div>
-              <h3 className="mb-2 text-sm font-semibold text-neutral-300">Pending invites</h3>
+              <h3 className="mb-2 text-sm font-semibold text-muted">Pending invites</h3>
               <ul className="space-y-2">
                 {pantry.pendingInvites.map(invite => (
                   <li
                     key={invite.id}
-                    className="flex items-center justify-between gap-3 rounded border border-neutral-700 bg-neutral-900 p-3"
+                    className="flex items-center justify-between gap-3 rounded border border-line bg-surface-raised p-3"
                   >
-                    <span className="truncate text-sm text-neutral-200">{invite.email}</span>
+                    <span className="truncate text-sm text-fg">{invite.email}</span>
                     <Button
                       variant="text"
                       size="small"
                       onClick={() => handleRevoke(invite.id)}
                       disabled={pendingAction === invite.id}
-                      sx={{ color: 'var(--color-neutral-300)', textTransform: 'none' }}
+                      sx={{ color: 'var(--color-muted)', textTransform: 'none' }}
                     >
                       Revoke
                     </Button>
@@ -170,8 +170,8 @@ export const MembersPanel = ({ pantry, currentUserId, isOwner, onChanged }: Memb
             </div>
           )}
 
-          <div className="rounded border border-brand-200 bg-white p-4 text-neutral-900">
-            <h3 className="mb-2 text-sm font-semibold text-neutral-700">Invite by email</h3>
+          <div className="rounded border border-line bg-surface-raised p-4 text-fg">
+            <h3 className="mb-2 text-sm font-semibold text-fg">Invite by email</h3>
             <div className="flex items-center gap-2">
               <TextField
                 label="Email address"

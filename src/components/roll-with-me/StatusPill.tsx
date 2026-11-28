@@ -8,10 +8,10 @@ interface StatusPillProps {
 }
 
 const VARIANT_CLASS: Record<StatusVariant, string> = {
-  'your-turn': 'bg-brand-500/15 text-brand-300 border-brand-400/40',
-  'their-turn': 'bg-neutral-700 text-neutral-300 border-neutral-600',
-  'waiting': 'bg-amber-500/15 text-amber-300 border-amber-400/40',
-  'game-over': 'bg-slate-700 text-slate-300 border-slate-500/60'
+  'your-turn': 'bg-accent-soft text-link border-accent/40',
+  'their-turn': 'bg-surface-raised text-muted border-line',
+  'waiting': 'bg-warning/15 text-warning border-warning/40',
+  'game-over': 'bg-line/60 text-fg border-line'
 };
 
 export const StatusPill = ({ variant, children }: StatusPillProps) => (

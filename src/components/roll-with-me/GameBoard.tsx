@@ -144,11 +144,11 @@ export const GameBoard = ({ game, myUid }: GameBoardProps) => {
 
   const rollLabel = isRolling ? 'Rolling…' : ROLL_TEXT[game.currentRollNum];
   const playDisabled = !myTurn || !selectedSlot || !hasRolled || isPlaying;
-  const turnPillClass = myTurn ? 'text-brand-300' : 'text-neutral-300';
+  const turnPillClass = myTurn ? 'text-link' : 'text-muted';
 
   return (
     <div className="md:container md:mx-auto md:max-w-5xl md:px-6 md:py-6 md:flex md:flex-row md:gap-8">
-      <div className="md:hidden sticky top-0 z-10 bg-neutral-900/85 backdrop-blur-sm border-b border-neutral-800 px-2 py-2 flex items-center justify-between gap-2">
+      <div className="md:hidden sticky top-0 z-10 bg-canvas/85 backdrop-blur-sm border-b border-line px-2 py-2 flex items-center justify-between gap-2">
         <span className="w-9" aria-hidden="true" />
         <span className={`text-sm ${turnPillClass}`}>{turnLabel}</span>
         <SoundToggle />
@@ -169,7 +169,7 @@ export const GameBoard = ({ game, myUid }: GameBoardProps) => {
 
       <div
         className="
-          fixed bottom-0 inset-x-0 z-10 bg-neutral-900/95 backdrop-blur-sm border-t border-neutral-800 px-4 py-3
+          fixed bottom-0 inset-x-0 z-10 bg-canvas/95 backdrop-blur-sm border-t border-line px-4 py-3
           md:static md:bg-transparent md:border-0 md:p-0 md:flex-shrink-0 md:order-1 md:w-[28rem]
         "
       >
@@ -192,7 +192,7 @@ export const GameBoard = ({ game, myUid }: GameBoardProps) => {
             type="button"
             onClick={handleRoll}
             disabled={!canRoll}
-            className="bg-brand-500 hover:bg-brand-400 disabled:opacity-40 disabled:cursor-not-allowed text-white px-5 py-2.5 rounded-md cursor-pointer min-w-32 min-h-11 font-medium"
+            className="bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-on-accent px-5 py-2.5 rounded-md cursor-pointer min-w-32 min-h-11 font-medium"
           >
             {rollLabel}
           </button>
@@ -200,7 +200,7 @@ export const GameBoard = ({ game, myUid }: GameBoardProps) => {
             type="button"
             onClick={handlePlay}
             disabled={playDisabled}
-            className="bg-neutral-700 hover:bg-neutral-600 disabled:opacity-40 disabled:cursor-not-allowed text-white px-5 py-2.5 rounded-md cursor-pointer min-w-24 min-h-11 font-medium"
+            className="bg-surface-raised hover:bg-line disabled:opacity-40 disabled:cursor-not-allowed text-fg px-5 py-2.5 rounded-md cursor-pointer min-w-24 min-h-11 font-medium"
           >
             Play
           </button>

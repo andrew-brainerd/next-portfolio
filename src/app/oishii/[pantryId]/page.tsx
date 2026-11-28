@@ -35,7 +35,7 @@ export default async function OishiiPantryPage({ params }: PantryDetailPageProps
   return (
     <div className="container mx-auto p-4 sm:p-6">
       <div className="mb-4">
-        <Link href={OISHII_ROUTE} className="text-sm text-neutral-400 hover:text-white">
+        <Link href={OISHII_ROUTE} className="text-sm text-muted hover:text-fg">
           ← Back to pantries
         </Link>
       </div>
