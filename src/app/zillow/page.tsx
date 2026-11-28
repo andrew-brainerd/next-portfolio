@@ -1,9 +1,10 @@
 import { cookies } from 'next/headers';
 import { getZillowProperties } from '@/api/zillow';
-import { MobilePropertyCards } from '@/components/zillow/MobilePropertyCards';
+import { PropertyGrid } from '@/components/zillow/PropertyGrid';
 import { PropertyViewsWrapper } from '@/components/zillow/PropertyViewsWrapper';
 import type { Metadata } from 'next';
 import { TOKEN_COOKIE } from '@/constants/authentication';
+import { formatCommuteRange, getCommuteRange } from '@/utils/zillow';
 
 export const metadata: Metadata = {
   title: 'Zillow Properties',
@@ -34,12 +35,15 @@ export default async function ZillowPage() {
     );
   }
 
+  const commuteRange = getCommuteRange(properties);
+
   return (
     <div className="container mx-auto p-6">
       <div className="mb-6">
         <h1 className="text-3xl font-bold mb-2">Zillow Properties</h1>
         <p className="text-neutral-300">
           Showing {properties.length} available rental {properties.length === 1 ? 'property' : 'properties'}
+          {commuteRange && <> · {formatCommuteRange(commuteRange)} drive to work</>}
         </p>
       </div>
 
@@ -47,8 +51,9 @@ export default async function ZillowPage() {
         <PropertyViewsWrapper properties={properties} isLoggedIn={isLoggedIn} />
       </div>
 
-      {/* Property Cards for Mobile View */}
-      <MobilePropertyCards properties={properties} isLoggedIn={isLoggedIn} />
+      <div className="md:hidden">
+        <PropertyGrid properties={properties} />
+      </div>
     </div>
   );
 }

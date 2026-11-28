@@ -5,6 +5,7 @@ import Image from 'next/image';
 import type { ZillowProperty } from '@/types/zillow';
 import { setPropertyRank } from '@/api/propertyRankings';
 import { ZILLOW_RANKING_ENABLED } from '@/constants/zillow';
+import { formatCommute } from '@/utils/zillow';
 
 type SortField = keyof ZillowProperty;
 type SortDirection = 'asc' | 'desc';
@@ -100,8 +101,8 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
           return direction === 'asc' ? aRank - bRank : bRank - aRank;
         }
 
-        const aValue = a[field];
-        const bValue = b[field];
+        const aValue = field === 'commute' ? a.commute?.durationSeconds : a[field];
+        const bValue = field === 'commute' ? b.commute?.durationSeconds : b[field];
 
         // Handle null/undefined values
         if (aValue == null && bValue == null) return 0;
@@ -200,6 +201,12 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
               >
                 Sqft {getSortIcon('sqft')}
               </th>
+              <th
+                className="px-4 py-3 text-left cursor-pointer hover:bg-[var(--color-brand-800)]/80 transition-colors select-none"
+                onClick={() => handleSort('commute')}
+              >
+                Commute {getSortIcon('commute')}
+              </th>
               <th className="px-4 py-3 text-left">Link</th>
             </tr>
           </thead>
@@ -277,6 +284,7 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                 <td className="px-4 py-3">{property.beds}</td>
                 <td className="px-4 py-3">{property.baths}</td>
                 <td className="px-4 py-3">{property.sqft?.toLocaleString()}</td>
+                <td className="px-4 py-3 whitespace-nowrap">{property.commute ? formatCommute(property.commute) : '—'}</td>
                 <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
                   <a
                     href={property.link}
@@ -331,6 +339,12 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                 >
                   Sqft {getBackupSortIcon('sqft')}
                 </th>
+                <th
+                  className="px-4 py-3 text-left cursor-pointer hover:bg-gray-800/80 transition-colors select-none"
+                  onClick={() => handleBackupSort('commute')}
+                >
+                  Commute {getBackupSortIcon('commute')}
+                </th>
                 <th className="px-4 py-3 text-left">Link</th>
               </tr>
             </thead>
@@ -364,6 +378,9 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                   <td className="px-4 py-3">{property.beds}</td>
                   <td className="px-4 py-3">{property.baths}</td>
                   <td className="px-4 py-3">{property.sqft?.toLocaleString()}</td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    {property.commute ? formatCommute(property.commute) : '—'}
+                  </td>
                   <td className="px-4 py-3">
                     <a
                       href={property.link}

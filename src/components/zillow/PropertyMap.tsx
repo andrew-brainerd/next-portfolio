@@ -5,6 +5,7 @@ import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import Image from 'next/image';
 import type { ZillowProperty } from '@/types/zillow';
 import { geocodeAddress } from '@/utils/geocoding';
+import { formatCommute } from '@/utils/zillow';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
@@ -186,6 +187,12 @@ export const PropertyMap = ({ properties }: PropertyMapProps) => {
                       <span className="text-[var(--color-brand-700)] font-semibold">Sqft:</span>{' '}
                       <span className="text-neutral-700">{property.sqft?.toLocaleString()}</span>
                     </div>
+                    {property.commute && (
+                      <div>
+                        <span className="text-[var(--color-brand-700)] font-semibold">Commute:</span>{' '}
+                        <span className="text-neutral-700">{formatCommute(property.commute)} to work</span>
+                      </div>
+                    )}
                   </div>
                   {property.image && (
                     <Image

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { PropertyTable } from './PropertyTable';
 import { PropertyMap } from './PropertyMap';
+import { PropertyGrid } from './PropertyGrid';
 import type { ZillowProperty } from '@/types/zillow';
 
 interface PropertyViewsProps {
@@ -11,7 +12,13 @@ interface PropertyViewsProps {
   isLoggedIn: boolean;
 }
 
-type ViewMode = 'table' | 'map';
+type ViewMode = 'grid' | 'table' | 'map';
+
+const VIEW_MODES: { value: ViewMode; label: string }[] = [
+  { value: 'grid', label: 'Grid View' },
+  { value: 'table', label: 'Table View' },
+  { value: 'map', label: 'Map View' }
+];
 
 export const PropertyViews = ({ properties, isLoggedIn }: PropertyViewsProps) => {
   const router = useRouter();
@@ -20,8 +27,7 @@ export const PropertyViews = ({ properties, isLoggedIn }: PropertyViewsProps) =>
   const isInitialMount = useRef(true);
 
   const [viewMode, setViewMode] = useState<ViewMode>(() => {
-    // Initialize from URL param if valid, otherwise default to table
-    return viewParam === 'map' || viewParam === 'table' ? viewParam : 'table';
+    return VIEW_MODES.some(mode => mode.value === viewParam) ? (viewParam as ViewMode) : 'grid';
   });
 
   useEffect(() => {
@@ -42,33 +48,24 @@ export const PropertyViews = ({ properties, isLoggedIn }: PropertyViewsProps) =>
   return (
     <>
       <div className="mb-6 flex gap-2">
-        <button
-          onClick={() => setViewMode('table')}
-          className={`px-6 py-2 rounded-lg font-semibold transition-all ${
-            viewMode === 'table'
-              ? 'bg-[var(--color-brand-700)] text-white shadow-lg'
-              : 'bg-[var(--color-brand-100)]/85 text-[var(--color-brand-800)] hover:bg-[var(--color-brand-200)]/85 border border-[var(--color-brand-300)]'
-          }`}
-        >
-          Table View
-        </button>
-        <button
-          onClick={() => setViewMode('map')}
-          className={`px-6 py-2 rounded-lg font-semibold transition-all ${
-            viewMode === 'map'
-              ? 'bg-[var(--color-brand-700)] text-white shadow-lg'
-              : 'bg-[var(--color-brand-100)]/85 text-[var(--color-brand-800)] hover:bg-[var(--color-brand-200)]/85 border border-[var(--color-brand-300)]'
-          }`}
-        >
-          Map View
-        </button>
+        {VIEW_MODES.map(mode => (
+          <button
+            key={mode.value}
+            onClick={() => setViewMode(mode.value)}
+            className={`px-6 py-2 rounded-lg font-semibold transition-all ${
+              viewMode === mode.value
+                ? 'bg-[var(--color-brand-700)] text-white shadow-lg'
+                : 'bg-[var(--color-brand-100)]/85 text-[var(--color-brand-800)] hover:bg-[var(--color-brand-200)]/85 border border-[var(--color-brand-300)]'
+            }`}
+          >
+            {mode.label}
+          </button>
+        ))}
       </div>
 
-      {viewMode === 'table' ? (
-        <PropertyTable properties={properties} isLoggedIn={isLoggedIn} />
-      ) : (
-        <PropertyMap properties={properties} />
-      )}
+      {viewMode === 'grid' && <PropertyGrid properties={properties} />}
+      {viewMode === 'table' && <PropertyTable properties={properties} isLoggedIn={isLoggedIn} />}
+      {viewMode === 'map' && <PropertyMap properties={properties} />}
     </>
   );
 };

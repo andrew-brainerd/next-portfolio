@@ -1,0 +1,180 @@
+'use client';
+
+import { useState } from 'react';
+import Image from 'next/image';
+import type { ZillowProperty } from '@/types/zillow';
+import { ZILLOW_RANKING_ENABLED } from '@/constants/zillow';
+import {
+  formatAvailability,
+  formatDriveTime,
+  formatMiles,
+  formatRent,
+  getListingPhotos,
+  hasListingValue,
+  parseListingNumber
+} from '@/utils/zillow';
+
+interface PropertyCardProps {
+  property: ZillowProperty;
+  eager?: boolean;
+}
+
+const CarIcon = () => (
+  <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M5 17h14M5 17a2 2 0 1 0 4 0m-4 0a2 2 0 1 1 4 0m6 0a2 2 0 1 0 4 0m-4 0a2 2 0 1 1 4 0M3 17v-4l2-5a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 8l2 5v4M3 13h18"
+    />
+  </svg>
+);
+
+interface ChevronIconProps {
+  direction: 'left' | 'right';
+}
+
+const ChevronIcon = ({ direction }: ChevronIconProps) => (
+  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} aria-hidden>
+    <path strokeLinecap="round" strokeLinejoin="round" d={direction === 'left' ? 'M15 18l-6-6 6-6' : 'M9 6l6 6-6 6'} />
+  </svg>
+);
+
+export const PropertyCard = ({ property, eager = false }: PropertyCardProps) => {
+  const photos = getListingPhotos(property);
+  const [photoIndex, setPhotoIndex] = useState(0);
+
+  const facts = [
+    { value: parseListingNumber(property.beds), unit: 'bd' },
+    { value: parseListingNumber(property.baths), unit: 'ba' },
+    { value: parseListingNumber(property.sqft), unit: 'sqft' }
+  ].filter((fact): fact is { value: number; unit: string } => fact.value !== null);
+  const rent = property.monthlyRent || property.price;
+  const availability = formatAvailability(property.availableDate);
+
+  const details = [
+    { label: 'Laundry', value: property.laundry },
+    { label: 'Parking', value: property.parking },
+    { label: 'Pets', value: property.petsAllowed }
+  ].filter(detail => hasListingValue(detail.value));
+
+  const showPhoto = (step: number) => setPhotoIndex(index => (index + step + photos.length) % photos.length);
+
+  return (
+    <article className="group flex flex-col overflow-hidden rounded-xl border border-[var(--color-brand-200)] bg-[var(--color-brand-100)]/90 shadow-lg backdrop-blur-sm transition-shadow hover:shadow-2xl">
+      <div className="relative aspect-[4/3] bg-[var(--color-brand-200)]">
+        {photos.length > 0 ? (
+          <Image
+            src={photos[photoIndex]}
+            alt={`${property.address} photo ${photoIndex + 1}`}
+            fill
+            loading={eager ? 'eager' : undefined}
+            sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
+            className="object-cover"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center text-sm text-[var(--color-brand-700)]">No photos</div>
+        )}
+
+        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+          {ZILLOW_RANKING_ENABLED && property.rank != null && (
+            <span className="rounded-full bg-[var(--color-brand-700)] px-2.5 py-1 text-xs font-bold text-white shadow">
+              #{property.rank}
+            </span>
+          )}
+          {availability && (
+            <span className="rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-neutral-800 shadow">
+              {availability}
+            </span>
+          )}
+        </div>
+
+        {photos.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={() => showPhoto(-1)}
+              aria-label="Previous photo"
+              className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-neutral-800 shadow transition-opacity md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100"
+            >
+              <ChevronIcon direction="left" />
+            </button>
+            <button
+              type="button"
+              onClick={() => showPhoto(1)}
+              aria-label="Next photo"
+              className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-neutral-800 shadow transition-opacity md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100"
+            >
+              <ChevronIcon direction="right" />
+            </button>
+            <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white">
+              {photoIndex + 1} / {photos.length}
+            </span>
+          </>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <p className="text-2xl font-bold text-[var(--color-brand-800)]">
+          {formatRent(rent)}
+          {/\/mo/.test(rent) && <span className="text-base font-medium text-neutral-600">/mo</span>}
+        </p>
+
+        <p className="text-sm text-neutral-700">
+          {facts.map((fact, i) => (
+            <span key={fact.unit}>
+              {i > 0 && <span className="mx-1.5 text-neutral-400">|</span>}
+              <strong>{fact.value.toLocaleString('en-US')}</strong> {fact.unit}
+            </span>
+          ))}
+          {hasListingValue(property.propertyType) && (
+            <span className="text-neutral-500"> · {property.propertyType}</span>
+          )}
+        </p>
+
+        <p className="truncate text-sm text-neutral-600" title={property.address}>
+          {property.address}
+        </p>
+
+        {property.commute ? (
+          <div className="flex items-center gap-2 rounded-lg bg-[var(--color-brand-200)]/70 px-3 py-2 text-sm text-[var(--color-brand-800)]">
+            <CarIcon />
+            <span>
+              <span className="font-semibold">{formatDriveTime(property.commute.durationSeconds)}</span> ·{' '}
+              {formatMiles(property.commute.distanceMeters)} to work
+            </span>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2 rounded-lg bg-neutral-200/60 px-3 py-2 text-sm text-neutral-500">
+            <CarIcon />
+            <span>Commute unavailable</span>
+          </div>
+        )}
+
+        {details.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {details.map(detail => (
+              <span
+                key={detail.label}
+                className="rounded-full border border-[var(--color-brand-300)] px-2 py-0.5 text-xs text-neutral-700"
+              >
+                <span className="text-[var(--color-brand-700)]">{detail.label}:</span> {detail.value}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <a
+          href={property.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-auto inline-flex items-center gap-1 self-start pt-2 text-sm font-semibold text-[var(--color-brand-700)] underline hover:text-[var(--color-brand-800)]"
+        >
+          View on Zillow
+          <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} aria-hidden>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+          </svg>
+        </a>
+      </div>
+    </article>
+  );
+};

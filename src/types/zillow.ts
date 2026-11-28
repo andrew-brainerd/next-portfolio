@@ -1,3 +1,16 @@
+export interface ZillowCommute {
+  durationSeconds: number;
+  distanceMeters: number;
+}
+
+export interface ZillowImage {
+  url: string;
+  thumbnail: string;
+  hash: string;
+}
+
+export type ZillowSortKey = 'commute' | 'rentAsc' | 'rentDesc' | 'sqft' | 'beds';
+
 export interface ZillowProperty {
   address: string;
   price: string;
@@ -19,6 +32,8 @@ export interface ZillowProperty {
   leaseTerm: string;
   deposit: string;
   image: string;
+  images?: ZillowImage[];
+  commute?: ZillowCommute | null;
   updatedOn: string;
   filename: string;
   lotSize: string | null;
