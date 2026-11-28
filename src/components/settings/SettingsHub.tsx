@@ -3,27 +3,23 @@
 import { ProfilePictureSettings } from 'components/settings/ProfilePictureSettings';
 import { DisplayNameSettings } from 'components/settings/DisplayNameSettings';
 import { SteamLinkSettings } from 'components/settings/SteamLinkSettings';
-import { ThemeSelector } from 'components/settings/ThemeSelector';
+import { AppearanceSettings } from 'components/settings/AppearanceSettings';
 
 export const SettingsHub = () => (
   <main className="min-h-screen py-12 px-6">
     <div className="container mx-auto max-w-2xl">
       <h1 className="text-3xl font-bold mb-2">Settings</h1>
-      <p className="text-neutral-400 mb-8">Manage your account and appearance.</p>
+      <p className="text-muted mb-8">Manage your account and appearance.</p>
 
       <section className="mb-10">
-        <h2 className="text-xl font-semibold mb-4 text-neutral-200">Account</h2>
+        <h2 className="text-xl font-semibold mb-4 text-fg">Account</h2>
         <ProfilePictureSettings />
         <DisplayNameSettings />
       </section>
 
       <SteamLinkSettings />
 
-      <section>
-        <h2 className="text-xl font-semibold mb-2 text-neutral-200">Theme</h2>
-        <p className="text-neutral-400 text-sm mb-4">Pick a color scheme or switch to Windows 95 mode.</p>
-        <ThemeSelector />
-      </section>
+      <AppearanceSettings />
     </div>
   </main>
 );

@@ -40,7 +40,7 @@ export const ProfilePictureSettings = () => {
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={busy}
-            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? 'Working…' : photoURL ? 'Change picture' : 'Upload picture'}
           </button>
@@ -49,14 +49,14 @@ export const ProfilePictureSettings = () => {
               type="button"
               onClick={remove}
               disabled={busy}
-              className="rounded-lg px-4 py-2 text-sm text-neutral-300 transition-colors hover:text-white disabled:opacity-50"
+              className="rounded-lg px-4 py-2 text-sm text-muted transition-colors hover:text-fg disabled:opacity-50"
             >
               Remove
             </button>
           )}
         </div>
-        <p className="text-sm text-neutral-500">JPG or PNG. Square works best.</p>
-        {error && <p className="text-sm text-red-400">{error}</p>}
+        <p className="text-sm text-subtle">JPG or PNG. Square works best.</p>
+        {error && <p className="text-sm text-danger">{error}</p>}
       </div>
 
       <input

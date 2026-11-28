@@ -45,9 +45,9 @@ export const AvatarCropDialog = ({ file, onCancel, onCropped }: AvatarCropDialog
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4">
-      <div className="w-full max-w-md rounded-lg border border-neutral-700 bg-neutral-900 p-4">
-        <h3 className="mb-3 text-lg font-semibold text-white">Crop your picture</h3>
-        <div className="relative h-64 w-full overflow-hidden rounded bg-neutral-800">
+      <div className="w-full max-w-md rounded-lg border border-line bg-surface p-4">
+        <h3 className="mb-3 text-lg font-semibold text-fg">Crop your picture</h3>
+        <div className="relative h-64 w-full overflow-hidden rounded bg-surface-raised">
           {imageSrc && (
             <Cropper
               image={imageSrc}
@@ -63,7 +63,7 @@ export const AvatarCropDialog = ({ file, onCancel, onCropped }: AvatarCropDialog
           )}
         </div>
         <div className="mt-4 flex items-center gap-3">
-          <span className="text-sm text-neutral-400">Zoom</span>
+          <span className="text-sm text-muted">Zoom</span>
           <input
             type="range"
             min={1}
@@ -72,17 +72,17 @@ export const AvatarCropDialog = ({ file, onCancel, onCropped }: AvatarCropDialog
             value={zoom}
             onChange={e => setZoom(Number(e.target.value))}
             disabled={busy}
-            className="flex-1 accent-brand-500"
+            className="flex-1 accent-accent"
             aria-label="Zoom"
           />
         </div>
-        {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
+        {error && <p className="mt-2 text-sm text-danger">{error}</p>}
         <div className="mt-4 flex justify-end gap-2">
           <button
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="rounded-lg px-4 py-2 text-sm text-neutral-300 transition-colors hover:text-white disabled:opacity-50"
+            className="rounded-lg px-4 py-2 text-sm text-muted transition-colors hover:text-fg disabled:opacity-50"
           >
             Cancel
           </button>
@@ -90,7 +90,7 @@ export const AvatarCropDialog = ({ file, onCancel, onCropped }: AvatarCropDialog
             type="button"
             onClick={handleSave}
             disabled={busy || !areaPixels}
-            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? 'Saving…' : 'Save'}
           </button>

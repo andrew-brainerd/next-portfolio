@@ -1,11 +1,14 @@
 'use client';
 
 import { useThemeSelection } from 'hooks/useThemeSelection';
+import { useTheme } from 'hooks/useTheme';
+import { COLOR_MODE_OPTIONS } from '@/constants/colorModes';
 import { useDisplayName } from 'hooks/useDisplayName';
 import { useWin95Mode } from '@/hooks/useWin95Mode';
 
 export const Win95ControlPanel = () => {
   const { options, activeId, select } = useThemeSelection();
+  const { mode, setMode } = useTheme();
   const { disable } = useWin95Mode();
   const account = useDisplayName();
 
@@ -45,7 +48,7 @@ export const Win95ControlPanel = () => {
 
       <div className="win95-fieldset mb-4">
         <span className="win95-legend">Theme</span>
-        <p className="mb-2 text-neutral-600">Pick a color scheme, or switch to Windows 95 mode.</p>
+        <p className="mb-2 text-neutral-600">Pick an accent color for the classic site, or stay in Windows 95 mode.</p>
         <div className="win95-listbox max-h-[124px]">
           {options.map(option => {
             const selected = activeId === option.id;
@@ -65,6 +68,20 @@ export const Win95ControlPanel = () => {
               </button>
             );
           })}
+        </div>
+        <p className="mb-1 mt-3">Classic site appearance:</p>
+        <div className="flex gap-4">
+          {COLOR_MODE_OPTIONS.map(option => (
+            <label key={option.value} className="flex items-center gap-1">
+              <input
+                type="radio"
+                name="win95-classic-mode"
+                checked={mode === option.value}
+                onChange={() => setMode(option.value)}
+              />
+              {option.label}
+            </label>
+          ))}
         </div>
       </div>
 

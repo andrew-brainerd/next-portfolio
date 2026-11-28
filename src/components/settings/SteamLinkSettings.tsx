@@ -57,11 +57,11 @@ export const SteamLinkSettings = () => {
 
   return (
     <section className="mb-10">
-      <h2 className="mb-2 text-xl font-semibold text-neutral-200">Steam</h2>
+      <h2 className="mb-2 text-xl font-semibold text-fg">Steam</h2>
       {steamId ? (
         <>
-          <p className="mb-4 text-sm text-neutral-400">
-            Linked to Steam account <span className="font-mono text-neutral-200">{steamId}</span>. Sign in with Steam
+          <p className="mb-4 text-sm text-muted">
+            Linked to Steam account <span className="font-mono text-fg">{steamId}</span>. Sign in with Steam
             signs in to this account, and your{' '}
             <Link href={CONDENSATE_ROUTE} className="underline">
               Condensate
@@ -70,12 +70,12 @@ export const SteamLinkSettings = () => {
           </p>
           {confirming ? (
             <div className="flex flex-wrap items-center gap-3">
-              <p className="text-sm text-neutral-300">Unlinking signs out your Condensate devices.</p>
+              <p className="text-sm text-muted">Unlinking signs out your Condensate devices.</p>
               <button
                 type="button"
                 onClick={unlink}
                 disabled={busy}
-                className="rounded-lg border border-red-500 px-3 py-1.5 text-sm text-red-400 transition-colors hover:bg-red-500/10 disabled:opacity-50"
+                className="rounded-lg border border-danger px-3 py-1.5 text-sm text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
               >
                 {busy ? 'Unlinking…' : 'Unlink Steam'}
               </button>
@@ -83,7 +83,7 @@ export const SteamLinkSettings = () => {
                 type="button"
                 onClick={() => setConfirming(false)}
                 disabled={busy}
-                className="rounded-lg border border-neutral-600 px-3 py-1.5 text-sm text-neutral-200 transition-colors hover:border-neutral-400 disabled:opacity-50"
+                className="rounded-lg border border-line px-3 py-1.5 text-sm text-fg transition-colors hover:border-fg/40 disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -92,7 +92,7 @@ export const SteamLinkSettings = () => {
             <button
               type="button"
               onClick={() => setConfirming(true)}
-              className="rounded-lg border border-neutral-600 px-3 py-1.5 text-sm text-neutral-200 transition-colors hover:border-red-500 hover:text-red-400"
+              className="rounded-lg border border-line px-3 py-1.5 text-sm text-fg transition-colors hover:border-danger hover:text-danger"
             >
               Unlink
             </button>
@@ -101,7 +101,7 @@ export const SteamLinkSettings = () => {
       ) : (
         steamId === null && (
           <>
-            <p className="mb-4 text-sm text-neutral-400">
+            <p className="mb-4 text-sm text-muted">
               Link your Steam account to use Condensate with this account. If you’ve already signed in with Steam, its
               Condensate devices move here.
             </p>
@@ -109,7 +109,7 @@ export const SteamLinkSettings = () => {
           </>
         )
       )}
-      {notice && <p className={`mt-3 text-sm ${notice.ok ? 'text-emerald-400' : 'text-red-400'}`}>{notice.text}</p>}
+      {notice && <p className={`mt-3 text-sm ${notice.ok ? 'text-success' : 'text-danger'}`}>{notice.text}</p>}
     </section>
   );
 };

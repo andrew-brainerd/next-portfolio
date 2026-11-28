@@ -106,3 +106,16 @@ d.setAttribute('data-color-mode',migrated?mode:'dark');
 d.setAttribute('data-accent',accent);
 if(localStorage.getItem('win95Mode')==='1')d.setAttribute('data-mode','win95');
 }catch(e){}})();`;
+
+export const sameThemePreferences = (a: ThemePreferences, b: ThemePreferences): boolean =>
+  a.mode === b.mode && a.accent === b.accent;
+
+// On sign-in: an account that already has a theme wins (it follows the user across devices); otherwise the account is
+// seeded from this browser
+export const planInitialThemeSync = (
+  local: ThemePreferences,
+  remote: ThemePreferences | null
+): { apply: ThemePreferences | null; push: ThemePreferences | null } => {
+  if (!remote) return { apply: null, push: local };
+  return { apply: sameThemePreferences(local, remote) ? null : remote, push: null };
+};

@@ -6,6 +6,7 @@ import {
   effectiveColorMode,
   isThemeMigratedRoute,
   parseThemePreferences,
+  planInitialThemeSync,
   resolveAccentTokens,
   resolveColorMode
 } from './theme';
@@ -141,5 +142,22 @@ describe('buildThemeInitScript', () => {
       'data-color-mode': 'dark',
       'data-accent': 'ocean'
     });
+  });
+});
+
+describe('planInitialThemeSync', () => {
+  const local = { mode: 'light' as const, accent: 'rose' as const };
+
+  it('seeds an account that has no theme from this browser', () => {
+    expect(planInitialThemeSync(local, null)).toEqual({ apply: null, push: local });
+  });
+
+  it('applies the account theme when it differs', () => {
+    const remote = { mode: 'dark' as const, accent: 'teal' as const };
+    expect(planInitialThemeSync(local, remote)).toEqual({ apply: remote, push: null });
+  });
+
+  it('does nothing when both already match', () => {
+    expect(planInitialThemeSync(local, { ...local })).toEqual({ apply: null, push: null });
   });
 });

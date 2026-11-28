@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 import { UserMenu } from '@/components/UserMenu';
 import { MobileNavMenu } from '@/components/MobileNavMenu';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { HomeIcon } from '@/components/icons/HomeIcon';
 import { MenuIcon } from '@/components/icons/MenuIcon';
 import { AppsIcon } from '@/components/icons/AppsIcon';
@@ -69,6 +70,8 @@ export const Navigation = ({ isLoggedIn, isSteamOnly, pathname }: NavigationProp
             >
               <MenuIcon className="w-7 h-7" />
             </button>
+
+            <ThemeToggle pathname={pathname} className={iconColor} />
 
             {isLoggedIn ? (
               <UserMenu />

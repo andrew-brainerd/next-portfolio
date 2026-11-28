@@ -1,3 +1,5 @@
+import type { ComponentType, SVGAttributes } from 'react';
+
 export type ColorModePreference = 'system' | 'light' | 'dark';
 
 export type ColorMode = 'light' | 'dark';
@@ -26,4 +28,15 @@ export interface AccentDefinition {
 export interface ThemePreferences {
   mode: ColorModePreference;
   accent: AccentName;
+}
+
+// brainerd-api GET/PUT /user/preferences; values are validated client-side with parseThemePreferences
+export interface UserPreferencesResponse {
+  siteTheme?: { mode: string; accent: string };
+}
+
+export interface ColorModeOption {
+  value: ColorModePreference;
+  label: string;
+  Icon: ComponentType<SVGAttributes<SVGElement>>;
 }

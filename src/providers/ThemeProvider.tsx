@@ -4,7 +4,8 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'hooks/useTheme';
 import { THEME_MIGRATED_ROUTES } from '@/constants/themeRoutes';
-import { effectiveColorMode } from '@/utils/theme';
+import { effectiveColorMode, resolveColorMode } from '@/utils/theme';
+import { useThemeSync } from 'hooks/useThemeSync';
 
 const LIGHT_QUERY = '(prefers-color-scheme: light)';
 
@@ -22,12 +23,18 @@ interface ThemeProviderProps {
 
 export default function ThemeProvider({ children }: ThemeProviderProps) {
   const pathname = usePathname();
-  const { mode, accent, hydrated, hydrate } = useTheme();
+  const { mode, accent, hydrated, hydrate, setResolvedMode } = useTheme();
   const prefersLight = useSyncExternalStore(subscribeToSystem, systemPrefersLight, () => false);
 
   useEffect(() => {
     hydrate();
   }, [hydrate]);
+
+  useEffect(() => {
+    setResolvedMode(resolveColorMode(mode, prefersLight));
+  }, [mode, prefersLight, setResolvedMode]);
+
+  useThemeSync();
 
   // Until hydrated, keep the attributes the inline <head> script set from localStorage
   useEffect(() => {

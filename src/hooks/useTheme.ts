@@ -1,9 +1,12 @@
 import { create } from 'zustand';
 import { ACCENT_NAMES, DEFAULT_ACCENT, THEME_PREFS_STORAGE_KEY } from '@/constants/accents';
-import type { AccentName, ColorModePreference, ThemePreferences } from '@/types/theme';
+import type { AccentName, ColorMode, ColorModePreference, ThemePreferences } from '@/types/theme';
 import { parseThemePreferences } from '@/utils/theme';
 
 interface ThemeStore extends ThemePreferences {
+  // The preference with "system" resolved; pages not yet migrated still render dark
+  resolvedMode: ColorMode;
+  setResolvedMode: (mode: ColorMode) => void;
   hydrated: boolean;
   hydrate: () => void;
   setMode: (mode: ColorModePreference) => void;
@@ -35,6 +38,8 @@ const persist = (preferences: ThemePreferences) => {
 export const useTheme = create<ThemeStore>((set, get) => ({
   mode: 'system',
   accent: DEFAULT_ACCENT,
+  resolvedMode: 'dark',
+  setResolvedMode: resolvedMode => set({ resolvedMode }),
   hydrated: false,
   hydrate: () => set({ ...readStored(), hydrated: true }),
   setMode: mode => {

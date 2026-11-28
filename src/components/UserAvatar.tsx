@@ -41,7 +41,7 @@ export const UserAvatar = ({
   return (
     <span
       style={{ ...dimension, fontSize: Math.round(size * 0.4), ...(tintColor ? { backgroundColor: tintColor } : {}) }}
-      className={`flex items-center justify-center rounded-full font-medium text-white ${tintColor ? '' : 'bg-brand-600'} ${className ?? ''}`}
+      className={`flex items-center justify-center rounded-full font-medium ${tintColor ? 'text-white' : 'bg-accent text-on-accent'} ${className ?? ''}`}
       aria-hidden={!initials}
     >
       {initials || (
