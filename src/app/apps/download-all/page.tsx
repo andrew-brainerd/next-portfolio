@@ -103,12 +103,12 @@ export default async function DownloadAllPage() {
 
   return (
     <main className="min-h-screen pb-16">
-      <header className="relative overflow-hidden bg-[var(--color-brand-300)]/10">
+      <header className="relative overflow-hidden bg-surface/40">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwwLjAzKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-40"></div>
         <div className="relative container mx-auto px-6 py-10 sm:py-14">
           <Link
             href={APPS_ROUTE}
-            className="mb-6 inline-flex items-center gap-1 text-sm text-[var(--color-hero-text)] transition-colors hover:text-white focus:outline-none focus:ring-2 focus:ring-brand-400 rounded"
+            className="mb-6 inline-flex items-center gap-1 text-sm text-link transition-colors hover:text-fg focus:outline-none focus:ring-2 focus:ring-focus rounded"
           >
             <svg
               className="h-4 w-4"
@@ -128,11 +128,11 @@ export default async function DownloadAllPage() {
               <DownloadAllIcon className="h-16 w-16 fill-white" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="font-roboto text-3xl font-bold tracking-tight text-white drop-shadow-lg sm:text-4xl lg:text-5xl">
+              <h1 className="font-roboto text-3xl font-bold tracking-tight text-fg drop-shadow-lg sm:text-4xl lg:text-5xl">
                 {DOWNLOAD_ALL.name}
               </h1>
-              <p className="mt-1 text-[var(--color-hero-text)] sm:text-lg">{DOWNLOAD_ALL.tagline}</p>
-              <p className="mt-3 max-w-2xl text-sm text-[var(--color-hero-text)]/90 sm:text-base">
+              <p className="mt-1 text-link sm:text-lg">{DOWNLOAD_ALL.tagline}</p>
+              <p className="mt-3 max-w-2xl text-sm text-muted sm:text-base">
                 {DOWNLOAD_ALL.summary}
               </p>
             </div>
@@ -146,14 +146,14 @@ export default async function DownloadAllPage() {
               slug={DOWNLOAD_ALL.slug}
               countDownloads={DOWNLOAD_ALL.countDownloads}
             />
-            <p className="mt-3 text-sm text-[var(--color-hero-text)]/80">
+            <p className="mt-3 text-sm text-muted">
               {manifest && (
                 <>
                   Version {manifest.version}
                   {releasedAt ? ` · Updated ${releasedAt}` : ''} ·{' '}
                 </>
               )}
-              <a href={DOWNLOAD_ALL.repoUrl} className="underline hover:text-white">
+              <a href={DOWNLOAD_ALL.repoUrl} className="underline hover:text-fg">
                 Source on GitHub
               </a>
             </p>
@@ -171,9 +171,9 @@ export default async function DownloadAllPage() {
           <SectionHeading id="features-heading">What it does</SectionHeading>
           <div className="grid gap-5 sm:grid-cols-2">
             {FEATURES.map(feature => (
-              <div key={feature.title} className="rounded-2xl border border-neutral-500/20 bg-neutral-700/20 p-6">
-                <h3 className="mb-2 font-semibold text-white">{feature.title}</h3>
-                <p className="text-sm text-neutral-300">{feature.body}</p>
+              <div key={feature.title} className="rounded-2xl border border-line bg-surface p-6">
+                <h3 className="mb-2 font-semibold text-fg">{feature.title}</h3>
+                <p className="text-sm text-muted">{feature.body}</p>
               </div>
             ))}
           </div>
@@ -184,12 +184,12 @@ export default async function DownloadAllPage() {
           <ol className="space-y-5">
             {INSTALL_STEPS.map((item, index) => (
               <li key={item.step} className="flex gap-4">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-on-accent">
                   {index + 1}
                 </span>
                 <div>
-                  <h3 className="font-semibold text-white">{item.step}</h3>
-                  <p className="mt-1 text-sm text-neutral-300">{item.body}</p>
+                  <h3 className="font-semibold text-fg">{item.step}</h3>
+                  <p className="mt-1 text-sm text-muted">{item.body}</p>
                 </div>
               </li>
             ))}
@@ -199,20 +199,20 @@ export default async function DownloadAllPage() {
         <section className="py-12" aria-labelledby="versions-heading">
           <SectionHeading id="versions-heading">With Millennium or standalone?</SectionHeading>
           <div className="grid gap-5 lg:grid-cols-2">
-            <div className="rounded-2xl border border-neutral-500/20 bg-neutral-700/20 p-6">
-              <h3 className="mb-3 font-semibold text-white">With Millennium (recommended)</h3>
-              <p className="text-sm text-neutral-300">
+            <div className="rounded-2xl border border-line bg-surface p-6">
+              <h3 className="mb-3 font-semibold text-fg">With Millennium (recommended)</h3>
+              <p className="text-sm text-muted">
                 Runs as a plugin for{' '}
-                <a href="https://steambrew.app" className="text-brand-300 underline hover:text-brand-200">
+                <a href="https://steambrew.app" className="text-link underline hover:opacity-80">
                   Millennium
                 </a>
                 , the open-source mod framework for the Steam desktop client. The installer sets Millennium up for you
                 if it is not installed yet, and you can manage the plugin later under Millennium → Plugins inside Steam.
               </p>
             </div>
-            <div className="rounded-2xl border border-neutral-500/20 bg-neutral-700/20 p-6">
-              <h3 className="mb-3 font-semibold text-white">Standalone</h3>
-              <p className="text-sm text-neutral-300">
+            <div className="rounded-2xl border border-line bg-surface p-6">
+              <h3 className="mb-3 font-semibold text-fg">Standalone</h3>
+              <p className="text-sm text-muted">
                 No Millennium: a small background app starts with Windows and adds the button through Steam&apos;s local
                 debugging port. While that port is on, other programs on your PC can also control Steam through it, so
                 only pick this if you would rather not install Millennium.
@@ -224,26 +224,26 @@ export default async function DownloadAllPage() {
         <section className="py-12" aria-labelledby="requirements-heading">
           <SectionHeading id="requirements-heading">Requirements</SectionHeading>
           <div className="grid gap-5 sm:grid-cols-2">
-            <div className="rounded-2xl border border-neutral-500/20 bg-neutral-700/20 p-6">
-              <h3 className="mb-2 font-semibold text-white">Windows</h3>
-              <ul className="space-y-1 text-sm text-neutral-300">
+            <div className="rounded-2xl border border-line bg-surface p-6">
+              <h3 className="mb-2 font-semibold text-fg">Windows</h3>
+              <ul className="space-y-1 text-sm text-muted">
                 <li>Windows 10 or 11 (64-bit)</li>
                 <li>The Steam desktop client, signed in at least once</li>
                 <li>An internet connection if Millennium needs to be installed</li>
               </ul>
             </div>
-            <div className="rounded-2xl border border-neutral-500/20 bg-neutral-700/20 p-6">
-              <h3 className="mb-2 font-semibold text-white">Steam Deck</h3>
-              <p className="text-sm text-neutral-300">
+            <div className="rounded-2xl border border-line bg-surface p-6">
+              <h3 className="mb-2 font-semibold text-fg">Steam Deck</h3>
+              <p className="text-sm text-muted">
                 An experimental{' '}
                 <a
                   href="https://github.com/SteamDeckHomebrew/decky-loader"
-                  className="text-brand-300 underline hover:text-brand-200"
+                  className="text-link underline hover:opacity-80"
                 >
                   Decky Loader
                 </a>{' '}
                 plugin adds the button to the Quick Access Menu. It is not in the Decky store yet — build it from the{' '}
-                <a href={DOWNLOAD_ALL.repoUrl} className="text-brand-300 underline hover:text-brand-200">
+                <a href={DOWNLOAD_ALL.repoUrl} className="text-link underline hover:opacity-80">
                   source
                 </a>
                 .
@@ -252,7 +252,7 @@ export default async function DownloadAllPage() {
           </div>
         </section>
 
-        <p className="text-sm text-neutral-400">
+        <p className="text-sm text-muted">
           Download All for Steam is a personal project and is not affiliated with or endorsed by Valve or Steam. Steam
           is a trademark of Valve Corporation.
         </p>

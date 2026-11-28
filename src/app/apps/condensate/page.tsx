@@ -103,7 +103,7 @@ const USAGE: { step: string; body: string }[] = [
 
 function SectionHeading({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <h2 id={id} className="mb-6 text-2xl font-bold text-brand-400 sm:text-3xl">
+    <h2 id={id} className="mb-6 text-2xl font-bold text-link sm:text-3xl">
       {children}
     </h2>
   );
@@ -119,12 +119,12 @@ export default async function CondensatePage() {
   return (
     <main className="min-h-screen pb-16">
       {/* Hero */}
-      <header className="relative overflow-hidden bg-[var(--color-brand-300)]/10">
+      <header className="relative overflow-hidden bg-surface/40">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwwLjAzKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-40"></div>
         <div className="relative container mx-auto px-6 py-10 sm:py-14">
           <Link
             href={APPS_ROUTE}
-            className="mb-6 inline-flex items-center gap-1 text-sm text-[var(--color-hero-text)] transition-colors hover:text-white focus:outline-none focus:ring-2 focus:ring-brand-400 rounded"
+            className="mb-6 inline-flex items-center gap-1 text-sm text-link transition-colors hover:text-fg focus:outline-none focus:ring-2 focus:ring-focus rounded"
           >
             <svg
               className="h-4 w-4"
@@ -144,11 +144,11 @@ export default async function CondensatePage() {
               <CondensateIcon className="h-16 w-16 fill-white" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="font-roboto text-3xl font-bold tracking-tight text-white drop-shadow-lg sm:text-4xl lg:text-5xl">
+              <h1 className="font-roboto text-3xl font-bold tracking-tight text-fg drop-shadow-lg sm:text-4xl lg:text-5xl">
                 Condensate
               </h1>
-              <p className="mt-1 text-[var(--color-hero-text)] sm:text-lg">{CONDENSATE.tagline}</p>
-              <p className="mt-3 max-w-2xl text-sm text-[var(--color-hero-text)]/90 sm:text-base">
+              <p className="mt-1 text-link sm:text-lg">{CONDENSATE.tagline}</p>
+              <p className="mt-3 max-w-2xl text-sm text-muted sm:text-base">
                 {CONDENSATE.summary}
               </p>
             </div>
@@ -157,21 +157,21 @@ export default async function CondensatePage() {
           <div className="mt-8">
             <DownloadButtons manifest={manifest} platforms={CONDENSATE.platforms} appName={CONDENSATE.name} />
             {manifest && (
-              <p className="mt-3 text-sm text-[var(--color-hero-text)]/80">
+              <p className="mt-3 text-sm text-muted">
                 Version {manifest.version}
                 {releasedAt ? ` · Updated ${releasedAt}` : ''} ·{' '}
-                <a href="#install" className="underline hover:text-white">
+                <a href="#install" className="underline hover:text-fg">
                   First launch needs one extra step
                 </a>
               </p>
             )}
-            {manifest?.notes && <p className="mt-1 text-sm text-[var(--color-hero-text)]/70">{manifest.notes}</p>}
+            {manifest?.notes && <p className="mt-1 text-sm text-subtle">{manifest.notes}</p>}
             <CondensateLinuxDownload manifest={linux} />
           </div>
 
           {betaManifest && (
-            <div className="mt-8 rounded-2xl border border-amber-400/30 bg-amber-400/5 p-5">
-              <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-amber-300">
+            <div className="mt-8 rounded-2xl border border-warning/40 bg-warning/10 p-5">
+              <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-warning">
                 Latest beta · {betaManifest.version}
                 {betaReleasedAt ? ` · ${betaReleasedAt}` : ''}
               </h2>
@@ -198,9 +198,9 @@ export default async function CondensatePage() {
           <SectionHeading id="features-heading">What it does</SectionHeading>
           <div className="grid gap-5 sm:grid-cols-2">
             {FEATURES.map(feature => (
-              <div key={feature.title} className="rounded-2xl border border-neutral-500/20 bg-neutral-700/20 p-6">
-                <h3 className="mb-2 font-semibold text-white">{feature.title}</h3>
-                <p className="text-sm text-neutral-300">{feature.body}</p>
+              <div key={feature.title} className="rounded-2xl border border-line bg-surface p-6">
+                <h3 className="mb-2 font-semibold text-fg">{feature.title}</h3>
+                <p className="text-sm text-muted">{feature.body}</p>
               </div>
             ))}
           </div>
@@ -210,23 +210,23 @@ export default async function CondensatePage() {
         <section className="py-12" aria-labelledby="requirements-heading">
           <SectionHeading id="requirements-heading">System requirements</SectionHeading>
           <div className="grid gap-5 sm:grid-cols-2">
-            <div className="rounded-2xl border border-neutral-500/20 bg-neutral-700/20 p-6">
-              <h3 className="mb-2 font-semibold text-white">macOS</h3>
-              <ul className="space-y-1 text-sm text-neutral-300">
+            <div className="rounded-2xl border border-line bg-surface p-6">
+              <h3 className="mb-2 font-semibold text-fg">macOS</h3>
+              <ul className="space-y-1 text-sm text-muted">
                 <li>macOS 12 (Monterey) or newer</li>
                 <li>Apple Silicon or Intel (universal build)</li>
                 <li>Steam installed locally to detect installed games</li>
               </ul>
             </div>
-            <div className="rounded-2xl border border-neutral-500/20 bg-neutral-700/20 p-6">
-              <h3 className="mb-2 font-semibold text-white">Windows</h3>
-              <ul className="space-y-1 text-sm text-neutral-300">
+            <div className="rounded-2xl border border-line bg-surface p-6">
+              <h3 className="mb-2 font-semibold text-fg">Windows</h3>
+              <ul className="space-y-1 text-sm text-muted">
                 <li>Windows 10 or newer (64-bit)</li>
                 <li>Steam installed locally to detect installed games</li>
               </ul>
             </div>
           </div>
-          <p className="mt-4 text-sm text-neutral-400">
+          <p className="mt-4 text-sm text-muted">
             Condensate works without a local Steam install too — you just won&apos;t see the “installed on this machine”
             badges.
           </p>
@@ -235,17 +235,17 @@ export default async function CondensatePage() {
         {/* Install */}
         <section id="install" className="py-12" aria-labelledby="install-heading">
           <SectionHeading id="install-heading">Installing</SectionHeading>
-          <p className="mb-6 max-w-3xl text-neutral-300">
+          <p className="mb-6 max-w-3xl text-muted">
             Condensate is currently distributed unsigned, so the first launch needs one extra click to get past
             Gatekeeper (macOS) or SmartScreen (Windows). This is expected for a pre-1.0 build — signed installers are
             planned.
           </p>
           <div className="grid gap-5 lg:grid-cols-2">
-            <div className="rounded-2xl border border-neutral-500/20 bg-neutral-700/20 p-6">
-              <h3 className="mb-3 font-semibold text-white">macOS</h3>
-              <ol className="list-decimal space-y-2 pl-5 text-sm text-neutral-300">
+            <div className="rounded-2xl border border-line bg-surface p-6">
+              <h3 className="mb-3 font-semibold text-fg">macOS</h3>
+              <ol className="list-decimal space-y-2 pl-5 text-sm text-muted">
                 <li>
-                  Open the downloaded <code className="text-brand-300">.dmg</code>.
+                  Open the downloaded <code className="text-link">.dmg</code>.
                 </li>
                 <li>
                   Drag <strong>Condensate</strong> into the Applications folder.
@@ -257,14 +257,14 @@ export default async function CondensatePage() {
                 </li>
                 <li>
                   Alternatively, run{' '}
-                  <code className="text-brand-300">xattr -dr com.apple.quarantine /Applications/Condensate.app</code> in
+                  <code className="text-link">xattr -dr com.apple.quarantine /Applications/Condensate.app</code> in
                   Terminal, then open it normally.
                 </li>
               </ol>
             </div>
-            <div className="rounded-2xl border border-neutral-500/20 bg-neutral-700/20 p-6">
-              <h3 className="mb-3 font-semibold text-white">Windows</h3>
-              <ol className="list-decimal space-y-2 pl-5 text-sm text-neutral-300">
+            <div className="rounded-2xl border border-line bg-surface p-6">
+              <h3 className="mb-3 font-semibold text-fg">Windows</h3>
+              <ol className="list-decimal space-y-2 pl-5 text-sm text-muted">
                 <li>Run the downloaded installer.</li>
                 <li>
                   If Windows SmartScreen appears, click <strong>More info</strong> → <strong>Run anyway</strong>.
@@ -281,12 +281,12 @@ export default async function CondensatePage() {
           <ol className="space-y-5">
             {USAGE.map((item, index) => (
               <li key={item.step} className="flex gap-4">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-on-accent">
                   {index + 1}
                 </span>
                 <div>
-                  <h3 className="font-semibold text-white">{item.step}</h3>
-                  <p className="mt-1 text-sm text-neutral-300">{item.body}</p>
+                  <h3 className="font-semibold text-fg">{item.step}</h3>
+                  <p className="mt-1 text-sm text-muted">{item.body}</p>
                 </div>
               </li>
             ))}
@@ -296,8 +296,8 @@ export default async function CondensatePage() {
         {/* Privacy */}
         <section className="py-12" aria-labelledby="privacy-heading">
           <SectionHeading id="privacy-heading">Privacy</SectionHeading>
-          <div className="rounded-2xl border border-neutral-500/20 bg-neutral-700/20 p-6">
-            <ul className="space-y-2 text-sm text-neutral-300">
+          <div className="rounded-2xl border border-line bg-surface p-6">
+            <ul className="space-y-2 text-sm text-muted">
               <li>
                 Your Steam Web API key is stored only in the OS secret store (macOS Keychain / Windows Credential
                 Manager) — never in plaintext, logs, or cloud.
@@ -315,7 +315,7 @@ export default async function CondensatePage() {
           </div>
         </section>
 
-        <p className="text-sm text-neutral-400">
+        <p className="text-sm text-muted">
           Condensate is a personal project and is not affiliated with or endorsed by Valve or Steam.
         </p>
       </div>

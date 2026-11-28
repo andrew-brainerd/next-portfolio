@@ -11,7 +11,7 @@ const RouteError = ({ reset }: ErrorProps) => {
       <p className="text-lg">Something went wrong.</p>
       <button
         onClick={reset}
-        className="self-start px-4 py-2 rounded bg-neutral-700 hover:bg-neutral-600 transition-colors cursor-pointer"
+        className="self-start px-4 py-2 rounded bg-surface-raised text-fg hover:bg-line transition-colors cursor-pointer"
         type="button"
       >
         Try again

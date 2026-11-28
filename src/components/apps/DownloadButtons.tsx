@@ -31,7 +31,7 @@ export const DownloadButtons = ({
 }: DownloadButtonsProps) => {
   if (!manifest) {
     return (
-      <p className={`text-neutral-300 ${compact ? 'text-sm' : 'text-base'}`} role="status">
+      <p className={`text-muted ${compact ? 'text-sm' : 'text-base'}`} role="status">
         {`Builds for ${appName} aren’t published yet — check back soon.`}
       </p>
     );
@@ -57,12 +57,12 @@ export const DownloadButtons = ({
                 : download.url
             }
             download
-            className={`group inline-flex items-center ${sizeClasses} rounded-xl bg-brand-600 text-white font-semibold shadow-lg shadow-brand-600/20 transition-all duration-300 hover:bg-brand-700 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-offset-2 focus:ring-offset-neutral-800`}
+            className={`group inline-flex items-center ${sizeClasses} rounded-xl bg-accent text-on-accent font-semibold shadow-lg shadow-accent/20 transition-all duration-300 hover:bg-accent-hover hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-2 focus:ring-offset-canvas`}
             aria-label={`Download ${appName} for ${download.label}${size ? `, ${size}` : ''}`}
           >
             <Icon className={`${iconSize} fill-current`} aria-hidden="true" />
             <span>{download.label}</span>
-            {size && !compact && <span className="text-white/70 font-normal">· {size}</span>}
+            {size && !compact && <span className="text-on-accent/70 font-normal">· {size}</span>}
           </a>
         );
       })}

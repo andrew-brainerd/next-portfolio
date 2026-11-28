@@ -33,7 +33,8 @@ const neutrals = (mode: ColorMode) => {
     muted: tokenIn(block, 'muted'),
     subtle: tokenIn(block, 'subtle'),
     success: tokenIn(block, 'success'),
-    danger: tokenIn(block, 'danger')
+    danger: tokenIn(block, 'danger'),
+    warning: tokenIn(block, 'warning')
   };
 };
 
@@ -75,6 +76,7 @@ describe('theme tokens meet WCAG AA', () => {
         it(`status text is readable on ${background}`, () => {
           expect(contrastRatio(n.success, n[background])).toBeGreaterThanOrEqual(AA_TEXT);
           expect(contrastRatio(n.danger, n[background])).toBeGreaterThanOrEqual(AA_TEXT);
+          expect(contrastRatio(n.warning, n[background])).toBeGreaterThanOrEqual(AA_TEXT);
         });
       }
     });

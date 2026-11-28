@@ -68,9 +68,9 @@ export const CondensatePoll = ({ initial }: { initial: Poll }) => {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-2 text-sm text-neutral-400">
+      <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
         <span
-          className={`rounded-full px-2 py-0.5 font-medium ${open ? 'bg-green-500/15 text-green-300' : 'bg-white/10 text-neutral-300'}`}
+          className={`rounded-full px-2 py-0.5 font-medium ${open ? 'bg-success/15 text-success' : 'bg-surface-raised text-muted'}`}
         >
           {open ? 'Open' : 'Closed'}
         </span>
@@ -79,12 +79,12 @@ export const CondensatePoll = ({ initial }: { initial: Poll }) => {
       </div>
 
       {!open && winner && (
-        <div className="flex items-center gap-4 rounded-xl border border-white/15 bg-white/5 p-3">
+        <div className="flex items-center gap-4 rounded-xl border border-line bg-surface p-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={steamHeaderArt(winner.appId)} alt="" className="h-14 w-28 rounded object-cover" />
           <div>
-            <div className="text-xs uppercase tracking-wide text-neutral-400">Winner</div>
-            <div className="text-lg font-semibold text-white">{winner.name}</div>
+            <div className="text-xs uppercase tracking-wide text-muted">Winner</div>
+            <div className="text-lg font-semibold text-fg">{winner.name}</div>
           </div>
         </div>
       )}
@@ -95,7 +95,7 @@ export const CondensatePoll = ({ initial }: { initial: Poll }) => {
           return (
             <li
               key={option.appId}
-              className={`flex items-center gap-3 rounded-xl border p-2 pr-3 ${option.appId === poll.leader ? 'border-white/30 bg-white/10' : 'border-white/10 bg-white/5'}`}
+              className={`flex items-center gap-3 rounded-xl border p-2 pr-3 ${option.appId === poll.leader ? 'border-accent/50 bg-accent-soft' : 'border-line bg-surface'}`}
             >
               <button
                 type="button"
@@ -104,14 +104,14 @@ export const CondensatePoll = ({ initial }: { initial: Poll }) => {
                 aria-label={`I'd play ${option.name}`}
                 disabled={!open || pending}
                 onClick={() => tick(option.appId)}
-                className={`grid h-7 w-7 shrink-0 place-items-center rounded-md border text-sm font-bold transition-colors disabled:opacity-40 ${ticked ? 'border-white bg-white text-black' : 'border-white/30 text-transparent'}`}
+                className={`grid h-7 w-7 shrink-0 place-items-center rounded-md border text-sm font-bold transition-colors disabled:opacity-40 ${ticked ? 'border-accent bg-accent text-on-accent' : 'border-line text-transparent'}`}
               >
                 ✓
               </button>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={steamHeaderArt(option.appId)} alt="" className="h-12 w-24 shrink-0 rounded object-cover" />
-              <div className="min-w-0 flex-1 text-xs text-neutral-400">
-                <div className="truncate text-sm font-medium text-white">{option.name}</div>
+              <div className="min-w-0 flex-1 text-xs text-muted">
+                <div className="truncate text-sm font-medium text-fg">{option.name}</div>
                 <div>
                   {option.voters.length} {option.voters.length === 1 ? 'vote' : 'votes'}
                   {option.voters.length > 0 && ` · ${option.voters.map(id => personLabel(poll, id)).join(', ')}`}
@@ -133,10 +133,10 @@ export const CondensatePoll = ({ initial }: { initial: Poll }) => {
             onChange={e => setTerm(e.target.value)}
             placeholder="Suggest a Steam game…"
             aria-label="Search Steam for a game to suggest"
-            className="rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-white placeholder:text-neutral-500 focus:border-white/40 focus:outline-none"
+            className="rounded-lg border border-line bg-surface px-3 py-2 text-fg placeholder:text-subtle focus:border-focus focus:outline-none"
           />
           {hits.filter(h => !taken.has(h.appId)).length > 0 && (
-            <ul className="flex flex-col gap-1 rounded-lg bg-black/30 p-1" aria-label="Search results">
+            <ul className="flex flex-col gap-1 rounded-lg bg-surface-raised p-1" aria-label="Search results">
               {hits
                 .filter(h => !taken.has(h.appId))
                 .map(h => (
@@ -145,12 +145,12 @@ export const CondensatePoll = ({ initial }: { initial: Poll }) => {
                       type="button"
                       onClick={() => suggest(h)}
                       disabled={pending}
-                      className="flex w-full items-center gap-3 rounded px-2 py-1.5 text-left text-sm text-white hover:bg-white/10"
+                      className="flex w-full items-center gap-3 rounded px-2 py-1.5 text-left text-sm text-fg hover:bg-surface"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={steamHeaderArt(h.appId)} alt="" className="h-8 w-16 rounded object-cover" />
                       <span className="flex-1 truncate">{h.name}</span>
-                      <span className="text-neutral-400">Add</span>
+                      <span className="text-muted">Add</span>
                     </button>
                   </li>
                 ))}
@@ -160,11 +160,11 @@ export const CondensatePoll = ({ initial }: { initial: Poll }) => {
       )}
 
       {error && (
-        <p role="alert" className="text-sm text-red-400">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-subtle">
         Tick every game you’d be happy to play; the most ticks wins. Condensate shows what each game would cost you and
         how long it takes to download.
       </p>

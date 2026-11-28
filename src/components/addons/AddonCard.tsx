@@ -15,23 +15,23 @@ export const AddonCard = ({ addon }: AddonCardProps) => {
       href={addon.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex flex-col gap-4 rounded-2xl border border-neutral-500/20 bg-neutral-700/20 p-6 transition-colors hover:border-brand-400/40 hover:bg-neutral-700/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+      className="group flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6 transition-colors hover:border-accent/50 hover:bg-surface-raised focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
     >
       <div className="flex items-center gap-4">
         <AddonLogo name={addon.name} src={addon.logoUrl} />
         <div className="min-w-0">
-          <h3 className="font-semibold text-white group-hover:text-brand-300">{addon.name}</h3>
-          <p className="text-sm text-neutral-400">{formatDownloads(addon.downloads)}</p>
+          <h3 className="font-semibold text-fg group-hover:text-link">{addon.name}</h3>
+          <p className="text-sm text-muted">{formatDownloads(addon.downloads)}</p>
         </div>
       </div>
-      <p className="flex-1 text-sm text-neutral-300">{addon.summary}</p>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-400">
+      <p className="flex-1 text-sm text-muted">{addon.summary}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <span>
           {addon.latestVersion && <>Latest {addon.latestVersion}</>}
           {addon.latestVersion && updated && ' · '}
           {updated && <>Updated {updated}</>}
         </span>
-        <span className="font-medium text-brand-400">
+        <span className="font-medium text-link">
           View on CurseForge <span aria-hidden="true">→</span>
         </span>
       </div>

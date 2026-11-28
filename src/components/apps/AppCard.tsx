@@ -32,37 +32,37 @@ function AppMark({ slug }: { slug: string }) {
     );
   }
   return (
-    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-neutral-700">
-      <AppsIcon className="h-9 w-9 fill-white" aria-hidden="true" />
+    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-surface-raised">
+      <AppsIcon className="h-9 w-9 fill-fg" aria-hidden="true" />
     </div>
   );
 }
 
 export const AppCard = ({ app, manifest }: AppCardProps) => {
   return (
-    <article className="animate-fade-in-up flex flex-col gap-5 rounded-3xl border border-neutral-500/20 bg-gradient-to-br from-neutral-600/30 to-neutral-700/30 p-6 shadow-lg backdrop-blur-sm sm:p-8">
+    <article className="animate-fade-in-up flex flex-col gap-5 rounded-3xl border border-line bg-surface/80 p-6 shadow-lg backdrop-blur-sm sm:p-8">
       <div className="flex items-start gap-4">
         <AppMark slug={app.slug} />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-2xl font-bold text-white">{app.name}</h2>
+            <h2 className="text-2xl font-bold text-fg">{app.name}</h2>
             {!app.available && (
-              <span className="rounded-full bg-neutral-700 px-2.5 py-0.5 text-xs font-medium text-neutral-300">
+              <span className="rounded-full bg-surface-raised px-2.5 py-0.5 text-xs font-medium text-muted">
                 Coming soon
               </span>
             )}
           </div>
-          <p className="text-brand-400">{app.tagline}</p>
+          <p className="text-link">{app.tagline}</p>
         </div>
       </div>
 
-      <p className="text-neutral-300">{app.summary}</p>
+      <p className="text-muted">{app.summary}</p>
 
       <div className="flex flex-wrap items-center gap-2">
         {app.platforms.map(platform => (
           <span
             key={platform}
-            className="rounded-full border border-neutral-500/30 px-3 py-1 text-xs font-medium text-neutral-300"
+            className="rounded-full border border-line px-3 py-1 text-xs font-medium text-muted"
           >
             {PLATFORM_LABEL[platform]}
           </span>
@@ -82,7 +82,7 @@ export const AppCard = ({ app, manifest }: AppCardProps) => {
 
       <Link
         href={app.route}
-        className="mt-auto inline-flex w-fit items-center gap-1 text-sm font-semibold text-brand-400 transition-colors hover:text-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-offset-2 focus:ring-offset-neutral-800 rounded"
+        className="mt-auto inline-flex w-fit items-center gap-1 text-sm font-semibold text-link transition-colors hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-2 focus:ring-offset-canvas rounded"
         aria-label={`${app.name} details and install guide`}
       >
         Details &amp; install guide

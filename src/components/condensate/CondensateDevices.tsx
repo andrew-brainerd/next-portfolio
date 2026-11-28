@@ -26,20 +26,20 @@ export const CondensateDevices = ({ initial }: { initial: CondensateDevice[] | n
 
   return (
     <>
-      {devices?.length === 0 && <p className="text-sm text-neutral-500">No devices are signed in.</p>}
+      {devices?.length === 0 && <p className="text-sm text-subtle">No devices are signed in.</p>}
       {devices && devices.length > 0 && (
-        <ul className="divide-y divide-neutral-700 rounded-lg border border-neutral-700">
+        <ul className="divide-y divide-line rounded-lg border border-line">
           {devices.map(device => (
             <li key={device.id} className="flex items-center justify-between gap-4 px-4 py-3">
               <div className="min-w-0">
-                <p className="truncate text-sm text-white">{deviceTitle(device)}</p>
-                <p className="text-xs text-neutral-500">{lastUsedLabel(device, now)}</p>
+                <p className="truncate text-sm text-fg">{deviceTitle(device)}</p>
+                <p className="text-xs text-subtle">{lastUsedLabel(device, now)}</p>
               </div>
               <button
                 type="button"
                 onClick={() => revoke(device.id)}
                 disabled={revoking !== null}
-                className="shrink-0 rounded-lg border border-neutral-600 px-3 py-1.5 text-sm text-neutral-200 transition-colors hover:border-red-500 hover:text-red-400 disabled:opacity-50"
+                className="shrink-0 rounded-lg border border-line px-3 py-1.5 text-sm text-fg transition-colors hover:border-danger hover:text-danger disabled:opacity-50"
               >
                 {revoking === device.id ? 'Signing out…' : 'Sign out'}
               </button>
@@ -47,7 +47,7 @@ export const CondensateDevices = ({ initial }: { initial: CondensateDevice[] | n
           ))}
         </ul>
       )}
-      {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
+      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
     </>
   );
 };

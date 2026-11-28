@@ -24,12 +24,12 @@ const SteamDeck = async () => {
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-pacifico text-4xl sm:text-5xl">Steam Deck 60fps</h1>
-          <p className="mt-3 text-neutral-400">
+          <p className="mt-3 text-muted">
             {criteria || description}
-            {sortedGames.length > 0 && <span className="text-neutral-500"> · {sortedGames.length} games</span>}
+            {sortedGames.length > 0 && <span className="text-subtle"> · {sortedGames.length} games</span>}
           </p>
         </div>
-        <Link href={STEAM_ROUTE} className="font-oswald text-lg text-neutral-400 hover:text-white">
+        <Link href={STEAM_ROUTE} className="font-oswald text-lg text-muted hover:text-fg">
           My Steam games →
         </Link>
       </header>
@@ -42,7 +42,7 @@ const SteamDeck = async () => {
           ))}
         </ul>
       ) : (
-        <p role="alert" className="text-neutral-400">
+        <p role="alert" className="text-muted">
           Couldn&apos;t load the Steam Deck list right now.
         </p>
       )}

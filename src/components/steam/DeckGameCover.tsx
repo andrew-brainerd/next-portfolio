@@ -24,7 +24,7 @@ export const DeckGameCover = ({ appId, name, note }: Deck60Game) => {
       className="group block focus-visible:outline-none"
       title={note ? `${name}: ${note}` : name}
     >
-      <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-neutral-800 shadow-lg shadow-black/40 ring-1 ring-white/10 transition duration-200 group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-[#1a9fff]/20 group-hover:ring-[#1a9fff]/70 group-focus-visible:ring-2 group-focus-visible:ring-[#1a9fff]">
+      <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-surface-raised shadow-lg shadow-black/40 ring-1 ring-line transition duration-200 group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-[#1a9fff]/20 group-hover:ring-[#1a9fff]/70 group-focus-visible:ring-2 group-focus-visible:ring-[#1a9fff]">
         {art === 'cover' && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -37,7 +37,7 @@ export const DeckGameCover = ({ appId, name, note }: Deck60Game) => {
           />
         )}
         {art === 'header' && (
-          <div className="flex h-full flex-col justify-center gap-3 bg-gradient-to-b from-neutral-700 to-neutral-900">
+          <div className="flex h-full flex-col justify-center gap-3 bg-gradient-to-b from-surface-raised to-surface">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={steamHeaderArt(appId)}
@@ -46,16 +46,16 @@ export const DeckGameCover = ({ appId, name, note }: Deck60Game) => {
               className="w-full"
               onError={() => setArt('none')}
             />
-            <span className="font-oswald px-2 text-center text-sm leading-tight text-neutral-200">{name}</span>
+            <span className="font-oswald px-2 text-center text-sm leading-tight text-fg">{name}</span>
           </div>
         )}
         {art === 'none' && (
-          <div className="font-oswald flex h-full items-center justify-center bg-gradient-to-b from-neutral-700 to-neutral-900 p-3 text-center text-lg leading-tight text-neutral-200">
+          <div className="font-oswald flex h-full items-center justify-center bg-gradient-to-b from-surface-raised to-surface p-3 text-center text-lg leading-tight text-fg">
             {name}
           </div>
         )}
       </div>
-      {note && <p className="mt-1.5 line-clamp-2 text-xs text-neutral-400">{note}</p>}
+      {note && <p className="mt-1.5 line-clamp-2 text-xs text-muted">{note}</p>}
     </a>
   );
 };

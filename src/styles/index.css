@@ -41,6 +41,7 @@ html[data-color-mode='light'] {
   --color-focus: var(--accent-500);
   --color-success: #166534;
   --color-danger: #b91c1c;
+  --color-warning: #92400e;
   --hero-glow: 14%;
 
   color-scheme: light;
@@ -92,6 +93,7 @@ html[data-color-mode='light'] {
   --color-focus: var(--accent-400);
   --color-success: #4ade80;
   --color-danger: #f87171;
+  --color-warning: #fbbf24;
 
   /* Legacy palette aliases for routes not yet migrated; removed in theming Phase E */
   --color-brand-100: var(--accent-50);

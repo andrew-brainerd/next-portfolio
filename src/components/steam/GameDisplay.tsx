@@ -18,14 +18,14 @@ type GameProps = {
 export const GameDisplay = ({ appId, href, icon, image, isRecent, name, playtime, rank, hoursToBeat }: GameProps) => (
   <div
     key={appId}
-    className="items-center bg-[#2f2f2f] bg-no-repeat rounded border-2 border-solid border-transparent flex justify-between mt-2.5 p-1 sm:py-1 sm:px-4"
+    className="items-center bg-surface bg-no-repeat rounded border-2 border-solid border-transparent flex justify-between mt-2.5 p-1 sm:py-1 sm:px-4"
     style={{ backgroundImage: image ? `url(${image})` : 'none', cursor: href ? 'pointer' : 'default' }}
     title={(playtime / 60).toFixed(0)}
     data-app-id={appId}
     data-beat-hours={hoursToBeat}
   >
-    <div className="bg-[#2f2f2f80] font-oswald sm:text-3xl mx-1 overflow-hidden pl-2.5 text-ellipsis whitespace-nowrap text-xl m-0">
-      <span className="text-[#a3a3a3] inline-block opacity-80 sm:min-w-10 w-8 sm:w-10 min-w-8 relative right-3 text-center">
+    <div className="font-oswald sm:text-3xl mx-1 overflow-hidden pl-2.5 text-ellipsis whitespace-nowrap text-xl m-0">
+      <span className="text-muted inline-block opacity-80 sm:min-w-10 w-8 sm:w-10 min-w-8 relative right-3 text-center">
         {rank}
       </span>{' '}
       <span
@@ -39,7 +39,7 @@ export const GameDisplay = ({ appId, href, icon, image, isRecent, name, playtime
     </div>
     <div className="flex justify-center overflow-hidden">
       <Image
-        className="border-white rounded border-1 sm:h-14 sm:w-14 w-6 h-6"
+        className="border-line rounded border-1 sm:h-14 sm:w-14 w-6 h-6"
         alt={appId}
         src={buildImageUrl(appId, icon)}
         width={60}

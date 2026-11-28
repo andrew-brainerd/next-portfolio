@@ -40,7 +40,7 @@ function SteamLoadingFallback() {
   return (
     <div className="flex flex-col items-center justify-center py-20">
       <Loading />
-      <p className="mt-4 text-gray-400">Loading games...</p>
+      <p className="mt-4 text-muted">Loading games...</p>
     </div>
   );
 }
