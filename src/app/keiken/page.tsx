@@ -12,7 +12,7 @@ function ExperienceGroupsLoading() {
   return (
     <div className="flex flex-col items-center justify-center py-10">
       <Loading />
-      <p className="mt-4 text-gray-400">Loading experience groups...</p>
+      <p className="mt-4 text-muted">Loading experience groups...</p>
     </div>
   );
 }

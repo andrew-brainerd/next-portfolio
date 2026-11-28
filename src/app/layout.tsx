@@ -11,6 +11,7 @@ import { TOKEN_COOKIE, USER_COOKIE } from '@/constants/authentication';
 import { cookieUid, isSteamOnlyUid } from '@/utils/steamOnly';
 import { ACCENTS, ACCENT_NAMES, DEFAULT_ACCENT, THEME_PREFS_STORAGE_KEY } from '@/constants/accents';
 import { THEME_MIGRATED_ROUTES } from '@/constants/themeRoutes';
+import { VIEWPORT_THEME_COLOR } from '@/constants/themeColor';
 import { buildAccentCss, buildThemeInitScript } from '@/utils/theme';
 import 'styles/index.css';
 
@@ -75,7 +76,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#191919',
+  themeColor: VIEWPORT_THEME_COLOR,
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover'

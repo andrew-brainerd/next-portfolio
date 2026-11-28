@@ -62,7 +62,7 @@ export const ExperienceGroupSettings = ({ experienceGroupId, categories }: Exper
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="bg-brand-600 hover:bg-brand-500 text-white px-4 py-2 rounded-lg transition-colors"
+        className="bg-accent hover:bg-accent-hover text-on-accent px-4 py-2 rounded-lg transition-colors"
         type="button"
         title="Settings"
       >
@@ -76,13 +76,13 @@ export const ExperienceGroupSettings = ({ experienceGroupId, categories }: Exper
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-brand-700 rounded-lg p-6 max-w-md w-full">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-surface border border-line rounded-lg p-6 text-fg max-w-md w-full">
             <h2 className="text-2xl font-bold mb-4">Experience Group Settings</h2>
 
             <div className="mb-4">
               <label className="block text-sm font-medium mb-2">Categories</label>
-              <p className="text-gray-400 text-sm mb-3">
+              <p className="text-muted text-sm mb-3">
                 Add categories that can be assigned to experiences in this group.
               </p>
 
@@ -93,12 +93,12 @@ export const ExperienceGroupSettings = ({ experienceGroupId, categories }: Exper
                   onChange={e => setNewCategory(e.target.value)}
                   onKeyDown={handleKeyDown}
                   placeholder="New category name"
-                  className="flex-1 px-3 py-2 bg-brand-800 rounded border border-brand-600 focus:outline-none focus:border-brand-500"
+                  className="flex-1 px-3 py-2 bg-surface-raised text-fg rounded border border-line focus:outline-none focus:border-focus"
                 />
                 <button
                   type="button"
                   onClick={handleAddCategory}
-                  className="px-4 py-2 bg-brand-500 hover:bg-brand-400 rounded transition-colors"
+                  className="px-4 py-2 bg-accent text-on-accent hover:bg-accent-hover rounded transition-colors"
                 >
                   Add
                 </button>
@@ -106,18 +106,18 @@ export const ExperienceGroupSettings = ({ experienceGroupId, categories }: Exper
 
               <div className="flex flex-wrap gap-2">
                 {categoryList.length === 0 ? (
-                  <p className="text-gray-500 text-sm italic">No categories added yet</p>
+                  <p className="text-subtle text-sm italic">No categories added yet</p>
                 ) : (
                   categoryList.map(category => (
                     <span
                       key={category}
-                      className="inline-flex items-center gap-1 px-3 py-1 bg-brand-600 rounded-full text-sm"
+                      className="inline-flex items-center gap-1 px-3 py-1 bg-accent-soft text-link rounded-full text-sm"
                     >
                       {category}
                       <button
                         type="button"
                         onClick={() => handleRemoveCategory(category)}
-                        className="hover:text-red-400 transition-colors"
+                        className="hover:text-danger transition-colors"
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -139,7 +139,7 @@ export const ExperienceGroupSettings = ({ experienceGroupId, categories }: Exper
             </div>
 
             {error && (
-              <div className="mb-4 p-3 bg-red-500 bg-opacity-20 border border-red-500 rounded text-red-200">
+              <div className="mb-4 p-3 bg-danger/10 border border-danger rounded text-danger">
                 {error}
               </div>
             )}
@@ -148,7 +148,7 @@ export const ExperienceGroupSettings = ({ experienceGroupId, categories }: Exper
               <button
                 type="button"
                 onClick={handleClose}
-                className="px-4 py-2 bg-brand-600 hover:bg-brand-500 rounded transition-colors"
+                className="px-4 py-2 bg-surface-raised text-fg hover:bg-line rounded transition-colors"
                 disabled={isSubmitting}
               >
                 Cancel
@@ -156,7 +156,7 @@ export const ExperienceGroupSettings = ({ experienceGroupId, categories }: Exper
               <button
                 type="button"
                 onClick={handleSave}
-                className="px-4 py-2 bg-brand-500 hover:bg-brand-400 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-4 py-2 bg-accent text-on-accent hover:bg-accent-hover rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? 'Saving...' : 'Save'}

@@ -157,7 +157,7 @@ export const GameActive = ({ initialGame, currentUserId }: GameActiveProps) => {
   return (
     <>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h1 className="min-w-0 truncate text-2xl font-bold text-white sm:text-3xl">{game.name}</h1>
+        <h1 className="min-w-0 truncate text-2xl font-bold text-fg sm:text-3xl">{game.name}</h1>
         <GameMenu game={game} currentUserId={currentUserId} onChange={setGame} />
       </div>
 
@@ -169,9 +169,9 @@ export const GameActive = ({ initialGame, currentUserId }: GameActiveProps) => {
           {paused && <PausedPanel isHost={isHost} pending={pending} onResume={onResume} />}
 
           {!paused && answering && (
-            <div className="w-full min-w-0 rounded-lg border border-brand-600/50 bg-brand-600/15 px-3 py-3 text-center">
-              <p className="text-3xl font-bold tabular-nums text-white">{secondsLeft}</p>
-              <p className="text-sm text-neutral-400">Answer now — anyone else can still ring in</p>
+            <div className="w-full min-w-0 rounded-lg border border-accent/60 bg-accent-soft px-3 py-3 text-center">
+              <p className="text-3xl font-bold tabular-nums text-fg">{secondsLeft}</p>
+              <p className="text-sm text-muted">Answer now — anyone else can still ring in</p>
 
               {isHost && (
                 <Button
@@ -208,7 +208,7 @@ export const GameActive = ({ initialGame, currentUserId }: GameActiveProps) => {
             <GradePrompt question={toGrade} pending={pending} onGrade={onGrade} />
           )}
 
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          {error && <p className="text-sm text-danger">{error}</p>}
 
           {isHost && !paused && (
             <div className="flex gap-2">

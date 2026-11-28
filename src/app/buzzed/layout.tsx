@@ -1,10 +1,11 @@
 import type { Viewport } from 'next';
+import { VIEWPORT_THEME_COLOR } from '@/constants/themeColor';
 
 // Scoped to /buzzed rather than the root layout — the rest of the site is a normal document people should
 // be able to pinch-zoom. A buzzer is not: it is tapped hard and fast, and an accidental zoom mid-round is
 // a lost ring-in.
 export const viewport: Viewport = {
-  themeColor: '#191919',
+  themeColor: VIEWPORT_THEME_COLOR,
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,

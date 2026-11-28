@@ -58,25 +58,25 @@ export const VideoResultList = ({
               type="button"
               onClick={() => onPick(item.videoId)}
               className={`flex w-full items-center gap-3 rounded-md border p-2 text-left ${
-                selected ? 'border-brand-500 bg-brand-600/15' : 'border-transparent hover:bg-neutral-800/60'
+                selected ? 'border-accent bg-accent-soft' : 'border-transparent hover:bg-surface-raised'
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={item.thumbnail} alt="" className="h-12 w-20 shrink-0 rounded object-cover" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm text-white">{item.title}</p>
+                <p className="truncate text-sm text-fg">{item.title}</p>
                 {item.channelTitle && (
-                  <p className="truncate text-xs text-neutral-500">{item.channelTitle}</p>
+                  <p className="truncate text-xs text-subtle">{item.channelTitle}</p>
                 )}
               </div>
-              {selected && <span className="shrink-0 text-xs text-brand-400">Selected</span>}
+              {selected && <span className="shrink-0 text-xs text-link">Selected</span>}
             </button>
           </li>
         );
       })}
 
       {onEndReached && (
-        <li ref={sentinelRef} className="py-2 text-center text-xs text-neutral-600">
+        <li ref={sentinelRef} className="py-2 text-center text-xs text-subtle">
           {loading ? 'Loading…' : ''}
         </li>
       )}

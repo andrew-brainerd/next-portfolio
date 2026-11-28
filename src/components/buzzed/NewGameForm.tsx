@@ -66,8 +66,8 @@ export const NewGameForm = () => {
   return (
     <div className="mx-auto max-w-lg space-y-6">
       <div>
-        <label htmlFor="name" className="mb-1.5 block text-sm text-neutral-300">
-          Name <span className="text-neutral-500">(optional)</span>
+        <label htmlFor="name" className="mb-1.5 block text-sm text-muted">
+          Name <span className="text-subtle">(optional)</span>
         </label>
         <input
           id="name"
@@ -75,20 +75,20 @@ export const NewGameForm = () => {
           value={name}
           onChange={e => setName(e.target.value)}
           placeholder={defaultBuzzedGameName(new Date())}
-          className="text-base w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-white placeholder:text-neutral-600 focus:border-brand-500 focus:outline-none"
+          className="text-base w-full rounded-md border border-line bg-surface px-3 py-2 text-fg placeholder:text-subtle focus:border-focus focus:outline-none"
         />
       </div>
 
       <fieldset>
-        <legend className="mb-1.5 text-sm text-neutral-300">Where does the video play?</legend>
+        <legend className="mb-1.5 text-sm text-muted">Where does the video play?</legend>
         <div className="space-y-2">
           {TARGETS.map(option => (
             <label
               key={option}
               className={`flex cursor-pointer gap-3 rounded-md border p-3 transition-colors ${
                 target === option
-                  ? 'border-brand-500 bg-brand-600/10'
-                  : 'border-neutral-700 hover:border-neutral-600'
+                  ? 'border-accent bg-accent-soft'
+                  : 'border-line hover:border-muted'
               }`}
             >
               <input
@@ -100,8 +100,8 @@ export const NewGameForm = () => {
                 className="mt-1"
               />
               <span>
-                <span className="block text-sm text-white">{BUZZED_TARGET_LABELS[option]}</span>
-                <span className="block text-xs text-neutral-500">{BUZZED_TARGET_DESCRIPTIONS[option]}</span>
+                <span className="block text-sm text-fg">{BUZZED_TARGET_LABELS[option]}</span>
+                <span className="block text-xs text-subtle">{BUZZED_TARGET_DESCRIPTIONS[option]}</span>
               </span>
             </label>
           ))}
@@ -110,7 +110,7 @@ export const NewGameForm = () => {
 
       {needsRoku && (
         <div>
-          <label htmlFor="roku" className="mb-1.5 block text-sm text-neutral-300">
+          <label htmlFor="roku" className="mb-1.5 block text-sm text-muted">
             Roku IP address
           </label>
           <input
@@ -119,16 +119,16 @@ export const NewGameForm = () => {
             value={rokuDeviceIp}
             onChange={e => setRokuDeviceIp(e.target.value)}
             placeholder="192.168.4.61"
-            className="text-base w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 font-mono text-white placeholder:text-neutral-600 focus:border-brand-500 focus:outline-none"
+            className="text-base w-full rounded-md border border-line bg-surface px-3 py-2 font-mono text-fg placeholder:text-subtle focus:border-focus focus:outline-none"
           />
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-xs text-subtle">
             Someone in the room needs the Buzzed app running to control the TV.
           </p>
         </div>
       )}
 
       <div>
-        <label htmlFor="video" className="mb-1.5 block text-sm text-neutral-300">
+        <label htmlFor="video" className="mb-1.5 block text-sm text-muted">
           Video
         </label>
         <VideoPicker
@@ -137,7 +137,7 @@ export const NewGameForm = () => {
           returnPath={BUZZED_NEW_ROUTE}
           id="video"
         />
-        <p className="mt-1 text-xs text-neutral-500">
+        <p className="mt-1 text-xs text-subtle">
           {needsRoku
             ? 'This is what gets cast to the TV. You can change it before you start.'
             : 'This is what you’ll play on your screen. You can change it before you start.'}
@@ -145,15 +145,15 @@ export const NewGameForm = () => {
       </div>
 
       <fieldset>
-        <legend className="mb-1.5 text-sm text-neutral-300">Are you playing?</legend>
+        <legend className="mb-1.5 text-sm text-muted">Are you playing?</legend>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => setHostPlaying(true)}
             className={`flex-1 rounded-md border px-3 py-2 text-sm transition-colors ${
               hostPlaying
-                ? 'border-brand-500 bg-brand-600/10 text-white'
-                : 'border-neutral-700 text-neutral-400 hover:border-neutral-600'
+                ? 'border-accent bg-accent-soft text-fg'
+                : 'border-line text-muted hover:border-muted'
             }`}
           >
             I’m playing
@@ -163,14 +163,14 @@ export const NewGameForm = () => {
             onClick={() => setHostPlaying(false)}
             className={`flex-1 rounded-md border px-3 py-2 text-sm transition-colors ${
               !hostPlaying
-                ? 'border-brand-500 bg-brand-600/10 text-white'
-                : 'border-neutral-700 text-neutral-400 hover:border-neutral-600'
+                ? 'border-accent bg-accent-soft text-fg'
+                : 'border-line text-muted hover:border-muted'
             }`}
           >
             Just running it
           </button>
         </div>
-        <p className="mt-1 text-xs text-neutral-500">
+        <p className="mt-1 text-xs text-subtle">
           {hostPlaying
             ? 'You get a buzzer and appear on the scoreboard.'
             : 'No buzzer, no scoreboard — you just play the video and run the game.'}
@@ -179,13 +179,13 @@ export const NewGameForm = () => {
 
       {hostPlaying && (
         <fieldset>
-          <legend className="mb-1.5 text-sm text-neutral-300">Your buzzer colour</legend>
+          <legend className="mb-1.5 text-sm text-muted">Your buzzer colour</legend>
           <ColorPicker value={color} onChange={setColor} />
         </fieldset>
       )}
 
       <fieldset>
-        <legend className="mb-1.5 text-sm text-neutral-300">Answering window</legend>
+        <legend className="mb-1.5 text-sm text-muted">Answering window</legend>
         <div className="flex gap-2">
           {ANSWER_WINDOW_CHOICES.map(ms => (
             <button
@@ -194,21 +194,21 @@ export const NewGameForm = () => {
               onClick={() => setAnswerWindowMs(ms)}
               className={`flex-1 rounded-md border px-3 py-2 text-sm transition-colors ${
                 answerWindowMs === ms
-                  ? 'border-brand-500 bg-brand-600/10 text-white'
-                  : 'border-neutral-700 text-neutral-400 hover:border-neutral-600'
+                  ? 'border-accent bg-accent-soft text-fg'
+                  : 'border-line text-muted hover:border-muted'
               }`}
             >
               {ms / 1000}s
             </button>
           ))}
         </div>
-        <p className="mt-1 text-xs text-neutral-500">
+        <p className="mt-1 text-xs text-subtle">
           How long the video pauses after the first ring-in. Others can still ring in during it, and you can
           always resume early.
         </p>
       </fieldset>
 
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
 
       <Button fullWidth variant="contained" disabled={!canSubmit} onClick={onSubmit}>
         Create game

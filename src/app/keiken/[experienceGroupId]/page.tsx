@@ -33,10 +33,10 @@ export default async function ExperienceGroupPage({ params }: ExperienceGroupPag
   if (!experienceGroup) {
     return (
       <div className="container mx-auto p-6">
-        <Link href="/keiken" className="text-brand-400 hover:text-brand-300 mb-4 inline-block">
+        <Link href="/keiken" className="text-link hover:opacity-80 mb-4 inline-block">
           &larr; Back to Experience Groups
         </Link>
-        <p className="text-white text-xl">Experience group not found.</p>
+        <p className="text-fg text-xl">Experience group not found.</p>
       </div>
     );
   }
@@ -45,18 +45,18 @@ export default async function ExperienceGroupPage({ params }: ExperienceGroupPag
 
   return (
     <div className="container mx-auto p-6">
-      <Link href="/keiken" className="text-brand-400 hover:text-brand-300 mb-4 inline-block">
+      <Link href="/keiken" className="text-link hover:opacity-80 mb-4 inline-block">
         &larr; Back to Experience Groups
       </Link>
 
       <div className="flex justify-between items-start mb-6">
         <div>
           <h1 className="text-3xl font-bold">{experienceGroup.name}</h1>
-          <p className="text-gray-300 mt-2">{experienceGroup.description}</p>
+          <p className="text-muted mt-2">{experienceGroup.description}</p>
           {categories.length > 0 && (
             <div className="flex flex-wrap gap-2 mt-3">
               {categories.map(category => (
-                <span key={category} className="px-2 py-1 bg-brand-600 rounded-full text-xs text-gray-300">
+                <span key={category} className="px-2 py-1 bg-accent-soft rounded-full text-xs text-link">
                   {category}
                 </span>
               ))}
@@ -70,30 +70,30 @@ export default async function ExperienceGroupPage({ params }: ExperienceGroupPag
       </div>
 
       {!experiences || experiences.length === 0 ? (
-        <p className="text-gray-400">No experiences found in this group.</p>
+        <p className="text-muted">No experiences found in this group.</p>
       ) : (
         <div className="grid gap-4">
           {experiences.map(experience => (
             <div
               key={experience.experienceId}
-              className="bg-brand-600 rounded-lg p-6 hover:bg-brand-700 transition-colors"
+              className="bg-surface border border-line rounded-lg p-6 hover:border-accent/60 hover:bg-surface-raised transition-colors"
             >
               <div className="flex justify-between items-start mb-2">
                 <h2 className="text-xl font-semibold">{experience.title}</h2>
                 {experience.rating !== null && <RatingStars rating={experience.rating} readonly size="sm" />}
               </div>
               {experience.category && (
-                <span className="inline-block px-2 py-1 bg-brand-500 rounded-full text-xs mb-2">
+                <span className="inline-block px-2 py-1 bg-accent-soft text-link rounded-full text-xs mb-2">
                   {experience.category}
                 </span>
               )}
-              {experience.description && <p className="text-gray-300 mb-2">{experience.description}</p>}
-              <div className="flex flex-wrap gap-4 text-sm text-gray-400">
+              {experience.description && <p className="text-muted mb-2">{experience.description}</p>}
+              <div className="flex flex-wrap gap-4 text-sm text-muted">
                 {experience.date && <p>Date: {experience.date}</p>}
                 {experience.location && <p>Location: {experience.location}</p>}
               </div>
-              {experience.notes && <p className="text-gray-400 mt-2 text-sm italic">{experience.notes}</p>}
-              <div className="text-xs text-gray-500 mt-4">
+              {experience.notes && <p className="text-muted mt-2 text-sm italic">{experience.notes}</p>}
+              <div className="text-xs text-subtle mt-4">
                 <p>Created: {new Date(experience.createdAt).toLocaleDateString()}</p>
               </div>
             </div>

@@ -133,8 +133,8 @@ export const VideoPicker = ({ value, onChange, returnPath, id }: VideoPickerProp
             onClick={() => setMode(option)}
             className={`flex-1 rounded-md border px-3 py-1.5 text-sm ${
               mode === option
-                ? 'border-brand-500 bg-brand-600/20 text-white'
-                : 'border-neutral-700 text-neutral-400 hover:text-white'
+                ? 'border-accent bg-accent-soft text-fg'
+                : 'border-line text-muted hover:text-fg'
             }`}
           >
             {MODE_LABELS[option]}
@@ -145,9 +145,9 @@ export const VideoPicker = ({ value, onChange, returnPath, id }: VideoPickerProp
       {mode === 'link' && <VideoLinkInput value={value} onChange={onChange} id={id} />}
 
       {needsConnection && (
-        <div className="rounded-md border border-neutral-800 bg-neutral-900/60 p-4 text-center">
-          <p className="text-sm text-neutral-300">Connect YouTube to browse or search.</p>
-          <p className="mt-1 text-xs text-neutral-500">Read-only.</p>
+        <div className="rounded-md border border-line bg-surface p-4 text-center">
+          <p className="text-sm text-muted">Connect YouTube to browse or search.</p>
+          <p className="mt-1 text-xs text-subtle">Read-only.</p>
           <Button variant="contained" size="small" className="mt-3" href={connectHref}>
             Connect YouTube
           </Button>
@@ -159,7 +159,7 @@ export const VideoPicker = ({ value, onChange, returnPath, id }: VideoPickerProp
           <select
             value={playlistId}
             onChange={e => void onPickPlaylist(e.target.value)}
-            className="w-full rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-base text-white focus:border-brand-500 focus:outline-none"
+            className="w-full rounded-md border border-line bg-surface px-3 py-2 text-base text-fg focus:border-focus focus:outline-none"
           >
             <option value="">Choose a playlist…</option>
             {playlists.map(playlist => (
@@ -169,10 +169,10 @@ export const VideoPicker = ({ value, onChange, returnPath, id }: VideoPickerProp
             ))}
           </select>
 
-          {loading && <p className="text-sm text-neutral-500">Loading…</p>}
+          {loading && <p className="text-sm text-subtle">Loading…</p>}
 
           {!loading && playlistId && items.length === 0 && (
-            <p className="text-sm text-neutral-500">That playlist is empty.</p>
+            <p className="text-sm text-subtle">That playlist is empty.</p>
           )}
 
           {items.length > 0 && (
@@ -195,7 +195,7 @@ export const VideoPicker = ({ value, onChange, returnPath, id }: VideoPickerProp
                 }
               }}
               placeholder="anime opening quiz"
-              className="min-w-0 flex-1 rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 text-base text-white placeholder:text-neutral-600 focus:border-brand-500 focus:outline-none"
+              className="min-w-0 flex-1 rounded-md border border-line bg-surface px-3 py-2 text-base text-fg placeholder:text-subtle focus:border-focus focus:outline-none"
             />
             <Button variant="outlined" disabled={!query.trim() || searching} onClick={() => void onSearch()}>
               Search
@@ -203,7 +203,7 @@ export const VideoPicker = ({ value, onChange, returnPath, id }: VideoPickerProp
           </div>
 
           {searched && !searching && results.length === 0 && (
-            <p className="text-sm text-neutral-500">Nothing found.</p>
+            <p className="text-sm text-subtle">Nothing found.</p>
           )}
 
           {results.length > 0 && (

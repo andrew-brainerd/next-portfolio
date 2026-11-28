@@ -72,28 +72,28 @@ export const GameLobby = ({ initialGame, currentUserId }: GameLobbyProps) => {
   return (
     <div className="mx-auto max-w-lg space-y-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="min-w-0 truncate text-2xl font-bold text-white sm:text-3xl">{game.name}</h1>
+        <h1 className="min-w-0 truncate text-2xl font-bold text-fg sm:text-3xl">{game.name}</h1>
         <GameMenu game={game} currentUserId={currentUserId} onChange={setGame} />
       </div>
 
-      <div className="rounded-lg border border-neutral-800 bg-neutral-900/60 p-5 text-center">
-        <p className="mb-1 text-sm text-neutral-400">Share this to let people in</p>
-        <p className="font-mono text-4xl font-bold tracking-[0.3em] text-white">{game.joinCode}</p>
+      <div className="rounded-lg border border-line bg-surface p-5 text-center">
+        <p className="mb-1 text-sm text-muted">Share this to let people in</p>
+        <p className="font-mono text-4xl font-bold tracking-[0.3em] text-fg">{game.joinCode}</p>
         <Button variant="outlined" size="small" className="mt-3" onClick={onCopy}>
           {copied ? 'Link copied' : 'Copy join link'}
         </Button>
       </div>
 
-      <div className="rounded-lg border border-neutral-800 bg-neutral-900/60">
-        <div className="flex items-center justify-between border-b border-neutral-800 px-4 py-2">
-          <h2 className="text-sm font-medium text-neutral-300">
+      <div className="rounded-lg border border-line bg-surface">
+        <div className="flex items-center justify-between border-b border-line px-4 py-2">
+          <h2 className="text-sm font-medium text-muted">
             Players ({game.players.length})
-            {!enoughPlayers && <span className="ml-2 text-xs text-neutral-500">need at least {MIN_PLAYERS}</span>}
+            {!enoughPlayers && <span className="ml-2 text-xs text-subtle">need at least {MIN_PLAYERS}</span>}
           </h2>
         </div>
 
         {game.players.length === 0 && (
-          <p className="px-4 py-3 text-sm text-neutral-500">
+          <p className="px-4 py-3 text-sm text-subtle">
             Nobody yet — send them the join link.
           </p>
         )}
@@ -102,7 +102,7 @@ export const GameLobby = ({ initialGame, currentUserId }: GameLobbyProps) => {
           {game.players.map(player => (
             <li
               key={player.userId}
-              className="flex items-center gap-2.5 border-b border-neutral-800/60 px-4 py-2.5 text-sm text-white last:border-b-0"
+              className="flex items-center gap-2.5 border-b border-line px-4 py-2.5 text-sm text-fg last:border-b-0"
             >
               <span
                 aria-hidden
@@ -110,16 +110,16 @@ export const GameLobby = ({ initialGame, currentUserId }: GameLobbyProps) => {
                 style={{ backgroundColor: player.color ?? DEFAULT_BUZZER_COLOR }}
               />
               <span className="flex-1 truncate">{player.displayName}</span>
-              {player.userId === game.ownerUserId && <span className="text-xs text-neutral-500">host</span>}
-              {player.userId === currentUserId && <span className="text-xs text-neutral-500">you</span>}
+              {player.userId === game.ownerUserId && <span className="text-xs text-subtle">host</span>}
+              {player.userId === currentUserId && <span className="text-xs text-subtle">you</span>}
             </li>
           ))}
         </ul>
       </div>
 
-      <div className="rounded-lg border border-neutral-800 bg-neutral-900/60">
-        <div className="border-b border-neutral-800 px-4 py-2">
-          <h2 className="text-sm font-medium text-neutral-300">Video</h2>
+      <div className="rounded-lg border border-line bg-surface">
+        <div className="border-b border-line px-4 py-2">
+          <h2 className="text-sm font-medium text-muted">Video</h2>
         </div>
 
         <div className="space-y-3 p-4">
@@ -128,7 +128,7 @@ export const GameLobby = ({ initialGame, currentUserId }: GameLobbyProps) => {
               href={youTubeWatchUrl(game.videoId)}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-3 rounded-md transition-colors hover:bg-neutral-800/40"
+              className="flex items-center gap-3 rounded-md transition-colors hover:bg-surface-raised"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -137,12 +137,12 @@ export const GameLobby = ({ initialGame, currentUserId }: GameLobbyProps) => {
                 className="h-14 w-24 shrink-0 rounded object-cover"
               />
               <div className="min-w-0">
-                <p className="truncate text-sm text-white">{game.videoTitle ?? 'YouTube video'}</p>
-                <p className="truncate font-mono text-xs text-neutral-500">{game.videoId}</p>
+                <p className="truncate text-sm text-fg">{game.videoTitle ?? 'YouTube video'}</p>
+                <p className="truncate font-mono text-xs text-subtle">{game.videoId}</p>
               </div>
             </a>
           ) : (
-            <p className="text-sm text-neutral-500">
+            <p className="text-sm text-subtle">
               {isHost ? 'No video set yet.' : 'The host hasn’t picked a video yet.'}
             </p>
           )}
@@ -169,7 +169,7 @@ export const GameLobby = ({ initialGame, currentUserId }: GameLobbyProps) => {
         </div>
       </div>
 
-      <p className="text-center text-sm text-neutral-500">
+      <p className="text-center text-sm text-subtle">
         Playing on: {BUZZED_TARGET_LABELS[game.target]}
         {` · ${game.settings.answerWindowMs / 1000}s to answer`}
       </p>
@@ -179,7 +179,7 @@ export const GameLobby = ({ initialGame, currentUserId }: GameLobbyProps) => {
           Start game
         </Button>
       ) : (
-        <p className="text-center text-sm text-neutral-400">Waiting for the host to start…</p>
+        <p className="text-center text-sm text-muted">Waiting for the host to start…</p>
       )}
     </div>
   );

@@ -11,9 +11,9 @@ interface GradePromptProps {
 }
 
 export const GradePrompt = ({ question, pending, onGrade }: GradePromptProps) => (
-  <div className="w-full min-w-0 rounded-lg border border-neutral-700 bg-neutral-900 p-4 text-center">
-    <p className="font-semibold text-white">Did you get it right?</p>
-    <p className="mb-3 text-xs text-neutral-500">The answer is on screen now</p>
+  <div className="w-full min-w-0 rounded-lg border border-line bg-surface p-4 text-center">
+    <p className="font-semibold text-fg">Did you get it right?</p>
+    <p className="mb-3 text-xs text-subtle">The answer is on screen now</p>
 
     <div className="flex gap-2">
       <Button

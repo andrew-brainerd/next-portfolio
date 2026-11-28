@@ -31,7 +31,7 @@ export const RatingStars = ({ rating, onChange, readonly = false, size = 'md' }:
         {/* Background star (empty) */}
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          className={`${starSize} text-gray-600`}
+          className={`${starSize} text-line`}
           viewBox="0 0 20 20"
           fill="currentColor"
         >
@@ -42,7 +42,7 @@ export const RatingStars = ({ rating, onChange, readonly = false, size = 'md' }:
         {halfFilled && (
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            className={`${starSize} text-yellow-400 absolute top-0 left-0`}
+            className={`${starSize} text-accent absolute top-0 left-0`}
             viewBox="0 0 20 20"
             fill="currentColor"
             style={{ clipPath: 'inset(0 50% 0 0)' }}
@@ -55,7 +55,7 @@ export const RatingStars = ({ rating, onChange, readonly = false, size = 'md' }:
         {filled && (
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            className={`${starSize} text-yellow-400 absolute top-0 left-0`}
+            className={`${starSize} text-accent absolute top-0 left-0`}
             viewBox="0 0 20 20"
             fill="currentColor"
           >
@@ -87,7 +87,7 @@ export const RatingStars = ({ rating, onChange, readonly = false, size = 'md' }:
   return (
     <div className="flex items-center gap-0.5">
       {[0, 1, 2, 3, 4].map(index => renderStar(index))}
-      {rating !== null && <span className="ml-2 text-sm text-gray-400">({rating})</span>}
+      {rating !== null && <span className="ml-2 text-sm text-muted">({rating})</span>}
     </div>
   );
 };

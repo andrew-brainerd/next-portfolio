@@ -42,7 +42,7 @@ export const RosterToggle = ({ game, currentUserId, onChange, className }: Roste
       disabled={pending}
       onClick={onToggle}
       className={
-        className ?? 'text-xs text-neutral-400 underline hover:text-white disabled:opacity-50'
+        className ?? 'text-xs text-muted underline hover:text-fg disabled:opacity-50'
       }
     >
       {playing ? 'Sit out' : 'Join in'}

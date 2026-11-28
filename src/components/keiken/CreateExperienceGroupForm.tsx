@@ -46,15 +46,15 @@ export const CreateExperienceGroupForm = ({ userId }: CreateExperienceGroupFormP
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="bg-brand-500 hover:bg-brand-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+        className="bg-accent hover:bg-accent-hover text-on-accent px-6 py-3 rounded-lg font-semibold transition-colors"
         type="button"
       >
         Create New Experience Group
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-brand-700 rounded-lg p-6 max-w-md w-full">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-surface border border-line rounded-lg p-6 text-fg max-w-md w-full">
             <h2 className="text-2xl font-bold mb-4">Create Experience Group</h2>
 
             <form onSubmit={handleSubmit}>
@@ -67,7 +67,7 @@ export const CreateExperienceGroupForm = ({ userId }: CreateExperienceGroupFormP
                   id="name"
                   value={name}
                   onChange={e => setName(e.target.value)}
-                  className="w-full px-3 py-2 bg-brand-800 rounded border border-brand-600 focus:outline-none focus:border-brand-500"
+                  className="w-full px-3 py-2 bg-surface-raised text-fg rounded border border-line focus:outline-none focus:border-focus"
                   required
                 />
               </div>
@@ -80,13 +80,13 @@ export const CreateExperienceGroupForm = ({ userId }: CreateExperienceGroupFormP
                   id="description"
                   value={description}
                   onChange={e => setDescription(e.target.value)}
-                  className="w-full px-3 py-2 bg-brand-800 rounded border border-brand-600 focus:outline-none focus:border-brand-500 min-h-24"
+                  className="w-full px-3 py-2 bg-surface-raised text-fg rounded border border-line focus:outline-none focus:border-focus min-h-24"
                   required
                 />
               </div>
 
               {error && (
-                <div className="mb-4 p-3 bg-red-500 bg-opacity-20 border border-red-500 rounded text-red-200">
+                <div className="mb-4 p-3 bg-danger/10 border border-danger rounded text-danger">
                   {error}
                 </div>
               )}
@@ -100,14 +100,14 @@ export const CreateExperienceGroupForm = ({ userId }: CreateExperienceGroupFormP
                     setName('');
                     setDescription('');
                   }}
-                  className="px-4 py-2 bg-brand-600 hover:bg-brand-500 rounded transition-colors"
+                  className="px-4 py-2 bg-surface-raised text-fg hover:bg-line rounded transition-colors"
                   disabled={isSubmitting}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-brand-500 hover:bg-brand-400 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-4 py-2 bg-accent text-on-accent hover:bg-accent-hover rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? 'Creating...' : 'Create'}

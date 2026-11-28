@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { ACCENTS } from '@/constants/accents';
+import { VIEWPORT_THEME_COLOR } from '@/constants/themeColor';
 import type { ColorMode } from '@/types/theme';
 import { contrastRatio, mixHex, relativeLuminance } from './contrast';
 import { ACCENT_SOFT_MIX, resolveAccentTokens } from './theme';
@@ -54,6 +55,15 @@ describe('contrast helpers', () => {
     expect(mixHex('#ffffff', '#000000', 50)).toBe('#808080');
     expect(mixHex('#ff0000', '#0000ff', 100)).toBe('#ff0000');
     expect(mixHex('#fff', '#000', 0)).toBe('#000000');
+  });
+});
+
+describe('browser theme color', () => {
+  it('matches the canvas color in each mode', () => {
+    expect(VIEWPORT_THEME_COLOR).toEqual([
+      { media: '(prefers-color-scheme: light)', color: neutrals('light').canvas },
+      { media: '(prefers-color-scheme: dark)', color: neutrals('dark').canvas }
+    ]);
   });
 });
 

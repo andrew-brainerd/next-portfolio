@@ -15,9 +15,9 @@ export const Scoreboard = ({ game, currentUserId, final = false }: ScoreboardPro
   const rangIn = new Set(game.currentQuestion?.ringIns.map(r => r.userId) ?? []);
 
   return (
-    <div className="rounded-lg border border-neutral-800 bg-neutral-900/60">
-      <div className="border-b border-neutral-800 px-4 py-2">
-        <h2 className="text-sm font-medium text-neutral-300">{final ? 'Final standings' : 'Scoreboard'}</h2>
+    <div className="rounded-lg border border-line bg-surface">
+      <div className="border-b border-line px-4 py-2">
+        <h2 className="text-sm font-medium text-muted">{final ? 'Final standings' : 'Scoreboard'}</h2>
       </div>
       <ul>
         {standings.map(row => {
@@ -27,11 +27,11 @@ export const Scoreboard = ({ game, currentUserId, final = false }: ScoreboardPro
           return (
             <li
               key={row.userId}
-              className={`flex items-center gap-3 border-b border-neutral-800/60 px-4 py-2.5 last:border-b-0 ${
-                isRungIn ? 'bg-brand-600/20' : ''
+              className={`flex items-center gap-3 border-b border-line px-4 py-2.5 last:border-b-0 ${
+                isRungIn ? 'bg-accent-soft' : ''
               }`}
             >
-              <span className="w-6 shrink-0 text-sm text-neutral-500">
+              <span className="w-6 shrink-0 text-sm text-subtle">
                 {final && medalForRank(row.rank) ? medalForRank(row.rank) : row.rank}
               </span>
 
@@ -42,17 +42,17 @@ export const Scoreboard = ({ game, currentUserId, final = false }: ScoreboardPro
               />
 
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm text-white">
+                <p className="truncate text-sm text-fg">
                   {row.displayName}
-                  {isMe && <span className="ml-1.5 text-xs text-neutral-500">(you)</span>}
+                  {isMe && <span className="ml-1.5 text-xs text-subtle">(you)</span>}
                 </p>
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-subtle">
                   {row.correct} correct · {row.ringIns} ring-ins · {formatBuzzMs(row.avgBuzzMs)} avg
                 </p>
               </div>
 
-              {isRungIn && <span className="text-xs font-medium text-brand-400">rang in</span>}
-              <span className="w-10 shrink-0 text-right text-lg font-semibold tabular-nums text-white">
+              {isRungIn && <span className="text-xs font-medium text-link">rang in</span>}
+              <span className="w-10 shrink-0 text-right text-lg font-semibold tabular-nums text-fg">
                 {row.score}
               </span>
             </li>

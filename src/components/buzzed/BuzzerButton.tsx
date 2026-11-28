@@ -57,19 +57,19 @@ export const BuzzerButton = ({ game, currentUserId, now, pending, onBuzz }: Buzz
                   transitionDuration: down ? '60ms' : '180ms',
                   WebkitTapHighlightColor: 'transparent'
                 }
-              : { boxShadow: `0 ${TRAVEL}px 0 0 #262626`, WebkitTapHighlightColor: 'transparent' }
+              : { boxShadow: `0 ${TRAVEL}px 0 0 var(--color-line)`, WebkitTapHighlightColor: 'transparent' }
           }
           className={`flex aspect-square w-full touch-manipulation items-center justify-center rounded-full p-8 text-3xl font-bold tracking-wider uppercase transition-all ease-out select-none sm:p-12 sm:text-4xl ${
             live
               ? 'cursor-pointer text-white active:brightness-95'
-              : 'cursor-not-allowed bg-neutral-800 text-neutral-600'
+              : 'cursor-not-allowed bg-surface-raised text-subtle'
           }`}
         >
           {position ? `#${position}` : 'Buzz'}
         </button>
       </div>
 
-      <p className="h-5 text-sm text-neutral-400">{live ? '' : reason}</p>
+      <p className="h-5 text-sm text-muted">{live ? '' : reason}</p>
     </div>
   );
 };

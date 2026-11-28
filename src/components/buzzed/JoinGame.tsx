@@ -39,10 +39,10 @@ export const JoinGame = ({ game }: JoinGameProps) => {
 
   return (
     <div className="mx-auto max-w-md space-y-6">
-      <div className="rounded-lg border border-neutral-800 bg-neutral-900/60 p-6 text-center">
-        <p className="text-sm text-neutral-400">You’ve been invited to</p>
-        <h1 className="mt-1 text-2xl font-bold text-white">{game.name}</h1>
-        <p className="mt-2 text-sm text-neutral-500">
+      <div className="rounded-lg border border-line bg-surface p-6 text-center">
+        <p className="text-sm text-muted">You’ve been invited to</p>
+        <h1 className="mt-1 text-2xl font-bold text-fg">{game.name}</h1>
+        <p className="mt-2 text-sm text-subtle">
           {game.players.length === 0
             ? 'Be the first to join'
             : `${game.players.length} ${game.players.length === 1 ? 'player' : 'players'} so far${
@@ -52,11 +52,11 @@ export const JoinGame = ({ game }: JoinGameProps) => {
       </div>
 
       <div>
-        <p className="mb-2 text-sm text-neutral-300">Pick your buzzer colour</p>
+        <p className="mb-2 text-sm text-muted">Pick your buzzer colour</p>
         <ColorPicker value={color} onChange={setColor} taken={taken} />
       </div>
 
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
 
       <Button fullWidth variant="contained" disabled={pending} onClick={onJoin}>
         Join game

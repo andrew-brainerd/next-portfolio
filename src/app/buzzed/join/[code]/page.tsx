@@ -30,8 +30,8 @@ export default async function JoinBuzzedGamePage({ params }: JoinBuzzedGamePageP
   if (!game) {
     return (
       <div className="mx-auto w-full max-w-5xl p-6 text-center">
-        <p className="mb-2 text-white">That game code doesn’t exist.</p>
-        <Link href={BUZZED_ROUTE} className="text-brand-400 underline hover:text-brand-300">
+        <p className="mb-2 text-fg">That game code doesn’t exist.</p>
+        <Link href={BUZZED_ROUTE} className="text-link underline hover:opacity-80">
           Back to games
         </Link>
       </div>

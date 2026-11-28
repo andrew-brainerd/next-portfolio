@@ -24,7 +24,7 @@ export const ColorPicker = ({ value, onChange, taken = [] }: ColorPickerProps) =
           style={{ backgroundColor: color }}
           className={`h-9 w-9 rounded-full transition-all ${
             value === color
-              ? 'ring-2 ring-white ring-offset-2 ring-offset-neutral-950'
+              ? 'ring-2 ring-fg ring-offset-2 ring-offset-canvas'
               : 'hover:scale-110'
           } ${isTaken ? 'cursor-not-allowed opacity-25' : ''}`}
         />

@@ -21,11 +21,11 @@ export default async function NewBuzzedGamePage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 sm:py-6">
       <div className="mb-4">
-        <Link href={BUZZED_ROUTE} className="text-sm text-neutral-400 hover:text-white">
+        <Link href={BUZZED_ROUTE} className="text-sm text-muted hover:text-fg">
           ← Back to games
         </Link>
       </div>
-      <h1 className="mb-6 text-2xl font-bold text-white sm:text-3xl">New game</h1>
+      <h1 className="mb-6 text-2xl font-bold text-fg sm:text-3xl">New game</h1>
 
       <NewGameForm />
     </div>

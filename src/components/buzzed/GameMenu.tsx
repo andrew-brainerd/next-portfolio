@@ -13,7 +13,7 @@ interface GameMenuProps {
   onChange: (game: BuzzedGame) => void;
 }
 
-const ITEM = 'block w-full px-4 py-2.5 text-left text-sm text-neutral-200 hover:bg-neutral-800';
+const ITEM = 'block w-full px-4 py-2.5 text-left text-sm text-fg hover:bg-surface-raised';
 
 export const GameMenu = ({ game, currentUserId, onChange }: GameMenuProps) => {
   const [open, setOpen] = useState(false);
@@ -47,7 +47,7 @@ export const GameMenu = ({ game, currentUserId, onChange }: GameMenuProps) => {
         onClick={() => setOpen(o => !o)}
         aria-label="Game menu"
         aria-expanded={open}
-        className="flex h-10 w-10 items-center justify-center rounded-md text-neutral-400 hover:bg-neutral-800 hover:text-white"
+        className="flex h-10 w-10 items-center justify-center rounded-md text-muted hover:bg-surface-raised hover:text-fg"
       >
         <svg
           aria-hidden
@@ -65,7 +65,7 @@ export const GameMenu = ({ game, currentUserId, onChange }: GameMenuProps) => {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-md border border-neutral-700 bg-neutral-900 shadow-lg">
+        <div className="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-md border border-line bg-surface shadow-lg">
           <Link href={BUZZED_ROUTE} className={ITEM}>
             Back to games
           </Link>

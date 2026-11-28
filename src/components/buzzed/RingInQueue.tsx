@@ -20,10 +20,10 @@ export const RingInQueue = ({ game, question, currentUserId }: RingInQueueProps)
         <li
           key={ringIn.userId}
           className={`flex min-w-0 items-center gap-2.5 rounded-lg border px-3 py-2 ${
-            isMe ? 'border-brand-600/60 bg-brand-600/15' : 'border-neutral-800 bg-neutral-900/60'
+            isMe ? 'border-accent/60 bg-accent-soft' : 'border-line bg-surface'
           }`}
         >
-          <span className="w-5 shrink-0 text-center text-sm font-semibold text-neutral-400">{i + 1}</span>
+          <span className="w-5 shrink-0 text-center text-sm font-semibold text-muted">{i + 1}</span>
 
           <span
             aria-hidden
@@ -31,12 +31,12 @@ export const RingInQueue = ({ game, question, currentUserId }: RingInQueueProps)
             style={{ backgroundColor: player?.color ?? DEFAULT_BUZZER_COLOR }}
           />
 
-          <span className="min-w-0 flex-1 truncate text-sm text-white">
+          <span className="min-w-0 flex-1 truncate text-sm text-fg">
             {player?.displayName ?? 'Player'}
-            {isMe && <span className="ml-1.5 text-xs text-neutral-500">(you)</span>}
+            {isMe && <span className="ml-1.5 text-xs text-subtle">(you)</span>}
           </span>
 
-          <span className="shrink-0 text-xs text-neutral-500">
+          <span className="shrink-0 text-xs text-subtle">
             {ringIn.grade === 'correct'
               ? `+${ringIn.points ?? 0}`
               : ringIn.grade === 'missed'

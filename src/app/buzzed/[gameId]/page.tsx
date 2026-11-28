@@ -36,8 +36,8 @@ export default async function BuzzedGamePage({ params }: BuzzedGamePageProps) {
   if (!game) {
     return (
       <div className="mx-auto w-full max-w-5xl p-6">
-        <p className="text-white">Game not found.</p>
-        <Link href={BUZZED_ROUTE} className="text-brand-400 underline hover:text-brand-300">
+        <p className="text-fg">Game not found.</p>
+        <Link href={BUZZED_ROUTE} className="text-link underline hover:opacity-80">
           Back to games
         </Link>
       </div>

@@ -28,22 +28,22 @@ export const GameResults = ({ game, currentUserId }: GameResultsProps) => {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <div className="rounded-lg border border-neutral-800 bg-neutral-900/60 p-8 text-center">
+      <div className="rounded-lg border border-line bg-surface p-8 text-center">
         {/* A display name can be a full email address — fixed height so it can't blow the card out. */}
         {outright ? (
           <>
-            <p className="text-sm text-neutral-400">Winner</p>
-            <p className="no-scrollbar mt-1 max-h-28 overflow-y-auto overflow-x-hidden break-words text-3xl font-bold text-white sm:text-4xl">
+            <p className="text-sm text-muted">Winner</p>
+            <p className="no-scrollbar mt-1 max-h-28 overflow-y-auto overflow-x-hidden break-words text-3xl font-bold text-fg sm:text-4xl">
               🏆 {outright.displayName}
             </p>
-            <p className="mt-2 text-neutral-400">
+            <p className="mt-2 text-muted">
               {outright.score} {outright.score === 1 ? 'point' : 'points'}
             </p>
           </>
         ) : (
           <>
-            <p className="text-3xl font-bold text-white">It’s a tie</p>
-            <p className="no-scrollbar mt-2 max-h-28 overflow-y-auto overflow-x-hidden break-words text-neutral-400">
+            <p className="text-3xl font-bold text-fg">It’s a tie</p>
+            <p className="no-scrollbar mt-2 max-h-28 overflow-y-auto overflow-x-hidden break-words text-muted">
               {winners.map(w => w.displayName).join(' · ')}
             </p>
           </>
@@ -58,26 +58,26 @@ export const GameResults = ({ game, currentUserId }: GameResultsProps) => {
         ].map(stat => (
           <div
             key={stat.label}
-            className="rounded-lg border border-neutral-800 bg-neutral-900/60 p-4 text-center"
+            className="rounded-lg border border-line bg-surface p-4 text-center"
           >
-            <p className="text-xl font-semibold text-white">{stat.value}</p>
-            <p className="text-xs text-neutral-500">{stat.label}</p>
-            {stat.sub && <p className="truncate text-xs text-neutral-600">{stat.sub}</p>}
+            <p className="text-xl font-semibold text-fg">{stat.value}</p>
+            <p className="text-xs text-subtle">{stat.label}</p>
+            {stat.sub && <p className="truncate text-xs text-subtle">{stat.sub}</p>}
           </div>
         ))}
       </div>
 
-      <div className="rounded-lg border border-neutral-800 bg-neutral-900/60">
-        <div className="border-b border-neutral-800 px-4 py-2">
-          <h2 className="text-sm font-medium text-neutral-300">Final standings</h2>
+      <div className="rounded-lg border border-line bg-surface">
+        <div className="border-b border-line px-4 py-2">
+          <h2 className="text-sm font-medium text-muted">Final standings</h2>
         </div>
         <ul>
           {standings.map(row => (
             <li
               key={row.userId}
-              className="flex items-center gap-3 border-b border-neutral-800/60 px-4 py-3 last:border-b-0"
+              className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-b-0"
             >
-              <span className="w-7 shrink-0 text-center text-sm text-neutral-500">
+              <span className="w-7 shrink-0 text-center text-sm text-subtle">
                 {medalForRank(row.rank) || row.rank}
               </span>
 
@@ -88,18 +88,18 @@ export const GameResults = ({ game, currentUserId }: GameResultsProps) => {
               />
 
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm text-white">
+                <p className="truncate text-sm text-fg">
                   {row.displayName}
                   {row.userId === currentUserId && (
-                    <span className="ml-1.5 text-xs text-neutral-500">(you)</span>
+                    <span className="ml-1.5 text-xs text-subtle">(you)</span>
                   )}
                 </p>
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-subtle">
                   {row.correct} correct · {row.ringIns} ring-ins · {formatBuzzMs(row.avgBuzzMs)} avg
                 </p>
               </div>
 
-              <span className="w-10 shrink-0 text-right text-xl font-semibold tabular-nums text-white">
+              <span className="w-10 shrink-0 text-right text-xl font-semibold tabular-nums text-fg">
                 {row.score}
               </span>
             </li>

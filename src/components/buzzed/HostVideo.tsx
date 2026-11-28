@@ -167,22 +167,22 @@ export const HostVideo = ({ game, now, onPlaybackChange }: HostVideoProps) => {
 
   if (!videoId) {
     return (
-      <div className="flex aspect-video w-full items-center justify-center rounded-lg border border-neutral-800 bg-neutral-900/60">
-        <p className="text-sm text-neutral-500">No video set.</p>
+      <div className="flex aspect-video w-full items-center justify-center rounded-lg border border-line bg-surface">
+        <p className="text-sm text-subtle">No video set.</p>
       </div>
     );
   }
 
   return (
-    <div className="relative w-full overflow-hidden rounded-lg border border-neutral-800 bg-black">
+    <div className="relative w-full overflow-hidden rounded-lg border border-line bg-black">
       <div className="aspect-video w-full">
         <div ref={mountRef} className="h-full w-full" />
       </div>
 
       {blocked && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-neutral-950/95 p-6 text-center">
-          <p className="font-semibold text-white">This video can’t be embedded</p>
-          <p className="max-w-sm text-sm text-neutral-400">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-canvas/95 p-6 text-center">
+          <p className="font-semibold text-fg">This video can’t be embedded</p>
+          <p className="max-w-sm text-sm text-muted">
             The uploader disabled playback on other sites. Open it on YouTube and share your screen, or pick a
             different video.
           </p>
@@ -190,7 +190,7 @@ export const HostVideo = ({ game, now, onPlaybackChange }: HostVideoProps) => {
             href={youTubeWatchUrl(videoId)}
             target="_blank"
             rel="noreferrer"
-            className="text-sm text-brand-400 underline hover:text-brand-300"
+            className="text-sm text-link underline hover:opacity-80"
           >
             Open on YouTube
           </a>
@@ -201,7 +201,7 @@ export const HostVideo = ({ game, now, onPlaybackChange }: HostVideoProps) => {
         <button
           type="button"
           onClick={onTapToPlay}
-          className="absolute inset-0 flex items-center justify-center bg-neutral-950/70 text-lg font-semibold text-white"
+          className="absolute inset-0 flex items-center justify-center bg-canvas/70 text-lg font-semibold text-fg"
         >
           Tap to play
         </button>

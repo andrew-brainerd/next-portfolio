@@ -43,16 +43,16 @@ export const GamesList = ({ games }: GamesListProps) => {
     <li key={game.id}>
       <Link
         href={game.status === 'completed' ? buzzedResultsRoute(game.id) : buzzedGameRoute(game.id)}
-        className="flex items-center gap-3 border-b border-neutral-800/60 px-4 py-3 transition-colors hover:bg-neutral-800/40"
+        className="flex items-center gap-3 border-b border-line px-4 py-3 transition-colors hover:bg-surface-raised"
       >
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm text-white">{game.name}</p>
-          <p className="text-xs text-neutral-500">
+          <p className="truncate text-sm text-fg">{game.name}</p>
+          <p className="text-xs text-subtle">
             {game.players.length} {game.players.length === 1 ? 'player' : 'players'} ·{' '}
             {BUZZED_TARGET_LABELS[game.target]}
           </p>
         </div>
-        <span className="shrink-0 text-xs text-neutral-500">
+        <span className="shrink-0 text-xs text-subtle">
           {game.status === 'lobby' ? game.joinCode : game.status}
         </span>
       </Link>
@@ -61,7 +61,7 @@ export const GamesList = ({ games }: GamesListProps) => {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-3 rounded-lg border border-neutral-800 bg-neutral-900/60 p-4">
+      <div className="space-y-3 rounded-lg border border-line bg-surface p-4">
         <div className="flex gap-2">
           <input
             type="text"
@@ -69,7 +69,7 @@ export const GamesList = ({ games }: GamesListProps) => {
             maxLength={JOIN_CODE_LENGTH}
             onChange={e => setCode(e.target.value.toUpperCase())}
             placeholder="Join code"
-            className="w-32 shrink-0 rounded-md border border-neutral-700 bg-neutral-900 px-3 py-2 font-mono text-base tracking-widest text-white uppercase placeholder:font-sans placeholder:tracking-normal placeholder:text-neutral-600 focus:border-brand-500 focus:outline-none"
+            className="w-32 shrink-0 rounded-md border border-line bg-surface px-3 py-2 font-mono text-base tracking-widest text-fg uppercase placeholder:font-sans placeholder:tracking-normal placeholder:text-subtle focus:border-focus focus:outline-none"
           />
           <Button
             variant="contained"
@@ -81,7 +81,7 @@ export const GamesList = ({ games }: GamesListProps) => {
         </div>
 
         <div>
-          <p className="mb-2 text-xs text-neutral-500">Your buzzer colour</p>
+          <p className="mb-2 text-xs text-subtle">Your buzzer colour</p>
           <ColorPicker value={color} onChange={setColor} />
         </div>
       </div>
@@ -90,23 +90,23 @@ export const GamesList = ({ games }: GamesListProps) => {
         Start a new game
       </Button>
 
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
 
       {games.length === 0 ? (
-        <p className="py-12 text-center text-sm text-neutral-500">
+        <p className="py-12 text-center text-sm text-subtle">
           No games yet. Start one, or join with a code.
         </p>
       ) : (
         <>
           {live.length > 0 && (
-            <ul className="overflow-hidden rounded-lg border border-neutral-800 bg-neutral-900/60">
+            <ul className="overflow-hidden rounded-lg border border-line bg-surface">
               {live.map(renderGame)}
             </ul>
           )}
           {done.length > 0 && (
             <div>
-              <h2 className="mb-2 text-sm font-medium text-neutral-400">Finished</h2>
-              <ul className="overflow-hidden rounded-lg border border-neutral-800 bg-neutral-900/60">
+              <h2 className="mb-2 text-sm font-medium text-muted">Finished</h2>
+              <ul className="overflow-hidden rounded-lg border border-line bg-surface">
                 {done.map(renderGame)}
               </ul>
             </div>

@@ -69,15 +69,15 @@ export const CreateExperienceForm = ({ experienceGroupId, userId, categories }: 
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="bg-brand-500 hover:bg-brand-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+        className="bg-accent hover:bg-accent-hover text-on-accent px-6 py-3 rounded-lg font-semibold transition-colors"
         type="button"
       >
         Add Experience
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-brand-700 rounded-lg p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-surface border border-line rounded-lg p-6 text-fg max-w-md w-full max-h-[90vh] overflow-y-auto">
             <h2 className="text-2xl font-bold mb-4">Add Experience</h2>
 
             <form onSubmit={handleSubmit}>
@@ -90,7 +90,7 @@ export const CreateExperienceForm = ({ experienceGroupId, userId, categories }: 
                   id="title"
                   value={title}
                   onChange={e => setTitle(e.target.value)}
-                  className="w-full px-3 py-2 bg-brand-800 rounded border border-brand-600 focus:outline-none focus:border-brand-500"
+                  className="w-full px-3 py-2 bg-surface-raised text-fg rounded border border-line focus:outline-none focus:border-focus"
                   required
                 />
               </div>
@@ -104,7 +104,7 @@ export const CreateExperienceForm = ({ experienceGroupId, userId, categories }: 
                     id="category"
                     value={category}
                     onChange={e => setCategory(e.target.value)}
-                    className="w-full px-3 py-2 pr-10 bg-brand-800 rounded border border-brand-600 focus:outline-none focus:border-brand-500 appearance-none bg-no-repeat bg-[length:16px_16px] bg-[position:right_12px_center] bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%239ca3af%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.293%207.293a1%201%200%20011.414%200L10%2010.586l3.293-3.293a1%201%200%20111.414%201.414l-4%204a1%201%200%2001-1.414%200l-4-4a1%201%200%20010-1.414z%22%20clip-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E')]"
+                    className="w-full px-3 py-2 pr-10 bg-surface-raised text-fg rounded border border-line focus:outline-none focus:border-focus appearance-none bg-no-repeat bg-[length:16px_16px] bg-[position:right_12px_center] bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22%239ca3af%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M5.293%207.293a1%201%200%20011.414%200L10%2010.586l3.293-3.293a1%201%200%20111.414%201.414l-4%204a1%201%200%2001-1.414%200l-4-4a1%201%200%20010-1.414z%22%20clip-rule%3D%22evenodd%22%2F%3E%3C%2Fsvg%3E')]"
                   >
                     <option value="">Select a category</option>
                     {categories.map(cat => (
@@ -114,7 +114,7 @@ export const CreateExperienceForm = ({ experienceGroupId, userId, categories }: 
                     ))}
                   </select>
                 ) : (
-                  <p className="text-gray-400 text-sm italic">No categories configured. Add categories in settings.</p>
+                  <p className="text-muted text-sm italic">No categories configured. Add categories in settings.</p>
                 )}
               </div>
 
@@ -125,7 +125,7 @@ export const CreateExperienceForm = ({ experienceGroupId, userId, categories }: 
                   <button
                     type="button"
                     onClick={() => setRating(null)}
-                    className="text-sm text-gray-400 hover:text-gray-300 mt-1"
+                    className="text-sm text-muted hover:text-fg mt-1"
                   >
                     Clear rating
                   </button>
@@ -140,7 +140,7 @@ export const CreateExperienceForm = ({ experienceGroupId, userId, categories }: 
                   id="description"
                   value={description}
                   onChange={e => setDescription(e.target.value)}
-                  className="w-full px-3 py-2 bg-brand-800 rounded border border-brand-600 focus:outline-none focus:border-brand-500 min-h-20"
+                  className="w-full px-3 py-2 bg-surface-raised text-fg rounded border border-line focus:outline-none focus:border-focus min-h-20"
                 />
               </div>
 
@@ -154,7 +154,7 @@ export const CreateExperienceForm = ({ experienceGroupId, userId, categories }: 
                   value={date}
                   onChange={e => setDate(e.target.value)}
                   placeholder="e.g., January 2024"
-                  className="w-full px-3 py-2 bg-brand-800 rounded border border-brand-600 focus:outline-none focus:border-brand-500"
+                  className="w-full px-3 py-2 bg-surface-raised text-fg rounded border border-line focus:outline-none focus:border-focus"
                 />
               </div>
 
@@ -167,7 +167,7 @@ export const CreateExperienceForm = ({ experienceGroupId, userId, categories }: 
                   id="location"
                   value={location}
                   onChange={e => setLocation(e.target.value)}
-                  className="w-full px-3 py-2 bg-brand-800 rounded border border-brand-600 focus:outline-none focus:border-brand-500"
+                  className="w-full px-3 py-2 bg-surface-raised text-fg rounded border border-line focus:outline-none focus:border-focus"
                 />
               </div>
 
@@ -179,12 +179,12 @@ export const CreateExperienceForm = ({ experienceGroupId, userId, categories }: 
                   id="notes"
                   value={notes}
                   onChange={e => setNotes(e.target.value)}
-                  className="w-full px-3 py-2 bg-brand-800 rounded border border-brand-600 focus:outline-none focus:border-brand-500 min-h-20"
+                  className="w-full px-3 py-2 bg-surface-raised text-fg rounded border border-line focus:outline-none focus:border-focus min-h-20"
                 />
               </div>
 
               {error && (
-                <div className="mb-4 p-3 bg-red-500 bg-opacity-20 border border-red-500 rounded text-red-200">
+                <div className="mb-4 p-3 bg-danger/10 border border-danger rounded text-danger">
                   {error}
                 </div>
               )}
@@ -193,14 +193,14 @@ export const CreateExperienceForm = ({ experienceGroupId, userId, categories }: 
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="px-4 py-2 bg-brand-600 hover:bg-brand-500 rounded transition-colors"
+                  className="px-4 py-2 bg-surface-raised text-fg hover:bg-line rounded transition-colors"
                   disabled={isSubmitting}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-brand-500 hover:bg-brand-400 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-4 py-2 bg-accent text-on-accent hover:bg-accent-hover rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? 'Creating...' : 'Create'}
