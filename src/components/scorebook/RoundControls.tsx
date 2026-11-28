@@ -16,7 +16,7 @@ import {
 } from '@/api/scorebook';
 import { useFirebaseUser } from '@/hooks/useFirebaseUser';
 import { SCOREBOOK_FRISBEE_GOLF_ROUTE } from 'constants/routes';
-import { brandButtonSx, brandContainedButtonSx } from '@/components/scorebook/fieldStyles';
+import { outlinedButtonSx, containedButtonSx } from '@/components/scorebook/fieldStyles';
 import { NumberInput } from '@/components/scorebook/NumberInput';
 import { PlayerAvatar } from '@/components/scorebook/PlayerAvatar';
 import type { FrisbeeGolfFamilyMember, FrisbeeGolfRound } from '@/types/scorebook';
@@ -205,7 +205,7 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
           ))}
         </ul>
         {parDirty && (
-          <Button variant="outlined" onClick={handleSavePars} disabled={pending} sx={{ ...brandButtonSx, mt: 2 }}>
+          <Button variant="outlined" onClick={handleSavePars} disabled={pending} sx={{ ...outlinedButtonSx, mt: 2 }}>
             Save par changes
           </Button>
         )}
@@ -272,7 +272,7 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
         </ul>
 
         {isOwner && !ownerIsPlayer && (
-          <Button variant="outlined" onClick={handleAddSelf} disabled={pending || !user} sx={{ ...brandButtonSx, mt: 3 }}>
+          <Button variant="outlined" onClick={handleAddSelf} disabled={pending || !user} sx={{ ...outlinedButtonSx, mt: 3 }}>
             Add me as a player
           </Button>
         )}
@@ -312,7 +312,7 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
               aria-label="Invite link"
               className="min-w-0 flex-1 rounded border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm text-white outline-none focus:border-brand-500"
             />
-            <Button variant="contained" onClick={handleCopyInvite} sx={brandContainedButtonSx}>
+            <Button variant="contained" onClick={handleCopyInvite} sx={containedButtonSx}>
               {copied ? 'Copied!' : 'Copy link'}
             </Button>
           </div>
@@ -320,7 +320,7 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="text-xs text-neutral-500">Or share this code:</span>
               <span className="font-mono text-lg font-bold tracking-[0.3em] text-white">{round.joinCode}</span>
-              <Button variant="outlined" size="small" onClick={handleCopyCode} sx={brandButtonSx}>
+              <Button variant="outlined" size="small" onClick={handleCopyCode} sx={outlinedButtonSx}>
                 {copiedCode ? 'Copied!' : 'Copy code'}
               </Button>
             </div>

@@ -8,7 +8,7 @@ import TextField from '@mui/material/TextField';
 
 import { deletePantry, renamePantry, transferOwnership } from '@/api/oishii';
 import { OISHII_ROUTE } from '@/constants/routes';
-import { brandButtonSx, brandContainedButtonSx, lightFieldSx } from '@/components/scorebook/fieldStyles';
+import { outlinedButtonSx, containedButtonSx, fieldSx } from '@/components/scorebook/fieldStyles';
 import type { PantryDetail } from '@/types/oishii';
 
 interface PantrySettingsProps {
@@ -85,9 +85,9 @@ export const PantrySettings = ({ pantry, onChanged }: PantrySettingsProps) => {
             size="small"
             fullWidth
             disabled={pending}
-            sx={lightFieldSx}
+            sx={fieldSx}
           />
-          <Button variant="outlined" onClick={handleRename} disabled={!nameDirty || pending} sx={brandButtonSx}>
+          <Button variant="outlined" onClick={handleRename} disabled={!nameDirty || pending} sx={outlinedButtonSx}>
             Save
           </Button>
         </div>
@@ -119,7 +119,7 @@ export const PantrySettings = ({ pantry, onChanged }: PantrySettingsProps) => {
               variant="contained"
               onClick={handleTransfer}
               disabled={pending || !transferTo}
-              sx={brandContainedButtonSx}
+              sx={containedButtonSx}
             >
               Transfer
             </Button>

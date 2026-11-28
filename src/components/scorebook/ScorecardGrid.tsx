@@ -5,7 +5,7 @@ import Button from '@mui/material/Button';
 
 import { clearFrisbeeGolfScore, getFrisbeeGolfRound, setFrisbeeGolfScore } from '@/api/scorebook';
 import { formatOverUnder } from '@/utils/frisbeeGolfLeaderboard';
-import { brandButtonSx, brandContainedButtonSx } from '@/components/scorebook/fieldStyles';
+import { outlinedButtonSx, containedButtonSx } from '@/components/scorebook/fieldStyles';
 import { NumberInput } from '@/components/scorebook/NumberInput';
 import { PlayerAvatar } from '@/components/scorebook/PlayerAvatar';
 import type { FrisbeeGolfRound } from '@/types/scorebook';
@@ -166,11 +166,11 @@ export const ScorecardGrid = ({ round, canEdit, onRoundUpdate }: ScorecardGridPr
           </div>
           <div className="ml-auto flex items-center gap-2">
             <NumberInput value={draft} onChange={setDraft} min={1} max={MAX_SCORE} ariaLabel="Score" />
-            <Button variant="contained" onClick={save} disabled={saving} sx={brandContainedButtonSx}>
+            <Button variant="contained" onClick={save} disabled={saving} sx={containedButtonSx}>
               Save
             </Button>
             {typeof editingSaved === 'number' && (
-              <Button variant="outlined" onClick={clear} disabled={saving} sx={brandButtonSx}>
+              <Button variant="outlined" onClick={clear} disabled={saving} sx={outlinedButtonSx}>
                 Clear
               </Button>
             )}

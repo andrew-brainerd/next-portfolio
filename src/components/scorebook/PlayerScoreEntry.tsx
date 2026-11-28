@@ -7,7 +7,7 @@ import { setFrisbeeGolfScore } from '@/api/scorebook';
 import { golfTermForScore } from '@/utils/frisbeeGolfTerms';
 import { playScoreError, playScoreSuccess } from '@/utils/scorebookSound';
 import { speak } from '@/utils/speech';
-import { brandContainedButtonSx } from '@/components/scorebook/fieldStyles';
+import { containedButtonSx } from '@/components/scorebook/fieldStyles';
 import { NumberInput } from '@/components/scorebook/NumberInput';
 import { ScoreCelebration, type Celebration } from '@/components/scorebook/ScoreCelebration';
 import type { FrisbeeGolfPlayer, FrisbeeGolfRound } from '@/types/scorebook';
@@ -90,7 +90,7 @@ export const PlayerScoreEntry = ({ round, myPlayer, onRoundUpdate }: PlayerScore
             variant="contained"
             onClick={handleSubmit}
             disabled={saving || !isDirty}
-            sx={{ ...brandContainedButtonSx, mt: 3 }}
+            sx={{ ...containedButtonSx, mt: 3 }}
           >
             {submitLabel}
           </Button>

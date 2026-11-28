@@ -20,7 +20,7 @@ import {
 } from '@/api/scorebook';
 import { useFrisbeeGolfRoundSync } from '@/hooks/useFrisbeeGolfRoundSync';
 import { SCOREBOOK_FRISBEE_GOLF_ROUTE } from 'constants/routes';
-import { lightFieldSx, brandButtonSx, brandContainedButtonSx } from '@/components/scorebook/fieldStyles';
+import { fieldSx, outlinedButtonSx, containedButtonSx } from '@/components/scorebook/fieldStyles';
 import { NumberInput } from '@/components/scorebook/NumberInput';
 import { PlayerAvatar } from '@/components/scorebook/PlayerAvatar';
 import type { FrisbeeGolfFamilyMember, FrisbeeGolfRound } from '@/types/scorebook';
@@ -171,9 +171,9 @@ export const RoundSetup = ({ initialRound }: RoundSetupProps) => {
             size="small"
             fullWidth
             disabled={pending}
-            sx={lightFieldSx}
+            sx={fieldSx}
           />
-          <Button variant="outlined" disabled={!nameDirty || pending} onClick={handleSaveName} sx={brandButtonSx}>
+          <Button variant="outlined" disabled={!nameDirty || pending} onClick={handleSaveName} sx={outlinedButtonSx}>
             Save
           </Button>
         </div>
@@ -198,7 +198,7 @@ export const RoundSetup = ({ initialRound }: RoundSetupProps) => {
           ))}
         </ul>
         {parDirty && (
-          <Button variant="outlined" onClick={handleSavePars} disabled={pending} sx={{ ...brandButtonSx, mt: 2 }}>
+          <Button variant="outlined" onClick={handleSavePars} disabled={pending} sx={{ ...outlinedButtonSx, mt: 2 }}>
             Save par changes
           </Button>
         )}
@@ -277,9 +277,9 @@ export const RoundSetup = ({ initialRound }: RoundSetupProps) => {
                 fullWidth
                 slotProps={{ input: { readOnly: true } }}
                 onFocus={e => e.target.select()}
-                sx={lightFieldSx}
+                sx={fieldSx}
               />
-              <Button variant="contained" onClick={handleCopyInvite} sx={brandContainedButtonSx}>
+              <Button variant="contained" onClick={handleCopyInvite} sx={containedButtonSx}>
                 {copied ? 'Copied!' : 'Copy link'}
               </Button>
             </div>
@@ -287,7 +287,7 @@ export const RoundSetup = ({ initialRound }: RoundSetupProps) => {
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <span className="text-xs text-neutral-500">Or share this code:</span>
                 <span className="font-mono text-lg font-bold tracking-[0.3em] text-neutral-900">{round.joinCode}</span>
-                <Button variant="outlined" size="small" onClick={handleCopyCode} sx={brandButtonSx}>
+                <Button variant="outlined" size="small" onClick={handleCopyCode} sx={outlinedButtonSx}>
                   {copiedCode ? 'Copied!' : 'Copy code'}
                 </Button>
               </div>
@@ -324,7 +324,7 @@ export const RoundSetup = ({ initialRound }: RoundSetupProps) => {
           variant="contained"
           onClick={handleStart}
           disabled={pending || round.players.length === 0}
-          sx={brandContainedButtonSx}
+          sx={containedButtonSx}
         >
           {pending ? 'Working...' : 'Start round'}
         </Button>

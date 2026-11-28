@@ -8,7 +8,7 @@ import Button from '@mui/material/Button';
 
 import { acceptInvite } from '@/api/oishii';
 import { OISHII_ROUTE } from '@/constants/routes';
-import { brandContainedButtonSx } from '@/components/scorebook/fieldStyles';
+import { containedButtonSx } from '@/components/scorebook/fieldStyles';
 import type { InvitePreview } from '@/types/oishii';
 
 interface InviteLandingProps {
@@ -69,7 +69,7 @@ export const InviteLanding = ({ token, invite }: InviteLandingProps) => {
       )}
 
       {canJoin ? (
-        <Button variant="contained" onClick={handleAccept} disabled={accepting} sx={brandContainedButtonSx}>
+        <Button variant="contained" onClick={handleAccept} disabled={accepting} sx={containedButtonSx}>
           {accepting ? 'Joining...' : invite.alreadyMember ? 'Go to pantry' : 'Accept invite'}
         </Button>
       ) : (

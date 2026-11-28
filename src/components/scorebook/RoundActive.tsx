@@ -18,7 +18,7 @@ import {
   setFrisbeeGolfScore
 } from '@/api/scorebook';
 import { useFrisbeeGolfRoundSync } from '@/hooks/useFrisbeeGolfRoundSync';
-import { brandButtonSx, brandContainedButtonSx } from '@/components/scorebook/fieldStyles';
+import { outlinedButtonSx, containedButtonSx } from '@/components/scorebook/fieldStyles';
 import { computeLeaderboard, formatOverUnder, medalForRank } from '@/utils/frisbeeGolfLeaderboard';
 import { PlayerAvatar } from '@/components/scorebook/PlayerAvatar';
 import { PlayerScoreEntry } from '@/components/scorebook/PlayerScoreEntry';
@@ -179,7 +179,7 @@ export const RoundActive = ({ initialRound, isOwner, currentUserId }: RoundActiv
           size="small"
           startIcon={<SettingsIcon />}
           onClick={() => setShowSettings(true)}
-          sx={brandButtonSx}
+          sx={outlinedButtonSx}
         >
           Round settings
         </Button>
@@ -267,7 +267,7 @@ export const RoundActive = ({ initialRound, isOwner, currentUserId }: RoundActiv
                 variant="contained"
                 onClick={() => setLiveHole(nextHoleNumber)}
                 disabled={holePending}
-                sx={brandContainedButtonSx}
+                sx={containedButtonSx}
               >
                 Advance group to hole {nextHoleNumber} →
               </Button>
@@ -285,7 +285,7 @@ export const RoundActive = ({ initialRound, isOwner, currentUserId }: RoundActiv
                 variant="contained"
                 onClick={() => setLiveHole(hole.number)}
                 disabled={holePending}
-                sx={brandContainedButtonSx}
+                sx={containedButtonSx}
               >
                 Set hole {hole.number} as current
               </Button>

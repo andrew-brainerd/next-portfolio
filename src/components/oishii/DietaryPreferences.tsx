@@ -7,7 +7,7 @@ import Chip from '@mui/material/Chip';
 
 import { setPreferences } from '@/api/oishii';
 import { OISHII_DIETS, OISHII_INTOLERANCES } from '@/constants/oishii';
-import { brandContainedButtonSx } from '@/components/scorebook/fieldStyles';
+import { containedButtonSx } from '@/components/scorebook/fieldStyles';
 import type { DietaryPreferences as DietaryPreferencesType } from '@/types/oishii';
 
 interface DietaryPreferencesProps {
@@ -100,7 +100,7 @@ export const DietaryPreferences = ({ initialPreferences }: DietaryPreferencesPro
       </div>
 
       <div className="flex items-center gap-3">
-        <Button variant="contained" onClick={handleSave} disabled={saving} sx={brandContainedButtonSx}>
+        <Button variant="contained" onClick={handleSave} disabled={saving} sx={containedButtonSx}>
           {saving ? 'Saving…' : 'Save preferences'}
         </Button>
       </div>

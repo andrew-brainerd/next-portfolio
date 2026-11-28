@@ -6,7 +6,7 @@ import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 
 import { addItem } from '@/api/oishii';
-import { brandContainedButtonSx, lightFieldSx } from '@/components/scorebook/fieldStyles';
+import { containedButtonSx, fieldSx } from '@/components/scorebook/fieldStyles';
 import type { AddItemInput } from '@/types/oishii';
 
 interface AddItemFormProps {
@@ -64,7 +64,7 @@ export const AddItemForm = ({ pantryId, onAdded }: AddItemFormProps) => {
           fullWidth
           placeholder="e.g. Soy sauce"
           disabled={submitting}
-          sx={lightFieldSx}
+          sx={fieldSx}
         />
         <TextField
           label="Quantity (optional)"
@@ -74,7 +74,7 @@ export const AddItemForm = ({ pantryId, onAdded }: AddItemFormProps) => {
           size="small"
           fullWidth
           disabled={submitting}
-          sx={lightFieldSx}
+          sx={fieldSx}
         />
         <TextField
           label="Unit (optional)"
@@ -84,7 +84,7 @@ export const AddItemForm = ({ pantryId, onAdded }: AddItemFormProps) => {
           fullWidth
           placeholder="e.g. bottles"
           disabled={submitting}
-          sx={lightFieldSx}
+          sx={fieldSx}
         />
         <TextField
           label="Category (optional)"
@@ -94,7 +94,7 @@ export const AddItemForm = ({ pantryId, onAdded }: AddItemFormProps) => {
           fullWidth
           placeholder="e.g. Condiments"
           disabled={submitting}
-          sx={lightFieldSx}
+          sx={fieldSx}
         />
       </div>
 
@@ -109,7 +109,7 @@ export const AddItemForm = ({ pantryId, onAdded }: AddItemFormProps) => {
           variant="contained"
           onClick={handleSubmit}
           disabled={submitting || !name.trim()}
-          sx={brandContainedButtonSx}
+          sx={containedButtonSx}
         >
           {submitting ? 'Adding...' : 'Add item'}
         </Button>

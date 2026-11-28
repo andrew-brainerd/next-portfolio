@@ -9,7 +9,7 @@ import TextField from '@mui/material/TextField';
 import { createFrisbeeGolfRound } from '@/api/scorebook';
 import { useFirebaseUser } from '@/hooks/useFirebaseUser';
 import { SCOREBOOK_FRISBEE_GOLF_ROUTE } from 'constants/routes';
-import { lightFieldSx, brandContainedButtonSx } from '@/components/scorebook/fieldStyles';
+import { fieldSx, containedButtonSx } from '@/components/scorebook/fieldStyles';
 import { NumberInput } from '@/components/scorebook/NumberInput';
 import { DEFAULT_DISC_COLOR } from '@/components/scorebook/PlayerColorDot';
 import type { CreateFrisbeeGolfRoundInput } from '@/types/scorebook';
@@ -74,7 +74,7 @@ export const NewRoundForm = () => {
           size="small"
           placeholder="e.g. 4th of July 2026"
           disabled={submitting}
-          sx={lightFieldSx}
+          sx={fieldSx}
         />
       </div>
 
@@ -100,7 +100,7 @@ export const NewRoundForm = () => {
               size="small"
               placeholder="The name others will see"
               disabled={submitting}
-              sx={lightFieldSx}
+              sx={fieldSx}
             />
           </div>
 
@@ -156,7 +156,7 @@ export const NewRoundForm = () => {
       {error && <Alert severity="error">{error}</Alert>}
 
       <div className="flex gap-2">
-        <Button variant="contained" onClick={handleSubmit} disabled={submitting || !user} sx={brandContainedButtonSx}>
+        <Button variant="contained" onClick={handleSubmit} disabled={submitting || !user} sx={containedButtonSx}>
           {submitting ? 'Creating...' : 'Create round'}
         </Button>
         <Button

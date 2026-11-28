@@ -7,7 +7,7 @@ import Button from '@mui/material/Button';
 
 import { scanPantry } from '@/api/oishii';
 import { OISHII_ROUTE } from '@/constants/routes';
-import { brandContainedButtonSx } from '@/components/scorebook/fieldStyles';
+import { containedButtonSx } from '@/components/scorebook/fieldStyles';
 import type { ScanSummary } from '@/types/oishii';
 
 interface ScanButtonProps {
@@ -53,7 +53,7 @@ export const ScanButton = ({ pantryId, gmailConnected, onScanned }: ScanButtonPr
 
   return (
     <div className="space-y-3">
-      <Button variant="contained" onClick={handleScan} disabled={busy} sx={brandContainedButtonSx}>
+      <Button variant="contained" onClick={handleScan} disabled={busy} sx={containedButtonSx}>
         {busy ? 'Scanning…' : 'Scan Gmail for receipts'}
       </Button>
 

@@ -216,7 +216,14 @@ export const RsvpForm = ({ onSubmitted, onClose }: RsvpFormProps) => {
           <div>
             <span className="block text-sm text-neutral-300">Bringing anyone? (number of plus-ones)</span>
             <div className="mt-1">
-              <NumberInput value={guests} onChange={setGuestCount} min={0} max={MAX_GUESTS} ariaLabel="Plus-ones" />
+              <NumberInput
+                value={guests}
+                onChange={setGuestCount}
+                min={0}
+                max={MAX_GUESTS}
+                ariaLabel="Plus-ones"
+                variant="light"
+              />
             </div>
           </div>
         )}

@@ -6,7 +6,7 @@ import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 
 import { getRecipeIdeas } from '@/api/oishii';
-import { brandContainedButtonSx } from '@/components/scorebook/fieldStyles';
+import { containedButtonSx } from '@/components/scorebook/fieldStyles';
 import type { PantryDetail, RecipeIdeasResult } from '@/types/oishii';
 
 interface RecipeIdeasPanelProps {
@@ -80,7 +80,7 @@ export const RecipeIdeasPanel = ({ pantry }: RecipeIdeasPanelProps) => {
           variant="contained"
           onClick={handleGetIdeas}
           disabled={loading || selectedIds.length === 0}
-          sx={brandContainedButtonSx}
+          sx={containedButtonSx}
         >
           {loading ? 'Finding recipes…' : 'Get recipe ideas'}
         </Button>

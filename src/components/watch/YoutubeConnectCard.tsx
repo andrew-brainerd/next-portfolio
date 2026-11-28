@@ -6,7 +6,7 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 
 import { disconnectYoutube } from 'api/youtube';
-import { brandContainedButtonSx } from 'components/scorebook/fieldStyles';
+import { containedButtonSx } from 'components/scorebook/fieldStyles';
 import { YoutubePlaylists } from 'components/watch/YoutubePlaylists';
 
 interface YoutubeConnectCardProps {
@@ -48,7 +48,7 @@ export const YoutubeConnectCard = ({ connected, notice }: YoutubeConnectCardProp
             {busy ? 'Disconnecting…' : 'Disconnect'}
           </Button>
         ) : (
-          <Button variant="contained" href={connectUrl} sx={brandContainedButtonSx}>
+          <Button variant="contained" href={connectUrl} sx={containedButtonSx}>
             Connect YouTube
           </Button>
         )}

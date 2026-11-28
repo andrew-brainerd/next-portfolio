@@ -8,7 +8,7 @@ import TextField from '@mui/material/TextField';
 import { useFirebaseUser } from '@/hooks/useFirebaseUser';
 import { joinFrisbeeGolfRound } from '@/api/scorebook';
 import { SCOREBOOK_FRISBEE_GOLF_ROUTE } from 'constants/routes';
-import { lightFieldSx, brandContainedButtonSx } from '@/components/scorebook/fieldStyles';
+import { fieldSx, containedButtonSx } from '@/components/scorebook/fieldStyles';
 import { DEFAULT_DISC_COLOR } from '@/components/scorebook/PlayerColorDot';
 
 interface JoinRoundProps {
@@ -62,7 +62,7 @@ export const JoinRound = ({ roundId }: JoinRoundProps) => {
           fullWidth
           size="small"
           disabled={joining}
-          sx={lightFieldSx}
+          sx={fieldSx}
         />
         <div className="mt-4 flex items-center gap-3">
           <label htmlFor="join-color" className="text-sm text-neutral-600">
@@ -83,7 +83,7 @@ export const JoinRound = ({ roundId }: JoinRoundProps) => {
             variant="contained"
             onClick={handleJoin}
             disabled={joining || !nickname.trim()}
-            sx={brandContainedButtonSx}
+            sx={containedButtonSx}
           >
             {joining ? 'Joining…' : 'Join round'}
           </Button>

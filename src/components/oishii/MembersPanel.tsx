@@ -10,7 +10,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 
 import { inviteByEmail, removeMember, revokeInvite } from '@/api/oishii';
 import { OISHII_ROUTE } from '@/constants/routes';
-import { brandContainedButtonSx, lightFieldSx } from '@/components/scorebook/fieldStyles';
+import { containedButtonSx, fieldSx } from '@/components/scorebook/fieldStyles';
 import type { PantryDetail } from '@/types/oishii';
 
 interface MembersPanelProps {
@@ -184,13 +184,13 @@ export const MembersPanel = ({ pantry, currentUserId, isOwner, onChanged }: Memb
                 size="small"
                 fullWidth
                 disabled={inviting}
-                sx={lightFieldSx}
+                sx={fieldSx}
               />
               <Button
                 variant="contained"
                 onClick={handleInvite}
                 disabled={inviting || !email.trim()}
-                sx={brandContainedButtonSx}
+                sx={containedButtonSx}
               >
                 {inviting ? 'Sending...' : 'Invite'}
               </Button>

@@ -9,7 +9,7 @@ import TextField from '@mui/material/TextField';
 
 import { createPantry, listPantries } from '@/api/oishii';
 import { OISHII_ROUTE } from '@/constants/routes';
-import { brandContainedButtonSx, lightFieldSx } from '@/components/scorebook/fieldStyles';
+import { containedButtonSx, fieldSx } from '@/components/scorebook/fieldStyles';
 import type { Pantry } from '@/types/oishii';
 
 interface PantryListProps {
@@ -57,13 +57,13 @@ export const PantryList = ({ initialPantries }: PantryListProps) => {
             fullWidth
             placeholder="e.g. Home kitchen"
             disabled={submitting}
-            sx={lightFieldSx}
+            sx={fieldSx}
           />
           <Button
             variant="contained"
             onClick={handleCreate}
             disabled={submitting || !name.trim()}
-            sx={brandContainedButtonSx}
+            sx={containedButtonSx}
           >
             {submitting ? 'Creating...' : 'Create'}
           </Button>

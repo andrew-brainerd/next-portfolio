@@ -6,7 +6,7 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 
 import { disconnectGmail } from '@/api/oishii';
-import { brandContainedButtonSx } from '@/components/scorebook/fieldStyles';
+import { containedButtonSx } from '@/components/scorebook/fieldStyles';
 
 interface GmailConnectCardProps {
   connected: boolean;
@@ -47,7 +47,7 @@ export const GmailConnectCard = ({ connected, notice }: GmailConnectCardProps) =
             {busy ? 'Disconnecting…' : 'Disconnect'}
           </Button>
         ) : (
-          <Button variant="contained" href={connectUrl} sx={brandContainedButtonSx}>
+          <Button variant="contained" href={connectUrl} sx={containedButtonSx}>
             Connect Gmail
           </Button>
         )}
