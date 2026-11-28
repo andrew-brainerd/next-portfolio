@@ -28,11 +28,11 @@ export const RoundWaiting = ({ initialRound }: RoundWaitingProps) => {
 
   return (
     <>
-      <p className="text-neutral-400 italic mb-4">Waiting for the gamemaster to start the round.</p>
+      <p className="text-muted italic mb-4">Waiting for the gamemaster to start the round.</p>
 
       <section className="mb-6">
-        <h2 className="text-xl font-semibold text-white mb-2">Players</h2>
-        <ul className="space-y-1 text-neutral-300">
+        <h2 className="text-xl font-semibold text-fg mb-2">Players</h2>
+        <ul className="space-y-1 text-muted">
           {round.players.map(player => (
             <li key={player.id} className="flex items-center gap-2">
               <PlayerAvatar
@@ -41,19 +41,19 @@ export const RoundWaiting = ({ initialRound }: RoundWaitingProps) => {
                 photoURL={player.photoURL}
                 color={player.color}
               />
-              {player.displayName} <span className="text-xs text-neutral-500">({player.kind})</span>
+              {player.displayName} <span className="text-xs text-subtle">({player.kind})</span>
             </li>
           ))}
         </ul>
       </section>
 
       <section>
-        <h2 className="text-xl font-semibold text-white mb-2">Holes</h2>
+        <h2 className="text-xl font-semibold text-fg mb-2">Holes</h2>
         <ul className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-9 gap-2 text-center">
           {round.holes.map(hole => (
-            <li key={hole.number} className="rounded border border-neutral-700 bg-neutral-800 p-2">
-              <div className="text-xs text-neutral-400">Hole {hole.number}</div>
-              <div className="text-lg text-white">Par {hole.par}</div>
+            <li key={hole.number} className="rounded border border-line bg-surface p-2">
+              <div className="text-xs text-muted">Hole {hole.number}</div>
+              <div className="text-lg text-fg">Par {hole.par}</div>
             </li>
           ))}
         </ul>

@@ -28,8 +28,8 @@ interface RoundControlsProps {
 }
 
 const darkSelectClass =
-  'w-full rounded border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm text-white outline-none ' +
-  'focus:border-brand-500 disabled:opacity-60';
+  'w-full rounded border border-line bg-surface px-3 py-2 text-sm text-fg outline-none ' +
+  'focus:border-focus disabled:opacity-60';
 
 // Mid-round tools for the owner/gamemaster: reassign the gamemaster, adjust par,
 // invite late joiners, and manage the roster once play is underway. Rendered
@@ -162,8 +162,8 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
   return (
     <div className="space-y-8">
       <section>
-        <h3 className="mb-1 text-base font-semibold text-white">Gamemaster</h3>
-        <p className="mb-2 text-xs text-neutral-500">
+        <h3 className="mb-1 text-base font-semibold text-fg">Gamemaster</h3>
+        <p className="mb-2 text-xs text-subtle">
           The gamemaster runs the round live — controlling the current hole and entering scores.
         </p>
         {isOwner ? (
@@ -182,16 +182,16 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
             ))}
           </select>
         ) : (
-          <p className="text-sm font-medium text-white">{gamemasterName}</p>
+          <p className="text-sm font-medium text-fg">{gamemasterName}</p>
         )}
       </section>
 
       <section>
-        <h3 className="mb-2 text-base font-semibold text-white">Adjust par</h3>
+        <h3 className="mb-2 text-base font-semibold text-fg">Adjust par</h3>
         <ul className="grid grid-cols-3 gap-2">
           {round.holes.map(hole => (
-            <li key={hole.number} className="rounded border border-brand-200 bg-brand-100 p-2 text-center">
-              <div className="text-xs text-neutral-500 mb-1">Hole {hole.number}</div>
+            <li key={hole.number} className="rounded border border-line bg-surface-raised p-2 text-center">
+              <div className="text-xs text-subtle mb-1">Hole {hole.number}</div>
               <NumberInput
                 value={parDrafts[hole.number] ?? hole.par}
                 onChange={n => setParDrafts(prev => ({ ...prev, [hole.number]: n }))}
@@ -212,7 +212,7 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
       </section>
 
       <section>
-        <h3 className="mb-2 text-base font-semibold text-white">Players &amp; invites</h3>
+        <h3 className="mb-2 text-base font-semibold text-fg">Players &amp; invites</h3>
         <ul className="space-y-2">
           {round.players.map(player => {
             const isRoundOwner = player.userId === round.ownerUserId;
@@ -220,7 +220,7 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
             return (
               <li
                 key={player.id}
-                className="flex items-center justify-between gap-2 rounded border border-neutral-700 bg-neutral-800 p-2"
+                className="flex items-center justify-between gap-2 rounded border border-line bg-surface p-2"
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <PlayerAvatar
@@ -229,15 +229,15 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
                     photoURL={player.photoURL}
                     color={player.color}
                   />
-                  <span className={`truncate ${disqualified ? 'text-neutral-500 line-through' : 'text-white'}`}>
+                  <span className={`truncate ${disqualified ? 'text-subtle line-through' : 'text-fg'}`}>
                     {player.displayName}
                   </span>
                   {disqualified && (
-                    <span className="rounded bg-red-500/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-400">
+                    <span className="rounded bg-danger/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-danger">
                       DQ
                     </span>
                   )}
-                  <span className="ml-1 text-xs text-neutral-500">{isRoundOwner ? 'owner' : player.kind}</span>
+                  <span className="ml-1 text-xs text-subtle">{isRoundOwner ? 'owner' : player.kind}</span>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
                   <Button
@@ -249,7 +249,7 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
                     sx={{
                       minWidth: 0,
                       textTransform: 'none',
-                      ...(disqualified ? { color: 'var(--color-brand-400)' } : {})
+                      ...(disqualified ? { color: 'var(--color-link)' } : {})
                     }}
                   >
                     {disqualified ? 'Reinstate' : 'Disqualify'}
@@ -260,7 +260,7 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
                       onClick={() => handleRemovePlayer(player.id, isRoundOwner)}
                       disabled={pending}
                       size="small"
-                      sx={{ color: 'var(--color-neutral-400)' }}
+                      sx={{ color: 'var(--color-muted)' }}
                     >
                       <DeleteIcon fontSize="small" />
                     </IconButton>
@@ -279,7 +279,7 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
 
         {availableFamily.length > 0 && (
           <div className="mt-4">
-            <h4 className="mb-1 text-sm font-semibold text-neutral-300">Add family</h4>
+            <h4 className="mb-1 text-sm font-semibold text-muted">Add family</h4>
             <select
               value=""
               onChange={e => handleAddFamily(e.target.value)}
@@ -300,8 +300,8 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
         )}
 
         <div className="mt-4">
-          <h4 className="mb-1 text-sm font-semibold text-neutral-300">Invite with a link</h4>
-          <p className="mb-2 text-xs text-neutral-500">
+          <h4 className="mb-1 text-sm font-semibold text-muted">Invite with a link</h4>
+          <p className="mb-2 text-xs text-subtle">
             Anyone with this link can sign in and join — even now that the round has started.
           </p>
           <div className="flex flex-wrap items-center gap-2">
@@ -310,7 +310,7 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
               readOnly
               onFocus={e => e.target.select()}
               aria-label="Invite link"
-              className="min-w-0 flex-1 rounded border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm text-white outline-none focus:border-brand-500"
+              className="min-w-0 flex-1 rounded border border-line bg-surface px-3 py-2 text-sm text-fg outline-none focus:border-focus"
             />
             <Button variant="contained" onClick={handleCopyInvite} sx={containedButtonSx}>
               {copied ? 'Copied!' : 'Copy link'}
@@ -318,8 +318,8 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
           </div>
           {round.joinCode && (
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-xs text-neutral-500">Or share this code:</span>
-              <span className="font-mono text-lg font-bold tracking-[0.3em] text-white">{round.joinCode}</span>
+              <span className="text-xs text-subtle">Or share this code:</span>
+              <span className="font-mono text-lg font-bold tracking-[0.3em] text-fg">{round.joinCode}</span>
               <Button variant="outlined" size="small" onClick={handleCopyCode} sx={outlinedButtonSx}>
                 {copiedCode ? 'Copied!' : 'Copy code'}
               </Button>

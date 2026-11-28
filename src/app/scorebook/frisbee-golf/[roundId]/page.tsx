@@ -34,8 +34,8 @@ export default async function FrisbeeGolfRoundPage({ params }: RoundDetailPagePr
   if (!round) {
     return (
       <div className="container mx-auto p-6">
-        <p className="text-white">Round not found.</p>
-        <Link href={SCOREBOOK_FRISBEE_GOLF_ROUTE} className="text-brand-400 underline hover:text-brand-300">
+        <p className="text-fg">Round not found.</p>
+        <Link href={SCOREBOOK_FRISBEE_GOLF_ROUTE} className="text-link underline hover:opacity-80">
           Back to rounds
         </Link>
       </div>
@@ -50,12 +50,12 @@ export default async function FrisbeeGolfRoundPage({ params }: RoundDetailPagePr
   return (
     <div className="container mx-auto p-4 sm:p-6">
       <div className="mb-4">
-        <Link href={SCOREBOOK_FRISBEE_GOLF_ROUTE} className="text-sm text-neutral-400 hover:text-white">
+        <Link href={SCOREBOOK_FRISBEE_GOLF_ROUTE} className="text-sm text-muted hover:text-fg">
           ← Back to rounds
         </Link>
       </div>
-      <h1 className="text-2xl font-bold text-white mb-2 sm:text-3xl">{round.name}</h1>
-      <p className="text-neutral-400 mb-6">
+      <h1 className="text-2xl font-bold text-fg mb-2 sm:text-3xl">{round.name}</h1>
+      <p className="text-muted mb-6">
         Status: {round.status} · {round.holes.length} holes · {round.players.length} players
       </p>
 

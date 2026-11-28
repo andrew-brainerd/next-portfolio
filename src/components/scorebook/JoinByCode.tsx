@@ -37,10 +37,10 @@ export const JoinByCode = () => {
   };
 
   return (
-    <div className="rounded-lg border border-neutral-700 bg-neutral-800/40 p-3">
-      <span className="mb-2 block text-sm font-medium text-neutral-300">Have a join code?</span>
+    <div className="rounded-lg border border-line bg-surface-raised/60 p-3">
+      <span className="mb-2 block text-sm font-medium text-muted">Have a join code?</span>
       <div className="flex flex-wrap items-end gap-3">
-        <label className="text-xs text-neutral-400">
+        <label className="text-xs text-muted">
           Nickname
           <input
             value={nickname}
@@ -48,10 +48,10 @@ export const JoinByCode = () => {
             placeholder="Your name"
             disabled={pending}
             aria-label="Nickname"
-            className="mt-1 block w-40 rounded border border-neutral-700 bg-neutral-900 px-3 py-2 text-white placeholder-neutral-500 outline-none focus:border-brand-500 disabled:opacity-60"
+            className="mt-1 block w-40 rounded border border-line bg-surface px-3 py-2 text-fg placeholder-subtle outline-none focus:border-focus disabled:opacity-60"
           />
         </label>
-        <label className="text-xs text-neutral-400">
+        <label className="text-xs text-muted">
           Color
           <input
             type="color"
@@ -59,10 +59,10 @@ export const JoinByCode = () => {
             onChange={e => setColor(e.target.value)}
             disabled={pending}
             aria-label="Frisbee color"
-            className="mt-1 block h-10 w-12 cursor-pointer rounded border border-neutral-700 bg-neutral-900 p-1 disabled:opacity-60"
+            className="mt-1 block h-10 w-12 cursor-pointer rounded border border-line bg-surface p-1 disabled:opacity-60"
           />
         </label>
-        <label className="text-xs text-neutral-400">
+        <label className="text-xs text-muted">
           Code
           <input
             value={code}
@@ -80,19 +80,19 @@ export const JoinByCode = () => {
             placeholder="ABC12"
             disabled={pending}
             aria-label="Join code"
-            className="mt-1 block w-32 rounded border border-neutral-700 bg-neutral-900 px-3 py-2 font-mono uppercase tracking-[0.3em] text-white placeholder-neutral-500 outline-none focus:border-brand-500 disabled:opacity-60"
+            className="mt-1 block w-32 rounded border border-line bg-surface px-3 py-2 font-mono uppercase tracking-[0.3em] text-fg placeholder-subtle outline-none focus:border-focus disabled:opacity-60"
           />
         </label>
         <button
           type="button"
           onClick={handleJoin}
           disabled={pending}
-          className="cursor-pointer rounded bg-brand-600 px-4 py-2 text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
+          className="cursor-pointer rounded bg-accent px-4 py-2 text-on-accent transition-colors hover:bg-accent-hover disabled:opacity-60"
         >
           {pending ? 'Joining…' : 'Join'}
         </button>
       </div>
-      {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
+      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
     </div>
   );
 };

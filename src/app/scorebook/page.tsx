@@ -20,20 +20,20 @@ export default async function ScorebookPage() {
 
   return (
     <div className="container mx-auto p-6">
-      <h1 className="text-3xl font-bold mb-2 text-white">Scorebook</h1>
-      <p className="text-neutral-400 mb-6">Keep score for the games you play together.</p>
+      <h1 className="text-3xl font-bold mb-2 text-fg">Scorebook</h1>
+      <p className="text-muted mb-6">Keep score for the games you play together.</p>
 
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {SCOREBOOK_GAMES.map(game => {
           const card = (
-            <div className="rounded-lg border border-neutral-700 bg-neutral-800 p-5 h-full transition hover:border-brand-500 hover:bg-neutral-700">
+            <div className="rounded-lg border border-line bg-surface p-5 h-full transition hover:border-accent hover:bg-surface-raised">
               <div className="flex items-baseline justify-between mb-2">
-                <h2 className="text-xl font-semibold text-white">{game.name}</h2>
+                <h2 className="text-xl font-semibold text-fg">{game.name}</h2>
                 {!game.available && (
-                  <span className="text-xs uppercase tracking-wider text-neutral-400">Soon</span>
+                  <span className="text-xs uppercase tracking-wider text-muted">Soon</span>
                 )}
               </div>
-              <p className="text-sm text-neutral-300">{game.description}</p>
+              <p className="text-sm text-muted">{game.description}</p>
             </div>
           );
 

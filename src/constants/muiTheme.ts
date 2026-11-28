@@ -58,6 +58,55 @@ export const TOKEN_MUI_THEME_OPTIONS: ThemeOptions = {
         }
       ]
     },
+    MuiAlert: {
+      variants: [
+        {
+          props: { variant: 'standard', severity: 'success' },
+          style: {
+            'backgroundColor': 'color-mix(in srgb, var(--color-success) 14%, var(--color-surface))',
+            'color': 'var(--color-fg)',
+            '& .MuiAlert-icon': { color: 'var(--color-success)' }
+          }
+        },
+        {
+          props: { variant: 'standard', severity: 'error' },
+          style: {
+            'backgroundColor': 'color-mix(in srgb, var(--color-danger) 14%, var(--color-surface))',
+            'color': 'var(--color-fg)',
+            '& .MuiAlert-icon': { color: 'var(--color-danger)' }
+          }
+        },
+        {
+          props: { variant: 'standard', severity: 'warning' },
+          style: {
+            'backgroundColor': 'color-mix(in srgb, var(--color-warning) 14%, var(--color-surface))',
+            'color': 'var(--color-fg)',
+            '& .MuiAlert-icon': { color: 'var(--color-warning)' }
+          }
+        },
+        {
+          props: { variant: 'standard', severity: 'info' },
+          style: {
+            'backgroundColor': 'var(--color-accent-soft)',
+            'color': 'var(--color-fg)',
+            '& .MuiAlert-icon': { color: 'var(--color-link)' }
+          }
+        }
+      ]
+    },
+    MuiChip: {
+      styleOverrides: {
+        root: { 'color': 'var(--color-fg)', '& .MuiChip-deleteIcon': { color: 'var(--color-muted)' } }
+      },
+      variants: [
+        { props: { variant: 'filled', color: 'default' }, style: { backgroundColor: 'var(--color-surface-raised)' } },
+        { props: { variant: 'outlined', color: 'default' }, style: { borderColor: 'var(--color-line)' } },
+        {
+          props: { variant: 'filled', color: 'primary' },
+          style: { backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }
+        }
+      ]
+    },
     MuiTabs: {
       styleOverrides: { indicator: { backgroundColor: 'var(--color-accent)' } }
     },

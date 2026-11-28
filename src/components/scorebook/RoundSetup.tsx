@@ -161,9 +161,9 @@ export const RoundSetup = ({ initialRound }: RoundSetupProps) => {
   };
 
   return (
-    <div className="max-w-2xl space-y-8 rounded-xl border border-brand-200 bg-white p-6 text-neutral-900 shadow-sm">
+    <div className="max-w-2xl space-y-8 rounded-xl border border-line bg-surface p-6 text-fg shadow-sm">
       <section>
-        <h2 className="text-xl font-semibold text-neutral-900 mb-2">Name</h2>
+        <h2 className="text-xl font-semibold text-fg mb-2">Name</h2>
         <div className="flex items-center gap-2">
           <TextField
             value={nameDraft}
@@ -180,11 +180,11 @@ export const RoundSetup = ({ initialRound }: RoundSetupProps) => {
       </section>
 
       <section>
-        <h2 className="text-xl font-semibold text-neutral-900 mb-2">Holes</h2>
+        <h2 className="text-xl font-semibold text-fg mb-2">Holes</h2>
         <ul className="grid grid-cols-3 gap-2">
           {round.holes.map(hole => (
-            <li key={hole.number} className="rounded border border-brand-200 bg-brand-100 p-2 text-center">
-              <div className="text-xs text-neutral-500 mb-1">Hole {hole.number}</div>
+            <li key={hole.number} className="rounded border border-line bg-surface-raised p-2 text-center">
+              <div className="text-xs text-subtle mb-1">Hole {hole.number}</div>
               <NumberInput
                 value={parDrafts[hole.number] ?? hole.par}
                 onChange={n => setParDrafts(prev => ({ ...prev, [hole.number]: n }))}
@@ -205,14 +205,14 @@ export const RoundSetup = ({ initialRound }: RoundSetupProps) => {
       </section>
 
       <section>
-        <h2 className="text-xl font-semibold text-neutral-900 mb-2">Players</h2>
+        <h2 className="text-xl font-semibold text-fg mb-2">Players</h2>
         <ul className="space-y-2 mb-4">
           {round.players.map(player => {
             const isOwner = player.userId === round.ownerUserId;
             return (
               <li
                 key={player.id}
-                className="flex items-center justify-between rounded border border-brand-200 bg-brand-100 p-2"
+                className="flex items-center justify-between rounded border border-line bg-surface-raised p-2"
               >
                 <div className="flex items-center gap-2">
                   <PlayerAvatar
@@ -221,8 +221,8 @@ export const RoundSetup = ({ initialRound }: RoundSetupProps) => {
                     photoURL={player.photoURL}
                     color={player.color}
                   />
-                  <span className="text-neutral-900">{player.displayName}</span>
-                  <span className="text-xs text-neutral-500 ml-2">{isOwner ? 'owner' : player.kind}</span>
+                  <span className="text-fg">{player.displayName}</span>
+                  <span className="text-xs text-subtle ml-2">{isOwner ? 'owner' : player.kind}</span>
                 </div>
                 {!isOwner && (
                   <IconButton
@@ -241,9 +241,9 @@ export const RoundSetup = ({ initialRound }: RoundSetupProps) => {
 
         <div className="space-y-4">
           {availableFamily.length > 0 && (
-            <div className="rounded border border-brand-200 bg-brand-100 p-3">
-              <h3 className="text-sm font-semibold text-neutral-700 mb-1">Add family</h3>
-              <p className="text-xs text-neutral-500 mb-2">
+            <div className="rounded border border-line bg-surface-raised p-3">
+              <h3 className="text-sm font-semibold text-fg mb-1">Add family</h3>
+              <p className="text-xs text-subtle mb-2">
                 Family members can be added directly — no invite link needed.
               </p>
               <select
@@ -251,7 +251,7 @@ export const RoundSetup = ({ initialRound }: RoundSetupProps) => {
                 onChange={e => handleAddFamily(e.target.value)}
                 disabled={pending}
                 aria-label="Add family member"
-                className="w-full rounded border border-brand-300 bg-white px-3 py-2 text-neutral-900 outline-none focus:border-brand-600 disabled:opacity-60"
+                className="w-full rounded border border-line bg-surface px-3 py-2 text-fg outline-none focus:border-focus disabled:opacity-60"
               >
                 <option value="" disabled>
                   Add a family member…
@@ -265,9 +265,9 @@ export const RoundSetup = ({ initialRound }: RoundSetupProps) => {
             </div>
           )}
 
-          <div className="rounded border border-brand-200 bg-brand-100 p-3">
-            <h3 className="text-sm font-semibold text-neutral-700 mb-1">Invite with a link</h3>
-            <p className="text-xs text-neutral-500 mb-2">
+          <div className="rounded border border-line bg-surface-raised p-3">
+            <h3 className="text-sm font-semibold text-fg mb-1">Invite with a link</h3>
+            <p className="text-xs text-subtle mb-2">
               Anyone with this link can sign in and join the round before it starts.
             </p>
             <div className="flex flex-wrap items-center gap-2">
@@ -285,8 +285,8 @@ export const RoundSetup = ({ initialRound }: RoundSetupProps) => {
             </div>
             {round.joinCode && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="text-xs text-neutral-500">Or share this code:</span>
-                <span className="font-mono text-lg font-bold tracking-[0.3em] text-neutral-900">{round.joinCode}</span>
+                <span className="text-xs text-subtle">Or share this code:</span>
+                <span className="font-mono text-lg font-bold tracking-[0.3em] text-fg">{round.joinCode}</span>
                 <Button variant="outlined" size="small" onClick={handleCopyCode} sx={outlinedButtonSx}>
                   {copiedCode ? 'Copied!' : 'Copy code'}
                 </Button>
@@ -297,8 +297,8 @@ export const RoundSetup = ({ initialRound }: RoundSetupProps) => {
       </section>
 
       <section>
-        <h2 className="text-xl font-semibold text-neutral-900 mb-1">Gamemaster</h2>
-        <p className="text-sm text-neutral-500 mb-2">
+        <h2 className="text-xl font-semibold text-fg mb-1">Gamemaster</h2>
+        <p className="text-sm text-subtle mb-2">
           The gamemaster runs the round live — controlling the current hole and entering scores. Defaults to you.
         </p>
         <select
@@ -306,7 +306,7 @@ export const RoundSetup = ({ initialRound }: RoundSetupProps) => {
           onChange={e => handleSetGamemaster(e.target.value)}
           disabled={pending}
           aria-label="Gamemaster"
-          className="rounded border border-brand-300 bg-white px-3 py-2 text-neutral-900 outline-none focus:border-brand-600 disabled:opacity-60"
+          className="rounded border border-line bg-surface px-3 py-2 text-fg outline-none focus:border-focus disabled:opacity-60"
         >
           {gamemasterChoices.map(p => (
             <option key={p.userId} value={p.userId}>
@@ -335,7 +335,7 @@ export const RoundSetup = ({ initialRound }: RoundSetupProps) => {
             router.refresh();
           }}
           disabled={pending}
-          sx={{ color: 'var(--color-brand-700)' }}
+          sx={{ color: 'var(--color-link)' }}
         >
           Back to rounds
         </Button>

@@ -75,13 +75,13 @@ export const PlayerScoreEntry = ({ round, myPlayer, onRoundUpdate }: PlayerScore
     <>
       <ScoreCelebration celebration={celebration} />
       <div className="mx-auto max-w-md space-y-6">
-        <div className="rounded-xl border border-brand-200 bg-white p-6 text-center text-neutral-900 shadow-sm">
-          <div className="text-xs uppercase tracking-wider text-neutral-500">
+        <div className="rounded-xl border border-line bg-surface p-6 text-center text-fg shadow-sm">
+          <div className="text-xs uppercase tracking-wider text-subtle">
             Hole {hole.number} of {round.holes.length}
           </div>
           <div className="text-3xl font-bold">Par {hole.par}</div>
 
-          <p className="mt-4 text-sm text-neutral-500">Your score</p>
+          <p className="mt-4 text-sm text-subtle">Your score</p>
           <div className="mt-2 flex justify-center">
             <NumberInput value={draft} onChange={setDraft} min={1} max={MAX_SCORE} ariaLabel="Your score" />
           </div>
@@ -95,7 +95,7 @@ export const PlayerScoreEntry = ({ round, myPlayer, onRoundUpdate }: PlayerScore
             {submitLabel}
           </Button>
 
-          <p className="mt-3 text-xs text-neutral-500">
+          <p className="mt-3 text-xs text-subtle">
             You can update this until the gamemaster moves to the next hole.
           </p>
         </div>
@@ -104,17 +104,17 @@ export const PlayerScoreEntry = ({ round, myPlayer, onRoundUpdate }: PlayerScore
           <button
             type="button"
             onClick={() => setShowScorecard(s => !s)}
-            className="text-sm text-brand-400 underline-offset-2 hover:underline"
+            className="text-sm text-link underline-offset-2 hover:underline"
           >
             {showScorecard ? 'Hide my scorecard' : 'My scorecard'}
           </button>
         </div>
 
         {showScorecard && (
-          <div className="overflow-hidden rounded-xl border border-neutral-700 bg-neutral-800">
+          <div className="overflow-hidden rounded-xl border border-line bg-surface">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-neutral-700 text-neutral-400">
+                <tr className="border-b border-line text-muted">
                   <th className="p-2 text-left font-medium">Hole</th>
                   <th className="p-2 text-right font-medium">Par</th>
                   <th className="p-2 text-right font-medium">Score</th>
@@ -127,14 +127,14 @@ export const PlayerScoreEntry = ({ round, myPlayer, onRoundUpdate }: PlayerScore
                   return (
                     <tr
                       key={h.number}
-                      className={`border-b border-neutral-800 last:border-0 ${isCurrent ? 'bg-neutral-700/40' : ''}`}
+                      className={`border-b border-line last:border-0 ${isCurrent ? 'bg-accent-soft' : ''}`}
                     >
-                      <td className="p-2 text-left text-white">
+                      <td className="p-2 text-left text-fg">
                         {h.number}
-                        {isCurrent && <span className="ml-2 text-xs text-brand-400">current</span>}
+                        {isCurrent && <span className="ml-2 text-xs text-link">current</span>}
                       </td>
-                      <td className="p-2 text-right text-neutral-400">{h.par}</td>
-                      <td className="p-2 text-right font-mono text-white">{typeof score === 'number' ? score : '—'}</td>
+                      <td className="p-2 text-right text-muted">{h.par}</td>
+                      <td className="p-2 text-right font-mono text-fg">{typeof score === 'number' ? score : '—'}</td>
                     </tr>
                   );
                 })}

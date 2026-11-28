@@ -37,13 +37,13 @@ export const RoundPlayerActive = ({ initialRound, currentUserId }: RoundPlayerAc
 
   const tabClass = (active: boolean) =>
     `rounded-md px-4 py-1.5 transition-colors ${
-      active ? 'bg-brand-600 font-medium text-white' : 'text-neutral-300 hover:text-white'
+      active ? 'bg-accent font-medium text-on-accent' : 'text-muted hover:text-fg'
     }`;
 
   return (
     <div className="space-y-6">
       <div className="flex justify-center">
-        <div className="inline-flex rounded-lg border border-neutral-700 bg-neutral-800 p-1 text-sm">
+        <div className="inline-flex rounded-lg border border-line bg-surface p-1 text-sm">
           {myPlayer && (
             <button type="button" onClick={() => setView('mine')} className={tabClass(view === 'mine')}>
               My Score
@@ -60,7 +60,7 @@ export const RoundPlayerActive = ({ initialRound, currentUserId }: RoundPlayerAc
       ) : myPlayer ? (
         <PlayerScoreEntry round={round} myPlayer={myPlayer} onRoundUpdate={setRound} />
       ) : (
-        <div className="mx-auto max-w-md rounded-xl border border-neutral-700 bg-neutral-800 p-6 text-center text-neutral-300">
+        <div className="mx-auto max-w-md rounded-xl border border-line bg-surface p-6 text-center text-muted">
           You’re not listed as a player in this round.
         </div>
       )}

@@ -64,7 +64,7 @@ export const NewRoundForm = () => {
   if (!ready) return null;
 
   return (
-    <div className="max-w-xl space-y-6 rounded-xl border border-brand-200 bg-white p-6 text-neutral-900 shadow-sm">
+    <div className="max-w-xl space-y-6 rounded-xl border border-line bg-surface p-6 text-fg shadow-sm">
       <div>
         <TextField
           label="Round name (optional)"
@@ -78,13 +78,13 @@ export const NewRoundForm = () => {
         />
       </div>
 
-      <label className="flex items-center gap-2 text-sm text-neutral-700">
+      <label className="flex items-center gap-2 text-sm text-fg">
         <input
           type="checkbox"
           checked={isPlaying}
           onChange={e => setIsPlaying(e.target.checked)}
           disabled={submitting}
-          className="h-4 w-4 accent-brand-600"
+          className="h-4 w-4 accent-accent"
         />
         I’m playing in this round
       </label>
@@ -105,7 +105,7 @@ export const NewRoundForm = () => {
           </div>
 
           <div className="flex items-center gap-3">
-            <label htmlFor="disc-color" className="text-sm text-neutral-600">
+            <label htmlFor="disc-color" className="text-sm text-muted">
               Your frisbee color
             </label>
             <input
@@ -114,7 +114,7 @@ export const NewRoundForm = () => {
               value={color}
               onChange={e => setColor(e.target.value)}
               disabled={submitting}
-              className="h-9 w-12 cursor-pointer rounded border border-brand-200 bg-white p-1"
+              className="h-9 w-12 cursor-pointer rounded border border-line bg-surface p-1"
             />
           </div>
         </>
@@ -122,7 +122,7 @@ export const NewRoundForm = () => {
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="mb-1 block text-sm text-neutral-600">Holes</label>
+          <label className="mb-1 block text-sm text-muted">Holes</label>
           <NumberInput
             value={holeCount}
             onChange={setHoleCount}
@@ -134,7 +134,7 @@ export const NewRoundForm = () => {
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm text-neutral-600">Default par</label>
+          <label className="mb-1 block text-sm text-muted">Default par</label>
           <NumberInput
             value={defaultPar}
             onChange={setDefaultPar}
@@ -147,7 +147,7 @@ export const NewRoundForm = () => {
         </div>
       </div>
 
-      <p className="text-sm text-neutral-500">
+      <p className="text-sm text-subtle">
         {isPlaying
           ? 'It’s just you for now — others join from the invite link or code once the round is created.'
           : 'You’ll run the round as organizer — players join from the invite link or code once it’s created.'}
@@ -163,7 +163,7 @@ export const NewRoundForm = () => {
           variant="text"
           onClick={() => router.back()}
           disabled={submitting}
-          sx={{ color: 'var(--color-brand-700)' }}
+          sx={{ color: 'var(--color-link)' }}
         >
           Cancel
         </Button>

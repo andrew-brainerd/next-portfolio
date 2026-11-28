@@ -44,12 +44,12 @@ export const RoundCompleted = ({ round: initialRound, canControl }: RoundComplet
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {completedDate && <p className="text-sm text-neutral-400">Completed {completedDate}</p>}
+        {completedDate && <p className="text-sm text-muted">Completed {completedDate}</p>}
         {canControl && (
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="rounded-lg border border-neutral-700 bg-neutral-900/50 px-4 py-2 text-sm text-neutral-200 transition-colors hover:bg-neutral-800"
+            className="rounded-lg border border-line bg-surface-raised px-4 py-2 text-sm text-fg transition-colors hover:bg-surface-raised"
           >
             Modify Results
           </button>
@@ -57,23 +57,23 @@ export const RoundCompleted = ({ round: initialRound, canControl }: RoundComplet
       </div>
 
       <section>
-        <h2 className="text-xl font-semibold text-white mb-3">Final standings</h2>
-        <ol className="rounded border border-neutral-700 bg-neutral-800 divide-y divide-neutral-700">
+        <h2 className="text-xl font-semibold text-fg mb-3">Final standings</h2>
+        <ol className="rounded border border-line bg-surface divide-y divide-line">
           {leaderboard.map((entry, index) => {
             const isWinner = index === 0 && entry.holesPlayed > 0 && !entry.disqualified;
             const medal = !entry.disqualified && entry.holesPlayed > 0 ? medalForRank(index) : null;
             return (
               <li
                 key={entry.playerId}
-                className={`flex items-center justify-between gap-2 p-3 ${isWinner ? 'bg-brand-900/40' : ''}`}
+                className={`flex items-center justify-between gap-2 p-3 ${isWinner ? 'bg-accent-soft' : ''}`}
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="w-6 text-right text-neutral-500">
+                  <span className="w-6 text-right text-subtle">
                     {entry.disqualified ? '' : (medal ?? `${index + 1}.`)}
                   </span>
                   <span
                     className={`flex items-center gap-2 font-medium ${
-                      isWinner ? 'text-brand-300' : entry.disqualified ? 'text-neutral-500 line-through' : 'text-white'
+                      isWinner ? 'text-link' : entry.disqualified ? 'text-subtle line-through' : 'text-fg'
                     }`}
                   >
                     <PlayerAvatar
@@ -85,15 +85,15 @@ export const RoundCompleted = ({ round: initialRound, canControl }: RoundComplet
                     {entry.displayName}
                   </span>
                   {entry.disqualified && (
-                    <span className="rounded bg-red-500/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-400">
+                    <span className="rounded bg-danger/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-danger">
                       DQ
                     </span>
                   )}
-                  {isWinner && <span className="text-xs uppercase tracking-wider text-brand-400">Winner</span>}
+                  {isWinner && <span className="text-xs uppercase tracking-wider text-link">Winner</span>}
                 </div>
                 <div className="shrink-0 text-right">
-                  <div className="text-white font-mono">{entry.total}</div>
-                  <div className="text-xs text-neutral-400">
+                  <div className="text-fg font-mono">{entry.total}</div>
+                  <div className="text-xs text-muted">
                     {formatOverUnder(entry.overUnder)} · {entry.holesPlayed}/{round.holes.length} holes
                   </div>
                 </div>
@@ -104,22 +104,22 @@ export const RoundCompleted = ({ round: initialRound, canControl }: RoundComplet
       </section>
 
       <section>
-        <h2 className="text-xl font-semibold text-white mb-3">Scorecard</h2>
+        <h2 className="text-xl font-semibold text-fg mb-3">Scorecard</h2>
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm border-collapse">
             <thead>
-              <tr className="bg-neutral-800 text-neutral-300">
-                <th className="sticky left-0 bg-neutral-800 px-3 py-2 text-left font-medium border border-neutral-700">
+              <tr className="bg-surface text-muted">
+                <th className="sticky left-0 bg-surface px-3 py-2 text-left font-medium border border-line">
                   Player
                 </th>
                 {round.holes.map(hole => (
-                  <th key={hole.number} className="px-3 py-2 text-center border border-neutral-700">
+                  <th key={hole.number} className="px-3 py-2 text-center border border-line">
                     <div>{hole.number}</div>
-                    <div className="text-xs text-neutral-500">Par {hole.par}</div>
+                    <div className="text-xs text-subtle">Par {hole.par}</div>
                   </th>
                 ))}
-                <th className="px-3 py-2 text-center border border-neutral-700">Total</th>
-                <th className="px-3 py-2 text-center border border-neutral-700">+/-</th>
+                <th className="px-3 py-2 text-center border border-line">Total</th>
+                <th className="px-3 py-2 text-center border border-line">+/-</th>
               </tr>
             </thead>
             <tbody>
@@ -132,8 +132,8 @@ export const RoundCompleted = ({ round: initialRound, canControl }: RoundComplet
                 })[0];
                 const disqualified = round.disqualifiedPlayerIds.includes(player.id);
                 return (
-                  <tr key={player.id} className="text-neutral-200">
-                    <td className="sticky left-0 bg-neutral-900 px-3 py-2 font-medium border border-neutral-700">
+                  <tr key={player.id} className="text-fg">
+                    <td className="sticky left-0 bg-surface px-3 py-2 font-medium border border-line">
                       <span className="flex items-center gap-2">
                         <PlayerAvatar
                           userId={player.userId}
@@ -142,9 +142,9 @@ export const RoundCompleted = ({ round: initialRound, canControl }: RoundComplet
                           color={player.color}
                           size={20}
                         />
-                        <span className={disqualified ? 'text-neutral-500 line-through' : ''}>{player.displayName}</span>
+                        <span className={disqualified ? 'text-subtle line-through' : ''}>{player.displayName}</span>
                         {disqualified && (
-                          <span className="rounded bg-red-500/20 px-1 text-[9px] font-semibold uppercase text-red-400">
+                          <span className="rounded bg-danger/15 px-1 text-[9px] font-semibold uppercase text-danger">
                             DQ
                           </span>
                         )}
@@ -155,25 +155,25 @@ export const RoundCompleted = ({ round: initialRound, canControl }: RoundComplet
                       const diff = typeof score === 'number' ? score - hole.par : null;
                       const tone =
                         diff === null
-                          ? 'text-neutral-600'
+                          ? 'text-subtle'
                           : diff < 0
-                            ? 'text-emerald-400'
+                            ? 'text-success'
                             : diff > 0
-                              ? 'text-amber-400'
-                              : 'text-neutral-200';
+                              ? 'text-warning'
+                              : 'text-fg';
                       return (
                         <td
                           key={hole.number}
-                          className={`px-3 py-2 text-center border border-neutral-700 font-mono ${tone}`}
+                          className={`px-3 py-2 text-center border border-line font-mono ${tone}`}
                         >
                           {typeof score === 'number' ? score : '—'}
                         </td>
                       );
                     })}
-                    <td className="px-3 py-2 text-center border border-neutral-700 font-mono">
+                    <td className="px-3 py-2 text-center border border-line font-mono">
                       {totals.holesPlayed > 0 ? totals.total : '—'}
                     </td>
-                    <td className="px-3 py-2 text-center border border-neutral-700 font-mono">
+                    <td className="px-3 py-2 text-center border border-line font-mono">
                       {totals.holesPlayed > 0 ? formatOverUnder(totals.overUnder) : '—'}
                     </td>
                   </tr>
@@ -185,21 +185,21 @@ export const RoundCompleted = ({ round: initialRound, canControl }: RoundComplet
       </section>
 
       <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)}>
-        <div className="w-full max-w-md rounded-lg border border-neutral-700 bg-neutral-900 p-6 shadow-xl">
-          <h3 className="font-oswald text-xl uppercase tracking-wide text-neutral-100">Modify results</h3>
-          <p className="mt-1 text-sm text-neutral-400">
+        <div className="w-full max-w-md rounded-lg border border-line bg-surface p-6 shadow-xl">
+          <h3 className="font-oswald text-xl uppercase tracking-wide text-fg">Modify results</h3>
+          <p className="mt-1 text-sm text-muted">
             Disqualify or reinstate a player. Disqualified players drop out of the standings and winner, and are
             excluded from stats.
           </p>
 
-          <label htmlFor="dq-player" className="mt-4 block text-sm text-neutral-300">
+          <label htmlFor="dq-player" className="mt-4 block text-sm text-muted">
             Player
           </label>
           <select
             id="dq-player"
             value={selectedPlayerId}
             onChange={e => setSelectedPlayerId(e.target.value)}
-            className="mt-1 w-full rounded border border-neutral-700 bg-neutral-950/50 px-3 py-2 text-sm text-white outline-none focus:border-brand-400"
+            className="mt-1 w-full rounded border border-line bg-surface-raised px-3 py-2 text-sm text-fg outline-none focus:border-focus"
           >
             <option value="">Select a player…</option>
             {round.players.map(player => {
@@ -218,8 +218,10 @@ export const RoundCompleted = ({ round: initialRound, canControl }: RoundComplet
               type="button"
               onClick={() => handleToggleDisqualified(selectedPlayer.id, !selectedDisqualified)}
               disabled={pending}
-              className={`mt-4 w-full rounded-lg px-4 py-2 font-medium text-white transition-colors disabled:opacity-50 ${
-                selectedDisqualified ? 'bg-brand-600 hover:bg-brand-700' : 'bg-red-600 hover:bg-red-700'
+              className={`mt-4 w-full rounded-lg px-4 py-2 font-medium transition-colors disabled:opacity-50 ${
+                selectedDisqualified
+                  ? 'bg-accent text-on-accent hover:bg-accent-hover'
+                  : 'border border-danger/50 bg-danger/15 text-danger hover:bg-danger/25'
               }`}
             >
               {pending
@@ -234,7 +236,7 @@ export const RoundCompleted = ({ round: initialRound, canControl }: RoundComplet
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="text-sm text-neutral-400 transition-colors hover:text-white"
+              className="text-sm text-muted transition-colors hover:text-fg"
             >
               Done
             </button>

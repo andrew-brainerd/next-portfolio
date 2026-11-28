@@ -44,14 +44,14 @@ export const JoinRound = ({ roundId }: JoinRoundProps) => {
 
   if (!ready) return null;
   if (!user) {
-    return <div className="container mx-auto p-6 text-neutral-300">Please sign in to join this round.</div>;
+    return <div className="container mx-auto p-6 text-muted">Please sign in to join this round.</div>;
   }
 
   return (
     <div className="container mx-auto max-w-md p-6">
-      <div className="rounded-xl border border-brand-200 bg-white p-6 text-neutral-900 shadow-sm">
+      <div className="rounded-xl border border-line bg-surface p-6 text-fg shadow-sm">
         <h1 className="mb-1 text-2xl font-bold">Join the round</h1>
-        <p className="mb-4 text-sm text-neutral-500">Pick the name the group will see on the scoreboard.</p>
+        <p className="mb-4 text-sm text-subtle">Pick the name the group will see on the scoreboard.</p>
         <TextField
           label="Your nickname"
           value={nickname}
@@ -65,7 +65,7 @@ export const JoinRound = ({ roundId }: JoinRoundProps) => {
           sx={fieldSx}
         />
         <div className="mt-4 flex items-center gap-3">
-          <label htmlFor="join-color" className="text-sm text-neutral-600">
+          <label htmlFor="join-color" className="text-sm text-muted">
             Your frisbee color
           </label>
           <input
@@ -74,10 +74,10 @@ export const JoinRound = ({ roundId }: JoinRoundProps) => {
             value={color}
             onChange={e => setColor(e.target.value)}
             disabled={joining}
-            className="h-9 w-12 cursor-pointer rounded border border-brand-200 bg-white p-1"
+            className="h-9 w-12 cursor-pointer rounded border border-line bg-surface p-1"
           />
         </div>
-        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+        {error && <p className="mt-3 text-sm text-danger">{error}</p>}
         <div className="mt-4 flex gap-2">
           <Button
             variant="contained"
@@ -91,7 +91,7 @@ export const JoinRound = ({ roundId }: JoinRoundProps) => {
             variant="text"
             onClick={() => router.push(SCOREBOOK_FRISBEE_GOLF_ROUTE)}
             disabled={joining}
-            sx={{ color: 'var(--color-brand-700)' }}
+            sx={{ color: 'var(--color-link)' }}
           >
             Cancel
           </Button>

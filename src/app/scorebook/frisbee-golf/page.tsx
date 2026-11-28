@@ -24,7 +24,7 @@ function RoundsLoading() {
   return (
     <div className="flex flex-col items-center justify-center py-10">
       <Loading />
-      <p className="mt-4 text-gray-400">Loading rounds...</p>
+      <p className="mt-4 text-muted">Loading rounds...</p>
     </div>
   );
 }
@@ -40,16 +40,16 @@ export default async function FrisbeeGolfPage() {
   return (
     <div className="container mx-auto p-6">
       <div className="mb-4">
-        <Link href={SCOREBOOK_ROUTE} className="text-sm text-neutral-400 hover:text-white">
+        <Link href={SCOREBOOK_ROUTE} className="text-sm text-muted hover:text-fg">
           ← Back to Scorebook
         </Link>
       </div>
       <div className="flex items-baseline justify-between mb-6">
-        <h1 className="text-3xl font-bold text-white">Frisbee Golf</h1>
+        <h1 className="text-3xl font-bold text-fg">Frisbee Golf</h1>
         <div className="flex items-center gap-5">
           <Link
             href={SCOREBOOK_FRISBEE_GOLF_STATS_ROUTE}
-            className="text-neutral-300 hover:text-white"
+            className="text-muted hover:text-fg"
             aria-label="Stats"
             title="Stats"
           >
@@ -57,7 +57,7 @@ export default async function FrisbeeGolfPage() {
           </Link>
           <Link
             href={SCOREBOOK_FRISBEE_GOLF_NEW_ROUTE}
-            className="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded transition-colors"
+            className="bg-accent hover:bg-accent-hover text-on-accent px-4 py-2 rounded transition-colors"
           >
             New round
           </Link>

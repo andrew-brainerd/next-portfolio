@@ -30,9 +30,9 @@ export const ScoreCelebration = ({ celebration }: ScoreCelebrationProps) => {
           {CONFETTI[i % CONFETTI.length]}
         </span>
       ))}
-      <div className="animate-celebrate-pop rounded-2xl bg-neutral-900/90 px-8 py-6 text-center shadow-2xl ring-1 ring-white/10">
+      <div className="animate-celebrate-pop rounded-2xl bg-surface/95 px-8 py-6 text-center shadow-2xl ring-1 ring-line">
         <div className="text-5xl">{celebration.emoji}</div>
-        <div className="mt-2 text-2xl font-bold text-white">{celebration.term}</div>
+        <div className="mt-2 text-2xl font-bold text-fg">{celebration.term}</div>
       </div>
     </div>
   );

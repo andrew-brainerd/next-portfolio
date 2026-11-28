@@ -74,18 +74,18 @@ export const ScorecardGrid = ({ round, canEdit, onRoundUpdate }: ScorecardGridPr
 
   return (
     <section className="space-y-4">
-      <div className="overflow-x-auto rounded border border-neutral-700">
+      <div className="overflow-x-auto rounded border border-line">
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="bg-neutral-800 text-neutral-400">
-              <th className="sticky left-0 z-10 bg-neutral-800 p-2 text-left font-medium">Player</th>
+            <tr className="bg-surface text-muted">
+              <th className="sticky left-0 z-10 bg-surface p-2 text-left font-medium">Player</th>
               {round.holes.map(h => (
                 <th key={h.number} className="whitespace-nowrap px-2 py-1 text-center font-medium">
-                  <div className="text-white">{h.number}</div>
-                  <div className="text-[10px] font-normal text-neutral-500">par {h.par}</div>
+                  <div className="text-fg">{h.number}</div>
+                  <div className="text-[10px] font-normal text-subtle">par {h.par}</div>
                 </th>
               ))}
-              <th className="px-2 py-1 text-center font-medium text-white">Tot</th>
+              <th className="px-2 py-1 text-center font-medium text-fg">Tot</th>
             </tr>
           </thead>
           <tbody>
@@ -96,8 +96,8 @@ export const ScorecardGrid = ({ round, canEdit, onRoundUpdate }: ScorecardGridPr
               const overUnder = played.reduce((sum, h) => sum + ((scores[h.number] as number) - h.par), 0);
               const disqualified = (round.disqualifiedPlayerIds ?? []).includes(player.id);
               return (
-                <tr key={player.id} className="border-t border-neutral-700">
-                  <td className="sticky left-0 z-10 bg-neutral-800 p-2">
+                <tr key={player.id} className="border-t border-line">
+                  <td className="sticky left-0 z-10 bg-surface p-2">
                     <span className="flex min-w-0 items-center gap-2">
                       <PlayerAvatar
                         userId={player.userId}
@@ -107,13 +107,13 @@ export const ScorecardGrid = ({ round, canEdit, onRoundUpdate }: ScorecardGridPr
                       />
                       <span
                         className={`max-w-[8rem] truncate font-medium ${
-                          disqualified ? 'text-neutral-500 line-through' : 'text-white'
+                          disqualified ? 'text-subtle line-through' : 'text-fg'
                         }`}
                       >
                         {player.displayName}
                       </span>
                       {disqualified && (
-                        <span className="rounded bg-red-500/20 px-1 text-[9px] font-semibold uppercase text-red-400">
+                        <span className="rounded bg-danger/15 px-1 text-[9px] font-semibold uppercase text-danger">
                           DQ
                         </span>
                       )}
@@ -123,8 +123,8 @@ export const ScorecardGrid = ({ round, canEdit, onRoundUpdate }: ScorecardGridPr
                     const value = scores[h.number];
                     const isEditing = editing?.playerId === player.id && editing?.holeNumber === h.number;
                     const display = typeof value === 'number' ? value : '—';
-                    const cellBase = `h-10 w-10 rounded font-mono text-white ${
-                      typeof value === 'number' ? 'bg-neutral-800' : 'bg-neutral-800/40 text-neutral-500'
+                    const cellBase = `h-10 w-10 rounded font-mono text-fg ${
+                      typeof value === 'number' ? 'bg-surface' : 'bg-surface-raised/60 text-subtle'
                     }`;
                     return (
                       <td key={h.number} className="p-0.5 text-center">
@@ -133,8 +133,8 @@ export const ScorecardGrid = ({ round, canEdit, onRoundUpdate }: ScorecardGridPr
                             type="button"
                             onClick={() => openCell(player.id, h.number, h.par)}
                             aria-label={`${player.displayName} hole ${h.number} score`}
-                            className={`${cellBase} transition-colors hover:bg-neutral-700 ${
-                              isEditing ? 'ring-2 ring-brand-400' : ''
+                            className={`${cellBase} transition-colors hover:bg-surface-raised ${
+                              isEditing ? 'ring-2 ring-focus' : ''
                             }`}
                           >
                             {display}
@@ -146,8 +146,8 @@ export const ScorecardGrid = ({ round, canEdit, onRoundUpdate }: ScorecardGridPr
                     );
                   })}
                   <td className="px-2 text-center">
-                    <div className="font-mono text-white">{total}</div>
-                    <div className="text-[10px] text-neutral-400">{formatOverUnder(overUnder)}</div>
+                    <div className="font-mono text-fg">{total}</div>
+                    <div className="text-[10px] text-muted">{formatOverUnder(overUnder)}</div>
                   </td>
                 </tr>
               );
@@ -157,10 +157,10 @@ export const ScorecardGrid = ({ round, canEdit, onRoundUpdate }: ScorecardGridPr
       </div>
 
       {canEdit && editing && editingPlayer && editingHole && (
-        <div className="flex flex-wrap items-center gap-3 rounded border border-brand-600/50 bg-neutral-800 p-3">
+        <div className="flex flex-wrap items-center gap-3 rounded border border-accent/50 bg-surface p-3">
           <div className="min-w-0">
-            <div className="truncate font-medium text-white">{editingPlayer.displayName}</div>
-            <div className="text-xs text-neutral-400">
+            <div className="truncate font-medium text-fg">{editingPlayer.displayName}</div>
+            <div className="text-xs text-muted">
               Hole {editingHole.number} · Par {editingHole.par}
             </div>
           </div>
@@ -178,7 +178,7 @@ export const ScorecardGrid = ({ round, canEdit, onRoundUpdate }: ScorecardGridPr
               variant="text"
               onClick={() => setEditing(null)}
               disabled={saving}
-              sx={{ color: 'var(--color-neutral-400)', textTransform: 'none' }}
+              sx={{ color: 'var(--color-muted)', textTransform: 'none' }}
             >
               Cancel
             </Button>

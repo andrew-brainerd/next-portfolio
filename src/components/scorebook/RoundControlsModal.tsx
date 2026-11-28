@@ -42,14 +42,14 @@ export const RoundControlsModal = ({ isOpen, onClose, round, isOwner, onRoundUpd
       aria-modal="true"
       aria-label="Round settings"
     >
-      <div className="flex h-full w-full flex-col bg-neutral-900 sm:h-auto sm:max-h-[85vh] sm:max-w-lg sm:rounded-xl sm:border sm:border-neutral-700">
-        <header className="flex items-center justify-between border-b border-neutral-800 px-4 py-3">
-          <h2 className="text-lg font-semibold text-white">Round settings</h2>
+      <div className="flex h-full w-full flex-col bg-surface sm:h-auto sm:max-h-[85vh] sm:max-w-lg sm:rounded-xl sm:border sm:border-line">
+        <header className="flex items-center justify-between border-b border-line px-4 py-3">
+          <h2 className="text-lg font-semibold text-fg">Round settings</h2>
           <IconButton
             aria-label="Close settings"
             onClick={onClose}
             size="small"
-            sx={{ color: 'var(--color-neutral-400)' }}
+            sx={{ color: 'var(--color-muted)' }}
           >
             <CloseIcon />
           </IconButton>
