@@ -77,7 +77,7 @@ export const SignIn = ({ redirectRoute }: SignInProps) => {
           }}
           sx={{ width: INPUT_WIDTH }}
         />
-        <Button className="self-end" variant="text" size="small" color="info" onClick={goToForgotPassword}>
+        <Button className="self-end" variant="text" size="small" onClick={goToForgotPassword}>
           Forgot password?
         </Button>
       </div>
@@ -86,11 +86,7 @@ export const SignIn = ({ redirectRoute }: SignInProps) => {
         onClick={handleSignIn}
         disabled={isLoading}
         data-testid="signInButton"
-        sx={{
-          'width': INPUT_WIDTH,
-          'backgroundColor': 'var(--color-brand-600)',
-          '&:hover': { backgroundColor: 'var(--color-brand-700)' }
-        }}
+        sx={{ width: INPUT_WIDTH }}
       >
         Log In
       </Button>

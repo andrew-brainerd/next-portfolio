@@ -7,13 +7,13 @@ interface HomeSectionsProps {
 }
 
 export const HomeSections = ({ isLoggedIn }: HomeSectionsProps) => (
-  <div className="flex-1 bg-gradient-to-b from-transparent to-neutral-800/20 px-6 py-10">
+  <div className="flex-1 bg-gradient-to-b from-transparent to-surface/30 px-6 py-10">
     <div className="container mx-auto max-w-5xl space-y-12">
       {visibleSections(HOME_SECTIONS, isLoggedIn).map(section => (
         <section key={section.id} aria-labelledby={`home-${section.id}`} className="motion-safe:animate-fade-in-up">
           <h2
             id={`home-${section.id}`}
-            className="mb-4 border-b border-neutral-500/20 pb-3 text-xl font-bold text-brand-400"
+            className="mb-4 border-b border-line pb-3 text-xl font-bold text-link"
           >
             {section.label}
           </h2>

@@ -24,8 +24,8 @@ export default async function LinkPage({ searchParams }: LinkPageProps) {
 
   return (
     <div className="container mx-auto max-w-md p-6">
-      <h1 className="mb-1 text-3xl font-bold text-white">Link a device</h1>
-      <p className="mb-6 text-sm text-neutral-400">
+      <h1 className="mb-1 text-3xl font-bold text-fg">Link a device</h1>
+      <p className="mb-6 text-sm text-muted">
         Pairing a TV or app, like the Board for Roku, the Charter Forever companion app or Condensate. Enter the code
         it&rsquo;s showing.
       </p>

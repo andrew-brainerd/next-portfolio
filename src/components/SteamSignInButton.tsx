@@ -33,7 +33,7 @@ export const SteamSignInButton = ({ redirectRoute, width, link = false }: SteamS
         onClick={handleClick}
         disabled={isStarting}
         data-testid="steamSignInButton"
-        sx={{ width, color: 'var(--color-brand-700)', borderColor: 'var(--color-brand-700)' }}
+        sx={{ width }}
       >
         {link ? 'Link Steam' : 'Sign in with Steam'}
       </Button>

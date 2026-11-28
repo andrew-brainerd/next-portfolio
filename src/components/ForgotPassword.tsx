@@ -57,7 +57,7 @@ export const ForgotPassword = () => {
             />
           </label>
           {authResponse.message && (
-            <div className={authResponse.isError ? 'text-[#a00000]' : 'text-[#007000]'}>
+            <div className={authResponse.isError ? 'text-danger' : 'text-success'}>
               {authResponse.isError ? '⚠ ' : '✓ '}
               {authResponse.message}
             </div>
@@ -75,7 +75,7 @@ export const ForgotPassword = () => {
   return (
     <div className="mt-[5%] flex flex-col items-center gap-y-6 sm:bg-inherit">
       <Image src="/tailboard-blue.svg" height={LOGO_SIZE} width={LOGO_SIZE} alt="Tailboard Logo" />
-      <div className="input-box flex max-w-[572px] flex-col gap-y-2 rounded bg-white shadow">
+      <div className="input-box flex max-w-[572px] flex-col gap-y-2 rounded bg-surface shadow">
         <h1 className="mb-7 overflow-visible text-2xl">Forgot Password</h1>
         <div className="mb-3">
           <TextField
@@ -92,7 +92,7 @@ export const ForgotPassword = () => {
           />
         </div>
         <Button
-          color="info"
+         
           variant="contained"
           onClick={handleForgotPassword}
           disabled={isLoading}

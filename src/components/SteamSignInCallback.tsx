@@ -67,13 +67,13 @@ export const SteamSignInCallback = () => {
     <div className="container mx-auto max-w-md p-6 text-center">
       {error ? (
         <>
-          <p className="mb-4 text-neutral-300">{error}</p>
+          <p className="mb-4 text-fg">{error}</p>
           <Link className="underline" href={LOGIN_ROUTE}>
             Back to sign in
           </Link>
         </>
       ) : (
-        <p className="text-neutral-400">Signing you in with Steam…</p>
+        <p className="text-muted">Signing you in with Steam…</p>
       )}
     </div>
   );

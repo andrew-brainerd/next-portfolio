@@ -34,7 +34,7 @@ export const LinkDeviceForm = ({ initialCode = '' }: { initialCode?: string }) =
 
   return (
     <div className="flex flex-col gap-4">
-      <label htmlFor="device-code" className="text-sm text-neutral-300">
+      <label htmlFor="device-code" className="text-sm text-muted">
         Enter the code shown on your device or app
       </label>
       <input
@@ -46,18 +46,18 @@ export const LinkDeviceForm = ({ initialCode = '' }: { initialCode?: string }) =
         placeholder="ABCD-EFGH"
         autoComplete="off"
         autoCapitalize="characters"
-        className="rounded-lg border border-white/15 bg-black/40 px-4 py-3 text-center text-2xl tracking-[0.3em] text-white placeholder:text-neutral-600 focus:border-white/40 focus:outline-none"
+        className="rounded-lg border border-line bg-surface px-4 py-3 text-center text-2xl tracking-[0.3em] text-fg placeholder:text-subtle focus:border-focus focus:outline-none"
       />
       <button
         type="button"
         onClick={submit}
         disabled={status === 'submitting' || !code.trim()}
-        className="rounded-lg bg-white/90 px-4 py-3 text-sm font-medium text-black transition-colors hover:bg-white disabled:opacity-40"
+        className="rounded-lg bg-accent px-4 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover disabled:opacity-40"
       >
         {status === 'submitting' ? 'Linking…' : 'Link device'}
       </button>
       {message && (
-        <p className={`text-sm ${status === 'success' ? 'text-green-400' : 'text-red-400'}`} role="status">
+        <p className={`text-sm ${status === 'success' ? 'text-success' : 'text-danger'}`} role="status">
           {message}
           {signIn && (
             <>

@@ -6,6 +6,7 @@ import { GoogleAnalytics } from '@next/third-parties/google';
 import { SiteChrome } from '@/components/SiteChrome';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
 import ThemeProvider from '@/providers/ThemeProvider';
+import { MuiThemeBridge } from '@/providers/MuiThemeBridge';
 import { TOKEN_COOKIE, USER_COOKIE } from '@/constants/authentication';
 import { cookieUid, isSteamOnlyUid } from '@/utils/steamOnly';
 import { ACCENTS, ACCENT_NAMES, DEFAULT_ACCENT, THEME_PREFS_STORAGE_KEY } from '@/constants/accents';
@@ -108,9 +109,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Skip to main content
         </a>
         <ThemeProvider>
-          <SiteChrome isLoggedIn={isLoggedIn} isSteamOnly={isSteamOnly}>
-            {children}
-          </SiteChrome>
+          <MuiThemeBridge>
+            <SiteChrome isLoggedIn={isLoggedIn} isSteamOnly={isSteamOnly}>
+              {children}
+            </SiteChrome>
+          </MuiThemeBridge>
         </ThemeProvider>
         <ServiceWorkerRegister />
       </body>

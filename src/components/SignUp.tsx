@@ -118,11 +118,7 @@ export const SignUp = ({ redirectRoute }: SignUpProps) => {
         onClick={handleEmailSignUp}
         disabled={isLoading}
         data-testid="signUpButton"
-        sx={{
-          width: INPUT_WIDTH,
-          backgroundColor: 'var(--color-brand-600)',
-          '&:hover': { backgroundColor: 'var(--color-brand-700)' }
-        }}
+        sx={{ width: INPUT_WIDTH }}
       >
         Create Account
       </Button>
@@ -133,12 +129,7 @@ export const SignUp = ({ redirectRoute }: SignUpProps) => {
         disabled={isLoading}
         data-testid="googleSignUpButton"
         startIcon={<GoogleIcon />}
-        sx={{
-          width: INPUT_WIDTH,
-          color: 'var(--color-brand-700)',
-          borderColor: 'var(--color-brand-700)',
-          '&:hover': { borderColor: 'var(--color-brand-700)', backgroundColor: 'rgba(0,0,0,0.04)' }
-        }}
+        sx={{ width: INPUT_WIDTH }}
       >
         Continue with Google
       </Button>
