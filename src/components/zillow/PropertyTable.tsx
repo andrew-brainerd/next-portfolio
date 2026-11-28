@@ -131,23 +131,23 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
 
   const getSortIcon = (field: SortField) => {
     if (sortField !== field) {
-      return <span className="text-[var(--color-brand-300)] ml-1">↕</span>;
+      return <span className="text-on-accent/60 ml-1">↕</span>;
     }
     return sortDirection === 'asc' ? (
-      <span className="ml-1 text-[var(--color-brand-200)]">↑</span>
+      <span className="ml-1 text-on-accent">↑</span>
     ) : (
-      <span className="ml-1 text-[var(--color-brand-200)]">↓</span>
+      <span className="ml-1 text-on-accent">↓</span>
     );
   };
 
   const getBackupSortIcon = (field: SortField) => {
     if (backupSortField !== field) {
-      return <span className="text-neutral-400 ml-1">↕</span>;
+      return <span className="text-subtle ml-1">↕</span>;
     }
     return backupSortDirection === 'asc' ? (
-      <span className="ml-1 text-[var(--color-brand-200)]">↑</span>
+      <span className="ml-1 text-link">↑</span>
     ) : (
-      <span className="ml-1 text-[var(--color-brand-200)]">↓</span>
+      <span className="ml-1 text-link">↓</span>
     );
   };
 
@@ -159,12 +159,12 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
   return (
     <>
       <div className="overflow-x-auto">
-        <table className="min-w-full bg-[var(--color-brand-100)]/85 rounded-lg overflow-hidden shadow-2xl backdrop-blur-sm">
-          <thead className="bg-[var(--color-brand-700)] text-white">
+        <table className="min-w-full bg-surface border border-line rounded-lg overflow-hidden shadow-2xl">
+          <thead className="bg-accent text-on-accent">
             <tr>
               {ZILLOW_RANKING_ENABLED && (
                 <th
-                  className="px-2 py-3 text-center cursor-pointer hover:bg-[var(--color-brand-800)]/80 transition-colors select-none w-20"
+                  className="px-2 py-3 text-center cursor-pointer hover:bg-accent-hover transition-colors select-none w-20"
                   onClick={() => handleSort('rank')}
                 >
                   Rank {getSortIcon('rank')}
@@ -172,37 +172,37 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
               )}
               <th className="px-4 py-3 text-left"></th>
               <th
-                className="px-4 py-3 text-left cursor-pointer hover:bg-[var(--color-brand-800)]/80 transition-colors select-none"
+                className="px-4 py-3 text-left cursor-pointer hover:bg-accent-hover transition-colors select-none"
                 onClick={() => handleSort('address')}
               >
                 Address {getSortIcon('address')}
               </th>
               <th
-                className="px-4 py-3 text-left cursor-pointer hover:bg-[var(--color-brand-800)]/80 transition-colors select-none"
+                className="px-4 py-3 text-left cursor-pointer hover:bg-accent-hover transition-colors select-none"
                 onClick={() => handleSort('price')}
               >
                 Rent {getSortIcon('price')}
               </th>
               <th
-                className="px-4 py-3 text-left cursor-pointer hover:bg-[var(--color-brand-800)]/80 transition-colors select-none"
+                className="px-4 py-3 text-left cursor-pointer hover:bg-accent-hover transition-colors select-none"
                 onClick={() => handleSort('beds')}
               >
                 Beds {getSortIcon('beds')}
               </th>
               <th
-                className="px-4 py-3 text-left cursor-pointer hover:bg-[var(--color-brand-800)]/80 transition-colors select-none"
+                className="px-4 py-3 text-left cursor-pointer hover:bg-accent-hover transition-colors select-none"
                 onClick={() => handleSort('baths')}
               >
                 Baths {getSortIcon('baths')}
               </th>
               <th
-                className="px-4 py-3 text-left cursor-pointer hover:bg-[var(--color-brand-800)]/80 transition-colors select-none"
+                className="px-4 py-3 text-left cursor-pointer hover:bg-accent-hover transition-colors select-none"
                 onClick={() => handleSort('sqft')}
               >
                 Sqft {getSortIcon('sqft')}
               </th>
               <th
-                className="px-4 py-3 text-left cursor-pointer hover:bg-[var(--color-brand-800)]/80 transition-colors select-none"
+                className="px-4 py-3 text-left cursor-pointer hover:bg-accent-hover transition-colors select-none"
                 onClick={() => handleSort('commute')}
               >
                 Commute {getSortIcon('commute')}
@@ -214,7 +214,7 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
             {rankedProperties.map((property, index) => (
               <tr
                 key={`${property.address}-${index}`}
-                className={`hover:bg-[var(--color-brand-200)]/60 transition-colors text-neutral-700 ${
+                className={`hover:bg-surface-raised transition-colors text-fg ${
                   canEditRank && editingRank !== property.address ? 'cursor-pointer' : ''
                 }`}
                 onClick={() => {
@@ -239,18 +239,18 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                               handleRankCancel();
                             }
                           }}
-                          className="w-12 px-1 py-1 border border-[var(--color-brand-300)] rounded bg-white text-neutral-700 text-center focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-500)]"
+                          className="w-12 px-1 py-1 border border-line rounded bg-surface text-fg text-center focus:outline-none focus:ring-2 focus:ring-focus"
                           autoFocus
                         />
                         <button
                           onClick={() => handleRankSave(property.address)}
-                          className="px-1.5 py-1 bg-[var(--color-brand-600)] text-white rounded text-xs hover:bg-[var(--color-brand-700)] select-none cursor-pointer"
+                          className="px-1.5 py-1 bg-accent text-on-accent rounded text-xs hover:bg-accent-hover select-none cursor-pointer"
                         >
                           ✓
                         </button>
                         <button
                           onClick={handleRankCancel}
-                          className="px-1.5 py-1 bg-neutral-500 text-white rounded text-xs hover:bg-neutral-600 select-none cursor-pointer"
+                          className="px-1.5 py-1 bg-surface-raised text-fg border border-line rounded text-xs hover:bg-line select-none cursor-pointer"
                         >
                           ✕
                         </button>
@@ -274,7 +274,7 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                       />
                     </div>
                   ) : (
-                    <div className="w-[100px] h-[75px] bg-[var(--color-brand-200)] rounded flex items-center justify-center text-xs text-[var(--color-brand-700)] mx-auto">
+                    <div className="w-[100px] h-[75px] bg-surface-raised rounded flex items-center justify-center text-xs text-muted mx-auto">
                       No Image
                     </div>
                   )}
@@ -290,7 +290,7 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                     href={property.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[var(--color-brand-700)] hover:text-[var(--color-brand-800)] underline font-semibold"
+                    className="text-link hover:opacity-80 underline font-semibold"
                   >
                     View
                   </a>
@@ -304,43 +304,43 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
       {/* Backups table for unranked properties */}
       {backupProperties.length > 0 && (
         <div className="overflow-x-auto mt-8">
-          <h3 className="text-xl font-semibold text-white mb-4">Backups</h3>
-          <table className="min-w-full bg-[var(--color-brand-100)]/85 rounded-lg overflow-hidden shadow-2xl backdrop-blur-sm">
-            <thead className="bg-gradient-to-r from-gray-700 to-gray-600 text-white">
+          <h3 className="text-xl font-semibold text-fg mb-4">Backups</h3>
+          <table className="min-w-full bg-surface border border-line rounded-lg overflow-hidden shadow-2xl">
+            <thead className="bg-surface-raised text-fg border-b border-line">
               <tr>
                 <th className="px-4 py-3 text-left"></th>
                 <th
-                  className="px-4 py-3 text-left cursor-pointer hover:bg-gray-800/80 transition-colors select-none"
+                  className="px-4 py-3 text-left cursor-pointer hover:bg-line transition-colors select-none"
                   onClick={() => handleBackupSort('address')}
                 >
                   Address {getBackupSortIcon('address')}
                 </th>
                 <th
-                  className="px-4 py-3 text-left cursor-pointer hover:bg-gray-800/80 transition-colors select-none"
+                  className="px-4 py-3 text-left cursor-pointer hover:bg-line transition-colors select-none"
                   onClick={() => handleBackupSort('price')}
                 >
                   Rent {getBackupSortIcon('price')}
                 </th>
                 <th
-                  className="px-4 py-3 text-left cursor-pointer hover:bg-gray-800/80 transition-colors select-none"
+                  className="px-4 py-3 text-left cursor-pointer hover:bg-line transition-colors select-none"
                   onClick={() => handleBackupSort('beds')}
                 >
                   Beds {getBackupSortIcon('beds')}
                 </th>
                 <th
-                  className="px-4 py-3 text-left cursor-pointer hover:bg-gray-800/80 transition-colors select-none"
+                  className="px-4 py-3 text-left cursor-pointer hover:bg-line transition-colors select-none"
                   onClick={() => handleBackupSort('baths')}
                 >
                   Baths {getBackupSortIcon('baths')}
                 </th>
                 <th
-                  className="px-4 py-3 text-left cursor-pointer hover:bg-gray-800/80 transition-colors select-none"
+                  className="px-4 py-3 text-left cursor-pointer hover:bg-line transition-colors select-none"
                   onClick={() => handleBackupSort('sqft')}
                 >
                   Sqft {getBackupSortIcon('sqft')}
                 </th>
                 <th
-                  className="px-4 py-3 text-left cursor-pointer hover:bg-gray-800/80 transition-colors select-none"
+                  className="px-4 py-3 text-left cursor-pointer hover:bg-line transition-colors select-none"
                   onClick={() => handleBackupSort('commute')}
                 >
                   Commute {getBackupSortIcon('commute')}
@@ -352,7 +352,7 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
               {backupProperties.map((property, index) => (
                 <tr
                   key={`backup-${property.address}-${index}`}
-                  className="hover:bg-[var(--color-brand-200)]/60 transition-colors text-neutral-700"
+                  className="hover:bg-surface-raised transition-colors text-fg"
                 >
                   <td className="px-2 py-3 text-center">
                     {property.image ? (
@@ -368,7 +368,7 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                         />
                       </div>
                     ) : (
-                      <div className="w-[100px] h-[75px] bg-[var(--color-brand-200)] rounded flex items-center justify-center text-xs text-[var(--color-brand-700)] mx-auto">
+                      <div className="w-[100px] h-[75px] bg-surface-raised rounded flex items-center justify-center text-xs text-muted mx-auto">
                         No Image
                       </div>
                     )}
@@ -386,7 +386,7 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                       href={property.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[var(--color-brand-700)] hover:text-[var(--color-brand-800)] underline font-semibold"
+                      className="text-link hover:opacity-80 underline font-semibold"
                     >
                       View
                     </a>

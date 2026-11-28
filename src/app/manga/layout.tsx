@@ -20,5 +20,5 @@ export default async function MangaLayout({ children }: MangaLayoutProps) {
     redirect(`${LOGIN_ROUTE}?from=${encodeURIComponent(MANGA_ROUTE)}`);
   }
 
-  return <div className="w-full h-full bg-neutral-600 p-20">{children}</div>;
+  return <div className="w-full h-full bg-canvas p-20">{children}</div>;
 }

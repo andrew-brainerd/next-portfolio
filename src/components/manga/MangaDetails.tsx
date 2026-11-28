@@ -82,7 +82,7 @@ export const MangaDetails = ({ page, slug }: MangaDetailsProps) => {
       <div className="sm:grid sm:grid-cols-3 gap-2 text-center">
         {mangaDetails.chapters.map(chapter => (
           <div key={chapter.name}>
-            <a href={chapter.link} target="_blank">
+            <a href={chapter.link} target="_blank" className="text-link hover:underline">
               {chapter.name}
             </a>
           </div>

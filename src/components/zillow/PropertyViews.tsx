@@ -54,8 +54,8 @@ export const PropertyViews = ({ properties, isLoggedIn }: PropertyViewsProps) =>
             onClick={() => setViewMode(mode.value)}
             className={`px-6 py-2 rounded-lg font-semibold transition-all ${
               viewMode === mode.value
-                ? 'bg-[var(--color-brand-700)] text-white shadow-lg'
-                : 'bg-[var(--color-brand-100)]/85 text-[var(--color-brand-800)] hover:bg-[var(--color-brand-200)]/85 border border-[var(--color-brand-300)]'
+                ? 'bg-accent text-on-accent shadow-lg'
+                : 'bg-surface text-fg hover:bg-surface-raised border border-line'
             }`}
           >
             {mode.label}

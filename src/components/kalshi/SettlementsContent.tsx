@@ -28,8 +28,8 @@ const formatDate = (dateString: string): string => {
 
 const SettlementCard = ({ settlement }: { settlement: SettlementWithDetails }) => {
   const revenue = settlement.revenue / 100;
-  const revenueColor = revenue >= 0 ? 'text-green-400' : 'text-red-400';
-  const resultColor = settlement.market_result === 'yes' ? 'bg-green-600' : 'bg-red-600';
+  const revenueColor = revenue >= 0 ? 'text-success' : 'text-danger';
+  const resultColor = settlement.market_result === 'yes' ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger';
   const yesCount = parseFloat(settlement.yes_count_fp);
   const noCount = parseFloat(settlement.no_count_fp);
   const kalshiUrl = settlement.market?.event_ticker
@@ -40,8 +40,8 @@ const SettlementCard = ({ settlement }: { settlement: SettlementWithDetails }) =
     <>
       <div className="flex justify-between items-start mb-2">
         <div className="flex-1 pr-4">
-          <h3 className="font-semibold text-white">{settlement.market?.title ?? settlement.ticker}</h3>
-          {settlement.market?.subtitle && <p className="text-gray-400 text-sm mt-1">{settlement.market.subtitle}</p>}
+          <h3 className="font-semibold text-fg">{settlement.market?.title ?? settlement.ticker}</h3>
+          {settlement.market?.subtitle && <p className="text-muted text-sm mt-1">{settlement.market.subtitle}</p>}
         </div>
         <span className={`px-2 py-1 rounded text-xs font-semibold ${resultColor}`}>
           {settlement.market_result.toUpperCase()}
@@ -51,27 +51,27 @@ const SettlementCard = ({ settlement }: { settlement: SettlementWithDetails }) =
       <div className="grid grid-cols-2 gap-4 text-sm mt-4">
         {yesCount > 0 && (
           <div>
-            <span className="text-gray-400">Yes Contracts: </span>
-            <span className="text-green-400">{yesCount}</span>
+            <span className="text-muted">Yes Contracts: </span>
+            <span className="text-success">{yesCount}</span>
           </div>
         )}
         {noCount > 0 && (
           <div>
-            <span className="text-gray-400">No Contracts: </span>
-            <span className="text-red-400">{noCount}</span>
+            <span className="text-muted">No Contracts: </span>
+            <span className="text-danger">{noCount}</span>
           </div>
         )}
         <div>
-          <span className="text-gray-400">Revenue: </span>
+          <span className="text-muted">Revenue: </span>
           <span className={revenueColor}>{formatDollars(revenue)}</span>
         </div>
         <div>
-          <span className="text-gray-400">Settled: </span>
-          <span className="text-white">{formatDate(settlement.settled_time)}</span>
+          <span className="text-muted">Settled: </span>
+          <span className="text-fg">{formatDate(settlement.settled_time)}</span>
         </div>
       </div>
 
-      <div className="mt-3 text-xs text-gray-500 font-mono">{settlement.ticker}</div>
+      <div className="mt-3 text-xs text-subtle font-mono">{settlement.ticker}</div>
     </>
   );
 
@@ -81,14 +81,14 @@ const SettlementCard = ({ settlement }: { settlement: SettlementWithDetails }) =
         href={kalshiUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="block bg-brand-700 rounded-lg p-4 hover:bg-brand-600 transition-colors"
+        className="block bg-surface border border-line rounded-lg p-4 hover:border-accent hover:bg-surface-raised transition-colors"
       >
         {content}
       </a>
     );
   }
 
-  return <div className="bg-brand-700 rounded-lg p-4">{content}</div>;
+  return <div className="bg-surface border border-line rounded-lg p-4">{content}</div>;
 };
 
 export const SettlementsContent = () => {
@@ -158,29 +158,29 @@ export const SettlementsContent = () => {
   }
 
   if (error) {
-    return <div className="bg-red-900/50 border border-red-700 rounded-lg p-4 text-red-200">{error}</div>;
+    return <div className="bg-danger/10 border border-danger rounded-lg p-4 text-danger">{error}</div>;
   }
 
   return (
     <>
       {settlements.length > 0 && (
-        <div className="grid grid-cols-3 gap-4 mb-8 p-4 bg-brand-800 rounded-lg">
+        <div className="grid grid-cols-3 gap-4 mb-8 p-4 bg-surface border border-line rounded-lg">
           <div>
-            <p className="text-gray-400 text-sm">Net P&L</p>
-            <p className={`text-xl font-semibold ${settlementStats.netPnl >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+            <p className="text-muted text-sm">Net P&L</p>
+            <p className={`text-xl font-semibold ${settlementStats.netPnl >= 0 ? 'text-success' : 'text-danger'}`}>
               {settlementStats.netPnl >= 0 ? '' : '-'}${Math.abs(settlementStats.netPnl).toFixed(2)}
             </p>
           </div>
           <div>
-            <p className="text-gray-400 text-sm">Win Rate</p>
-            <p className="text-xl font-semibold text-white">{winRate.toFixed(1)}%</p>
+            <p className="text-muted text-sm">Win Rate</p>
+            <p className="text-xl font-semibold text-fg">{winRate.toFixed(1)}%</p>
           </div>
           <div>
-            <p className="text-gray-400 text-sm">Wins / Losses</p>
+            <p className="text-muted text-sm">Wins / Losses</p>
             <p className="text-xl font-semibold">
-              <span className="text-green-400">{settlementStats.wins}</span>
-              <span className="text-gray-500"> / </span>
-              <span className="text-red-400">{settlementStats.losses}</span>
+              <span className="text-success">{settlementStats.wins}</span>
+              <span className="text-subtle"> / </span>
+              <span className="text-danger">{settlementStats.losses}</span>
             </p>
           </div>
         </div>
@@ -188,7 +188,7 @@ export const SettlementsContent = () => {
 
       {settlements.length === 0 ? (
         <div className="text-center py-12">
-          <p className="text-gray-400">No settlements found.</p>
+          <p className="text-muted">No settlements found.</p>
         </div>
       ) : (
         <>
@@ -201,8 +201,8 @@ export const SettlementsContent = () => {
         </>
       )}
 
-      <div className="mt-8 pt-6 border-t border-gray-700">
-        <Link href="/kalshme/lol" className="text-blue-400 hover:text-blue-300">
+      <div className="mt-8 pt-6 border-t border-line">
+        <Link href="/kalshme/lol" className="text-link hover:opacity-80">
           Browse LoL Esports Markets →
         </Link>
       </div>

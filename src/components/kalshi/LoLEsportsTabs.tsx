@@ -65,25 +65,25 @@ const MarketRow = ({ market }: { market: KalshiMarket }) => {
       href={kalshiUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center justify-between p-3 hover:bg-brand-600/50 transition-colors rounded"
+      className="flex items-center justify-between p-3 hover:bg-surface-raised transition-colors rounded"
     >
       <div className="flex-1 min-w-0">
-        <div className="font-medium text-white truncate">{market.title}</div>
+        <div className="font-medium text-fg truncate">{market.title}</div>
       </div>
       <div className="flex items-center gap-4 text-sm ml-4">
         <div className="text-right">
-          <span className="text-gray-400 text-xs">Yes </span>
-          <span className="text-green-400">{formatPrice(market.yes_bid)}</span>
-          <span className="text-gray-600">/</span>
-          <span className="text-green-300">{formatPrice(market.yes_ask)}</span>
+          <span className="text-muted text-xs">Yes </span>
+          <span className="text-success">{formatPrice(market.yes_bid)}</span>
+          <span className="text-subtle">/</span>
+          <span className="text-success">{formatPrice(market.yes_ask)}</span>
         </div>
         <div className="text-right">
-          <span className="text-gray-400 text-xs">No </span>
-          <span className="text-red-400">{formatPrice(market.no_bid)}</span>
-          <span className="text-gray-600">/</span>
-          <span className="text-red-300">{formatPrice(market.no_ask)}</span>
+          <span className="text-muted text-xs">No </span>
+          <span className="text-danger">{formatPrice(market.no_bid)}</span>
+          <span className="text-subtle">/</span>
+          <span className="text-danger">{formatPrice(market.no_ask)}</span>
         </div>
-        <div className="text-gray-400 text-xs w-16 text-right">Vol: {market.volume.toLocaleString()}</div>
+        <div className="text-muted text-xs w-16 text-right">Vol: {market.volume.toLocaleString()}</div>
       </div>
     </a>
   );
@@ -95,16 +95,16 @@ const EventGroup = ({ group }: { group: MarketGroup }) => {
   const totalVolume = group.markets.reduce((sum, m) => sum + m.volume, 0);
 
   return (
-    <div className="bg-brand-700 rounded-lg overflow-hidden">
+    <div className="bg-surface border border-line rounded-lg overflow-hidden">
       <button
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full p-4 flex items-center justify-between hover:bg-brand-600/50 transition-colors cursor-pointer"
+        className="w-full p-4 flex items-center justify-between hover:bg-surface-raised transition-colors cursor-pointer"
       >
         <div className="flex items-center gap-3">
-          <span className="text-gray-400 text-sm">{isExpanded ? '▼' : '▶'}</span>
+          <span className="text-muted text-sm">{isExpanded ? '▼' : '▶'}</span>
           <div className="text-left">
-            <h3 className="font-semibold text-white">{group.eventName}</h3>
-            <p className="text-gray-400 text-sm">
+            <h3 className="font-semibold text-fg">{group.eventName}</h3>
+            <p className="text-muted text-sm">
               {group.markets.length} market{group.markets.length !== 1 ? 's' : ''} · Total volume:{' '}
               {totalVolume.toLocaleString()}
             </p>
@@ -115,14 +115,14 @@ const EventGroup = ({ group }: { group: MarketGroup }) => {
           target="_blank"
           rel="noopener noreferrer"
           onClick={e => e.stopPropagation()}
-          className="text-brand-400 hover:text-brand-300 text-sm"
+          className="text-link hover:opacity-80 text-sm"
         >
           View on Kalshi →
         </a>
       </button>
 
       {isExpanded && (
-        <div className="border-t border-brand-600">
+        <div className="border-t border-line">
           {group.markets.map(market => (
             <MarketRow key={market.ticker} market={market} />
           ))}
@@ -173,25 +173,25 @@ export const LoLEsportsTabs = () => {
 
   return (
     <div>
-      <div className="flex border-b border-gray-700 mb-6 overflow-x-auto">
+      <div className="flex border-b border-line mb-6 overflow-x-auto">
         {LOL_LEAGUES.map(league => (
           <button
             key={league}
             onClick={() => setSelectedLeague(league)}
             className={`px-6 py-3 font-medium transition-colors relative whitespace-nowrap ${
-              selectedLeague === league ? 'text-white' : 'text-gray-400 hover:text-gray-200'
+              selectedLeague === league ? 'text-fg' : 'text-muted hover:text-fg'
             }`}
           >
             {league}
-            {selectedLeague === league && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />}
+            {selectedLeague === league && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-accent" />}
           </button>
         ))}
       </div>
 
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-lg text-gray-300">{LEAGUE_NAMES[selectedLeague]}</h3>
+        <h3 className="text-lg text-fg">{LEAGUE_NAMES[selectedLeague]}</h3>
         {!loading && markets.length > 0 && (
-          <span className="text-sm text-gray-500">
+          <span className="text-sm text-subtle">
             {groupedMarkets.length} event{groupedMarkets.length !== 1 ? 's' : ''} · {markets.length} market
             {markets.length !== 1 ? 's' : ''}
           </span>
@@ -204,10 +204,10 @@ export const LoLEsportsTabs = () => {
         </div>
       )}
 
-      {error && <div className="bg-red-900/50 border border-red-700 rounded-lg p-4 text-red-200">{error}</div>}
+      {error && <div className="bg-danger/10 border border-danger rounded-lg p-4 text-danger">{error}</div>}
 
       {!loading && !error && markets.length === 0 && (
-        <p className="text-gray-400 py-8 text-center">No open markets found for {selectedLeague}.</p>
+        <p className="text-muted py-8 text-center">No open markets found for {selectedLeague}.</p>
       )}
 
       {!loading && !error && groupedMarkets.length > 0 && (

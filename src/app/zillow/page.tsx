@@ -30,7 +30,7 @@ export default async function ZillowPage() {
     return (
       <div className="container mx-auto p-6">
         <h1 className="text-3xl font-bold mb-6">Zillow Properties</h1>
-        <p className="text-neutral-400">No properties found.</p>
+        <p className="text-muted">No properties found.</p>
       </div>
     );
   }
@@ -41,7 +41,7 @@ export default async function ZillowPage() {
     <div className="container mx-auto p-6">
       <div className="mb-6">
         <h1 className="text-3xl font-bold mb-2">Zillow Properties</h1>
-        <p className="text-neutral-300">
+        <p className="text-muted">
           Showing {properties.length} available rental {properties.length === 1 ? 'property' : 'properties'}
           {commuteRange && <> · {formatCommuteRange(commuteRange)} drive to work</>}
         </p>

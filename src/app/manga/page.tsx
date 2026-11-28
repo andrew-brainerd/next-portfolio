@@ -98,12 +98,7 @@ export default function MangePage() {
           autoComplete="off"
           // disabled={isSearching}
           size="small"
-          sx={{
-            'width': 300,
-            '& .MuiOutlinedInput-root': {
-              backgroundColor: 'white'
-            }
-          }}
+          sx={{ width: 300 }}
           variant="outlined"
         />
         {/* <Button onClick={() => handleSearch(searchTerm)} variant="contained">
@@ -115,7 +110,7 @@ export default function MangePage() {
       {searchData.map(searchResult => (
         <div
           key={searchResult.id}
-          className="flex flex-col mt-4 bg-brand-600 px-5 py-3 rounded gap-y-2 hover:bg-brand-700 cursor-pointer transition-colors"
+          className="flex flex-col mt-4 bg-surface border border-line text-fg px-5 py-3 rounded gap-y-2 hover:border-accent hover:bg-surface-raised cursor-pointer transition-colors"
           onClick={() => router.push(`${MANGA_ROUTE}/${searchResult.slug}`)}
         >
           <div className="flex gap-x-4">
@@ -124,7 +119,7 @@ export default function MangePage() {
             )}
             <div className="text-xl">{searchResult.name}</div>
           </div>
-          <div className="text-sm italic">{searchResult.author}</div>
+          <div className="text-sm italic text-muted">{searchResult.author}</div>
         </div>
       ))}
     </>

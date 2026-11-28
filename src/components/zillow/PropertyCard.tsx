@@ -60,8 +60,8 @@ export const PropertyCard = ({ property, eager = false }: PropertyCardProps) => 
   const showPhoto = (step: number) => setPhotoIndex(index => (index + step + photos.length) % photos.length);
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl border border-[var(--color-brand-200)] bg-[var(--color-brand-100)]/90 shadow-lg backdrop-blur-sm transition-shadow hover:shadow-2xl">
-      <div className="relative aspect-[4/3] bg-[var(--color-brand-200)]">
+    <article className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-lg transition-shadow hover:shadow-2xl">
+      <div className="relative aspect-[4/3] bg-surface-raised">
         {photos.length > 0 ? (
           <Image
             src={photos[photoIndex]}
@@ -72,12 +72,12 @@ export const PropertyCard = ({ property, eager = false }: PropertyCardProps) => 
             className="object-cover"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-[var(--color-brand-700)]">No photos</div>
+          <div className="flex h-full items-center justify-center text-sm text-muted">No photos</div>
         )}
 
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {ZILLOW_RANKING_ENABLED && property.rank != null && (
-            <span className="rounded-full bg-[var(--color-brand-700)] px-2.5 py-1 text-xs font-bold text-white shadow">
+            <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-on-accent shadow">
               #{property.rank}
             </span>
           )}
@@ -114,29 +114,29 @@ export const PropertyCard = ({ property, eager = false }: PropertyCardProps) => 
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <p className="text-2xl font-bold text-[var(--color-brand-800)]">
+        <p className="text-2xl font-bold text-fg">
           {formatRent(rent)}
-          {/\/mo/.test(rent) && <span className="text-base font-medium text-neutral-600">/mo</span>}
+          {/\/mo/.test(rent) && <span className="text-base font-medium text-muted">/mo</span>}
         </p>
 
-        <p className="text-sm text-neutral-700">
+        <p className="text-sm text-fg">
           {facts.map((fact, i) => (
             <span key={fact.unit}>
-              {i > 0 && <span className="mx-1.5 text-neutral-400">|</span>}
+              {i > 0 && <span className="mx-1.5 text-subtle">|</span>}
               <strong>{fact.value.toLocaleString('en-US')}</strong> {fact.unit}
             </span>
           ))}
           {hasListingValue(property.propertyType) && (
-            <span className="text-neutral-500"> · {property.propertyType}</span>
+            <span className="text-muted"> · {property.propertyType}</span>
           )}
         </p>
 
-        <p className="truncate text-sm text-neutral-600" title={property.address}>
+        <p className="truncate text-sm text-muted" title={property.address}>
           {property.address}
         </p>
 
         {property.commute ? (
-          <div className="flex items-center gap-2 rounded-lg bg-[var(--color-brand-200)]/70 px-3 py-2 text-sm text-[var(--color-brand-800)]">
+          <div className="flex items-center gap-2 rounded-lg bg-accent-soft px-3 py-2 text-sm text-link">
             <CarIcon />
             <span>
               <span className="font-semibold">{formatDriveTime(property.commute.durationSeconds)}</span> ·{' '}
@@ -144,7 +144,7 @@ export const PropertyCard = ({ property, eager = false }: PropertyCardProps) => 
             </span>
           </div>
         ) : (
-          <div className="flex items-center gap-2 rounded-lg bg-neutral-200/60 px-3 py-2 text-sm text-neutral-500">
+          <div className="flex items-center gap-2 rounded-lg bg-surface-raised px-3 py-2 text-sm text-muted">
             <CarIcon />
             <span>Commute unavailable</span>
           </div>
@@ -155,9 +155,9 @@ export const PropertyCard = ({ property, eager = false }: PropertyCardProps) => 
             {details.map(detail => (
               <span
                 key={detail.label}
-                className="rounded-full border border-[var(--color-brand-300)] px-2 py-0.5 text-xs text-neutral-700"
+                className="rounded-full border border-line px-2 py-0.5 text-xs text-fg"
               >
-                <span className="text-[var(--color-brand-700)]">{detail.label}:</span> {detail.value}
+                <span className="text-muted">{detail.label}:</span> {detail.value}
               </span>
             ))}
           </div>
@@ -167,7 +167,7 @@ export const PropertyCard = ({ property, eager = false }: PropertyCardProps) => 
           href={property.link}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-auto inline-flex items-center gap-1 self-start pt-2 text-sm font-semibold text-[var(--color-brand-700)] underline hover:text-[var(--color-brand-800)]"
+          className="mt-auto inline-flex items-center gap-1 self-start pt-2 text-sm font-semibold text-link underline hover:opacity-80"
         >
           View on Zillow
           <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} aria-hidden>

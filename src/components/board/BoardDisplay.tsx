@@ -91,15 +91,15 @@ export const BoardDisplay = () => {
     <div className="flex flex-col items-center gap-5 py-8">
       <div className="flex w-full items-center justify-between px-2" style={{ maxWidth: 'min(96vw, 1080px)' }}>
         <div>
-          <h1 className="text-2xl font-bold text-white">Board</h1>
-          <p className="text-xs uppercase tracking-widest text-neutral-500">{scene.kind}</p>
+          <h1 className="text-2xl font-bold text-fg">Board</h1>
+          <p className="text-xs uppercase tracking-widest text-subtle">{scene.kind}</p>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setShowNotes(v => !v)}
             aria-pressed={showNotes}
-            className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-neutral-200 transition-colors hover:bg-white/10"
+            className="rounded-full border border-line bg-surface px-4 py-2 text-sm text-fg transition-colors hover:bg-surface-raised"
           >
             {showNotes ? 'Close notes' : 'Manage notes'}
           </button>
@@ -108,7 +108,7 @@ export const BoardDisplay = () => {
             onClick={handleToggleSound}
             aria-pressed={!muted}
             aria-label={muted ? 'Unmute flap sound' : 'Mute flap sound'}
-            className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-neutral-200 transition-colors hover:bg-white/10"
+            className="flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm text-fg transition-colors hover:bg-surface-raised"
           >
             <SpeakerIcon muted={muted} />
             {muted ? 'Sound off' : 'Sound on'}
@@ -120,7 +120,7 @@ export const BoardDisplay = () => {
 
       {showNotes && <BoardNotesPanel notes={notes} onChange={loadNotes} />}
 
-      <p className="px-4 text-center text-xs text-neutral-500">
+      <p className="px-4 text-center text-xs text-subtle">
         {muted ? 'Tap “Sound off” to hear the flaps.' : 'Rotating through clock, weather and your notes.'}
       </p>
     </div>

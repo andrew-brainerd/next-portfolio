@@ -17,47 +17,47 @@ const formatDate = (dateString: string | null): string => {
 
 const OrdersTable = ({ orders }: { orders: KalshiOrder[] }) => {
   if (orders.length === 0) {
-    return <p className="text-gray-400">No orders found.</p>;
+    return <p className="text-muted">No orders found.</p>;
   }
 
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse">
         <thead>
-          <tr className="bg-brand-700 text-left">
-            <th className="p-3 border-b border-gray-600">Ticker</th>
-            <th className="p-3 border-b border-gray-600">Side</th>
-            <th className="p-3 border-b border-gray-600">Action</th>
-            <th className="p-3 border-b border-gray-600">Type</th>
-            <th className="p-3 border-b border-gray-600">Price</th>
-            <th className="p-3 border-b border-gray-600">Qty</th>
-            <th className="p-3 border-b border-gray-600">Filled</th>
-            <th className="p-3 border-b border-gray-600">Remaining</th>
-            <th className="p-3 border-b border-gray-600">Created</th>
+          <tr className="bg-surface-raised text-left">
+            <th className="p-3 border-b border-line">Ticker</th>
+            <th className="p-3 border-b border-line">Side</th>
+            <th className="p-3 border-b border-line">Action</th>
+            <th className="p-3 border-b border-line">Type</th>
+            <th className="p-3 border-b border-line">Price</th>
+            <th className="p-3 border-b border-line">Qty</th>
+            <th className="p-3 border-b border-line">Filled</th>
+            <th className="p-3 border-b border-line">Remaining</th>
+            <th className="p-3 border-b border-line">Created</th>
           </tr>
         </thead>
         <tbody>
           {orders.map(order => (
-            <tr key={order.order_id} className="hover:bg-brand-600 transition-colors">
-              <td className="p-3 border-b border-gray-700 font-mono text-sm">{order.ticker}</td>
-              <td className="p-3 border-b border-gray-700">
+            <tr key={order.order_id} className="hover:bg-surface-raised transition-colors">
+              <td className="p-3 border-b border-line font-mono text-sm">{order.ticker}</td>
+              <td className="p-3 border-b border-line">
                 <span
                   className={`px-2 py-1 rounded text-xs font-semibold ${
-                    order.side === 'yes' ? 'bg-green-600 text-white' : 'bg-red-600 text-white'
+                    order.side === 'yes' ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger'
                   }`}
                 >
                   {order.side.toUpperCase()}
                 </span>
               </td>
-              <td className="p-3 border-b border-gray-700 capitalize">{order.action}</td>
-              <td className="p-3 border-b border-gray-700 capitalize">{order.type}</td>
-              <td className="p-3 border-b border-gray-700">
+              <td className="p-3 border-b border-line capitalize">{order.action}</td>
+              <td className="p-3 border-b border-line capitalize">{order.type}</td>
+              <td className="p-3 border-b border-line">
                 {order.side === 'yes' ? formatPrice(order.yes_price) : formatPrice(order.no_price)}
               </td>
-              <td className="p-3 border-b border-gray-700">{order.initial_count}</td>
-              <td className="p-3 border-b border-gray-700">{order.fill_count}</td>
-              <td className="p-3 border-b border-gray-700">{order.remaining_count}</td>
-              <td className="p-3 border-b border-gray-700 text-sm">{formatDate(order.created_time)}</td>
+              <td className="p-3 border-b border-line">{order.initial_count}</td>
+              <td className="p-3 border-b border-line">{order.fill_count}</td>
+              <td className="p-3 border-b border-line">{order.remaining_count}</td>
+              <td className="p-3 border-b border-line text-sm">{formatDate(order.created_time)}</td>
             </tr>
           ))}
         </tbody>
@@ -73,7 +73,7 @@ export default async function OrdersPage() {
     <div className="container mx-auto p-6">
       <div className="mb-6">
         <h1 className="text-3xl font-bold mb-2">Kalshi Orders</h1>
-        <p className="text-gray-400">
+        <p className="text-muted">
           {orders.length} order{orders.length !== 1 ? 's' : ''}
         </p>
       </div>

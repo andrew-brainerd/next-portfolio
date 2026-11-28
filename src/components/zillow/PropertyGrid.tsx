@@ -24,12 +24,12 @@ export const PropertyGrid = ({ properties }: PropertyGridProps) => {
   return (
     <div>
       <div className="mb-4 flex justify-end">
-        <label className="flex items-center gap-2 text-sm text-neutral-200">
+        <label className="flex items-center gap-2 text-sm text-muted">
           Sort by
           <select
             value={sortKey}
             onChange={e => setSortKey(e.target.value as ZillowSortKey)}
-            className="cursor-pointer rounded-lg border border-[var(--color-brand-300)] bg-[var(--color-brand-100)] px-3 py-1.5 font-semibold text-[var(--color-brand-800)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand-500)]"
+            className="cursor-pointer rounded-lg border border-line bg-surface px-3 py-1.5 font-semibold text-fg focus:outline-none focus:ring-2 focus:ring-focus"
           >
             {SORT_OPTIONS.map(option => (
               <option key={option.value} value={option.value}>

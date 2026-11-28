@@ -22,7 +22,7 @@ const PositionCard = ({ position }: { position: MarketPositionWithDetails }) => 
   const isYes = position.position > 0;
   const contracts = Math.abs(position.position);
   const positionSide = isYes ? 'YES' : 'NO';
-  const positionColor = isYes ? 'bg-green-600' : 'bg-red-600';
+  const positionColor = isYes ? 'bg-success/15 text-success' : 'bg-danger/15 text-danger';
   const kalshiUrl = position.market?.event_ticker ? `https://kalshi.com/events/${position.market.event_ticker}` : null;
 
   // Current odds from market
@@ -38,32 +38,32 @@ const PositionCard = ({ position }: { position: MarketPositionWithDetails }) => 
     <>
       <div className="flex justify-between items-start mb-3">
         <div className="flex-1 pr-4">
-          <h3 className="font-semibold text-white">{position.market?.title ?? position.ticker}</h3>
-          {position.market?.subtitle && <p className="text-gray-400 text-sm mt-1">{position.market.subtitle}</p>}
+          <h3 className="font-semibold text-fg">{position.market?.title ?? position.ticker}</h3>
+          {position.market?.subtitle && <p className="text-muted text-sm mt-1">{position.market.subtitle}</p>}
         </div>
         <span className={`px-2 py-1 rounded text-xs font-semibold ${positionColor}`}>{positionSide}</span>
       </div>
 
       <div className="grid grid-cols-2 gap-3 text-sm">
         <div>
-          <span className="text-gray-400">Contracts: </span>
-          <span className="text-white font-medium">{contracts}</span>
+          <span className="text-muted">Contracts: </span>
+          <span className="text-fg font-medium">{contracts}</span>
         </div>
         <div>
-          <span className="text-gray-400">Exposure: </span>
-          <span className="text-white font-medium">{formatDollars(exposure)}</span>
+          <span className="text-muted">Exposure: </span>
+          <span className="text-fg font-medium">{formatDollars(exposure)}</span>
         </div>
         {currentBid !== undefined && currentAsk !== undefined && (
           <div>
-            <span className="text-gray-400">Current Odds: </span>
-            <span className={isYes ? 'text-green-400' : 'text-red-400'}>
+            <span className="text-muted">Current Odds: </span>
+            <span className={isYes ? 'text-success' : 'text-danger'}>
               {formatCents(currentBid)}/{formatCents(currentAsk)}
             </span>
           </div>
         )}
         <div>
-          <span className="text-gray-400">If Win: </span>
-          <span className={potentialProfit >= 0 ? 'text-green-400' : 'text-red-400'}>
+          <span className="text-muted">If Win: </span>
+          <span className={potentialProfit >= 0 ? 'text-success' : 'text-danger'}>
             {potentialProfit >= 0 ? '+' : ''}
             {formatDollars(potentialProfit)}
           </span>
@@ -72,8 +72,8 @@ const PositionCard = ({ position }: { position: MarketPositionWithDetails }) => 
 
       {position.resting_orders_count > 0 && (
         <div className="mt-3 text-sm">
-          <span className="text-gray-400">Resting Orders: </span>
-          <span className="text-yellow-400">{position.resting_orders_count}</span>
+          <span className="text-muted">Resting Orders: </span>
+          <span className="text-warning">{position.resting_orders_count}</span>
         </div>
       )}
     </>
@@ -85,14 +85,14 @@ const PositionCard = ({ position }: { position: MarketPositionWithDetails }) => 
         href={kalshiUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="block bg-brand-700 rounded-lg p-4 hover:bg-brand-600 transition-colors"
+        className="block bg-surface border border-line rounded-lg p-4 hover:border-accent hover:bg-surface-raised transition-colors"
       >
         {content}
       </a>
     );
   }
 
-  return <div className="bg-brand-700 rounded-lg p-4">{content}</div>;
+  return <div className="bg-surface border border-line rounded-lg p-4">{content}</div>;
 };
 
 export const PositionsContent = () => {
@@ -159,25 +159,25 @@ export const PositionsContent = () => {
   }
 
   if (error) {
-    return <div className="bg-red-900/50 border border-red-700 rounded-lg p-4 text-red-200">{error}</div>;
+    return <div className="bg-danger/10 border border-danger rounded-lg p-4 text-danger">{error}</div>;
   }
 
   return (
     <>
       {activePositions.length > 0 && (
-        <div className="grid grid-cols-3 gap-4 mb-8 p-4 bg-brand-800 rounded-lg">
+        <div className="grid grid-cols-3 gap-4 mb-8 p-4 bg-surface border border-line rounded-lg">
           <div>
-            <p className="text-gray-400 text-sm">Positions</p>
-            <p className="text-xl font-semibold text-white">{activePositions.length}</p>
+            <p className="text-muted text-sm">Positions</p>
+            <p className="text-xl font-semibold text-fg">{activePositions.length}</p>
           </div>
           <div>
-            <p className="text-gray-400 text-sm">Total Exposure</p>
-            <p className="text-xl font-semibold text-white">{formatDollars(positionStats.totalExposure)}</p>
+            <p className="text-muted text-sm">Total Exposure</p>
+            <p className="text-xl font-semibold text-fg">{formatDollars(positionStats.totalExposure)}</p>
           </div>
           <div>
-            <p className="text-gray-400 text-sm">If All Win</p>
+            <p className="text-muted text-sm">If All Win</p>
             <p
-              className={`text-xl font-semibold ${positionStats.totalPotentialProfit >= 0 ? 'text-green-400' : 'text-red-400'}`}
+              className={`text-xl font-semibold ${positionStats.totalPotentialProfit >= 0 ? 'text-success' : 'text-danger'}`}
             >
               {positionStats.totalPotentialProfit >= 0 ? '+' : ''}
               {formatDollars(positionStats.totalPotentialProfit)}
@@ -188,8 +188,8 @@ export const PositionsContent = () => {
 
       {activePositions.length === 0 ? (
         <div className="text-center py-12">
-          <p className="text-gray-400 mb-4">No active positions found.</p>
-          <Link href="/kalshme/lol" className="text-blue-400 hover:text-blue-300 underline">
+          <p className="text-muted mb-4">No active positions found.</p>
+          <Link href="/kalshme/lol" className="text-link hover:opacity-80 underline">
             Browse LoL Esports Markets
           </Link>
         </div>
@@ -201,8 +201,8 @@ export const PositionsContent = () => {
         </div>
       )}
 
-      <div className="mt-8 pt-6 border-t border-gray-700">
-        <Link href="/kalshme/lol" className="text-blue-400 hover:text-blue-300">
+      <div className="mt-8 pt-6 border-t border-line">
+        <Link href="/kalshme/lol" className="text-link hover:opacity-80">
           Browse LoL Esports Markets →
         </Link>
       </div>
