@@ -92,22 +92,22 @@ export const YoutubePlaylists = () => {
   if (!playlists) return <Loading />;
 
   if (playlists.length === 0) {
-    return <p className="text-sm text-neutral-400">No playlists found on this account.</p>;
+    return <p className="text-sm text-muted">No playlists found on this account.</p>;
   }
 
   return (
     <div className="flex flex-col gap-3">
-      {message && <p className="text-sm text-emerald-400">{message}</p>}
+      {message && <p className="text-sm text-success">{message}</p>}
       <ul className="flex flex-col gap-2">
         {playlists.map(playlist => {
           const expanded = expandedId === playlist.id;
           const playlistItems = items[playlist.id];
           return (
-            <li key={playlist.id} className="overflow-hidden rounded-lg border border-neutral-700 bg-neutral-900">
+            <li key={playlist.id} className="overflow-hidden rounded-lg border border-line bg-surface">
               <button
                 type="button"
                 onClick={() => toggle(playlist.id)}
-                className="flex w-full items-center gap-3 p-3 text-left transition-colors hover:bg-neutral-800"
+                className="flex w-full items-center gap-3 p-3 text-left transition-colors hover:bg-surface-raised"
               >
                 {playlist.thumbnail && (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -115,17 +115,17 @@ export const YoutubePlaylists = () => {
                 )}
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2">
-                    <span className="truncate font-medium text-white">{playlist.title}</span>
+                    <span className="truncate font-medium text-fg">{playlist.title}</span>
                     {isWatchlistPlaylist(playlist) && (
-                      <span className="shrink-0 rounded bg-brand-600/20 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-brand-300">
+                      <span className="shrink-0 rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-link">
                         Watchlist
                       </span>
                     )}
                   </span>
-                  <span className="block text-xs text-neutral-400">{playlist.itemCount} videos</span>
+                  <span className="block text-xs text-muted">{playlist.itemCount} videos</span>
                 </span>
                 <svg
-                  className={`h-5 w-5 flex-shrink-0 text-neutral-400 transition-transform ${expanded ? 'rotate-180' : ''}`}
+                  className={`h-5 w-5 flex-shrink-0 text-muted transition-transform ${expanded ? 'rotate-180' : ''}`}
                   viewBox="0 0 20 20"
                   fill="currentColor"
                   aria-hidden="true"
@@ -139,7 +139,7 @@ export const YoutubePlaylists = () => {
               </button>
 
               {expanded && (
-                <div className="border-t border-neutral-800 p-3">
+                <div className="border-t border-line p-3">
                   {loadingItems && !playlistItems ? (
                     <Loading />
                   ) : playlistItems && playlistItems.length > 0 ? (
@@ -148,7 +148,7 @@ export const YoutubePlaylists = () => {
                         <button
                           type="button"
                           onClick={() => selectAll(playlistItems)}
-                          className="text-xs text-neutral-300 underline hover:text-white"
+                          className="text-xs text-muted underline hover:text-fg"
                         >
                           {selected.size === playlistItems.length ? 'Clear all' : 'Select all'}
                         </button>
@@ -156,7 +156,7 @@ export const YoutubePlaylists = () => {
                           type="button"
                           onClick={importSelected}
                           disabled={selected.size === 0 || importing}
-                          className="rounded bg-brand-600 px-3 py-1 text-xs text-white transition-colors hover:bg-brand-700 disabled:opacity-40"
+                          className="rounded bg-accent px-3 py-1 text-xs text-on-accent transition-colors hover:bg-accent-hover disabled:opacity-40"
                         >
                           {importing ? 'Importing…' : `Import selected (${selected.size})`}
                         </button>
@@ -169,16 +169,16 @@ export const YoutubePlaylists = () => {
                                 type="checkbox"
                                 checked={selected.has(item.videoId)}
                                 onChange={() => toggleSelected(item.videoId)}
-                                className="h-4 w-4 flex-shrink-0 accent-brand-600"
+                                className="h-4 w-4 flex-shrink-0 accent-accent"
                               />
                               {item.thumbnail && (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img src={item.thumbnail} alt="" className="h-10 w-16 flex-shrink-0 rounded object-cover" />
                               )}
                               <span className="min-w-0 flex-1">
-                                <span className="block truncate text-sm text-white">{item.title}</span>
+                                <span className="block truncate text-sm text-fg">{item.title}</span>
                                 {item.channelTitle && (
-                                  <span className="block truncate text-xs text-neutral-500">{item.channelTitle}</span>
+                                  <span className="block truncate text-xs text-subtle">{item.channelTitle}</span>
                                 )}
                               </span>
                             </label>
@@ -187,7 +187,7 @@ export const YoutubePlaylists = () => {
                       </ul>
                     </>
                   ) : (
-                    <p className="text-sm text-neutral-400">No videos in this playlist.</p>
+                    <p className="text-sm text-muted">No videos in this playlist.</p>
                   )}
                 </div>
               )}

@@ -10,7 +10,7 @@ export const SearchBar = ({ searchText, onSearchTextChange }: SearchBarProps) =>
     <div className="mt-2.5">
       <input
         type="text"
-        className="appearance-none bg-neutral-800 border border-neutral-600 rounded-md text-white outline-none py-2.5 px-3 transition-[border] duration-200 focus:border-brand-400 text-base w-full"
+        className="appearance-none bg-surface-raised border border-line rounded-md text-fg outline-none py-2.5 px-3 transition-[border] duration-200 focus:border-focus text-base w-full"
         placeholder="Search for a song"
         value={searchText}
         onChange={e => onSearchTextChange(e.target.value)}

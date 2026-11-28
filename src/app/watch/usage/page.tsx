@@ -20,11 +20,11 @@ export default async function WatchUsagePage() {
 
   return (
     <div className="container mx-auto p-6">
-      <Link href={WATCH_ROUTE} className="text-sm text-neutral-400 transition-colors hover:text-white">
+      <Link href={WATCH_ROUTE} className="text-sm text-muted transition-colors hover:text-fg">
         ← Watch
       </Link>
-      <h1 className="mb-1 mt-2 text-3xl font-bold text-white">API usage</h1>
-      <p className="mb-6 text-sm text-neutral-400">
+      <h1 className="mb-1 mt-2 text-3xl font-bold text-fg">API usage</h1>
+      <p className="mb-6 text-sm text-muted">
         Media API request quotas, captured from the calls we already make — so this costs no extra requests.
       </p>
       <UsageDashboard />

@@ -102,7 +102,7 @@ export const TrackList = ({
   };
 
   if (isLoading || !accessToken) {
-    return <div className="text-sm py-4 text-center text-neutral-400">Loading...</div>;
+    return <div className="text-sm py-4 text-center text-muted">Loading...</div>;
   }
 
   if (results.length === 0) return null;
@@ -156,19 +156,19 @@ export const TrackList = ({
                 onArtistSelect?.(artist.id);
                 onActionComplete?.();
               }}
-              className="flex items-center gap-3 w-full px-3 py-2.5 text-left hover:bg-neutral-700 transition-colors cursor-pointer"
+              className="flex items-center gap-3 w-full px-3 py-2.5 text-left hover:bg-line transition-colors cursor-pointer"
               type="button"
             >
               {artist.images?.[2]?.url ? (
                 <img className="w-10 h-10 rounded-full flex-shrink-0 object-cover" src={artist.images[2].url} alt="" width={40} height={40} />
               ) : (
-                <div className="w-10 h-10 rounded-full flex-shrink-0 bg-neutral-700 flex items-center justify-center text-neutral-500">
+                <div className="w-10 h-10 rounded-full flex-shrink-0 bg-surface-raised flex items-center justify-center text-subtle">
                   <PersonIcon size="w-5 h-5" />
                 </div>
               )}
               <div className="min-w-0">
                 <div className="text-sm font-medium truncate">{artist.name}</div>
-                <div className="text-xs text-neutral-500">Artist</div>
+                <div className="text-xs text-subtle">Artist</div>
               </div>
             </button>
           );
@@ -183,20 +183,20 @@ export const TrackList = ({
                 onAlbumSelect?.(album.id);
                 onActionComplete?.();
               }}
-              className="flex items-center gap-3 w-full px-3 py-2.5 text-left hover:bg-neutral-700 transition-colors cursor-pointer"
+              className="flex items-center gap-3 w-full px-3 py-2.5 text-left hover:bg-line transition-colors cursor-pointer"
               type="button"
             >
               {album.images?.[2]?.url ? (
                 <img className="w-10 h-10 rounded flex-shrink-0 object-cover" src={album.images[2].url} alt="" width={40} height={40} />
               ) : (
-                <div className="w-10 h-10 rounded flex-shrink-0 bg-neutral-700 flex items-center justify-center text-neutral-500">
+                <div className="w-10 h-10 rounded flex-shrink-0 bg-surface-raised flex items-center justify-center text-subtle">
                   <DiscIcon size="w-5 h-5" />
                 </div>
               )}
               <div className="min-w-0">
                 <div className="text-sm font-medium truncate">{album.name}</div>
-                <div className="text-xs text-neutral-400 truncate">
-                  {formatArtistNames(album.artists)} <span className="text-neutral-500">· Album</span>
+                <div className="text-xs text-muted truncate">
+                  {formatArtistNames(album.artists)} <span className="text-subtle">· Album</span>
                 </div>
               </div>
             </button>
@@ -211,16 +211,16 @@ export const TrackList = ({
             name={track.name}
             artists={track.artists}
             albumArt={getAlbumArtUrl(track)}
-            className={selectedTrack?.uri === track.uri ? '!bg-neutral-600' : ''}
+            className={selectedTrack?.uri === track.uri ? '!bg-surface-raised' : ''}
           />
         );
       })}
 
       <Modal isOpen={!!selectedTrack} onClose={() => setSelectedTrack(null)}>
-        <div className="bg-neutral-800 rounded-xl overflow-hidden max-w-sm w-[90%]">
+        <div className="bg-surface-raised rounded-xl overflow-hidden max-w-sm w-[90%]">
           {selectedTrack && (
             <>
-              <div className="flex items-center gap-3 p-4 border-b border-neutral-700">
+              <div className="flex items-center gap-3 p-4 border-b border-line">
                 {selectedTrack.album?.images?.[2]?.url && (
                   <img
                     className="w-12 h-12 rounded flex-shrink-0 object-cover"
@@ -230,7 +230,7 @@ export const TrackList = ({
                 )}
                 <div className="min-w-0">
                   <div className="text-sm font-medium truncate">{selectedTrack.name}</div>
-                  <div className="text-xs text-neutral-400 truncate">{formatArtistNames(selectedTrack.artists)}</div>
+                  <div className="text-xs text-muted truncate">{formatArtistNames(selectedTrack.artists)}</div>
                 </div>
               </div>
               <div className="py-1">
@@ -238,10 +238,10 @@ export const TrackList = ({
                   <button
                     key={action.label}
                     onClick={action.onClick}
-                    className="flex items-center gap-3 w-full px-4 py-3 text-sm text-white hover:bg-neutral-700 transition-colors cursor-pointer"
+                    className="flex items-center gap-3 w-full px-4 py-3 text-sm text-fg hover:bg-line transition-colors cursor-pointer"
                     type="button"
                   >
-                    <span className="text-neutral-400">{action.icon}</span>
+                    <span className="text-muted">{action.icon}</span>
                     {action.label}
                   </button>
                 ))}

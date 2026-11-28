@@ -7,7 +7,7 @@ export const PeapodLoader = ({ text = 'Loading...' }: { text?: string }) => {
     <div className="flex flex-col items-center justify-center gap-4 py-12">
       <motion.svg
         viewBox="0 0 512 512"
-        className="w-16 h-16 text-brand-400"
+        className="w-16 h-16 text-link"
         fillRule="evenodd"
         clipRule="evenodd"
         animate={{ rotate: [0, 10, -10, 5, -5, 0] }}
@@ -42,7 +42,7 @@ export const PeapodLoader = ({ text = 'Loading...' }: { text?: string }) => {
           style={{ transformOrigin: '240px 330px' }}
         />
       </motion.svg>
-      <p className="text-neutral-400 text-sm">{text}</p>
+      <p className="text-muted text-sm">{text}</p>
     </div>
   );
 };

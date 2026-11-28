@@ -25,11 +25,11 @@ export const Controls = ({
   const { canPlay = true, canPause = true, canQueue } = options || {};
 
   return (
-    <div className={`flex bg-neutral-700 rounded-2xl justify-center items-center mx-auto w-52 ${className || ''}`}>
+    <div className={`flex bg-surface-raised rounded-2xl justify-center items-center mx-auto w-52 ${className || ''}`}>
       {isPlaying
         ? canPause && (
             <button
-              className="cursor-pointer text-white m-2.5 transition-colors duration-300 hover:text-brand-400 bg-transparent border-none"
+              className="cursor-pointer text-fg m-2.5 transition-colors duration-300 hover:text-link bg-transparent border-none"
               onClick={onPause}
               type="button"
               aria-label="Pause"
@@ -39,7 +39,7 @@ export const Controls = ({
           )
         : canPlay && (
             <button
-              className="cursor-pointer text-white m-2.5 transition-colors duration-300 hover:text-brand-400 bg-transparent border-none"
+              className="cursor-pointer text-fg m-2.5 transition-colors duration-300 hover:text-link bg-transparent border-none"
               onClick={onPlay}
               type="button"
               aria-label="Play"
@@ -49,7 +49,7 @@ export const Controls = ({
           )}
       {canQueue && !!selectedTrack && (
         <button
-          className="cursor-pointer text-white m-2.5 transition-colors duration-300 hover:text-brand-400 bg-transparent border-none"
+          className="cursor-pointer text-fg m-2.5 transition-colors duration-300 hover:text-link bg-transparent border-none"
           onClick={onAddToQueue}
           type="button"
           aria-label="Add to Queue"

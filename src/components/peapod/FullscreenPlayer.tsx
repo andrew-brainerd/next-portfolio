@@ -70,7 +70,7 @@ export const FullscreenPlayer = ({
           {albumArt ? (
             <img className="w-full h-full object-cover" src={albumArt} alt="" width={320} height={320} />
           ) : (
-            <div className="w-full h-full bg-neutral-800 flex items-center justify-center text-neutral-600">
+            <div className="w-full h-full bg-white/10 flex items-center justify-center text-white/40">
               <svg className="w-24 h-24" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
               </svg>
@@ -81,8 +81,8 @@ export const FullscreenPlayer = ({
         {/* Track info */}
         <div className="text-center w-full">
           <div className="text-2xl font-bold text-white truncate">{trackName || 'No track playing'}</div>
-          {artistName && <div className="text-base text-neutral-300 mt-1 truncate">{artistName}</div>}
-          {albumName && <div className="text-sm text-neutral-500 mt-0.5 truncate">{albumName}</div>}
+          {artistName && <div className="text-base text-white/80 mt-1 truncate">{artistName}</div>}
+          {albumName && <div className="text-sm text-white/60 mt-0.5 truncate">{albumName}</div>}
         </div>
 
         {/* Progress */}
@@ -95,7 +95,7 @@ export const FullscreenPlayer = ({
         {/* Controls */}
         <div className="flex items-center gap-6">
           <button
-            className={`transition-colors cursor-pointer ${isFavorited ? 'text-red-500' : 'text-neutral-400 hover:text-red-400'}`}
+            className={`transition-colors cursor-pointer ${isFavorited ? 'text-red-500' : 'text-white/60 hover:text-red-400'}`}
             onClick={onToggleFavorite}
             type="button"
             aria-label="Favorite"
@@ -105,7 +105,7 @@ export const FullscreenPlayer = ({
 
           {isPodOwner && (
             <button
-              className="text-white hover:text-brand-400 transition-colors cursor-pointer"
+              className="text-white hover:text-white/70 transition-colors cursor-pointer"
               onClick={isPlaying ? onPause : onPlay}
               type="button"
               aria-label={isPlaying ? 'Pause' : 'Play'}
@@ -116,7 +116,7 @@ export const FullscreenPlayer = ({
 
           {isPodOwner && (
             <button
-              className="text-white hover:text-brand-400 transition-colors cursor-pointer"
+              className="text-white hover:text-white/70 transition-colors cursor-pointer"
               onClick={onNext}
               type="button"
               aria-label="Next"
@@ -136,7 +136,7 @@ export const FullscreenPlayer = ({
           >
             {nextArt && <img className="w-8 h-8 rounded object-cover" src={nextArt} alt="" width={32} height={32} />}
             <div className="min-w-0">
-              <div className="text-xs text-neutral-400">Up next</div>
+              <div className="text-xs text-white/60">Up next</div>
               <div className="text-sm text-white truncate">{nextInQueue.name}</div>
             </div>
           </motion.div>
@@ -144,7 +144,7 @@ export const FullscreenPlayer = ({
       </div>
 
       {/* Dismiss hint */}
-      <div className="absolute bottom-6 text-neutral-600 text-xs">Click anywhere to dismiss</div>
+      <div className="absolute bottom-6 text-white/40 text-xs">Click anywhere to dismiss</div>
     </motion.div>
   );
 };

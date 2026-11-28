@@ -30,7 +30,7 @@ export const PlayQueue = ({ queue, favoriteTrackIds, onRemove, onToggleFavorite 
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0, marginTop: 0, marginBottom: 0 }}
             transition={{ duration: 0.2 }}
-            className="group flex items-center bg-neutral-800 rounded-md mx-auto my-2.5 overflow-hidden"
+            className="group flex items-center bg-surface-raised rounded-md mx-auto my-2.5 overflow-hidden"
           >
             <div className="flex-1 min-w-0 p-4">
               <Track name={track.name} artists={track.artists} albumArt={getAlbumArtUrl(track)} />
@@ -38,7 +38,7 @@ export const PlayQueue = ({ queue, favoriteTrackIds, onRemove, onToggleFavorite 
             <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity pr-4">
               <button
                 onClick={() => onToggleFavorite(track)}
-                className={`transition-colors cursor-pointer p-2 ${favoriteTrackIds.has(track.uri) ? 'text-red-500' : 'text-neutral-400 hover:text-red-400'}`}
+                className={`transition-colors cursor-pointer p-2 ${favoriteTrackIds.has(track.uri) ? 'text-danger' : 'text-muted hover:text-danger'}`}
                 type="button"
                 aria-label={favoriteTrackIds.has(track.uri) ? 'Favorited' : 'Add to favorites'}
               >
@@ -46,7 +46,7 @@ export const PlayQueue = ({ queue, favoriteTrackIds, onRemove, onToggleFavorite 
               </button>
               <button
                 onClick={() => onRemove(track)}
-                className="text-neutral-500 hover:text-red-400 transition-colors cursor-pointer p-2"
+                className="text-subtle hover:text-danger transition-colors cursor-pointer p-2"
                 type="button"
                 aria-label="Remove from queue"
               >

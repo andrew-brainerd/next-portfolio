@@ -21,7 +21,7 @@ export const PodMembers = ({ members, activeMembers, podCreatorId, currentUserId
         return (
           <div
             key={member.id}
-            className={`py-2.5 my-1 ${isActive || isCurrentUser ? 'text-brand-400' : ''} ${isCreator ? 'italic' : ''}`}
+            className={`py-2.5 my-1 ${isActive || isCurrentUser ? 'text-link' : ''} ${isCreator ? 'italic' : ''}`}
           >
             {member.display_name}
             {isCreator && <span className="text-xs ml-1">(Creator)</span>}

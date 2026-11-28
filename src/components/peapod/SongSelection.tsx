@@ -53,7 +53,7 @@ export const SongSelection = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -5 }}
             transition={{ duration: 0.15 }}
-            className="bg-neutral-900 border border-neutral-600 rounded-md left-0 max-h-96 overflow-y-auto absolute right-0 top-full z-10"
+            className="bg-surface border border-line rounded-md left-0 max-h-96 overflow-y-auto absolute right-0 top-full z-10"
           >
             <TrackList
               searchText={searchText}

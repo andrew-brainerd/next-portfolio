@@ -7,7 +7,7 @@ import { getWatchUsage } from 'api/watch';
 import { Loading } from 'components/Loading';
 
 const barColor = (percent: number): string =>
-  percent >= 90 ? 'bg-red-500' : percent >= 70 ? 'bg-amber-500' : 'bg-brand-500';
+  percent >= 90 ? 'bg-danger' : percent >= 70 ? 'bg-warning' : 'bg-accent';
 
 const formatDate = (iso: string | null): string | null => {
   if (!iso) return null;
@@ -48,7 +48,7 @@ export const UsageDashboard = () => {
   }
 
   if (!usage || usage.length === 0) {
-    return <p className="py-10 text-center text-sm text-neutral-500">No usage data yet.</p>;
+    return <p className="py-10 text-center text-sm text-subtle">No usage data yet.</p>;
   }
 
   return (
@@ -66,27 +66,27 @@ export const UsageDashboard = () => {
         const reset = formatDate(api.resetAt);
 
         return (
-          <div key={api.provider} className="rounded-lg border border-neutral-700 bg-neutral-900/50 p-4">
+          <div key={api.provider} className="rounded-lg border border-line bg-surface p-4">
             <div className="flex items-baseline justify-between gap-2">
-              <h3 className="font-semibold text-white">{api.label}</h3>
-              {stats && <span className="text-xs text-neutral-400">{stats.percent}%</span>}
+              <h3 className="font-semibold text-fg">{api.label}</h3>
+              {stats && <span className="text-xs text-muted">{stats.percent}%</span>}
             </div>
 
             {stats ? (
               <>
-                <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-neutral-800">
+                <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface-raised">
                   <div className={`h-full rounded-full ${barColor(stats.percent)}`} style={{ width: `${stats.percent}%` }} />
                 </div>
-                <p className="mt-2 text-sm text-neutral-300">
+                <p className="mt-2 text-sm text-muted">
                   {stats.used.toLocaleString()} / {stats.quota.toLocaleString()} used
-                  <span className="text-neutral-500"> · {stats.remaining.toLocaleString()} left</span>
+                  <span className="text-subtle"> · {stats.remaining.toLocaleString()} left</span>
                 </p>
-                <p className="mt-1 text-xs text-neutral-500">
+                <p className="mt-1 text-xs text-subtle">
                   {reset ? `Resets ${reset}` : 'Resets monthly'} · {formatUpdated(api.updatedAt)}
                 </p>
               </>
             ) : (
-              <p className="mt-3 text-sm text-neutral-400">No monthly limit tracked.</p>
+              <p className="mt-3 text-sm text-muted">No monthly limit tracked.</p>
             )}
           </div>
         );

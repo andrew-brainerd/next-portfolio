@@ -17,7 +17,7 @@ function MemberIcon({ name, isActive }: { name: string; isActive: boolean }) {
   return (
     <div
       className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold -ml-2 first:ml-0 border-2 ${
-        isActive ? 'bg-brand-600 border-brand-400 text-white' : 'bg-neutral-600 border-neutral-500 text-neutral-200'
+        isActive ? 'bg-accent border-accent text-on-accent' : 'bg-surface-raised border-line text-fg'
       }`}
       title={name}
     >
@@ -53,14 +53,14 @@ export const MembersDisplay = ({
           />
         ))}
         {overflow > 0 && (
-          <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold -ml-2 bg-neutral-700 border-2 border-neutral-500 text-neutral-300">
+          <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold -ml-2 bg-surface-raised border-2 border-line text-muted">
             +{overflow}
           </div>
         )}
       </button>
 
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
-        <div className="bg-neutral-800 rounded-xl p-6 max-w-sm w-[90%]">
+        <div className="bg-surface-raised rounded-xl p-6 max-w-sm w-[90%]">
           <div className="text-xl mb-4 text-center">Pod Members</div>
           {members.map(member => {
             const isActive = activeMembers.includes(member.id);
@@ -72,10 +72,10 @@ export const MembersDisplay = ({
               <div key={member.id} className="flex items-center gap-3 py-2">
                 <MemberIcon name={displayName} isActive={isActive} />
                 <div className="flex-1">
-                  <span className={isActive || isCurrentUser ? 'text-brand-400' : ''}>{displayName}</span>
-                  {isCreator && <span className="text-xs text-neutral-400 ml-1">(Creator)</span>}
+                  <span className={isActive || isCurrentUser ? 'text-link' : ''}>{displayName}</span>
+                  {isCreator && <span className="text-xs text-muted ml-1">(Creator)</span>}
                 </div>
-                {isActive && <span className="text-xs text-brand-400">Active</span>}
+                {isActive && <span className="text-xs text-link">Active</span>}
               </div>
             );
           })}

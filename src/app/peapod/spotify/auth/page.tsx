@@ -30,7 +30,7 @@ export default function SpotifyAuthCallback() {
 
   return (
     <div className="flex items-center justify-center h-screen">
-      <p className="text-white text-xl">Connecting to Spotify...</p>
+      <p className="text-fg text-xl">Connecting to Spotify...</p>
     </div>
   );
 }

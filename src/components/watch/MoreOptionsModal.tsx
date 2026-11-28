@@ -20,16 +20,16 @@ const TYPE_LABELS: Record<StreamingOptionType, string> = {
 
 export const MoreOptionsModal = ({ isOpen, onClose, title, options }: MoreOptionsModalProps) => (
   <Modal isOpen={isOpen} onClose={onClose}>
-    <div className="w-full max-w-md rounded-lg border border-neutral-700 bg-neutral-900 p-5">
+    <div className="w-full max-w-md rounded-lg border border-line bg-surface p-5">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="font-semibold text-white">Where to watch{title ? ` — ${title}` : ''}</h3>
-        <button type="button" onClick={onClose} aria-label="Close" className="text-lg leading-none text-neutral-500 hover:text-white">
+        <h3 className="font-semibold text-fg">Where to watch{title ? ` — ${title}` : ''}</h3>
+        <button type="button" onClick={onClose} aria-label="Close" className="text-lg leading-none text-subtle hover:text-fg">
           ×
         </button>
       </div>
 
       {options.length === 0 ? (
-        <p className="mt-3 text-sm text-neutral-400">No other options available.</p>
+        <p className="mt-3 text-sm text-muted">No other options available.</p>
       ) : (
         <ul className="mt-3 max-h-80 space-y-1.5 overflow-y-auto">
           {options.map((option, index) => (
@@ -38,10 +38,10 @@ export const MoreOptionsModal = ({ isOpen, onClose, title, options }: MoreOption
                 href={option.link}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center justify-between gap-3 rounded bg-neutral-800/60 px-3 py-2 transition-colors hover:bg-neutral-800"
+                className="flex items-center justify-between gap-3 rounded bg-surface-raised px-3 py-2 transition-colors hover:bg-surface-raised"
               >
-                <span className="text-sm text-white">{option.service.name}</span>
-                <span className="text-xs text-neutral-400">
+                <span className="text-sm text-fg">{option.service.name}</span>
+                <span className="text-xs text-muted">
                   {option.type === 'addon' && option.addon ? `Add-on · ${option.addon.name}` : TYPE_LABELS[option.type]}
                   {option.price ? ` · ${option.price.formatted}` : ''}
                 </span>

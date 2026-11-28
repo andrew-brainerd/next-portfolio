@@ -27,7 +27,7 @@ export const Devices = ({ devices, onTransferPlayback }: DevicesProps) => {
             <div
               key={id}
               className={`flex items-center border-b border-transparent p-2.5 transition-all duration-300 select-none ${
-                isActive ? 'text-brand-400' : 'hover:bg-neutral-700 hover:cursor-pointer'
+                isActive ? 'text-link' : 'hover:bg-line hover:cursor-pointer'
               }`}
               onClick={() => !isActive && onTransferPlayback(id)}
             >

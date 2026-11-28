@@ -53,11 +53,11 @@ export const SessionHistory = ({
   }, [podId]);
 
   if (isLoading) {
-    return <div className="text-neutral-400 text-center py-8 text-sm">Loading sessions...</div>;
+    return <div className="text-muted text-center py-8 text-sm">Loading sessions...</div>;
   }
 
   if (sessionList.length === 0) {
-    return <div className="text-neutral-400 text-center py-8 text-sm">No sessions yet</div>;
+    return <div className="text-muted text-center py-8 text-sm">No sessions yet</div>;
   }
 
   return (
@@ -68,18 +68,18 @@ export const SessionHistory = ({
           initial={{ opacity: 0, x: -10 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.2, delay: i * 0.03 }}
-          className="bg-neutral-800 rounded-md mb-3 overflow-hidden"
+          className="bg-surface-raised rounded-md mb-3 overflow-hidden"
         >
           <button
             onClick={() => setExpandedId(expandedId === session.id ? null : session.id)}
-            className="w-full flex items-center justify-between p-4 text-left cursor-pointer hover:bg-neutral-700 transition-colors"
+            className="w-full flex items-center justify-between p-4 text-left cursor-pointer hover:bg-line transition-colors"
             type="button"
           >
             <div>
               <div className="text-sm font-medium">
                 {formatDate(session.startedAt)} at {formatTime(session.startedAt)}
               </div>
-              <div className="text-xs text-neutral-400">
+              <div className="text-xs text-muted">
                 {session.tracks.length} {session.tracks.length === 1 ? 'track' : 'tracks'}
                 {' · '}
                 {formatDuration(session.startedAt, session.endedAt)}
@@ -87,7 +87,7 @@ export const SessionHistory = ({
               </div>
             </div>
             <svg
-              className={`w-4 h-4 text-neutral-400 transition-transform ${expandedId === session.id ? 'rotate-180' : ''}`}
+              className={`w-4 h-4 text-muted transition-transform ${expandedId === session.id ? 'rotate-180' : ''}`}
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -97,9 +97,9 @@ export const SessionHistory = ({
             </svg>
           </button>
           {expandedId === session.id && (
-            <div className="border-t border-neutral-700 px-2 pb-2">
+            <div className="border-t border-line px-2 pb-2">
               {session.tracks.length === 0 ? (
-                <div className="text-neutral-500 text-xs text-center py-3">No tracks played</div>
+                <div className="text-subtle text-xs text-center py-3">No tracks played</div>
               ) : (
                 session.tracks.map((track: SpotifyTrack, j: number) => (
                   <div key={`${track.uri}-${j}`} className="group flex items-center">
@@ -109,7 +109,7 @@ export const SessionHistory = ({
                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity pr-2">
                       <button
                         onClick={() => onAddToQueue(track)}
-                        className="text-neutral-400 hover:text-brand-400 transition-colors cursor-pointer p-2"
+                        className="text-muted hover:text-link transition-colors cursor-pointer p-2"
                         type="button"
                         aria-label="Add to queue"
                         title="Add to Queue"
@@ -118,7 +118,7 @@ export const SessionHistory = ({
                       </button>
                       <button
                         onClick={() => onToggleFavorite(track)}
-                        className={`transition-colors cursor-pointer p-2 ${favoriteTrackIds.has(track.uri) ? 'text-red-500' : 'text-neutral-400 hover:text-red-400'}`}
+                        className={`transition-colors cursor-pointer p-2 ${favoriteTrackIds.has(track.uri) ? 'text-danger' : 'text-muted hover:text-danger'}`}
                         type="button"
                         aria-label={favoriteTrackIds.has(track.uri) ? 'Favorited' : 'Add to favorites'}
                         title={favoriteTrackIds.has(track.uri) ? 'Favorited' : 'Add to Favorites'}

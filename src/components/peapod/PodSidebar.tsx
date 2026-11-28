@@ -30,11 +30,11 @@ export const PodSidebar = ({
   const [activeTab, setActiveTab] = useState<SidebarTab>('queue');
 
   const tabClass = (tab: SidebarTab) =>
-    `bg-transparent border-none text-neutral-400 cursor-pointer flex-1 text-sm p-2.5 transition-colors duration-200 hover:text-white ${activeTab === tab ? 'border-b-2 border-b-brand-400 text-white' : ''}`;
+    `bg-transparent border-none text-muted cursor-pointer flex-1 text-sm p-2.5 transition-colors duration-200 hover:text-fg ${activeTab === tab ? 'border-b-2 border-b-accent text-fg' : ''}`;
 
   return (
     <div className="flex flex-col w-full">
-      <div className="flex border-b border-neutral-700">
+      <div className="flex border-b border-line">
         <button className={tabClass('queue')} onClick={() => setActiveTab('queue')} type="button">
           Queue
         </button>

@@ -34,14 +34,14 @@ export const PlayerBar = ({
   const albumArt = nowPlaying?.item?.album?.images?.[2]?.url || nowPlaying?.item?.album?.images?.[1]?.url;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-neutral-900 border-t border-neutral-700 z-40">
+    <div className="fixed bottom-0 left-0 right-0 bg-surface border-t border-line z-40">
       <div className="mx-auto max-w-5xl flex items-center gap-4 px-5 py-3">
         {/* Album art */}
-        <div className="w-12 h-12 rounded bg-neutral-700 flex-shrink-0 overflow-hidden">
+        <div className="w-12 h-12 rounded bg-surface-raised flex-shrink-0 overflow-hidden">
           {albumArt ? (
             <img className="w-full h-full object-cover" src={albumArt} alt="Album Art" width={48} height={48} />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-neutral-500">
+            <div className="w-full h-full flex items-center justify-center text-subtle">
               <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
               </svg>
@@ -60,7 +60,7 @@ export const PlayerBar = ({
             transition={{ duration: 0.2 }}
           >
             <div className="text-sm font-medium truncate">{trackName || 'No track playing'}</div>
-            {artistName && <div className="text-xs text-neutral-400 truncate">{artistName}</div>}
+            {artistName && <div className="text-xs text-muted truncate">{artistName}</div>}
             {trackName && <TrackProgress nowPlaying={nowPlaying} compact onSeek={isPodOwner ? onSeek : undefined} />}
           </motion.div>
         </AnimatePresence>
@@ -68,7 +68,7 @@ export const PlayerBar = ({
         {/* Favorite */}
         {trackName && (
           <button
-            className={`transition-colors cursor-pointer flex-shrink-0 ${isFavorited ? 'text-red-500' : 'text-neutral-400 hover:text-red-400'}`}
+            className={`transition-colors cursor-pointer flex-shrink-0 ${isFavorited ? 'text-danger' : 'text-muted hover:text-danger'}`}
             onClick={onToggleFavorite}
             type="button"
             aria-label={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
@@ -81,7 +81,7 @@ export const PlayerBar = ({
         {isPodOwner && (
           <div className="flex items-center gap-2 flex-shrink-0">
             <button
-              className="text-white hover:text-brand-400 transition-colors cursor-pointer"
+              className="text-fg hover:text-link transition-colors cursor-pointer"
               onClick={isPlaying ? onPause : onPlay}
               type="button"
               aria-label={isPlaying ? 'Pause' : 'Play'}
@@ -89,7 +89,7 @@ export const PlayerBar = ({
               {isPlaying ? <PauseIcon size="w-8 h-8" /> : <PlayIcon size="w-8 h-8" />}
             </button>
             <button
-              className="text-white hover:text-brand-400 transition-colors cursor-pointer"
+              className="text-fg hover:text-link transition-colors cursor-pointer"
               onClick={onNext}
               type="button"
               aria-label="Next track"
@@ -102,7 +102,7 @@ export const PlayerBar = ({
         {/* Fullscreen toggle */}
         {trackName && (
           <button
-            className="text-neutral-400 hover:text-white transition-colors cursor-pointer flex-shrink-0"
+            className="text-muted hover:text-fg transition-colors cursor-pointer flex-shrink-0"
             onClick={onFullscreen}
             type="button"
             aria-label="Fullscreen player"

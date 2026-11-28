@@ -58,17 +58,17 @@ export const WatchSearch = ({ existingIds, onChanged }: WatchSearchProps) => {
         value={query}
         onChange={e => setQuery(e.target.value)}
         placeholder="Search movies & TV…"
-        className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-4 py-2.5 text-white placeholder:text-neutral-500 focus:border-brand-500 focus:outline-none"
+        className="w-full rounded-lg border border-line bg-surface px-4 py-2.5 text-fg placeholder:text-subtle focus:border-focus focus:outline-none"
       />
 
       {query.trim().length >= 2 && (
-        <div className="mt-2 rounded-lg border border-neutral-800 bg-neutral-900/70">
+        <div className="mt-2 rounded-lg border border-line bg-surface">
           {searching && results.length === 0 ? (
-            <p className="p-3 text-sm text-neutral-400">Searching…</p>
+            <p className="p-3 text-sm text-muted">Searching…</p>
           ) : results.length === 0 ? (
-            <p className="p-3 text-sm text-neutral-500">No results</p>
+            <p className="p-3 text-sm text-subtle">No results</p>
           ) : (
-            <ul className="max-h-96 divide-y divide-neutral-800 overflow-y-auto">
+            <ul className="max-h-96 divide-y divide-line overflow-y-auto">
               {results.map(result => {
                 const added = existingIds.has(result.id);
                 return (
@@ -77,17 +77,17 @@ export const WatchSearch = ({ existingIds, onChanged }: WatchSearchProps) => {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={result.poster} alt={result.title} className="h-16 w-11 shrink-0 rounded object-cover" />
                     ) : (
-                      <div className="h-16 w-11 shrink-0 rounded bg-neutral-800" />
+                      <div className="h-16 w-11 shrink-0 rounded bg-surface-raised" />
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-white">{result.title}</p>
-                      <p className="text-xs text-neutral-400">
+                      <p className="truncate text-sm font-medium text-fg">{result.title}</p>
+                      <p className="text-xs text-muted">
                         {result.showType === 'series' ? 'Series' : 'Movie'}
                         {result.year ? ` · ${result.year}` : ''}
                       </p>
                     </div>
                     {added ? (
-                      <span className="shrink-0 text-xs text-neutral-500">In library</span>
+                      <span className="shrink-0 text-xs text-subtle">In library</span>
                     ) : (
                       <select
                         aria-label={`Add ${result.title} to a list`}
@@ -98,7 +98,7 @@ export const WatchSearch = ({ existingIds, onChanged }: WatchSearchProps) => {
                           e.target.value = '';
                           if (value) add(result, value);
                         }}
-                        className="shrink-0 rounded border border-neutral-700 bg-neutral-800 px-2 py-1 text-xs text-neutral-200"
+                        className="shrink-0 rounded border border-line bg-surface-raised px-2 py-1 text-xs text-fg"
                       >
                         <option value="" disabled>
                           {addingId === result.id ? 'Adding…' : 'Add to…'}

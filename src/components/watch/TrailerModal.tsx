@@ -12,10 +12,10 @@ interface TrailerModalProps {
 
 export const TrailerModal = ({ isOpen, onClose, title, trailer }: TrailerModalProps) => (
   <Modal isOpen={isOpen && !!trailer} onClose={onClose}>
-    <div className="w-full max-w-2xl rounded-lg border border-neutral-700 bg-neutral-900 p-4">
+    <div className="w-full max-w-2xl rounded-lg border border-line bg-surface p-4">
       <div className="mb-2 flex items-center justify-between gap-3">
-        <h3 className="truncate font-semibold text-white">{title ? `${title} — Trailer` : 'Trailer'}</h3>
-        <button type="button" onClick={onClose} aria-label="Close" className="text-lg leading-none text-neutral-500 hover:text-white">
+        <h3 className="truncate font-semibold text-fg">{title ? `${title} — Trailer` : 'Trailer'}</h3>
+        <button type="button" onClick={onClose} aria-label="Close" className="text-lg leading-none text-subtle hover:text-fg">
           ×
         </button>
       </div>

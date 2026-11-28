@@ -46,11 +46,11 @@ export const ArtistView = ({
   }, [artistId]);
 
   if (isLoading) {
-    return <div className="text-neutral-400 text-center py-8">Loading artist...</div>;
+    return <div className="text-muted text-center py-8">Loading artist...</div>;
   }
 
   if (!data) {
-    return <div className="text-neutral-400 text-center py-8">Artist not found</div>;
+    return <div className="text-muted text-center py-8">Artist not found</div>;
   }
 
   const { artist, topTracks, albums } = data;
@@ -75,7 +75,7 @@ export const ArtistView = ({
       <div className="flex items-center gap-2 mb-4">
         <button
           onClick={onBack}
-          className="text-neutral-400 hover:text-white transition-colors cursor-pointer"
+          className="text-muted hover:text-fg transition-colors cursor-pointer"
           type="button"
           aria-label="Back"
         >
@@ -85,7 +85,7 @@ export const ArtistView = ({
         <div>
           <div className="text-lg font-bold">{artist.name}</div>
           {artist.genres?.length > 0 && (
-            <div className="text-xs text-neutral-400">{artist.genres.slice(0, 3).join(', ')}</div>
+            <div className="text-xs text-muted">{artist.genres.slice(0, 3).join(', ')}</div>
           )}
         </div>
       </div>
@@ -93,7 +93,7 @@ export const ArtistView = ({
       {/* Top Tracks */}
       {topTracks.length > 0 && (
         <div className="mb-6">
-          <div className="text-sm font-semibold text-neutral-300 mb-2 px-1">Top Tracks</div>
+          <div className="text-sm font-semibold text-muted mb-2 px-1">Top Tracks</div>
           {topTracks.map((track, i) => (
             <div key={track.uri || i} className="group flex items-center">
               <div className="flex-1 min-w-0">
@@ -106,7 +106,7 @@ export const ArtistView = ({
               <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity pr-2">
                 <button
                   onClick={() => handleAddToQueue(track)}
-                  className="text-neutral-400 hover:text-brand-400 transition-colors cursor-pointer p-2"
+                  className="text-muted hover:text-link transition-colors cursor-pointer p-2"
                   type="button"
                   aria-label="Add to queue"
                   title="Add to Queue"
@@ -115,7 +115,7 @@ export const ArtistView = ({
                 </button>
                 <button
                   onClick={() => handleAddToFavorites(track)}
-                  className={`transition-colors cursor-pointer p-2 ${favoriteTrackIds.has(track.uri) ? 'text-red-500' : 'text-neutral-400 hover:text-red-400'}`}
+                  className={`transition-colors cursor-pointer p-2 ${favoriteTrackIds.has(track.uri) ? 'text-danger' : 'text-muted hover:text-danger'}`}
                   type="button"
                   aria-label={favoriteTrackIds.has(track.uri) ? 'Favorited' : 'Add to favorites'}
                   title={favoriteTrackIds.has(track.uri) ? 'Favorited' : 'Add to Favorites'}
@@ -131,13 +131,13 @@ export const ArtistView = ({
       {/* Albums */}
       {albums.length > 0 && (
         <div>
-          <div className="text-sm font-semibold text-neutral-300 mb-2 px-1">Albums</div>
+          <div className="text-sm font-semibold text-muted mb-2 px-1">Albums</div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 px-1">
             {albums.map(album => (
               <button
                 key={album.id || album.name}
                 onClick={() => album.id && onAlbumSelect(album.id)}
-                className="bg-neutral-800 hover:bg-neutral-700 rounded-lg p-3 transition-colors cursor-pointer text-left"
+                className="bg-surface-raised hover:bg-line rounded-lg p-3 transition-colors cursor-pointer text-left"
                 type="button"
               >
                 {album.images?.[1]?.url && (

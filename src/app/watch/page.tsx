@@ -29,12 +29,12 @@ export default async function WatchPage({ searchParams }: WatchPageProps) {
 
   return (
     <div className="container mx-auto p-6">
-      <h1 className="mb-1 text-3xl font-bold text-white">Watch</h1>
+      <h1 className="mb-1 text-3xl font-bold text-fg">Watch</h1>
       <div className="mb-6 flex items-center justify-between gap-3">
-        <p className="text-sm text-neutral-400">Your movies and shows, and where to stream them.</p>
+        <p className="text-sm text-muted">Your movies and shows, and where to stream them.</p>
         <Link
           href={WATCH_USAGE_ROUTE}
-          className="whitespace-nowrap text-sm text-neutral-400 transition-colors hover:text-white"
+          className="whitespace-nowrap text-sm text-muted transition-colors hover:text-fg"
         >
           API usage →
         </Link>

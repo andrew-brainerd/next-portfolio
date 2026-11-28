@@ -37,7 +37,7 @@ export const SpotifyConnect = () => {
   return (
     <div className="flex flex-col items-center justify-center h-[calc(100vh-140px)] gap-6">
       <Image src={peapodLogo} alt="Peapod" width={96} height={96} />
-      <p className="text-neutral-400 text-center max-w-md">
+      <p className="text-muted text-center max-w-md">
         Peapod needs access to your Spotify account to play music and sync with your pod members.
       </p>
       <button

@@ -102,7 +102,7 @@ export const PodDetail = ({ podId }: PodDetailProps) => {
               <>
                 <input
                   ref={nameInputRef}
-                  className="bg-transparent border-b border-brand-400 text-2xl font-bold text-white outline-none px-1"
+                  className="bg-transparent border-b border-accent text-2xl font-bold text-fg outline-none px-1"
                   value={editName}
                   onChange={e => setEditName(e.target.value)}
                   onKeyDown={e => {
@@ -112,7 +112,7 @@ export const PodDetail = ({ podId }: PodDetailProps) => {
                 />
                 <button
                   onClick={handleSaveName}
-                  className="text-green-400 hover:text-green-300 transition-colors cursor-pointer"
+                  className="text-success hover:opacity-80 transition-colors cursor-pointer"
                   type="button"
                   aria-label="Save name"
                 >
@@ -120,7 +120,7 @@ export const PodDetail = ({ podId }: PodDetailProps) => {
                 </button>
                 <button
                   onClick={() => setIsEditingName(false)}
-                  className="text-neutral-400 hover:text-red-400 transition-colors cursor-pointer"
+                  className="text-muted hover:text-danger transition-colors cursor-pointer"
                   type="button"
                   aria-label="Cancel editing"
                 >
@@ -133,7 +133,7 @@ export const PodDetail = ({ podId }: PodDetailProps) => {
                 {isPodOwner && (
                   <button
                     onClick={handleEditName}
-                    className="text-neutral-400 hover:text-brand-400 opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
+                    className="text-muted hover:text-link opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
                     type="button"
                     aria-label="Edit pod name"
                   >
@@ -153,7 +153,7 @@ export const PodDetail = ({ podId }: PodDetailProps) => {
             {isPodOwner &&
               (activeSessionId ? (
                 <div
-                  className="text-red-400 hover:text-red-300 transition-colors cursor-pointer"
+                  className="text-danger hover:text-danger transition-colors cursor-pointer"
                   onClick={session.stopSession}
                   role="button"
                   title="Stop Pod"
@@ -164,7 +164,7 @@ export const PodDetail = ({ podId }: PodDetailProps) => {
                 </div>
               ) : (
                 <div
-                  className="text-neutral-400 hover:text-brand-400 transition-colors cursor-pointer"
+                  className="text-muted hover:text-link transition-colors cursor-pointer"
                   onClick={session.startSession}
                   role="button"
                   title="Launch Pod"
@@ -183,7 +183,7 @@ export const PodDetail = ({ podId }: PodDetailProps) => {
               ))}
             {isPodOwner && (
               <button
-                className="text-neutral-400 hover:text-brand-400 transition-colors cursor-pointer"
+                className="text-muted hover:text-link transition-colors cursor-pointer"
                 onClick={() => setIsDevicesOpen(true)}
                 type="button"
                 aria-label="Devices"
@@ -196,7 +196,7 @@ export const PodDetail = ({ podId }: PodDetailProps) => {
               </button>
             )}
             <button
-              className="text-neutral-400 hover:text-red-400 transition-colors cursor-pointer"
+              className="text-muted hover:text-danger transition-colors cursor-pointer"
               onClick={() => setIsFavoritesOpen(true)}
               type="button"
               aria-label="Favorites"
@@ -204,7 +204,7 @@ export const PodDetail = ({ podId }: PodDetailProps) => {
               <HeartIcon />
             </button>
             <button
-              className="text-neutral-400 hover:text-brand-400 transition-colors cursor-pointer"
+              className="text-muted hover:text-link transition-colors cursor-pointer"
               onClick={() => setIsInviteOpen(true)}
               type="button"
               aria-label="Invite"

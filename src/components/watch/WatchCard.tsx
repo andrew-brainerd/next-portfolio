@@ -54,18 +54,18 @@ export const WatchCard = ({ item, services, onChanged }: WatchCardProps) => {
   };
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-lg border border-neutral-700 bg-neutral-900/50">
+    <div className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface">
       <div className="flex gap-3 p-3">
         {media?.poster ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={media.poster} alt={media.title} className="h-28 w-20 shrink-0 rounded object-cover" />
         ) : (
-          <div className="h-28 w-20 shrink-0 rounded bg-neutral-800" />
+          <div className="h-28 w-20 shrink-0 rounded bg-surface-raised" />
         )}
 
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-semibold leading-tight text-white">{media?.title ?? item.id}</h3>
+            <h3 className="font-semibold leading-tight text-fg">{media?.title ?? item.id}</h3>
             <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
@@ -74,7 +74,7 @@ export const WatchCard = ({ item, services, onChanged }: WatchCardProps) => {
                 aria-label={item.favorite ? 'Remove from favorites' : 'Add to favorites'}
                 title={item.favorite ? 'Favorited' : 'Add to favorites'}
                 className={`leading-none transition-colors disabled:opacity-50 ${
-                  item.favorite ? 'text-amber-400' : 'text-neutral-500 hover:text-amber-400'
+                  item.favorite ? 'text-warning' : 'text-subtle hover:text-warning'
                 }`}
               >
                 <svg
@@ -93,18 +93,18 @@ export const WatchCard = ({ item, services, onChanged }: WatchCardProps) => {
                 onClick={remove}
                 disabled={busy}
                 aria-label="Remove from library"
-                className="text-lg leading-none text-neutral-500 hover:text-red-400 disabled:opacity-50"
+                className="text-lg leading-none text-subtle hover:text-danger disabled:opacity-50"
               >
                 ×
               </button>
             </div>
           </div>
 
-          <p className="mt-0.5 text-xs text-neutral-400">
+          <p className="mt-0.5 text-xs text-muted">
             {media?.showType === 'series' ? 'Series' : media?.showType === 'video' ? 'Video' : 'Movie'}
             {media?.year ? ` · ${media.year}` : ''}
             {hasLeavingSoon(primary) && (
-              <span className="ml-2 rounded bg-amber-500/20 px-1.5 py-0.5 text-amber-300">Leaving soon</span>
+              <span className="ml-2 rounded bg-warning/15 px-1.5 py-0.5 text-warning">Leaving soon</span>
             )}
           </p>
 
@@ -116,13 +116,13 @@ export const WatchCard = ({ item, services, onChanged }: WatchCardProps) => {
                   href={option.link}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded bg-brand-600 px-2 py-1 text-xs text-white transition-colors hover:bg-brand-700"
+                  className="rounded bg-accent px-2 py-1 text-xs text-on-accent transition-colors hover:bg-accent-hover"
                 >
                   ▶ {option.service.name}
                 </a>
               ))
             ) : (
-              <span className="text-xs text-neutral-500">
+              <span className="text-xs text-subtle">
                 {services.length > 0 ? 'Not on your services' : 'Set your services'}
               </span>
             )}
@@ -133,7 +133,7 @@ export const WatchCard = ({ item, services, onChanged }: WatchCardProps) => {
               <button
                 type="button"
                 onClick={() => setTrailerOpen(true)}
-                className="text-xs text-neutral-300 underline hover:text-white"
+                className="text-xs text-muted underline hover:text-fg"
               >
                 Trailer
               </button>
@@ -142,7 +142,7 @@ export const WatchCard = ({ item, services, onChanged }: WatchCardProps) => {
               <button
                 type="button"
                 onClick={() => setMoreOpen(true)}
-                className="text-xs text-neutral-300 underline hover:text-white"
+                className="text-xs text-muted underline hover:text-fg"
               >
                 More options ({more.length})
               </button>
@@ -151,8 +151,8 @@ export const WatchCard = ({ item, services, onChanged }: WatchCardProps) => {
         </div>
       </div>
 
-      <div className="mt-auto flex items-center gap-2 border-t border-neutral-800 px-3 py-2">
-        <label className="text-xs text-neutral-500" htmlFor={`status-${item.id}`}>
+      <div className="mt-auto flex items-center gap-2 border-t border-line px-3 py-2">
+        <label className="text-xs text-subtle" htmlFor={`status-${item.id}`}>
           Status
         </label>
         <select
@@ -160,7 +160,7 @@ export const WatchCard = ({ item, services, onChanged }: WatchCardProps) => {
           value={item.status}
           disabled={busy}
           onChange={e => changeStatus(e.target.value as WatchStatus)}
-          className="rounded border border-neutral-700 bg-neutral-800 px-2 py-1 text-xs text-neutral-200 disabled:opacity-50"
+          className="rounded border border-line bg-surface-raised px-2 py-1 text-xs text-fg disabled:opacity-50"
         >
           {WATCH_STATUS_ORDER.map(status => (
             <option key={status} value={status}>

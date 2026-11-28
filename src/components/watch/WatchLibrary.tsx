@@ -91,25 +91,25 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-neutral-400">
+        <p className="text-sm text-muted">
           {services.length > 0
             ? `Highlighting what's on your ${services.length} service${services.length === 1 ? '' : 's'}.`
             : 'Set your streaming services to see what you can watch now.'}
         </p>
         <div className="flex items-center gap-4">
-          <label className="flex items-center gap-1.5 text-sm text-neutral-400" title="Show titles only available to rent or buy">
+          <label className="flex items-center gap-1.5 text-sm text-muted" title="Show titles only available to rent or buy">
             <input
               type="checkbox"
               checked={showRentalTitles}
               onChange={e => setShowRentalTitles(e.target.checked)}
-              className="h-4 w-4 accent-brand-500"
+              className="h-4 w-4 accent-accent"
             />
             Show rentals
           </label>
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
-            className="rounded border border-neutral-700 px-3 py-1.5 text-sm text-neutral-200 transition-colors hover:border-neutral-500 hover:text-white"
+            className="rounded border border-line px-3 py-1.5 text-sm text-fg transition-colors hover:border-muted hover:text-fg"
           >
             Settings
           </button>
@@ -120,10 +120,10 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
         <div
           className={`mb-4 flex items-start justify-between gap-3 rounded-lg border px-3 py-2 text-sm ${
             syncNotice.tone === 'error'
-              ? 'border-red-500/40 bg-red-500/10 text-red-300'
+              ? 'border-danger/40 bg-danger/10 text-danger'
               : syncNotice.tone === 'warn'
-                ? 'border-amber-500/40 bg-amber-500/10 text-amber-200'
-                : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                ? 'border-warning/40 bg-warning/10 text-warning'
+                : 'border-success/40 bg-success/10 text-success'
           }`}
         >
           <span>{syncNotice.text}</span>
@@ -143,11 +143,11 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
       {loading ? (
         <div className="flex flex-col items-center justify-center py-12">
           <Loading />
-          <p className="mt-4 text-gray-400">Loading your library…</p>
+          <p className="mt-4 text-muted">Loading your library…</p>
         </div>
       ) : (
         <>
-          <div role="tablist" aria-label="Watch lists" className="mt-8 flex flex-wrap gap-1 border-b border-neutral-700">
+          <div role="tablist" aria-label="Watch lists" className="mt-8 flex flex-wrap gap-1 border-b border-line">
             {WATCH_STATUS_ORDER.map(status => (
               <button
                 key={status}
@@ -157,8 +157,8 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
                 onClick={() => setActiveTab(status)}
                 className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
                   activeTab === status
-                    ? 'border-brand-400 text-white'
-                    : 'border-transparent text-neutral-400 hover:text-neutral-200'
+                    ? 'border-accent text-fg'
+                    : 'border-transparent text-muted hover:text-fg'
                 }`}
               >
                 {WATCH_STATUS_LABELS[status]} ({groups[status].length})
@@ -171,8 +171,8 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
               onClick={() => setActiveTab('favorites')}
               className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
                 activeTab === 'favorites'
-                  ? 'border-brand-400 text-white'
-                  : 'border-transparent text-neutral-400 hover:text-neutral-200'
+                  ? 'border-accent text-fg'
+                  : 'border-transparent text-muted hover:text-fg'
               }`}
             >
               Favorites ({favorites.length})
@@ -181,7 +181,7 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
 
           <div className="mt-6">
             {activeItems.length === 0 ? (
-              <p className="py-10 text-center text-sm text-neutral-500">
+              <p className="py-10 text-center text-sm text-subtle">
                 {activeTab === 'favorites'
                   ? 'No favorites yet. Tap the star on a title to add it here.'
                   : `Nothing in ${WATCH_STATUS_LABELS[activeTab].toLowerCase()} yet. Search above to add something.`}

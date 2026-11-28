@@ -74,15 +74,15 @@ export const TrackProgress = ({ nowPlaying = {}, compact = false, onSeek }: Trac
     return (
       <div className="flex items-center gap-2 mt-1">
         <div
-          className={`h-1 flex-1 bg-neutral-600 rounded-full overflow-hidden ${onSeek ? 'cursor-pointer' : ''}`}
+          className={`h-1 flex-1 bg-surface-raised rounded-full overflow-hidden ${onSeek ? 'cursor-pointer' : ''}`}
           onClick={handleBarClick}
         >
           <div
-            className="h-full bg-brand-400 rounded-full transition-[width] duration-1000 ease-linear"
+            className="h-full bg-accent rounded-full transition-[width] duration-1000 ease-linear"
             style={{ width: `${percent}%` }}
           />
         </div>
-        <div className="text-xs text-neutral-400 tabular-nums whitespace-nowrap">
+        <div className="text-xs text-muted tabular-nums whitespace-nowrap">
           {formatTimer(state.timerMs)} / {formatTimer(durationMs)}
         </div>
       </div>
@@ -92,11 +92,11 @@ export const TrackProgress = ({ nowPlaying = {}, compact = false, onSeek }: Trac
   return (
     <div className="my-2.5">
       <div
-        className={`h-1 w-full bg-neutral-600 rounded-full overflow-hidden mb-2 ${onSeek ? 'cursor-pointer' : ''}`}
+        className={`h-1 w-full bg-surface-raised rounded-full overflow-hidden mb-2 ${onSeek ? 'cursor-pointer' : ''}`}
         onClick={handleBarClick}
       >
         <div
-          className="h-full bg-brand-400 rounded-full transition-[width] duration-1000 ease-linear"
+          className="h-full bg-accent rounded-full transition-[width] duration-1000 ease-linear"
           style={{ width: `${percent}%` }}
         />
       </div>

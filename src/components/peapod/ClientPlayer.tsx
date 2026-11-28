@@ -13,7 +13,7 @@ interface ClientPlayerProps {
 
 export const ClientPlayer = ({ isPlaying, trackName, nowPlaying, albumArt }: ClientPlayerProps) => {
   return (
-    <div className="bg-neutral-800 rounded-xl text-base mx-auto my-4 max-w-3xl overflow-hidden w-[95%]">
+    <div className="bg-surface-raised rounded-xl text-base mx-auto my-4 max-w-3xl overflow-hidden w-[95%]">
       {isPlaying ? (
         <div className="flex items-center text-2xl p-6 relative">
           <div className="flex-[3]">
