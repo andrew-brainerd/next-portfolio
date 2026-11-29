@@ -2,12 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import {
   displayGameName,
-  formatHoursNumber,
   formatLastPlayed,
   formatPlaytime,
   searchLibrary,
-  sortLibrary,
-  summarizeLibrary
+  sortLibrary
 } from './steamLibrary';
 
 const game = (appid: number, name: string, playtime_forever: number, rtime_last_played = 0) => ({
@@ -18,22 +16,11 @@ const game = (appid: number, name: string, playtime_forever: number, rtime_last_
 });
 
 describe('steamLibrary', () => {
-  it('summarizes playtime, played games, recent time and owned completions', () => {
-    const owned = [game(1, 'A', 600), game(2, 'B', 0), game(3, 'C', 90)];
-    expect(summarizeLibrary(owned, [{ playtime_2weeks: 30 }, { playtime_2weeks: 45 }], [1, 3, 99])).toEqual({
-      totalMinutes: 690,
-      gameCount: 2,
-      recentMinutes: 75,
-      completedCount: 2
-    });
-  });
-
   it('formats playtime by size', () => {
     expect(formatPlaytime(45)).toBe('45 min');
     expect(formatPlaytime(60)).toBe('1 h');
     expect(formatPlaytime(252)).toBe('4.2 h');
     expect(formatPlaytime(73_980)).toBe('1,233 h');
-    expect(formatHoursNumber(145_860)).toBe('2,431');
   });
 
   it('formats last played relative to now', () => {

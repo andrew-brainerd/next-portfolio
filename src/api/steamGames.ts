@@ -2,7 +2,6 @@ import { COMPLETED_GAMES, MINIMUM_PLAYTIME } from 'constants/steam';
 import { getOwnedGames, getPlayerSummary, getRecentGames, getStoreArt } from 'api/steam';
 import { HowLongToBeatService } from 'howlongtobeat';
 import type { ProcessedSteamGame, SteamGamesData } from 'types/steam';
-import { summarizeLibrary } from 'utils/steamLibrary';
 
 interface LoadSteamGamesOptions {
   steamId?: string;
@@ -31,8 +30,8 @@ export const loadSteamGames = async ({
   const userHeading = `${!steamId ? 'My ' : ''} Games${!steamId ? '' : ` for ${personaname}`}`;
   const pageHeading = personaname === 'Invalid User' ? personaname : userHeading;
 
-  const visibleGames = steamGames.filter(game => !HIDDEN_GAMES.includes(game.appid));
-  const sortedGames = visibleGames
+  const sortedGames = steamGames
+    .filter(game => !HIDDEN_GAMES.includes(game.appid))
     .filter(game => (game?.playtime_forever || 0) / 60 > MINIMUM_PLAYTIME)
     .sort((a, b) => (b?.playtime_forever || 0) - (a?.playtime_forever || 0));
 
@@ -81,7 +80,5 @@ export const loadSteamGames = async ({
     };
   });
 
-  const summary = summarizeLibrary(visibleGames, recentGames, COMPLETED_GAMES.map(Number));
-
-  return { pageHeading, games, summary, fetchedAt: Date.now() };
+  return { pageHeading, games, fetchedAt: Date.now() };
 };

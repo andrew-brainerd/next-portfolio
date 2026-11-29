@@ -54,10 +54,6 @@ const Segmented = <T extends string>({ label, options, value, onChange }: Segmen
 
 const storeUrl = (appId: number) => `https://store.steampowered.com/app/${appId}`;
 
-// Hours toward time-to-beat when known, otherwise share of the most-played game
-const progressFor = (game: ProcessedSteamGame, maxMinutes: number) =>
-  game.hoursToBeat ? game.playtime_forever / 60 / game.hoursToBeat : game.playtime_forever / maxMinutes;
-
 const playtimeLabel = (game: ProcessedSteamGame) =>
   game.hoursToBeat
     ? `${formatPlaytime(game.playtime_forever)} of ${Math.round(game.hoursToBeat)} h to beat`
@@ -69,7 +65,6 @@ export const SteamLibrary = ({ games, now }: SteamLibraryProps) => {
   const sort = prefs?.sort ?? 'playtime';
   const view = prefs?.view ?? 'grid';
 
-  const maxMinutes = Math.max(1, ...games.map(game => game.playtime_forever));
   const ranks = useMemo(() => new Map(games.map((game, index) => [game.appid, index + 1])), [games]);
   const shown = useMemo(() => sortLibrary(searchLibrary(games, query), sort), [games, query, sort]);
 
@@ -110,7 +105,6 @@ export const SteamLibrary = ({ games, now }: SteamLibraryProps) => {
                     storeHeader={game.headerUrl}
                     caption={{ title: name, meta: playtimeLabel(game) }}
                     completed={game.isCompleted}
-                    progress={progressFor(game, maxMinutes)}
                     tilt
                   />
                 </a>
@@ -145,12 +139,6 @@ export const SteamLibrary = ({ games, now }: SteamLibraryProps) => {
                         </span>
                       )}
                     </p>
-                    <div className="mt-1 h-1 overflow-hidden rounded-full bg-surface-raised">
-                      <div
-                        className="h-full rounded-full bg-accent"
-                        style={{ width: `${Math.round(Math.min(1, progressFor(game, maxMinutes)) * 100)}%` }}
-                      />
-                    </div>
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="text-sm text-fg">{playtimeLabel(game)}</p>

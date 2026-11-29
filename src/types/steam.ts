@@ -42,17 +42,9 @@ export interface ProcessedSteamGame extends OwnedGame {
   headerUrl?: string;
 }
 
-export interface SteamLibrarySummary {
-  totalMinutes: number;
-  gameCount: number;
-  recentMinutes: number;
-  completedCount: number;
-}
-
 export interface SteamGamesData {
   pageHeading: string;
   games: ProcessedSteamGame[];
-  summary: SteamLibrarySummary;
   // ms timestamp the data was loaded, the "now" for relative last-played text
   fetchedAt: number;
 }

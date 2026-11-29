@@ -23,8 +23,6 @@ interface GameCoverProps {
   // Text kept readable over the art by a bottom gradient
   caption?: { title?: string; meta?: string };
   completed?: boolean;
-  // 0–1 bar along the bottom edge
-  progress?: number;
   tilt?: boolean;
   className?: string;
 }
@@ -39,7 +37,6 @@ export const GameCover = ({
   rank,
   caption,
   completed,
-  progress,
   tilt = false,
   className = ''
 }: GameCoverProps) => {
@@ -138,12 +135,6 @@ export const GameCover = ({
         >
           ✓<span className="sr-only">Completed</span>
         </span>
-      )}
-
-      {progress !== undefined && (
-        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-black/40">
-          <div className="h-full bg-accent" style={{ width: `${Math.round(Math.min(1, progress) * 100)}%` }} />
-        </div>
       )}
     </div>
   );
