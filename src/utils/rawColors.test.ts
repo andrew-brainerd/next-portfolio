@@ -32,7 +32,6 @@ const EXEMPT_FILES: Record<string, string> = {
   'components/zillow/PropertyCard.tsx': 'controls overlaid on listing photos',
   'components/Slideshow.tsx': 'full-screen photo viewer',
   'components/peapod/SpotifyConnect.tsx': 'Spotify brand button',
-  'components/steam/DeckGameCover.tsx': 'Steam Deck brand hover glow',
   'components/steam/GameCover.tsx': 'captions and badges over cover art',
   'components/peapod/FullscreenPlayer.tsx': 'always-black fullscreen player',
   'components/board/SplitFlapBoard.tsx': 'physical split-flap board',

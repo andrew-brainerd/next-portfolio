@@ -23,6 +23,8 @@ interface GameCoverProps {
   // Text kept readable over the art by a bottom gradient
   caption?: { title?: string; meta?: string };
   completed?: boolean;
+  // Small pill in the top-left corner, e.g. "Not owned"
+  badge?: string;
   tilt?: boolean;
   className?: string;
 }
@@ -37,6 +39,7 @@ export const GameCover = ({
   rank,
   caption,
   completed,
+  badge,
   tilt = false,
   className = ''
 }: GameCoverProps) => {
@@ -110,9 +113,12 @@ export const GameCover = ({
         <div
           role="img"
           aria-label={name}
-          className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-accent to-accent-soft"
+          className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-accent to-accent-soft p-3 text-center"
         >
           <span className="font-oswald text-5xl text-on-accent">{name.charAt(0)}</span>
+          {variant === 'cover' && !caption && (
+            <span className="line-clamp-3 font-oswald text-sm leading-tight text-on-accent">{name}</span>
+          )}
         </div>
       )}
 
@@ -126,6 +132,12 @@ export const GameCover = ({
           )}
           {caption?.meta && <span className="mt-0.5 block text-xs text-white/75">{caption.meta}</span>}
         </div>
+      )}
+
+      {badge && (
+        <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white shadow">
+          {badge}
+        </span>
       )}
 
       {completed && (
