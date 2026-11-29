@@ -59,8 +59,5 @@ export const SECTIONS: SectionLink[] = [
   { href: RSVP_ROUTE, label: 'RSVP', group: 'personal', requiresLogin: true }
 ];
 
-// Shown directly in the bar next to the Sections menu (navigation spec OQ-02)
-export const PINNED_NAV_LINKS: NavLink[] = [{ href: APPS_ROUTE, label: 'Apps', Icon: AppsIcon }];
-
 // Steam-only accounts are Condensate-only (condensate spec FR-48)
 export const STEAM_ONLY_NAV_LINKS: NavLink[] = [{ href: CONDENSATE_ROUTE, label: 'Condensate', Icon: CondensateIcon }];

@@ -6,7 +6,7 @@ import { UserMenu } from '@/components/UserMenu';
 import { SectionsMenu } from '@/components/SectionsMenu';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { HomeIcon } from '@/components/icons/HomeIcon';
-import { PINNED_NAV_LINKS, STEAM_ONLY_NAV_LINKS } from '@/constants/sections';
+import { STEAM_ONLY_NAV_LINKS } from '@/constants/sections';
 import { isActivePath } from '@/utils/navigation';
 import { CONDENSATE_ROUTE, LOGIN_ROUTE } from 'constants/routes';
 
@@ -17,7 +17,8 @@ interface NavigationProps {
 }
 
 export const Navigation = ({ isLoggedIn, isSteamOnly, pathname }: NavigationProps) => {
-  const links = isSteamOnly ? STEAM_ONLY_NAV_LINKS : PINNED_NAV_LINKS;
+  // Everything else lives in the Sections menu (navigation spec OQ-02)
+  const links = isSteamOnly ? STEAM_ONLY_NAV_LINKS : [];
   const iconColor = 'text-fg hover:text-link';
 
   return (
