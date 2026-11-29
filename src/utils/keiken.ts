@@ -89,3 +89,13 @@ export const sortExperiences = (experiences: Experience[], sort: ExperienceSort)
 /** Google Maps search link for a free-text location. */
 export const mapsUrl = (location: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`;
+
+/** A random item, avoiding the previous pick when there's another choice (keiken spec FR-11). */
+export const pickRandom = <T extends { experienceId: string }>(
+  items: T[],
+  previousId: string | null = null,
+  random: () => number = Math.random
+): T | null => {
+  const pool = items.length > 1 && previousId ? items.filter(item => item.experienceId !== previousId) : items;
+  return pool.length ? pool[Math.floor(random() * pool.length)] : null;
+};

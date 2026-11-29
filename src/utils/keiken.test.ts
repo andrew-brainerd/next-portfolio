@@ -7,6 +7,7 @@ import {
   groupStats,
   joinExperienceDate,
   mapsUrl,
+  pickRandom,
   sortExperiences,
   splitExperienceDate
 } from './keiken';
@@ -97,5 +98,14 @@ describe('keiken utils', () => {
 
   it('builds a maps link', () => {
     expect(mapsUrl('Ann Arbor, MI')).toBe('https://www.google.com/maps/search/?api=1&query=Ann%20Arbor%2C%20MI');
+  });
+
+  it('picks a random item without repeating the last pick', () => {
+    const items = [experience({ title: 'a' }), experience({ title: 'b' }), experience({ title: 'c' })];
+    expect(pickRandom(items, null, () => 0)?.title).toBe('a');
+    expect(pickRandom(items, 'a', () => 0)?.title).toBe('b');
+    expect(pickRandom(items, 'a', () => 0.99)?.title).toBe('c');
+    expect(pickRandom([items[0]], 'a')?.title).toBe('a');
+    expect(pickRandom([])).toBeNull();
   });
 });

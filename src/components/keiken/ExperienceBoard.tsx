@@ -14,13 +14,14 @@ import { GroupForm } from '@/components/keiken/GroupForm';
 import { SidePanel } from '@/components/keiken/SidePanel';
 import { KEIKEN_ROUTE } from '@/constants/routes';
 import type { Experience, ExperienceGroup, ExperienceSort, ExperienceStatus } from '@/types/keiken';
-import { filterExperiences, groupStats, sortExperiences } from '@/utils/keiken';
+import { filterExperiences, groupStats, pickRandom, sortExperiences } from '@/utils/keiken';
 
 type Panel =
   | { kind: 'add'; status: ExperienceStatus }
   | { kind: 'view'; id: string }
   | { kind: 'edit'; id: string; status?: ExperienceStatus }
-  | { kind: 'group' };
+  | { kind: 'group' }
+  | { kind: 'pick'; id: string | null };
 
 interface ExperienceBoardProps {
   group: ExperienceGroup;
@@ -67,6 +68,16 @@ export const ExperienceBoard = ({
     [group.categories, experiences, tab]
   );
   const current = panel && 'id' in panel ? experiences.find(e => e.experienceId === panel.id) : undefined;
+  // Pick for us draws from the wishlist, narrowed by the category chip if one is selected
+  const pickPool = useMemo(
+    () => filterExperiences(experiences, { status: 'wishlist', category, query: '' }),
+    [experiences, category]
+  );
+  const pick = () =>
+    setPanel({
+      kind: 'pick',
+      id: pickRandom(pickPool, panel?.kind === 'pick' ? panel.id : null)?.experienceId ?? null
+    });
 
   const closePanel = useCallback(() => setPanel(null), []);
 
@@ -92,15 +103,17 @@ export const ExperienceBoard = ({
     ? ''
     : panel.kind === 'group'
       ? 'Group settings'
-      : panel.kind === 'add'
-        ? panel.status === 'done'
-          ? 'Log an experience'
-          : 'Add to wishlist'
-        : panel.kind === 'edit'
-          ? panel.status === 'done' && current?.status === 'wishlist'
-            ? 'Mark as done'
-            : 'Edit'
-          : (current?.title ?? '');
+      : panel.kind === 'pick'
+        ? 'Pick for us'
+        : panel.kind === 'add'
+          ? panel.status === 'done'
+            ? 'Log an experience'
+            : 'Add to wishlist'
+          : panel.kind === 'edit'
+            ? panel.status === 'done' && current?.status === 'wishlist'
+              ? 'Mark as done'
+              : 'Edit'
+            : (current?.title ?? '');
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
@@ -207,7 +220,18 @@ export const ExperienceBoard = ({
                 ))}
               </div>
             )}
-            <label className="flex items-center gap-2 text-sm text-muted sm:ml-auto">
+            {tab === 'wishlist' && pickPool.length > 1 && (
+              <button
+                type="button"
+                onClick={pick}
+                className="cursor-pointer rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-fg hover:border-link/60 sm:ml-auto"
+              >
+                🎲 Pick for us
+              </button>
+            )}
+            <label
+              className={`flex items-center gap-2 text-sm text-muted ${tab === 'wishlist' && pickPool.length > 1 ? '' : 'sm:ml-auto'}`}
+            >
               Sort
               <select
                 value={sort}
@@ -269,6 +293,29 @@ export const ExperienceBoard = ({
             }}
             onDeleted={() => router.push(KEIKEN_ROUTE)}
           />
+        )}
+        {panel?.kind === 'pick' && current && (
+          <div className="flex flex-col gap-5 text-center">
+            <p className="text-sm text-muted">{category ? `From your ${category} wishlist` : 'From your wishlist'}</p>
+            <div className="rounded-2xl border border-line bg-surface-raised px-5 py-8">
+              <p className="font-oswald text-3xl leading-tight text-fg">{current.title}</p>
+              {(current.category || current.location) && (
+                <p className="mt-2 text-sm text-muted">
+                  {[current.category, current.location].filter(Boolean).join(' · ')}
+                </p>
+              )}
+            </div>
+            <PrimaryButton type="button" onClick={() => setPanel({ kind: 'view', id: current.experienceId })}>
+              Let’s do it
+            </PrimaryButton>
+            <button
+              type="button"
+              onClick={pick}
+              className="w-full cursor-pointer rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-fg hover:border-fg/30"
+            >
+              Pick again
+            </button>
+          </div>
         )}
         {panel?.kind === 'add' && (
           <ExperienceForm
