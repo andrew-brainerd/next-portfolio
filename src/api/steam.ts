@@ -36,10 +36,15 @@ export const getPlayerSummary = async (steamId?: string): Promise<Partial<Player
   }
 };
 
-export const getOwnedGames = async (steamId?: string): Promise<OwnedGame[]> => {
+// Free-to-play games only count as owned once played, and only with includePlayedFreeGames
+export const getOwnedGames = async (
+  steamId?: string,
+  { includePlayedFreeGames = false }: { includePlayedFreeGames?: boolean } = {}
+): Promise<OwnedGame[]> => {
+  const freeGames = includePlayedFreeGames ? '&include_played_free_games=true' : '';
   try {
     const response = await fetch(
-      getSteamUrl('IPlayerService/GetOwnedGames/v0001?include_appinfo=true', steamId, false, true),
+      getSteamUrl(`IPlayerService/GetOwnedGames/v0001?include_appinfo=true${freeGames}`, steamId, false, true),
       steamFetchOpts
     );
 

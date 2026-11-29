@@ -18,7 +18,10 @@ export const metadata: Metadata = {
 
 const SteamDeck = async () => {
   const { criteria, games } = await getDeck60List();
-  const [owned, storeArt] = await Promise.all([getOwnedGames(), getStoreArt(games.map(game => game.appId))]);
+  const [owned, storeArt] = await Promise.all([
+    getOwnedGames(undefined, { includePlayedFreeGames: true }),
+    getStoreArt(games.map(game => game.appId))
+  ]);
   const ownedIds = new Set(owned.map(game => game.appid));
 
   const gridGames: DeckGridGame[] = sortGamesByName(games).map(({ appId, name }) => {

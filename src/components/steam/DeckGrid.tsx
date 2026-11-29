@@ -46,24 +46,26 @@ export const DeckGrid = ({ games }: DeckGridProps) => {
           aria-label="Search games"
           className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg placeholder:text-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:w-72"
         />
-        <div role="radiogroup" aria-label="Filter" className="flex gap-2">
-          {chips.map(chip => (
-            <button
-              key={chip.value}
-              type="button"
-              role="radio"
-              aria-checked={filter === chip.value}
-              onClick={() => setFilter(chip.value)}
-              className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
-                filter === chip.value
-                  ? 'border-link bg-accent-soft text-link'
-                  : 'border-line bg-surface text-muted hover:text-fg'
-              }`}
-            >
-              {chip.label}
-            </button>
-          ))}
-        </div>
+        {unownedCount > 0 && (
+          <div role="radiogroup" aria-label="Filter" className="flex gap-2">
+            {chips.map(chip => (
+              <button
+                key={chip.value}
+                type="button"
+                role="radio"
+                aria-checked={filter === chip.value}
+                onClick={() => setFilter(chip.value)}
+                className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+                  filter === chip.value
+                    ? 'border-link bg-accent-soft text-link'
+                    : 'border-line bg-surface text-muted hover:text-fg'
+                }`}
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
+        )}
         <p className="text-sm text-subtle sm:ml-auto" aria-live="polite">
           {shown.length.toLocaleString('en-US')} {shown.length === 1 ? 'game' : 'games'}
         </p>
