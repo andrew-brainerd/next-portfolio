@@ -6,7 +6,7 @@ import { PrimaryButton } from '@/components/auth/AuthButtons';
 import { PhotoSection } from '@/components/keiken/PhotoSection';
 import { RatingStars } from '@/components/keiken/RatingStars';
 import { deleteExperience } from '@/api/keiken';
-import type { Experience } from '@/types/keiken';
+import type { Experience, GroupMember } from '@/types/keiken';
 import { formatExperienceDate, mapsUrl } from '@/utils/keiken';
 
 interface ExperienceDetailProps {
@@ -15,6 +15,7 @@ interface ExperienceDetailProps {
   onMarkDone: () => void;
   onDeleted: () => void;
   onUpdated: (experience: Experience) => void;
+  members: GroupMember[];
 }
 
 const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
@@ -24,7 +25,14 @@ const Row = ({ label, children }: { label: string; children: React.ReactNode }) 
   </div>
 );
 
-export const ExperienceDetail = ({ experience, onEdit, onMarkDone, onDeleted, onUpdated }: ExperienceDetailProps) => {
+export const ExperienceDetail = ({
+  experience,
+  onEdit,
+  onMarkDone,
+  onDeleted,
+  onUpdated,
+  members
+}: ExperienceDetailProps) => {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -59,6 +67,17 @@ export const ExperienceDetail = ({ experience, onEdit, onMarkDone, onDeleted, on
           <div className="mt-2">
             <RatingStars rating={experience.rating} readonly />
           </div>
+        )}
+        {members.length > 1 && Object.keys(experience.ratings).length > 0 && (
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+            {members
+              .filter(member => experience.ratings[member.uid] !== undefined)
+              .map(member => (
+                <li key={member.uid}>
+                  {member.name} <span className="text-fg">★ {experience.ratings[member.uid]}</span>
+                </li>
+              ))}
+          </ul>
         )}
       </div>
 

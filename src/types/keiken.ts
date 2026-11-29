@@ -28,7 +28,10 @@ export interface Experience {
   status: ExperienceStatus;
   title: string;
   category: string;
+  // Average of `ratings`
   rating: number | null;
+  // Each member's own rating, by uid
+  ratings: Record<string, number>;
   // 'YYYY-MM', 'YYYY-MM-DD', older free text, or ''
   date: string;
   location: string;

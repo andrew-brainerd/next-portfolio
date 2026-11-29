@@ -357,6 +357,8 @@ export const ExperienceBoard = ({
             categories={group.categories}
             initialStatus={panel.status}
             onSaved={upsert}
+            uid={uid}
+            shared={members.length > 1}
           />
         )}
         {panel?.kind === 'edit' && current && (
@@ -365,6 +367,8 @@ export const ExperienceBoard = ({
             groupId={group.experienceGroupId}
             categories={group.categories}
             experience={current}
+            uid={uid}
+            shared={members.length > 1}
             initialStatus={panel.status}
             onSaved={upsert}
           />
@@ -375,6 +379,7 @@ export const ExperienceBoard = ({
             onEdit={() => setPanel({ kind: 'edit', id: current.experienceId })}
             onMarkDone={() => setPanel({ kind: 'edit', id: current.experienceId, status: 'done' })}
             onDeleted={removeCurrent}
+            members={members}
             onUpdated={updated =>
               setExperiences(list => list.map(e => (e.experienceId === updated.experienceId ? updated : e)))
             }

@@ -17,6 +17,9 @@ interface ExperienceFormProps {
   // Overrides the experience's own status, e.g. "Mark as done" opens a wishlist item as done
   initialStatus?: ExperienceStatus;
   onSaved: (experience: Experience) => void;
+  uid: string | undefined;
+  // Shared groups rate per person, so the stars are labelled "Your rating"
+  shared?: boolean;
 }
 
 const STATUSES: { value: ExperienceStatus; label: string }[] = [
@@ -46,14 +49,25 @@ const TEXTAREA_CLASS =
   'w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-fg placeholder:text-subtle focus:border-link focus:outline-none focus-visible:ring-2 focus-visible:ring-focus';
 
 // Title and status first; the rest is optional (keiken spec FR-08)
-export const ExperienceForm = ({ groupId, categories, experience, initialStatus, onSaved }: ExperienceFormProps) => {
+export const ExperienceForm = ({
+  groupId,
+  categories,
+  experience,
+  initialStatus,
+  onSaved,
+  uid,
+  shared = false
+}: ExperienceFormProps) => {
   const initialDate = splitExperienceDate(experience?.date ?? '');
   const legacyDate = experience?.date && !initialDate.month ? experience.date : '';
 
   const [status, setStatus] = useState<ExperienceStatus>(initialStatus ?? experience?.status ?? 'done');
   const [title, setTitle] = useState(experience?.title ?? '');
   const [category, setCategory] = useState(experience?.category ?? '');
-  const [rating, setRating] = useState<number | null>(experience?.rating ?? null);
+  // Each member edits only their own rating; the API averages them
+  const [rating, setRating] = useState<number | null>(
+    experience ? (uid ? (experience.ratings[uid] ?? null) : null) : null
+  );
   const [year, setYear] = useState(initialDate.month.slice(0, 4));
   const [monthNumber, setMonthNumber] = useState(initialDate.month.slice(5, 7));
   const [day, setDay] = useState(initialDate.day);
@@ -157,7 +171,7 @@ export const ExperienceForm = ({ groupId, categories, experience, initialStatus,
       {status === 'done' && (
         <>
           <div>
-            <p className="mb-1.5 text-sm font-medium text-fg">Rating</p>
+            <p className="mb-1.5 text-sm font-medium text-fg">{shared ? 'Your rating' : 'Rating'}</p>
             <div className="flex items-center gap-3">
               <RatingStars rating={rating} onChange={setRating} size="lg" />
               {rating !== null && (

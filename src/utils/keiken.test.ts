@@ -20,6 +20,7 @@ const experience = (overrides: Partial<Experience>): Experience => ({
   title: 'x',
   category: '',
   rating: null,
+  ratings: {},
   date: '',
   location: '',
   link: '',
