@@ -3,7 +3,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'hooks/useTheme';
-import { THEME_MIGRATED_ROUTES } from '@/constants/themeRoutes';
+import { THEME_EXEMPT_ROUTES } from '@/constants/themeRoutes';
 import { effectiveColorMode, resolveColorMode } from '@/utils/theme';
 import { useThemeSync } from 'hooks/useThemeSync';
 
@@ -40,7 +40,7 @@ export default function ThemeProvider({ children }: ThemeProviderProps) {
   useEffect(() => {
     if (!hydrated) return;
     const root = document.documentElement;
-    root.setAttribute('data-color-mode', effectiveColorMode(mode, prefersLight, pathname, THEME_MIGRATED_ROUTES));
+    root.setAttribute('data-color-mode', effectiveColorMode(mode, prefersLight, pathname, THEME_EXEMPT_ROUTES));
     root.setAttribute('data-accent', accent);
   }, [hydrated, mode, accent, prefersLight, pathname]);
 

@@ -400,7 +400,7 @@ export const WeddingSettingsForm = ({ initialConfig, enterUrl }: WeddingSettings
           type="button"
           onClick={onSave}
           disabled={saving}
-          className="rounded-lg bg-brand-600 px-6 py-2 font-medium text-neutral-100 transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-lg bg-blue-600 px-6 py-2 font-medium text-neutral-100 transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {saving ? 'Saving…' : 'Save settings'}
         </button>

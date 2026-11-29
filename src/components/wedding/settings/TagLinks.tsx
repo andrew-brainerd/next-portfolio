@@ -16,7 +16,7 @@ export const TagLinks = ({ links }: TagLinksProps) => (
       {links.length > 0 && (
         <Link
           href={WEDDING_CARDS_ROUTE}
-          className="rounded-lg border border-neutral-600 px-4 py-2 text-sm text-neutral-200 transition-colors hover:border-brand-400"
+          className="rounded-lg border border-neutral-600 px-4 py-2 text-sm text-neutral-200 transition-colors hover:border-blue-300"
         >
           Print table cards
         </Link>

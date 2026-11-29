@@ -4,7 +4,7 @@ import {
   buildAccentCss,
   buildThemeInitScript,
   effectiveColorMode,
-  isThemeMigratedRoute,
+  isThemeExemptRoute,
   parseThemePreferences,
   planInitialThemeSync,
   resolveAccentTokens,
@@ -23,30 +23,30 @@ describe('resolveColorMode', () => {
   });
 });
 
-describe('isThemeMigratedRoute', () => {
-  const routes = ['/', '/settings', '/zillow'];
+describe('isThemeExemptRoute', () => {
+  const routes = ['/', '/wedding', '/rsvp'];
 
   it('matches "/" only on the home page', () => {
-    expect(isThemeMigratedRoute('/', routes)).toBe(true);
-    expect(isThemeMigratedRoute('/steam', ['/'])).toBe(false);
+    expect(isThemeExemptRoute('/', routes)).toBe(true);
+    expect(isThemeExemptRoute('/steam', ['/'])).toBe(false);
   });
 
   it('matches a route and its sub-routes but not lookalikes', () => {
-    expect(isThemeMigratedRoute('/settings', routes)).toBe(true);
-    expect(isThemeMigratedRoute('/settings/profile', routes)).toBe(true);
-    expect(isThemeMigratedRoute('/settingsx', routes)).toBe(false);
-    expect(isThemeMigratedRoute('/peapod', routes)).toBe(false);
+    expect(isThemeExemptRoute('/wedding', routes)).toBe(true);
+    expect(isThemeExemptRoute('/wedding/guide', routes)).toBe(true);
+    expect(isThemeExemptRoute('/weddingx', routes)).toBe(false);
+    expect(isThemeExemptRoute('/peapod', routes)).toBe(false);
   });
 });
 
 describe('effectiveColorMode', () => {
-  it('forces dark on routes that are not migrated', () => {
-    expect(effectiveColorMode('light', true, '/peapod', ['/zillow'])).toBe('dark');
+  it('forces dark on exempt routes', () => {
+    expect(effectiveColorMode('light', true, '/wedding', ['/wedding'])).toBe('dark');
   });
 
-  it('applies the preference on migrated routes', () => {
-    expect(effectiveColorMode('light', false, '/zillow', ['/zillow'])).toBe('light');
-    expect(effectiveColorMode('system', true, '/zillow', ['/zillow'])).toBe('light');
+  it('applies the preference everywhere else', () => {
+    expect(effectiveColorMode('light', false, '/zillow', ['/wedding'])).toBe('light');
+    expect(effectiveColorMode('system', true, '/zillow', ['/wedding'])).toBe('light');
   });
 });
 
@@ -103,7 +103,7 @@ describe('buildThemeInitScript', () => {
     storageKey: 'themePrefs',
     accentNames: ACCENT_NAMES,
     defaultAccent: 'ocean',
-    migratedRoutes: ['/', '/zillow']
+    exemptRoutes: ['/wedding']
   });
 
   const run = (stored: unknown, pathname: string, systemLight: boolean) => {
@@ -119,7 +119,7 @@ describe('buildThemeInitScript', () => {
     return attributes;
   };
 
-  it('applies stored preferences on migrated routes', () => {
+  it('applies stored preferences', () => {
     expect(run({ mode: 'light', accent: 'rose' }, '/zillow', false)).toEqual({
       'data-color-mode': 'light',
       'data-accent': 'rose'
@@ -130,8 +130,8 @@ describe('buildThemeInitScript', () => {
     expect(run(undefined, '/', true)).toEqual({ 'data-color-mode': 'light', 'data-accent': 'ocean' });
   });
 
-  it('forces dark on unmigrated routes but keeps the accent', () => {
-    expect(run({ mode: 'light', accent: 'teal' }, '/peapod', true)).toEqual({
+  it('forces dark on exempt routes but keeps the accent', () => {
+    expect(run({ mode: 'light', accent: 'teal' }, '/wedding/guide', true)).toEqual({
       'data-color-mode': 'dark',
       'data-accent': 'teal'
     });

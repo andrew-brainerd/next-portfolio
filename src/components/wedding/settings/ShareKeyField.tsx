@@ -33,7 +33,7 @@ export const ShareKeyField = ({ shareKey, savedShareKey, enterUrl, onChange }: S
         <button
           type="button"
           onClick={regenerate}
-          className="rounded-lg border border-neutral-600 px-4 py-2 text-sm text-neutral-200 transition-colors hover:border-brand-400 hover:text-neutral-100"
+          className="rounded-lg border border-neutral-600 px-4 py-2 text-sm text-neutral-200 transition-colors hover:border-blue-300 hover:text-neutral-100"
         >
           {shareKey ? 'Regenerate' : 'Generate'}
         </button>

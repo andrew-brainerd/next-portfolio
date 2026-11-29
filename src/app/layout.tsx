@@ -10,7 +10,7 @@ import { MuiThemeBridge } from '@/providers/MuiThemeBridge';
 import { TOKEN_COOKIE, USER_COOKIE } from '@/constants/authentication';
 import { cookieUid, isSteamOnlyUid } from '@/utils/steamOnly';
 import { ACCENTS, ACCENT_NAMES, DEFAULT_ACCENT, THEME_PREFS_STORAGE_KEY } from '@/constants/accents';
-import { THEME_MIGRATED_ROUTES } from '@/constants/themeRoutes';
+import { THEME_EXEMPT_ROUTES } from '@/constants/themeRoutes';
 import { VIEWPORT_THEME_COLOR } from '@/constants/themeColor';
 import { buildAccentCss, buildThemeInitScript } from '@/utils/theme';
 import 'styles/index.css';
@@ -23,7 +23,7 @@ const themeScript = buildThemeInitScript({
   storageKey: THEME_PREFS_STORAGE_KEY,
   accentNames: ACCENT_NAMES,
   defaultAccent: DEFAULT_ACCENT,
-  migratedRoutes: THEME_MIGRATED_ROUTES
+  exemptRoutes: THEME_EXEMPT_ROUTES
 });
 
 const oswald = Oswald({ subsets: ['latin'], display: 'swap', variable: '--font-oswald' });

@@ -98,7 +98,7 @@ export const QuizEditor = ({ quiz, timeZone, onChange }: QuizEditorProps) => (
                     checked={question.answerIndex === choiceIndex}
                     onChange={() => update({ ...question, answerIndex: choiceIndex })}
                     aria-label={`Choice ${choiceIndex + 1} is correct`}
-                    className="h-4 w-4 accent-brand-600"
+                    className="h-4 w-4 accent-blue-600"
                   />
                   <div className="flex-1">
                     <TextField

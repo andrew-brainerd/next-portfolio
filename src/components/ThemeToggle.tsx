@@ -2,8 +2,8 @@
 
 import { MoonIcon } from '@/components/icons/MoonIcon';
 import { SunIcon } from '@/components/icons/SunIcon';
-import { THEME_MIGRATED_ROUTES } from '@/constants/themeRoutes';
-import { isThemeMigratedRoute } from '@/utils/theme';
+import { THEME_EXEMPT_ROUTES } from '@/constants/themeRoutes';
+import { isThemeExemptRoute } from '@/utils/theme';
 import { useTheme } from 'hooks/useTheme';
 
 interface ThemeToggleProps {
@@ -15,8 +15,8 @@ interface ThemeToggleProps {
 export const ThemeToggle = ({ pathname, className = '' }: ThemeToggleProps) => {
   const { resolvedMode, hydrated, setMode } = useTheme();
 
-  // Pages not yet migrated always render dark, so the toggle would do nothing there
-  if (!hydrated || !isThemeMigratedRoute(pathname, THEME_MIGRATED_ROUTES)) return null;
+  // Exempt pages always render dark, so the toggle would do nothing there
+  if (!hydrated || isThemeExemptRoute(pathname, THEME_EXEMPT_ROUTES)) return null;
 
   const next = resolvedMode === 'dark' ? 'light' : 'dark';
   const Icon = resolvedMode === 'dark' ? SunIcon : MoonIcon;

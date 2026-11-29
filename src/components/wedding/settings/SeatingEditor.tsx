@@ -31,7 +31,7 @@ const BulkGuestAdd = ({ onAdd }: BulkGuestAddProps) => {
           onAdd(guests);
           setText('');
         }}
-        className="rounded-lg border border-neutral-600 px-4 py-2 text-sm text-neutral-200 transition-colors hover:border-brand-400 disabled:cursor-not-allowed disabled:opacity-40"
+        className="rounded-lg border border-neutral-600 px-4 py-2 text-sm text-neutral-200 transition-colors hover:border-blue-300 disabled:cursor-not-allowed disabled:opacity-40"
       >
         Add {guests.length || ''} {guests.length === 1 ? 'guest' : 'guests'}
       </button>

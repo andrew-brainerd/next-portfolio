@@ -145,7 +145,7 @@ export const RsvpForm = ({ onSubmitted, onClose }: RsvpFormProps) => {
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg bg-brand-600 px-6 py-2 font-medium text-neutral-100 transition-colors hover:bg-brand-700"
+              className="rounded-lg bg-blue-600 px-6 py-2 font-medium text-neutral-100 transition-colors hover:bg-blue-700"
             >
               Done
             </button>
@@ -174,7 +174,7 @@ export const RsvpForm = ({ onSubmitted, onClose }: RsvpFormProps) => {
             required
             maxLength={80}
             placeholder="First and last name"
-            className="mt-1 w-full rounded-lg border border-neutral-700 bg-neutral-950/50 px-3 py-2 text-neutral-100 placeholder:text-neutral-500 focus:border-brand-400 focus:outline-none"
+            className="mt-1 w-full rounded-lg border border-neutral-700 bg-neutral-950/50 px-3 py-2 text-neutral-100 placeholder:text-neutral-500 focus:border-blue-300 focus:outline-none"
           />
         </div>
 
@@ -192,7 +192,7 @@ export const RsvpForm = ({ onSubmitted, onClose }: RsvpFormProps) => {
                 aria-pressed={status === option.value}
                 className={`rounded-lg border px-4 py-2 transition-colors ${
                   status === option.value
-                    ? 'border-brand-400 bg-brand-600/30 text-neutral-100'
+                    ? 'border-blue-300 bg-blue-600/30 text-neutral-100'
                     : 'border-neutral-700 bg-neutral-950/50 text-neutral-300 hover:bg-neutral-800'
                 }`}
               >
@@ -241,7 +241,7 @@ export const RsvpForm = ({ onSubmitted, onClose }: RsvpFormProps) => {
                 maxLength={80}
                 placeholder={`Guest ${index + 1} name`}
                 aria-label={`Guest ${index + 1} name`}
-                className="w-full rounded-lg border border-neutral-700 bg-neutral-950/50 px-3 py-2 text-neutral-100 placeholder:text-neutral-500 focus:border-brand-400 focus:outline-none"
+                className="w-full rounded-lg border border-neutral-700 bg-neutral-950/50 px-3 py-2 text-neutral-100 placeholder:text-neutral-500 focus:border-blue-300 focus:outline-none"
               />
             ))}
           </div>
@@ -250,7 +250,7 @@ export const RsvpForm = ({ onSubmitted, onClose }: RsvpFormProps) => {
         <button
           type="submit"
           disabled={isSaving || !name.trim() || !guestNamesComplete}
-          className="rounded-lg bg-brand-600 px-6 py-2 font-medium text-neutral-100 transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg bg-blue-600 px-6 py-2 font-medium text-neutral-100 transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isSaving ? 'Saving…' : isReturning ? 'Update RSVP' : 'Send RSVP'}
         </button>

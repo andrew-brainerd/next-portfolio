@@ -24,7 +24,7 @@ const DietaryTagPicker = ({ tags, onChange }: DietaryTagPickerProps) => (
             onClick={() => onChange(active ? tags.filter(t => t !== tag.value) : [...tags, tag.value])}
             className={`rounded-full border px-3 py-1 text-xs transition-colors ${
               active
-                ? 'border-brand-400 bg-brand-600/30 text-neutral-100'
+                ? 'border-blue-300 bg-blue-600/30 text-neutral-100'
                 : 'border-neutral-700 text-neutral-400 hover:border-neutral-500'
             }`}
           >

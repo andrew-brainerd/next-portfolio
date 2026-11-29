@@ -3,7 +3,7 @@
 import { useId, type ReactNode } from 'react';
 
 const INPUT_CLASS =
-  'mt-1 w-full rounded-lg border border-neutral-700 bg-neutral-950/50 px-3 py-2 text-neutral-100 placeholder:text-neutral-500 focus:border-brand-400 focus:outline-none';
+  'mt-1 w-full rounded-lg border border-neutral-700 bg-neutral-950/50 px-3 py-2 text-neutral-100 placeholder:text-neutral-500 focus:border-blue-300 focus:outline-none';
 
 interface TextFieldProps {
   label: string;
@@ -113,7 +113,7 @@ export const CheckboxField = ({ label, checked, onChange, hint }: CheckboxFieldP
           type="checkbox"
           checked={checked}
           onChange={event => onChange(event.target.checked)}
-          className="h-4 w-4 rounded border-neutral-700 bg-neutral-950/50 accent-brand-600"
+          className="h-4 w-4 rounded border-neutral-700 bg-neutral-950/50 accent-blue-600"
         />
         <label htmlFor={id} className="text-sm text-neutral-200">
           {label}

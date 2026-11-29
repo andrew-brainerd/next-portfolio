@@ -25,9 +25,9 @@ const VARIANT_CLASSES = {
     input: 'border-line text-fg'
   },
   light: {
-    frame: 'border-brand-300 bg-white focus-within:border-brand-600',
-    step: `${STEP_BUTTON_BASE} text-brand-700 hover:bg-brand-100 focus-visible:ring-brand-400 disabled:text-neutral-300`,
-    input: 'border-brand-200 text-neutral-900'
+    frame: 'border-blue-200 bg-white focus-within:border-blue-600',
+    step: `${STEP_BUTTON_BASE} text-blue-700 hover:bg-blue-50 focus-visible:ring-blue-300 disabled:text-neutral-300`,
+    input: 'border-blue-100 text-neutral-900'
   }
 };
 

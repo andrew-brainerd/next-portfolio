@@ -95,15 +95,7 @@ html[data-color-mode='light'] {
   --color-danger: #f87171;
   --color-warning: #fbbf24;
 
-  /* Legacy palette aliases for routes not yet migrated; removed in theming Phase E */
-  --color-brand-100: var(--accent-50);
-  --color-brand-200: var(--accent-100);
-  --color-brand-300: var(--accent-200);
-  --color-brand-400: var(--accent-300);
-  --color-brand-500: var(--accent-400);
-  --color-brand-600: var(--accent-600);
-  --color-brand-700: var(--accent-700);
-  --color-brand-800: var(--accent-800);
+  /* Legacy palette kept by the exempt routes (DEC-09) */
   --color-error-400: #e8827c;
   --color-error-700: #dc2f24;
   --color-neutral-100: #ffffff;

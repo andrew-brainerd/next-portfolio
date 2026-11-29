@@ -69,7 +69,7 @@ export const ListEditor = <T,>({ items, onChange, makeItem, renderItem, addLabel
       <button
         type="button"
         onClick={() => onChange([...items, makeItem()])}
-        className="rounded-lg border border-dashed border-neutral-600 px-4 py-2 text-sm text-neutral-300 transition-colors hover:border-brand-400 hover:text-neutral-100"
+        className="rounded-lg border border-dashed border-neutral-600 px-4 py-2 text-sm text-neutral-300 transition-colors hover:border-blue-300 hover:text-neutral-100"
       >
         + {addLabel}
       </button>

@@ -52,7 +52,7 @@ export const RsvpShell = ({ initialGuestBook }: RsvpShellProps) => {
         <button
           type="button"
           onClick={() => setRsvpOpen(true)}
-          className="rounded-xl bg-brand-600 px-10 py-4 text-lg font-semibold text-neutral-100 shadow-lg transition-colors hover:bg-brand-700"
+          className="rounded-xl bg-blue-600 px-10 py-4 text-lg font-semibold text-neutral-100 shadow-lg transition-colors hover:bg-blue-700"
         >
           RSVP Here
         </button>

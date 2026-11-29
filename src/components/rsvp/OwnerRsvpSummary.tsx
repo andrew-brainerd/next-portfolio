@@ -39,7 +39,7 @@ export const OwnerRsvpSummary = () => {
   const active = tabs.find(t => t.key === tab) ?? tabs[0];
 
   return (
-    <section className="rounded-lg border border-brand-600/50 bg-neutral-900/50 p-6">
+    <section className="rounded-lg border border-blue-600/50 bg-neutral-900/50 p-6">
       <h3 className="font-oswald text-xl uppercase tracking-wide text-neutral-100">Owner view — full breakdown</h3>
       <p className="mt-1 text-sm text-neutral-400">
         Total headcount: {breakdown.headcount} · Only you can see this.
@@ -55,7 +55,7 @@ export const OwnerRsvpSummary = () => {
             onClick={() => setTab(t.key)}
             className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
               tab === t.key
-                ? 'border-brand-400 text-white'
+                ? 'border-blue-300 text-white'
                 : 'border-transparent text-neutral-400 hover:text-neutral-200'
             }`}
           >

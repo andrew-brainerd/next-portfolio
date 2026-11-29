@@ -25,7 +25,7 @@ export const MessagesInbox = ({ initialMessages }: MessagesInboxProps) => {
       <h2 className="text-lg font-semibold text-neutral-100">
         Messages from guests
         {unread > 0 && (
-          <span className="ml-2 rounded-full bg-brand-600 px-2 py-0.5 text-xs font-medium text-neutral-100">
+          <span className="ml-2 rounded-full bg-blue-600 px-2 py-0.5 text-xs font-medium text-neutral-100">
             {unread} new
           </span>
         )}
@@ -38,7 +38,7 @@ export const MessagesInbox = ({ initialMessages }: MessagesInboxProps) => {
             <li
               key={message.id ?? message.createdAt}
               className={`rounded-lg border p-4 ${
-                message.read ? 'border-neutral-800 bg-neutral-950/20' : 'border-brand-400/50 bg-neutral-950/40'
+                message.read ? 'border-neutral-800 bg-neutral-950/20' : 'border-blue-300/50 bg-neutral-950/40'
               }`}
             >
               <div className="flex items-start justify-between gap-3">

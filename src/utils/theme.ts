@@ -17,19 +17,18 @@ export const resolveColorMode = (preference: ColorModePreference, systemPrefersL
 };
 
 // '/' only matches the home page; any other entry matches itself and its sub-routes
-export const isThemeMigratedRoute = (pathname: string, migratedRoutes: readonly string[]): boolean =>
-  migratedRoutes.some(route =>
+export const isThemeExemptRoute = (pathname: string, exemptRoutes: readonly string[]): boolean =>
+  exemptRoutes.some(route =>
     route === '/' ? pathname === '/' : pathname === route || pathname.startsWith(`${route}/`)
   );
 
-// Routes not migrated to the token system yet stay dark so their hard-coded colors keep working
+// Exempt routes are art-directed for dark only
 export const effectiveColorMode = (
   preference: ColorModePreference,
   systemPrefersLight: boolean,
   pathname: string,
-  migratedRoutes: readonly string[]
-): ColorMode =>
-  isThemeMigratedRoute(pathname, migratedRoutes) ? resolveColorMode(preference, systemPrefersLight) : 'dark';
+  exemptRoutes: readonly string[]
+): ColorMode => (isThemeExemptRoute(pathname, exemptRoutes) ? 'dark' : resolveColorMode(preference, systemPrefersLight));
 
 export const parseThemePreferences = (
   raw: unknown,
@@ -85,7 +84,7 @@ interface ThemeInitScriptOptions {
   storageKey: string;
   accentNames: readonly AccentName[];
   defaultAccent: AccentName;
-  migratedRoutes: readonly string[];
+  exemptRoutes: readonly string[];
 }
 
 // Runs in <head> before first paint. Must mirror parseThemePreferences + effectiveColorMode.
@@ -93,16 +92,16 @@ export const buildThemeInitScript = ({
   storageKey,
   accentNames,
   defaultAccent,
-  migratedRoutes
+  exemptRoutes
 }: ThemeInitScriptOptions): string => `(function(){try{
 var d=document.documentElement,p={};
 try{p=JSON.parse(localStorage.getItem(${JSON.stringify(storageKey)}))||{};}catch(e){}
-var accents=${JSON.stringify(accentNames)},routes=${JSON.stringify(migratedRoutes)};
+var accents=${JSON.stringify(accentNames)},routes=${JSON.stringify(exemptRoutes)};
 var accent=accents.indexOf(p.accent)>-1?p.accent:${JSON.stringify(defaultAccent)};
 var mode=p.mode==='light'||p.mode==='dark'?p.mode:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
 var path=location.pathname;
-var migrated=routes.some(function(r){return r==='/'?path==='/':path===r||path.indexOf(r+'/')===0;});
-d.setAttribute('data-color-mode',migrated?mode:'dark');
+var exempt=routes.some(function(r){return r==='/'?path==='/':path===r||path.indexOf(r+'/')===0;});
+d.setAttribute('data-color-mode',exempt?'dark':mode);
 d.setAttribute('data-accent',accent);
 if(localStorage.getItem('win95Mode')==='1')d.setAttribute('data-mode','win95');
 }catch(e){}})();`;
