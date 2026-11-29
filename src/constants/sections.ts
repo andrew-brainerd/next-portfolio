@@ -2,7 +2,6 @@ import { AddonsIcon } from '@/components/icons/AddonsIcon';
 import { AppsIcon } from '@/components/icons/AppsIcon';
 import { CondensateIcon } from '@/components/icons/CondensateIcon';
 import { KeikenIcon } from '@/components/icons/KeikenIcon';
-import { MemoOpenBook as MangaIcon } from '@/components/icons/MangaIcon';
 import { PeapodIcon } from '@/components/icons/PeapodIcon';
 import { RollWithMeIcon } from '@/components/icons/RollWithMeIcon';
 import { ScorebookIcon } from '@/components/icons/ScorebookIcon';
@@ -15,7 +14,6 @@ import {
   GAME_NIGHTS_ROUTE,
   KALSHME_ROUTE,
   KEIKEN_ROUTE,
-  MANGA_ROUTE,
   OISHII_ROUTE,
   PEAPOD_ROUTE,
   ROLL_WITH_ME_ROUTE,
@@ -49,7 +47,6 @@ export const SECTIONS: SectionLink[] = [
   { href: OISHII_ROUTE, label: 'Oishii', group: 'everyday', requiresLogin: true },
   { href: WATCH_ROUTE, label: 'Watch', group: 'everyday', requiresLogin: true },
   { href: KEIKEN_ROUTE, label: 'Keiken', group: 'everyday', Icon: KeikenIcon, requiresLogin: true },
-  { href: MANGA_ROUTE, label: 'Manga', group: 'everyday', Icon: MangaIcon, requiresLogin: true },
   { href: ZILLOW_ROUTE, label: 'Zillow', group: 'everyday', requiresLogin: true },
   { href: KALSHME_ROUTE, label: 'Kalshme', group: 'everyday', requiresLogin: true },
   { href: APPS_ROUTE, label: 'Apps', group: 'downloads', Icon: AppsIcon, requiresLogin: false },

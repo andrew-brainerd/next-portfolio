@@ -29,7 +29,7 @@ export default function PeapodPage() {
   if (!authReady) return null;
 
   if (!user) {
-    return <LoginTabs redirectRoute={PEAPOD_ROUTE} fromPath={PEAPOD_ROUTE} />;
+    return <LoginTabs redirectRoute={PEAPOD_ROUTE} />;
   }
 
   if (!spotifyReady) return null;

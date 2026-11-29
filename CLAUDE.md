@@ -1,6 +1,6 @@
 # next-portfolio
 
-Next.js React web app. Personal portfolio and suite of tools including Steam gaming stats, Peapod (collaborative Spotify listening), Manga library, Kalshi trading, Keiken experience tracker, and Zillow property viewer.
+Next.js React web app. Personal portfolio and suite of tools including Steam gaming stats, Peapod (collaborative Spotify listening), Kalshi trading, Keiken experience tracker, and Zillow property viewer.
 
 ## Tech Stack
 
@@ -28,7 +28,7 @@ Next.js React web app. Personal portfolio and suite of tools including Steam gam
 src/
 ├── api/            # API client functions (peapod.ts, spotify-client.ts, spotify-api.ts)
 ├── app/            # Next.js App Router pages and layouts
-├── components/     # React components grouped by feature (peapod/, kalshi/, manga/, etc.)
+├── components/     # React components grouped by feature (peapod/, kalshi/, oishii/, etc.)
 ├── constants/      # App constants
 ├── hooks/          # Custom React hooks and Zustand stores
 ├── providers/      # Context providers (ThemeProvider)
@@ -45,7 +45,7 @@ src/
 
 ### Types
 
-- All shared TypeScript interfaces belong in `src/types/` organized by domain (peapod.ts, kalshi.ts, manga.ts, etc.)
+- All shared TypeScript interfaces belong in `src/types/` organized by domain (peapod.ts, kalshi.ts, oishii.ts, etc.)
 - Component props interfaces stay in their component file
 - Do not declare non-props interfaces inline in components — extract them to the appropriate types file
 

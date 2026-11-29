@@ -22,7 +22,7 @@ describe('win95AppForPath', () => {
   });
 
   it('does not treat root as a prefix for arbitrary paths', () => {
-    expect(win95AppForPath('/manga', apps)).toBeUndefined();
+    expect(win95AppForPath('/oishii', apps)).toBeUndefined();
   });
 
   it('prefers the deepest matching route', () => {

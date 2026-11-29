@@ -11,26 +11,22 @@ import { Win95LoginDialog } from 'components/win95/apps/Win95LoginDialog';
 
 interface LoginTabsProps {
   redirectRoute: string;
-  fromPath: string;
 }
 
 type TabValue = 'signIn' | 'signUp';
 
-export const LoginTabs = ({ redirectRoute, fromPath }: LoginTabsProps) => {
+export const LoginTabs = ({ redirectRoute }: LoginTabsProps) => {
   const [activeTab, setActiveTab] = useState<TabValue>('signIn');
   const win95 = useWin95Mode(s => s.enabled);
 
-  const isMangaTheme = fromPath.startsWith('/manga');
-  const titleText = isMangaTheme ? 'Manga Login' : 'Login';
-
   if (win95) {
-    return <Win95LoginDialog redirectRoute={redirectRoute} fromPath={fromPath} />;
+    return <Win95LoginDialog redirectRoute={redirectRoute} />;
   }
 
   return (
     <div className="flex flex-col items-center gap-y-6 w-full h-screen">
       <div className="mt-[5%] input-box flex max-w-[572px] flex-col gap-y-2 rounded-xl border border-line bg-surface shadow p-8">
-        <h1 className="mb-4 overflow-visible text-2xl text-fg text-center">{titleText}</h1>
+        <h1 className="mb-4 overflow-visible text-2xl text-fg text-center">Login</h1>
         <Tabs
           value={activeTab}
           onChange={(_event, value: TabValue) => setActiveTab(value)}

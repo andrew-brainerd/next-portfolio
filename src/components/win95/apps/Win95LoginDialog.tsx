@@ -6,7 +6,6 @@ import { StartLogo } from '@/components/win95/Win95Icons';
 
 interface Win95LoginDialogProps {
   redirectRoute: string;
-  fromPath: string;
 }
 
 type TabValue = 'signIn' | 'signUp';
@@ -143,9 +142,8 @@ const SignUpPanel = ({ redirectRoute }: { redirectRoute: string }) => {
   );
 };
 
-export const Win95LoginDialog = ({ redirectRoute, fromPath }: Win95LoginDialogProps) => {
+export const Win95LoginDialog = ({ redirectRoute }: Win95LoginDialogProps) => {
   const [tab, setTab] = useState<TabValue>('signIn');
-  const isManga = fromPath.startsWith('/manga');
 
   return (
     <div className="flex h-full items-center justify-center p-4 text-[11px]">
@@ -153,7 +151,7 @@ export const Win95LoginDialog = ({ redirectRoute, fromPath }: Win95LoginDialogPr
         <div className="win95-title-bar">
           <span className="win95-title-text">
             <StartLogo />
-            {isManga ? 'Manga Login' : 'Log On to Windows'}
+            Log On to Windows
           </span>
         </div>
 

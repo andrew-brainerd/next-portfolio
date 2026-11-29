@@ -20,7 +20,7 @@ describe('Steam-only accounts', () => {
     ]) {
       expect(steamOnlyAllows(path)).toBe(true);
     }
-    for (const path of ['/', '/manga', '/watch', '/scorebook/frisbee-golf', '/linker', '/game-nightsx', '/condensate']) {
+    for (const path of ['/', '/oishii', '/watch', '/scorebook/frisbee-golf', '/linker', '/game-nightsx', '/condensate']) {
       expect(steamOnlyAllows(path)).toBe(false);
     }
   });

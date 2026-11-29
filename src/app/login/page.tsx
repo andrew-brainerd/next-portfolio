@@ -7,7 +7,6 @@ interface LoginPageProps {
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
   const redirectRoute = params.returnTo || params.from || '/';
-  const fromPath = params.from || '/';
 
-  return <LoginTabs redirectRoute={redirectRoute} fromPath={fromPath} />;
+  return <LoginTabs redirectRoute={redirectRoute} />;
 }
