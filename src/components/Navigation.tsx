@@ -1,30 +1,14 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 
 import { UserMenu } from '@/components/UserMenu';
-import { MobileNavMenu } from '@/components/MobileNavMenu';
+import { SectionsMenu } from '@/components/SectionsMenu';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { HomeIcon } from '@/components/icons/HomeIcon';
-import { MenuIcon } from '@/components/icons/MenuIcon';
-import { AppsIcon } from '@/components/icons/AppsIcon';
-import { PeapodIcon } from '@/components/icons/PeapodIcon';
-import { SteamIcon } from '@/components/icons/SteamIcon';
-import { RollWithMeIcon } from '@/components/icons/RollWithMeIcon';
-import { CondensateIcon } from '@/components/icons/CondensateIcon';
-import type { NavLink } from '@/types/navigation';
+import { PINNED_NAV_LINKS, STEAM_ONLY_NAV_LINKS } from '@/constants/sections';
+import { isActivePath } from '@/utils/navigation';
 import { CONDENSATE_ROUTE, LOGIN_ROUTE } from 'constants/routes';
-
-const NAV_LINKS: NavLink[] = [
-  { href: '/apps', label: 'Apps', Icon: AppsIcon },
-  { href: '/peapod', label: 'Peapod', Icon: PeapodIcon },
-  { href: '/steam', label: 'Steam', Icon: SteamIcon },
-  { href: '/roll-with-me', label: 'Roll With Me', Icon: RollWithMeIcon }
-];
-
-// Steam-only accounts are Condensate-only (condensate spec FR-48).
-const STEAM_ONLY_NAV_LINKS: NavLink[] = [{ href: CONDENSATE_ROUTE, label: 'Condensate', Icon: CondensateIcon }];
 
 interface NavigationProps {
   isLoggedIn: boolean;
@@ -33,9 +17,8 @@ interface NavigationProps {
 }
 
 export const Navigation = ({ isLoggedIn, isSteamOnly, pathname }: NavigationProps) => {
-  const links = isSteamOnly ? STEAM_ONLY_NAV_LINKS : NAV_LINKS;
+  const links = isSteamOnly ? STEAM_ONLY_NAV_LINKS : PINNED_NAV_LINKS;
   const iconColor = 'text-fg hover:text-link';
-  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <nav className="border-b border-line/60">
@@ -50,26 +33,22 @@ export const Navigation = ({ isLoggedIn, isSteamOnly, pathname }: NavigationProp
           </Link>
 
           <div className="flex items-center gap-5">
-            {links.map(link => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`${iconColor} hidden nav:block text-sm leading-none transition-colors`}
-              >
-                {link.label}
-              </Link>
-            ))}
+            {links.map(link => {
+              const active = isActivePath(pathname, link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`text-sm leading-none transition-colors ${active ? 'text-link' : iconColor}`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
 
-            <button
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              className={`${iconColor} flex cursor-pointer items-center transition-colors nav:hidden`}
-              aria-label="Open menu"
-              aria-haspopup="dialog"
-              aria-expanded={menuOpen}
-            >
-              <MenuIcon className="w-7 h-7" />
-            </button>
+            {/* Steam-only accounts have a single destination (condensate spec FR-48) */}
+            {!isSteamOnly && <SectionsMenu isLoggedIn={isLoggedIn} className={iconColor} />}
 
             <ThemeToggle pathname={pathname} className={iconColor} />
 
@@ -89,10 +68,6 @@ export const Navigation = ({ isLoggedIn, isSteamOnly, pathname }: NavigationProp
             )}
           </div>
         </div>
-      </div>
-
-      <div className="nav:hidden">
-        <MobileNavMenu open={menuOpen} onClose={() => setMenuOpen(false)} links={links} />
       </div>
     </nav>
   );

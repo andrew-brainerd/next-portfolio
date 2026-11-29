@@ -7,55 +7,17 @@ import { signOutUser } from '@/utils/firebase';
 import { useFirebaseUser } from 'hooks/useFirebaseUser';
 import { UserAvatar } from 'components/UserAvatar';
 import { SettingsIcon } from 'components/icons/SettingsIcon';
-import { isSteamOnlyUid } from 'utils/steamOnly';
-import {
-  BOARD_ROUTE,
-  BUZZED_ROUTE,
-  CONDENSATE_ROUTE,
-  KALSHME_ROUTE,
-  KEIKEN_ROUTE,
-  LINK_ROUTE,
-  MANGA_ROUTE,
-  OISHII_ROUTE,
-  RSVP_ROUTE,
-  SETTINGS_ROUTE,
-  US_ROUTE,
-  WATCH_ROUTE,
-  WEDDING_ROUTE,
-  ZILLOW_ROUTE
-} from 'constants/routes';
+import { MonitorIcon } from 'components/icons/MonitorIcon';
+import { LINK_ROUTE, SETTINGS_ROUTE } from 'constants/routes';
 
-// Pages not linked from the top nav or home tabs
-const PAGE_LINKS = [
-  { href: BOARD_ROUTE, label: 'Board' },
-  { href: BUZZED_ROUTE, label: 'Buzzed' },
-  { href: CONDENSATE_ROUTE, label: 'Condensate' },
-  { href: KALSHME_ROUTE, label: 'Kalshme' },
-  { href: KEIKEN_ROUTE, label: 'Keiken' },
-  { href: LINK_ROUTE, label: 'Link a device' },
-  { href: MANGA_ROUTE, label: 'Manga' },
-  { href: OISHII_ROUTE, label: 'Oishii' },
-  { href: RSVP_ROUTE, label: 'RSVP' },
-  { href: US_ROUTE, label: 'Us' },
-  { href: WATCH_ROUTE, label: 'Watch' },
-  { href: WEDDING_ROUTE, label: 'Wedding' },
-  { href: ZILLOW_ROUTE, label: 'Zillow' }
-];
-
-// Steam-only accounts are Condensate-only (condensate spec FR-48).
-const STEAM_ONLY_PAGE_LINKS = [
-  { href: CONDENSATE_ROUTE, label: 'Condensate' },
-  { href: LINK_ROUTE, label: 'Link a device' }
-];
-
-// Avatar-triggered account menu. Assumes the caller only renders it when signed
+// Avatar-triggered account menu: account items only, destinations live in SectionsMenu
+// (spec docs/specs/navigation.md DEC-02). Assumes the caller only renders it when signed
 // in (the cookie-based `isLoggedIn` gate); reads the live Firebase user for the
 // picture/name. Surfaced in the nav and the home corner so settings + logout are
 // reachable on every route.
 export const UserMenu = () => {
   const { user } = useFirebaseUser();
   const [open, setOpen] = useState(false);
-  const pageLinks = isSteamOnlyUid(user?.uid) ? STEAM_ONLY_PAGE_LINKS : PAGE_LINKS;
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -97,19 +59,6 @@ export const UserMenu = () => {
             <p className="truncate text-sm text-fg">{user?.displayName || 'Account'}</p>
             {user?.email && <p className="truncate text-xs text-muted">{user.email}</p>}
           </div>
-          <div className="grid grid-cols-2 border-b border-line py-1">
-            {pageLinks.map(link => (
-              <Link
-                key={link.href}
-                href={link.href}
-                role="menuitem"
-                onClick={() => setOpen(false)}
-                className="truncate px-4 py-2 text-sm text-fg transition-colors hover:bg-surface-raised"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
           <Link
             href={SETTINGS_ROUTE}
             onClick={() => setOpen(false)}
@@ -117,6 +66,14 @@ export const UserMenu = () => {
           >
             <SettingsIcon className="h-4 w-4" />
             Settings
+          </Link>
+          <Link
+            href={LINK_ROUTE}
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 px-4 py-3 text-sm text-fg transition-colors hover:bg-surface-raised"
+          >
+            <MonitorIcon className="h-4 w-4" />
+            Link a device
           </Link>
           <button
             type="button"

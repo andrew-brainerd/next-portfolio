@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 
 import { HomeSections } from 'components/HomeSections';
 import { UserMenu } from 'components/UserMenu';
+import { SectionsMenu } from 'components/SectionsMenu';
 import { ModeSwitch } from 'components/win95/ModeSwitch';
 import { Win95Home } from 'components/win95/apps/Win95Home';
 import { TOKEN_COOKIE } from 'constants/authentication';
@@ -19,7 +20,10 @@ export default async function Home() {
         <main className="relative min-h-screen flex flex-col">
           <div className="absolute right-4 top-4 z-20 flex items-center gap-3 sm:right-6 sm:top-6">
             {isLoggedIn ? (
-              <UserMenu />
+              <>
+                <SectionsMenu isLoggedIn className="text-fg hover:text-link" />
+                <UserMenu />
+              </>
             ) : (
               <Link
                 href={LOGIN_ROUTE}
