@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cookieUid, isSteamOnlyUid, steamOnlyAllows } from './steamOnly';
+import { cookieUid, isSteamOnlyUid, steamOnlyAllows, isCondensateReturnPath } from './steamOnly';
 
 describe('Steam-only accounts', () => {
   it('are Steam uids only', () => {
@@ -22,6 +22,15 @@ describe('Steam-only accounts', () => {
     }
     for (const path of ['/', '/oishii', '/watch', '/scorebook/frisbee-golf', '/linker', '/game-nightsx', '/condensate']) {
       expect(steamOnlyAllows(path)).toBe(false);
+    }
+  });
+
+  it('recognizes Condensate return paths', () => {
+    for (const path of ['/game-nights', '/game-nights/abc123', '/link', '/link?code=ABCD-1234']) {
+      expect(isCondensateReturnPath(path)).toBe(true);
+    }
+    for (const path of ['/', '/oishii', '/linker', '/game-nightsx', '/settings', '/apps/condensate']) {
+      expect(isCondensateReturnPath(path)).toBe(false);
     }
   });
 
