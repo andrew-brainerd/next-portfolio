@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useFirebaseUser } from '@/hooks/useFirebaseUser';
 import { useSpotifyAuth } from '@/hooks/usePeapod';
 import { useWin95Mode } from '@/hooks/useWin95Mode';
-import { LoginTabs } from '@/components/LoginTabs';
+import { LoginPanel } from '@/components/LoginPanel';
 import { SpotifyConnect } from '@/components/peapod/SpotifyConnect';
 import { PodList } from '@/components/peapod/PodList';
 import { Win95SpotifyConnect } from '@/components/win95/apps/Win95SpotifyConnect';
@@ -29,7 +29,7 @@ export default function PeapodPage() {
   if (!authReady) return null;
 
   if (!user) {
-    return <LoginTabs redirectRoute={PEAPOD_ROUTE} />;
+    return <LoginPanel redirectRoute={PEAPOD_ROUTE} />;
   }
 
   if (!spotifyReady) return null;

@@ -1,105 +1,63 @@
 'use client';
 
-import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
-import IconButton from '@mui/material/IconButton';
-import InputAdornment from '@mui/material/InputAdornment';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
-import TextField from '@mui/material/TextField';
+import Link from 'next/link';
 
+import { AuthField } from '@/components/auth/AuthField';
+import { AuthMessage, OrDivider, PrimaryButton } from '@/components/auth/AuthButtons';
 import { SteamSignInButton } from 'components/SteamSignInButton';
+import { FORGOT_PASSWORD_ROUTE } from 'constants/routes';
 import { useSignInForm } from 'hooks/useAuthForms';
-
-const INPUT_WIDTH = 300;
 
 interface SignInProps {
   redirectRoute: string;
 }
 
 export const SignIn = ({ redirectRoute }: SignInProps) => {
-  const {
-    email,
-    setEmail,
-    password,
-    setPassword,
-    showPassword,
-    toggleShowPassword,
-    isLoading,
-    authResponse,
-    handleSignIn,
-    goToForgotPassword
-  } = useSignInForm(redirectRoute);
-
-  const handleKeyPress = (e: React.KeyboardEvent): void => {
-    if (e.key === 'Enter') {
-      handleSignIn();
-    }
-  };
+  const { email, setEmail, password, setPassword, isLoading, authResponse, handleSignIn } =
+    useSignInForm(redirectRoute);
 
   return (
-    <div className="flex flex-col gap-y-2">
-      <div className="mb-3">
-        <TextField
+    <>
+      <SteamSignInButton redirectRoute={redirectRoute} />
+      <OrDivider />
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={e => {
+          e.preventDefault();
+          handleSignIn();
+        }}
+      >
+        <AuthField
           label="Email"
+          type="email"
+          autoComplete="email"
           value={email}
           onChange={e => setEmail(e.target.value)}
-          autoFocus={true}
-          onKeyDown={handleKeyPress}
-          data-testid="emailInput"
-          autoCapitalize="off"
           disabled={isLoading}
-          size="small"
-          sx={{ width: INPUT_WIDTH }}
+          autoFocus
+          required
+          testId="emailInput"
         />
-      </div>
-      <div className="mb-5 flex flex-col">
-        <TextField
-          type={showPassword ? 'text' : 'password'}
+        <AuthField
           label="Password"
+          type="password"
+          autoComplete="current-password"
           value={password}
           onChange={e => setPassword(e.target.value)}
-          onKeyDown={handleKeyPress}
-          data-testid="passwordInput"
-          autoCapitalize="off"
           disabled={isLoading}
-          size="small"
-          slotProps={{
-            input: {
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton className="relative left-[2px]" onClick={toggleShowPassword}>
-                    {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
-                  </IconButton>
-                </InputAdornment>
-              )
-            }
-          }}
-          sx={{ width: INPUT_WIDTH }}
+          required
+          testId="passwordInput"
+          labelAside={
+            <Link href={FORGOT_PASSWORD_ROUTE} className="text-xs text-link hover:underline">
+              Forgot password?
+            </Link>
+          }
         />
-        <Button className="self-end" variant="text" size="small" onClick={goToForgotPassword}>
-          Forgot password?
-        </Button>
-      </div>
-      <Button
-        variant="contained"
-        onClick={handleSignIn}
-        disabled={isLoading}
-        data-testid="signInButton"
-        sx={{ width: INPUT_WIDTH }}
-      >
-        Log In
-      </Button>
-      <SteamSignInButton redirectRoute={redirectRoute} width={INPUT_WIDTH} />
-      {authResponse.message && (
-        <div className="mt-4" style={{ width: INPUT_WIDTH }}>
-          {authResponse.isError ? (
-            <Alert severity="error">{authResponse.message}</Alert>
-          ) : (
-            <Alert severity="success">{authResponse.message}</Alert>
-          )}
-        </div>
-      )}
-    </div>
+        <PrimaryButton disabled={isLoading} testId="signInButton" className="mt-1">
+          {isLoading ? 'Signing in…' : 'Sign in'}
+        </PrimaryButton>
+        <AuthMessage {...authResponse} />
+      </form>
+    </>
   );
 };

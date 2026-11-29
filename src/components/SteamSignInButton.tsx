@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
 
+import { AuthMessage, ProviderButton } from '@/components/auth/AuthButtons';
+import { SteamIcon } from '@/components/icons/SteamIcon';
 import { beginSteamSignIn } from 'utils/steamSignInFlow';
 
 interface SteamSignInButtonProps {
@@ -28,16 +28,15 @@ export const SteamSignInButton = ({ redirectRoute, width, link = false }: SteamS
 
   return (
     <div className="flex flex-col gap-y-2" style={{ width }}>
-      <Button
-        variant="outlined"
+      <ProviderButton
+        icon={<SteamIcon className="h-5 w-5 fill-current" />}
         onClick={handleClick}
         disabled={isStarting}
-        data-testid="steamSignInButton"
-        sx={{ width }}
+        testId="steamSignInButton"
       >
-        {link ? 'Link Steam' : 'Sign in with Steam'}
-      </Button>
-      {error && <Alert severity="error">{error}</Alert>}
+        {link ? 'Link Steam' : 'Continue with Steam'}
+      </ProviderButton>
+      <AuthMessage message={error} isError />
     </div>
   );
 };

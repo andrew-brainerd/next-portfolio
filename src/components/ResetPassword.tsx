@@ -1,16 +1,12 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
-import IconButton from '@mui/material/IconButton';
-import InputAdornment from '@mui/material/InputAdornment';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
-import TextField from '@mui/material/TextField';
 
+import { AuthCard } from '@/components/auth/AuthCard';
+import { AuthField } from '@/components/auth/AuthField';
+import { AuthMessage, PrimaryButton } from '@/components/auth/AuthButtons';
 import type { AuthResponse } from 'types/firebase';
 import { resetPassword } from 'utils/firebase';
 import { LOGIN_ROUTE } from 'constants/routes';
@@ -18,14 +14,13 @@ import { useAppLoading } from 'hooks/useAppLoading';
 import { useWin95Mode } from 'hooks/useWin95Mode';
 import { Win95Dialog } from 'components/win95/Win95Dialog';
 
-const LOGO_SIZE = 125;
-const INPUT_WIDTH = 300;
 
 export const ResetPassword = () => {
   const { isLoading } = useAppLoading();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPasswords, setShowPasswords] = useState(false);
+  const [resetError, setResetError] = useState('');
   const router = useRouter();
   const searchParams = useSearchParams();
   const win95 = useWin95Mode(s => s.enabled);
@@ -47,15 +42,16 @@ export const ResetPassword = () => {
     const code = searchParams.get('code');
 
     if (!code) {
+      setResetError('This reset link is missing its code. Request a new one.');
       return;
     }
 
+    setResetError('');
     try {
       await resetPassword(code, password);
       router.replace(LOGIN_ROUTE);
     } catch (error) {
-      console.error('Password reset failed:', error);
-      // Error will be shown in Firebase auth UI
+      setResetError(error instanceof Error ? error.message : 'Couldn’t reset your password. Request a new link.');
     }
   };
 
@@ -120,81 +116,47 @@ export const ResetPassword = () => {
   }
 
   return (
-    <div className="mt-[5%] flex flex-col items-center gap-y-6 sm:bg-inherit">
-      <Image src="/tailboard-blue.svg" height={LOGO_SIZE} width={LOGO_SIZE} alt="Tailboard Logo" />
-      <div className="input-box flex max-w-[572px] flex-col gap-y-2 rounded bg-surface shadow">
-        <h1 className="mb-7 overflow-visible text-2xl">Reset Password</h1>
-        <div className="mb-3 flex flex-col">
-          <TextField
-            className="w-[300px]"
-            type={showPasswords ? 'text' : 'password'}
-            label="Password"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            data-testid="passwordInput"
-            autoCapitalize="off"
-            autoComplete="off"
-            disabled={isLoading}
-            size="small"
-            slotProps={{
-              input: {
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton className="relative left-[2px]" onClick={() => setShowPasswords(show => !show)}>
-                      {showPasswords ? <VisibilityOffIcon /> : <VisibilityIcon />}
-                    </IconButton>
-                  </InputAdornment>
-                )
-              }
-            }}
-          />
-        </div>
-        <div className="mb-5 flex flex-col">
-          <TextField
-            className="w-[300px]"
-            label="Confirm Password"
-            value={confirmPassword}
-            onChange={e => setConfirmPassword(e.target.value)}
-            onKeyDown={handleKeyPress}
-            data-testid="passwordInput"
-            autoCapitalize="off"
-            autoComplete="off"
-            disabled={isLoading}
-            size="small"
-            slotProps={{
-              input: {
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton className="relative left-[2px]" onClick={() => setShowPasswords(show => !show)}>
-                      {showPasswords ? <VisibilityOffIcon /> : <VisibilityIcon />}
-                    </IconButton>
-                  </InputAdornment>
-                )
-              }
-            }}
-            type={showPasswords ? 'text' : 'password'}
-          />
-        </div>
-        <Button
-         
-          variant="contained"
-          onClick={handleResetPassword}
+    <AuthCard
+      title="Choose a new password"
+      footer={
+        <Link href={LOGIN_ROUTE} className="font-medium text-link hover:underline">
+          Back to sign in
+        </Link>
+      }
+    >
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={e => {
+          e.preventDefault();
+          handleResetPassword();
+        }}
+      >
+        <AuthField
+          label="New password"
+          type="password"
+          autoComplete="new-password"
+          value={password}
+          onChange={e => setPassword(e.target.value)}
           disabled={isLoading}
-          data-testid="signInButton"
-          sx={{ width: INPUT_WIDTH }}
-        >
-          Confirm
-        </Button>
-        {authResponse.message && (
-          <div className="mt-4">
-            {authResponse.isError ? (
-              <Alert severity="error">{authResponse.message}</Alert>
-            ) : (
-              <Alert severity="success">{authResponse.message}</Alert>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+          autoFocus
+          required
+          testId="passwordInput"
+        />
+        <AuthField
+          label="Confirm password"
+          type="password"
+          autoComplete="new-password"
+          value={confirmPassword}
+          onChange={e => setConfirmPassword(e.target.value)}
+          disabled={isLoading}
+          required
+          testId="confirmPasswordInput"
+        />
+        <PrimaryButton disabled={isLoading || password !== confirmPassword} testId="resetPasswordButton">
+          Update password
+        </PrimaryButton>
+        <AuthMessage message={resetError || authResponse.message} isError={!!resetError || authResponse.isError} />
+      </form>
+    </AuthCard>
   );
 };

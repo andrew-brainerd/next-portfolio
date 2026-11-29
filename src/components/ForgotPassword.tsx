@@ -1,19 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
-import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
+import Link from 'next/link';
+
+import { AuthCard } from '@/components/auth/AuthCard';
+import { AuthField } from '@/components/auth/AuthField';
+import { AuthMessage, PrimaryButton } from '@/components/auth/AuthButtons';
+import { LOGIN_ROUTE } from 'constants/routes';
 
 import type { AuthResponse } from 'types/firebase';
 import { sendForgotPasswordEmail } from 'utils/firebase';
 import { useAppLoading } from 'hooks/useAppLoading';
 import { useWin95Mode } from 'hooks/useWin95Mode';
 import { Win95Dialog } from 'components/win95/Win95Dialog';
-import TextField from '@mui/material/TextField';
-
-const LOGO_SIZE = 125;
-const INPUT_WIDTH = 300;
 
 export const ForgotPassword = () => {
   const { isLoading } = useAppLoading();
@@ -73,44 +72,38 @@ export const ForgotPassword = () => {
   }
 
   return (
-    <div className="mt-[5%] flex flex-col items-center gap-y-6 sm:bg-inherit">
-      <Image src="/tailboard-blue.svg" height={LOGO_SIZE} width={LOGO_SIZE} alt="Tailboard Logo" />
-      <div className="input-box flex max-w-[572px] flex-col gap-y-2 rounded bg-surface shadow">
-        <h1 className="mb-7 overflow-visible text-2xl">Forgot Password</h1>
-        <div className="mb-3">
-          <TextField
-            label="Email"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-            autoFocus={true}
-            onKeyDown={handleKeyPress}
-            data-testid="emailInput"
-            autoCapitalize="off"
-            disabled={isLoading}
-            size="small"
-            sx={{ width: INPUT_WIDTH }}
-          />
-        </div>
-        <Button
-         
-          variant="contained"
-          onClick={handleForgotPassword}
+    <AuthCard
+      title="Reset your password"
+      subtitle="We’ll email you a link to choose a new one."
+      footer={
+        <Link href={LOGIN_ROUTE} className="font-medium text-link hover:underline">
+          Back to sign in
+        </Link>
+      }
+    >
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={e => {
+          e.preventDefault();
+          handleForgotPassword();
+        }}
+      >
+        <AuthField
+          label="Email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={e => setEmail(e.target.value)}
           disabled={isLoading}
-          data-testid="sendResetEmailButton"
-          sx={{ width: INPUT_WIDTH }}
-        >
-          Send Reset Email
-        </Button>
-        {authResponse.message && (
-          <div className="mt-4">
-            {authResponse.isError ? (
-              <Alert severity="error">{authResponse.message}</Alert>
-            ) : (
-              <Alert severity="success">{authResponse.message}</Alert>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+          autoFocus
+          required
+          testId="emailInput"
+        />
+        <PrimaryButton disabled={isLoading} testId="sendResetEmailButton">
+          Send reset link
+        </PrimaryButton>
+        <AuthMessage {...authResponse} />
+      </form>
+    </AuthCard>
   );
 };

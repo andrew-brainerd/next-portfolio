@@ -1,17 +1,8 @@
 'use client';
 
-import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
-import IconButton from '@mui/material/IconButton';
-import InputAdornment from '@mui/material/InputAdornment';
-import TextField from '@mui/material/TextField';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
-
+import { AuthField } from '@/components/auth/AuthField';
+import { AuthMessage, OrDivider, PrimaryButton, ProviderButton } from '@/components/auth/AuthButtons';
 import { useSignUpForm } from 'hooks/useAuthForms';
-import { Separator } from 'components/Separator';
-
-const INPUT_WIDTH = 300;
 
 interface SignUpProps {
   redirectRoute: string;
@@ -46,102 +37,55 @@ export const SignUp = ({ redirectRoute }: SignUpProps) => {
     setEmail,
     password,
     setPassword,
-    showPassword,
-    toggleShowPassword,
     isLoading,
     authResponse,
     handleEmailSignUp,
     handleGoogleSignUp
   } = useSignUpForm(redirectRoute);
 
-  const handleKeyPress = (e: React.KeyboardEvent): void => {
-    if (e.key === 'Enter') {
-      handleEmailSignUp();
-    }
-  };
-
   return (
-    <div className="flex flex-col gap-y-2">
-      <div className="mb-3">
-        <TextField
-          label="Invite code"
-          value={inviteCode}
-          onChange={e => setInviteCode(e.target.value)}
-          onKeyDown={handleKeyPress}
-          data-testid="inviteCodeInput"
-          autoCapitalize="off"
-          disabled={isLoading}
-          size="small"
-          sx={{ width: INPUT_WIDTH }}
-        />
-      </div>
-      <div className="mb-3">
-        <TextField
-          label="Email"
-          value={email}
-          onChange={e => setEmail(e.target.value)}
-          onKeyDown={handleKeyPress}
-          data-testid="signUpEmailInput"
-          autoCapitalize="off"
-          disabled={isLoading}
-          size="small"
-          sx={{ width: INPUT_WIDTH }}
-        />
-      </div>
-      <div className="mb-5">
-        <TextField
-          type={showPassword ? 'text' : 'password'}
-          label="Password"
-          value={password}
-          onChange={e => setPassword(e.target.value)}
-          onKeyDown={handleKeyPress}
-          data-testid="signUpPasswordInput"
-          autoCapitalize="off"
-          disabled={isLoading}
-          size="small"
-          slotProps={{
-            input: {
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton className="relative left-[2px]" onClick={toggleShowPassword}>
-                    {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
-                  </IconButton>
-                </InputAdornment>
-              )
-            }
-          }}
-          sx={{ width: INPUT_WIDTH }}
-        />
-      </div>
-      <Button
-        variant="contained"
-        onClick={handleEmailSignUp}
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={e => {
+        e.preventDefault();
+        handleEmailSignUp();
+      }}
+    >
+      <AuthField
+        label="Invite code"
+        value={inviteCode}
+        onChange={e => setInviteCode(e.target.value)}
         disabled={isLoading}
-        data-testid="signUpButton"
-        sx={{ width: INPUT_WIDTH }}
-      >
-        Create Account
-      </Button>
-      <Separator text="or" />
-      <Button
-        variant="outlined"
-        onClick={handleGoogleSignUp}
-        disabled={isLoading}
-        data-testid="googleSignUpButton"
-        startIcon={<GoogleIcon />}
-        sx={{ width: INPUT_WIDTH }}
-      >
+        autoComplete="off"
+        autoFocus
+        testId="inviteCodeInput"
+      />
+      <ProviderButton icon={<GoogleIcon />} onClick={handleGoogleSignUp} disabled={isLoading} testId="googleSignUpButton">
         Continue with Google
-      </Button>
-      {authResponse.message && (
-        <div className="mt-4" style={{ width: INPUT_WIDTH }}>
-          {authResponse.isError ? (
-            <Alert severity="error">{authResponse.message}</Alert>
-          ) : (
-            <Alert severity="success">{authResponse.message}</Alert>
-          )}
-        </div>
-      )}
-    </div>
+      </ProviderButton>
+      <OrDivider className="my-1" />
+      <AuthField
+        label="Email"
+        type="email"
+        autoComplete="email"
+        value={email}
+        onChange={e => setEmail(e.target.value)}
+        disabled={isLoading}
+        testId="signUpEmailInput"
+      />
+      <AuthField
+        label="Password"
+        type="password"
+        autoComplete="new-password"
+        value={password}
+        onChange={e => setPassword(e.target.value)}
+        disabled={isLoading}
+        testId="signUpPasswordInput"
+      />
+      <PrimaryButton disabled={isLoading} testId="signUpButton" className="mt-1">
+        {isLoading ? 'Creating account…' : 'Create account'}
+      </PrimaryButton>
+      <AuthMessage {...authResponse} />
+    </form>
   );
 };
