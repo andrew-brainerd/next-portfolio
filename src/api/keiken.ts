@@ -71,3 +71,25 @@ export const getInviteInfo = (token: string): Promise<InviteInfo | undefined> =>
 
 export const acceptGroupInvite = (token: string): Promise<ApiResult<{ status: string; groupId: string }>> =>
   apiRequest('post', `/keiken/invites/${token}/accept`);
+
+/** `image` is a data URL from `downscaleImage`. Returns the experience with its updated photos. */
+export const addExperiencePhoto = (
+  groupId: string,
+  experienceId: string,
+  image: string
+): Promise<ApiResult<Experience>> =>
+  apiRequest<Experience>('post', `/keiken/${groupId}/experiences/${experienceId}/photos`, { image });
+
+export const deleteExperiencePhoto = (
+  groupId: string,
+  experienceId: string,
+  photoId: string
+): Promise<ApiResult<Experience>> =>
+  apiRequest<Experience>('delete', `/keiken/${groupId}/experiences/${experienceId}/photos/${photoId}`);
+
+export const setExperienceCover = (
+  groupId: string,
+  experienceId: string,
+  photoId: string
+): Promise<ApiResult<Experience>> =>
+  apiRequest<Experience>('post', `/keiken/${groupId}/experiences/${experienceId}/photos/${photoId}/cover`);

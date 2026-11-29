@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { PrimaryButton } from '@/components/auth/AuthButtons';
+import { PhotoSection } from '@/components/keiken/PhotoSection';
 import { RatingStars } from '@/components/keiken/RatingStars';
 import { deleteExperience } from '@/api/keiken';
 import type { Experience } from '@/types/keiken';
@@ -13,6 +14,7 @@ interface ExperienceDetailProps {
   onEdit: () => void;
   onMarkDone: () => void;
   onDeleted: () => void;
+  onUpdated: (experience: Experience) => void;
 }
 
 const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
@@ -22,7 +24,7 @@ const Row = ({ label, children }: { label: string; children: React.ReactNode }) 
   </div>
 );
 
-export const ExperienceDetail = ({ experience, onEdit, onMarkDone, onDeleted }: ExperienceDetailProps) => {
+export const ExperienceDetail = ({ experience, onEdit, onMarkDone, onDeleted, onUpdated }: ExperienceDetailProps) => {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -59,6 +61,8 @@ export const ExperienceDetail = ({ experience, onEdit, onMarkDone, onDeleted }: 
           </div>
         )}
       </div>
+
+      <PhotoSection experience={experience} onUpdated={onUpdated} />
 
       <dl className="flex flex-col gap-4">
         {experience.date && <Row label="When">{formatExperienceDate(experience.date)}</Row>}

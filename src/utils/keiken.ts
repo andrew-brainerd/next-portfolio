@@ -99,3 +99,9 @@ export const pickRandom = <T extends { experienceId: string }>(
   const pool = items.length > 1 && previousId ? items.filter(item => item.experienceId !== previousId) : items;
   return pool.length ? pool[Math.floor(random() * pool.length)] : null;
 };
+
+/** The newest experience photo in a group, used as the group's cover (keiken spec FR-13). */
+export const groupCover = (experiences: Experience[]): string | null =>
+  [...experiences]
+    .filter(experience => experience.photos?.length)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]?.photos[0].url ?? null;

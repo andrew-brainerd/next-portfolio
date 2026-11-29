@@ -17,6 +17,11 @@ export interface ExperienceGroupInput {
   categories?: string[];
 }
 
+export interface ExperiencePhoto {
+  photoId: string;
+  url: string;
+}
+
 export interface Experience {
   experienceId: string;
   experienceGroupId: string;
@@ -30,6 +35,8 @@ export interface Experience {
   link: string;
   description: string;
   notes: string;
+  // The first photo is the cover
+  photos: ExperiencePhoto[];
   createdBy: string;
   createdAt: string;
   updatedAt: string;

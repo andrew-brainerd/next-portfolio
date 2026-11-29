@@ -375,6 +375,9 @@ export const ExperienceBoard = ({
             onEdit={() => setPanel({ kind: 'edit', id: current.experienceId })}
             onMarkDone={() => setPanel({ kind: 'edit', id: current.experienceId, status: 'done' })}
             onDeleted={removeCurrent}
+            onUpdated={updated =>
+              setExperiences(list => list.map(e => (e.experienceId === updated.experienceId ? updated : e)))
+            }
           />
         )}
       </SidePanel>

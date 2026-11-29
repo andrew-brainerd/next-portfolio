@@ -4,6 +4,7 @@ import type { Experience } from '@/types/keiken';
 import {
   filterExperiences,
   formatExperienceDate,
+  groupCover,
   groupStats,
   joinExperienceDate,
   mapsUrl,
@@ -24,6 +25,7 @@ const experience = (overrides: Partial<Experience>): Experience => ({
   link: '',
   description: '',
   notes: '',
+  photos: [],
   createdBy: 'u',
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
@@ -107,5 +109,17 @@ describe('keiken utils', () => {
     expect(pickRandom(items, 'a', () => 0.99)?.title).toBe('c');
     expect(pickRandom([items[0]], 'a')?.title).toBe('a');
     expect(pickRandom([])).toBeNull();
+  });
+
+  it('uses the newest experience photo as the group cover', () => {
+    const photo = (url: string) => [{ photoId: url, url }];
+    expect(groupCover([experience({ title: 'a' })])).toBeNull();
+    expect(
+      groupCover([
+        experience({ title: 'a', photos: photo('old'), updatedAt: '2026-01-01' }),
+        experience({ title: 'b', photos: photo('new'), updatedAt: '2026-05-01' }),
+        experience({ title: 'c', updatedAt: '2026-09-01' })
+      ])
+    ).toBe('new');
   });
 });
