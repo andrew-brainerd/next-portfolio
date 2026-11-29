@@ -1,21 +1,17 @@
+export type ExperienceStatus = 'done' | 'wishlist';
+
 export interface ExperienceGroup {
   experienceGroupId: string;
   name: string;
   description: string;
   categories: string[];
   createdBy: string;
+  members: string[];
   createdAt: string;
   updatedAt: string;
 }
 
-export interface CreateExperienceGroupRequest {
-  name: string;
-  description: string;
-  categories?: string[];
-  createdBy: string;
-}
-
-export interface UpdateExperienceGroupRequest {
+export interface ExperienceGroupInput {
   name?: string;
   description?: string;
   categories?: string[];
@@ -24,25 +20,39 @@ export interface UpdateExperienceGroupRequest {
 export interface Experience {
   experienceId: string;
   experienceGroupId: string;
+  status: ExperienceStatus;
   title: string;
-  description: string;
-  date: string;
-  location: string;
-  notes: string;
   category: string;
   rating: number | null;
+  // 'YYYY-MM', 'YYYY-MM-DD', older free text, or ''
+  date: string;
+  location: string;
+  link: string;
+  description: string;
+  notes: string;
   createdBy: string;
   createdAt: string;
   updatedAt: string;
 }
 
-export interface CreateExperienceRequest {
-  title: string;
-  description?: string;
+export interface ExperienceInput {
+  status?: ExperienceStatus;
+  title?: string;
+  category?: string;
+  rating?: number | null;
   date?: string;
   location?: string;
+  link?: string;
+  description?: string;
   notes?: string;
-  category?: string;
-  rating?: number;
-  createdBy: string;
+}
+
+export type ExperienceSort = 'newest' | 'rating' | 'title';
+
+export interface GroupStats {
+  done: number;
+  wishlist: number;
+  averageRating: number | null;
+  topCategory: string | null;
+  lastActivity: string | null;
 }

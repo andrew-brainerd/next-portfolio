@@ -1,67 +1,30 @@
-import type {
-  CreateExperienceGroupRequest,
-  CreateExperienceRequest,
-  Experience,
-  ExperienceGroup,
-  UpdateExperienceGroupRequest
-} from '@/types/keiken';
-import { getRequest, patchRequest, postRequest } from '@/api/client';
+import type { Experience, ExperienceGroup, ExperienceGroupInput, ExperienceInput } from '@/types/keiken';
+import { deleteRequest, getRequest, patchRequest, postRequest } from '@/api/client';
 
-/**
- * Get all experience groups for a specific user
- * @param userId - The user ID to fetch experience groups for
- * @returns Promise with array of experience groups or undefined
- */
-export const getExperienceGroups = (userId: string): Promise<ExperienceGroup[] | undefined> => {
-  return getRequest<ExperienceGroup[]>('/keiken', { userId });
-};
+// The API identifies the user from the auth token; nothing here sends a user id
 
-/**
- * Create a new experience group
- * @param data - The experience group data
- * @returns Promise with the created experience group
- */
-export const createExperienceGroup = (data: CreateExperienceGroupRequest): Promise<ExperienceGroup> => {
-  return postRequest<CreateExperienceGroupRequest, ExperienceGroup>('/keiken', data);
-};
+export const getExperienceGroups = (): Promise<ExperienceGroup[] | undefined> =>
+  getRequest<ExperienceGroup[]>('/keiken');
 
-/**
- * Get a specific experience group by ID
- * @param experienceGroupId - The experience group ID to fetch
- * @returns Promise with the experience group or undefined
- */
-export const getExperienceGroup = (experienceGroupId: string): Promise<ExperienceGroup | undefined> => {
-  return getRequest<ExperienceGroup>(`/keiken/${experienceGroupId}`);
-};
+export const getExperienceGroup = (groupId: string): Promise<ExperienceGroup | undefined> =>
+  getRequest<ExperienceGroup>(`/keiken/${groupId}`);
 
-/**
- * Update an experience group
- * @param experienceGroupId - The experience group ID to update
- * @param data - The data to update
- * @returns Promise with the updated experience group
- */
-export const updateExperienceGroup = (
-  experienceGroupId: string,
-  data: UpdateExperienceGroupRequest
-): Promise<ExperienceGroup | void> => {
-  return patchRequest<UpdateExperienceGroupRequest, ExperienceGroup>(`/keiken/${experienceGroupId}`, data);
-};
+export const createExperienceGroup = (data: ExperienceGroupInput & { name: string }): Promise<ExperienceGroup> =>
+  postRequest<ExperienceGroupInput, ExperienceGroup>('/keiken', data);
 
-/**
- * Get all experiences for a specific experience group
- * @param experienceGroupId - The experience group ID to fetch experiences for
- * @returns Promise with array of experiences or undefined
- */
-export const getExperiences = (experienceGroupId: string): Promise<Experience[] | undefined> => {
-  return getRequest<Experience[]>(`/keiken/${experienceGroupId}/experiences`);
-};
+export const updateExperienceGroup = (groupId: string, data: ExperienceGroupInput): Promise<ExperienceGroup> =>
+  patchRequest<ExperienceGroupInput, ExperienceGroup>(`/keiken/${groupId}`, data);
 
-/**
- * Create a new experience in an experience group
- * @param experienceGroupId - The experience group ID
- * @param data - The experience data
- * @returns Promise with the created experience
- */
-export const createExperience = (experienceGroupId: string, data: CreateExperienceRequest): Promise<Experience> => {
-  return postRequest<CreateExperienceRequest, Experience>(`/keiken/${experienceGroupId}/experiences`, data);
-};
+export const deleteExperienceGroup = (groupId: string): Promise<void> => deleteRequest(`/keiken/${groupId}`);
+
+export const getExperiences = (groupId: string): Promise<Experience[] | undefined> =>
+  getRequest<Experience[]>(`/keiken/${groupId}/experiences`);
+
+export const createExperience = (groupId: string, data: ExperienceInput & { title: string }): Promise<Experience> =>
+  postRequest<ExperienceInput, Experience>(`/keiken/${groupId}/experiences`, data);
+
+export const updateExperience = (groupId: string, experienceId: string, data: ExperienceInput): Promise<Experience> =>
+  patchRequest<ExperienceInput, Experience>(`/keiken/${groupId}/experiences/${experienceId}`, data);
+
+export const deleteExperience = (groupId: string, experienceId: string): Promise<void> =>
+  deleteRequest(`/keiken/${groupId}/experiences/${experienceId}`);
