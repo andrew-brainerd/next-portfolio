@@ -38,7 +38,7 @@ export const Navigation = ({ isLoggedIn, isSteamOnly, pathname }: NavigationProp
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <nav className="border-b border-line/60 bg-surface/40">
+    <nav className="border-b border-line/60">
       <div className="container mx-auto px-3 py-4">
         <div className="flex justify-between items-center">
           <Link

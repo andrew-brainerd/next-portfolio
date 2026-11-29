@@ -29,7 +29,7 @@ export default async function AddonsPage() {
 
   return (
     <main className="min-h-screen pb-16">
-      <header className="bg-surface/40">
+      <header>
         <div className="container mx-auto flex flex-col gap-6 px-6 py-10 sm:flex-row sm:items-center sm:py-14">
           <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-[28px] bg-gradient-to-b from-[#F59E0B] to-[#78350F] shadow-2xl">
             <AddonsIcon className="h-14 w-14 fill-white" aria-hidden="true" />
