@@ -5,6 +5,7 @@ import { cookies } from 'next/headers';
 
 import { TOKEN_COOKIE } from 'constants/authentication';
 import { brainerdApiBaseUrl } from '@/utils/brainerdApiUrl';
+import type { ApiResult } from '@/types/api';
 
 export interface RequestParams {
   [key: string]: string | undefined;
@@ -63,4 +64,33 @@ export const deleteRequest = async (url: string): Promise<void> => {
     .delete(url, { headers })
     .then(response => response?.data)
     .catch((err: AxiosError) => handleError('DELETE', url, err));
+};
+
+const errorMessage = (err: AxiosError) => {
+  const body = err.response?.data as { message?: unknown } | undefined;
+  return typeof body?.message === 'string' ? body.message : 'Something went wrong. Try again in a moment.';
+};
+
+/**
+ * A request that never throws: the data, or the API's error message for the UI. Server-action errors are replaced
+ * with a generic message in production, so a thrown error would lose it.
+ */
+export const apiRequest = async <R>(
+  method: 'post' | 'patch' | 'delete',
+  url: string,
+  data?: unknown
+): Promise<ApiResult<R>> => {
+  const headers = await getAuthHeaders();
+  try {
+    const response = await client.request<R>({
+      method,
+      url,
+      data: method === 'delete' ? undefined : (data ?? {}),
+      headers
+    });
+    return { ok: true, data: response.data };
+  } catch (err) {
+    handleError(method.toUpperCase() as Method, url, err as AxiosError);
+    return { ok: false, message: errorMessage(err as AxiosError) };
+  }
 };

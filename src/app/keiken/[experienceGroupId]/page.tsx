@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
-import { getExperienceGroup, getExperiences } from '@/api/keiken';
+import { getExperienceGroup, getExperiences, getGroupMembers } from '@/api/keiken';
 import { ExperienceBoard } from '@/components/keiken/ExperienceBoard';
 import { TOKEN_COOKIE, USER_COOKIE } from '@/constants/authentication';
 import { KEIKEN_ROUTE, LOGIN_ROUTE } from '@/constants/routes';
@@ -20,9 +20,10 @@ export default async function ExperienceGroupPage({ params }: ExperienceGroupPag
   }
   const uid = cookieUid(cookieJar.get(USER_COOKIE)?.value);
 
-  const [group, experiences] = await Promise.all([
+  const [group, experiences, members] = await Promise.all([
     getExperienceGroup(experienceGroupId),
-    getExperiences(experienceGroupId)
+    getExperiences(experienceGroupId),
+    getGroupMembers(experienceGroupId)
   ]);
 
   if (!group) {
@@ -36,5 +37,5 @@ export default async function ExperienceGroupPage({ params }: ExperienceGroupPag
     );
   }
 
-  return <ExperienceBoard group={group} experiences={experiences ?? []} isCreator={group.createdBy === uid} />;
+  return <ExperienceBoard group={group} experiences={experiences ?? []} members={members ?? []} uid={uid} />;
 }

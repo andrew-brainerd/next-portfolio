@@ -47,7 +47,14 @@ export default async function KeikenPage() {
                 href={`${KEIKEN_ROUTE}/${group.experienceGroupId}`}
                 className="group flex h-full flex-col rounded-xl border border-line bg-surface p-5 transition-colors hover:border-link/60 hover:bg-surface-raised"
               >
-                <h2 className="font-oswald text-2xl leading-tight text-fg group-hover:text-link">{group.name}</h2>
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className="font-oswald text-2xl leading-tight text-fg group-hover:text-link">{group.name}</h2>
+                  {group.members.length > 1 && (
+                    <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-xs text-link">
+                      Shared · {group.members.length}
+                    </span>
+                  )}
+                </div>
                 {group.description && <p className="mt-1 line-clamp-2 text-sm text-muted">{group.description}</p>}
                 <p className="mt-4 text-sm text-fg">
                   <span className="font-semibold">{stats.done}</span> done ·{' '}

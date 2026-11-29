@@ -87,14 +87,13 @@ export const ExperienceForm = ({ groupId, categories, experience, initialStatus,
       notes: notes.trim(),
       ...(status === 'done' && { rating, date: month ? joinExperienceDate(month, day) : legacyDate })
     };
-    try {
-      onSaved(
-        experience
-          ? await updateExperience(groupId, experience.experienceId, data)
-          : await createExperience(groupId, data)
-      );
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Couldn’t save the experience.');
+    const result = experience
+      ? await updateExperience(groupId, experience.experienceId, data)
+      : await createExperience(groupId, data);
+    if (result.ok) {
+      onSaved(result.data);
+    } else {
+      setError(result.message);
       setBusy(false);
     }
   };

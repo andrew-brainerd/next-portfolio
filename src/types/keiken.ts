@@ -56,3 +56,28 @@ export interface GroupStats {
   topCategory: string | null;
   lastActivity: string | null;
 }
+
+export interface GroupMember {
+  uid: string;
+  name: string;
+  photoURL: string | null;
+  isCreator: boolean;
+}
+
+export interface PendingInvite {
+  inviteId: string;
+  channel: 'email' | 'sms';
+  // Email address, or a masked phone number
+  sentTo: string;
+  createdAt: string;
+  expiresAt: string;
+  link: string;
+}
+
+export interface InviteInfo {
+  groupName: string;
+  inviterName: string;
+  status: 'pending' | 'accepted' | 'revoked' | 'expired';
+  alreadyMember: boolean;
+  experienceGroupId?: string;
+}

@@ -16,8 +16,6 @@ interface GroupFormProps {
   onDeleted?: () => void;
 }
 
-const errorText = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
-
 // Create a group, or edit one (name, description, categories, delete)
 export const GroupForm = ({ group, canDelete = false, onSaved, onDeleted }: GroupFormProps) => {
   const [name, setName] = useState(group?.name ?? '');
@@ -30,11 +28,14 @@ export const GroupForm = ({ group, canDelete = false, onSaved, onDeleted }: Grou
   const save = async () => {
     setBusy(true);
     setError('');
-    try {
-      const data = { name: name.trim(), description: description.trim(), categories };
-      onSaved(group ? await updateExperienceGroup(group.experienceGroupId, data) : await createExperienceGroup(data));
-    } catch (e) {
-      setError(errorText(e, 'Couldn’t save the group.'));
+    const data = { name: name.trim(), description: description.trim(), categories };
+    const result = group
+      ? await updateExperienceGroup(group.experienceGroupId, data)
+      : await createExperienceGroup(data);
+    if (result.ok) {
+      onSaved(result.data);
+    } else {
+      setError(result.message);
       setBusy(false);
     }
   };
@@ -42,11 +43,11 @@ export const GroupForm = ({ group, canDelete = false, onSaved, onDeleted }: Grou
   const remove = async () => {
     if (!group) return;
     setBusy(true);
-    try {
-      await deleteExperienceGroup(group.experienceGroupId);
+    const result = await deleteExperienceGroup(group.experienceGroupId);
+    if (result.ok) {
       onDeleted?.();
-    } catch (e) {
-      setError(errorText(e, 'Couldn’t delete the group.'));
+    } else {
+      setError(result.message);
       setBusy(false);
     }
   };

@@ -11,9 +11,11 @@ import { ExperienceCard } from '@/components/keiken/ExperienceCard';
 import { ExperienceDetail } from '@/components/keiken/ExperienceDetail';
 import { ExperienceForm } from '@/components/keiken/ExperienceForm';
 import { GroupForm } from '@/components/keiken/GroupForm';
+import { MembersSection } from '@/components/keiken/MembersSection';
+import { UserAvatar } from '@/components/UserAvatar';
 import { SidePanel } from '@/components/keiken/SidePanel';
 import { KEIKEN_ROUTE } from '@/constants/routes';
-import type { Experience, ExperienceGroup, ExperienceSort, ExperienceStatus } from '@/types/keiken';
+import type { Experience, ExperienceGroup, ExperienceSort, ExperienceStatus, GroupMember } from '@/types/keiken';
 import { filterExperiences, groupStats, pickRandom, sortExperiences } from '@/utils/keiken';
 
 type Panel =
@@ -26,7 +28,8 @@ type Panel =
 interface ExperienceBoardProps {
   group: ExperienceGroup;
   experiences: Experience[];
-  isCreator: boolean;
+  members: GroupMember[];
+  uid: string | undefined;
 }
 
 const SORTS: { value: ExperienceSort; label: string }[] = [
@@ -46,8 +49,10 @@ const Stat = ({ label, value }: { label: string; value: string }) => (
 export const ExperienceBoard = ({
   group: initialGroup,
   experiences: initialExperiences,
-  isCreator
+  members,
+  uid
 }: ExperienceBoardProps) => {
+  const isCreator = initialGroup.createdBy === uid;
   const router = useRouter();
   const [group, setGroup] = useState(initialGroup);
   const [experiences, setExperiences] = useState(initialExperiences);
@@ -125,6 +130,30 @@ export const ExperienceBoard = ({
         <div className="min-w-0">
           <h1 className="text-3xl font-bold text-fg sm:text-4xl">{group.name}</h1>
           {group.description && <p className="mt-1 text-muted">{group.description}</p>}
+          {members.length > 1 && (
+            <button
+              type="button"
+              onClick={() => setPanel({ kind: 'group' })}
+              className="mt-3 flex cursor-pointer items-center gap-2 text-sm text-muted hover:text-fg"
+            >
+              <span className="flex -space-x-2">
+                {members.slice(0, 4).map(member => (
+                  <UserAvatar
+                    key={member.uid}
+                    photoURL={member.photoURL}
+                    displayName={member.name}
+                    size={28}
+                    className="ring-2 ring-canvas"
+                  />
+                ))}
+              </span>
+              Shared with{' '}
+              {members
+                .filter(member => member.uid !== uid)
+                .map(member => member.name)
+                .join(', ')}
+            </button>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -293,6 +322,11 @@ export const ExperienceBoard = ({
             }}
             onDeleted={() => router.push(KEIKEN_ROUTE)}
           />
+        )}
+        {panel?.kind === 'group' && (
+          <div className="mt-8 border-t border-line pt-6">
+            <MembersSection group={group} uid={uid} onLeft={() => router.push(KEIKEN_ROUTE)} />
+          </div>
         )}
         {panel?.kind === 'pick' && current && (
           <div className="flex flex-col gap-5 text-center">

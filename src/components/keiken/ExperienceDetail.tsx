@@ -30,11 +30,11 @@ export const ExperienceDetail = ({ experience, onEdit, onMarkDone, onDeleted }: 
 
   const remove = async () => {
     setBusy(true);
-    try {
-      await deleteExperience(experience.experienceGroupId, experience.experienceId);
+    const result = await deleteExperience(experience.experienceGroupId, experience.experienceId);
+    if (result.ok) {
       onDeleted();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Couldn’t delete it.');
+    } else {
+      setError(result.message);
       setBusy(false);
     }
   };
