@@ -60,7 +60,7 @@ const Steam = async (props: SteamProps) => {
       }
       normal={
         <main
-          className="font-roboto my-0 mx-0 sm:mx-auto max-w-[1200px] p-2 sm:p-12"
+          className="font-roboto mx-auto max-w-[1200px] p-4 sm:p-12"
           data-steam-id={steamId || MY_STEAM_ID}
         >
           <Suspense fallback={<SteamLoadingFallback />}>

@@ -87,3 +87,66 @@ export const getRecentGames = async (steamId?: string): Promise<OwnedGame[]> => 
     return [];
   }
 };
+
+const STORE_ITEMS_CHUNK = 100;
+const STORE_ASSET_BASE = 'https://shared.akamai.steamstatic.com/store_item_assets/';
+
+interface StoreItemAssets {
+  asset_url_format?: string;
+  library_capsule?: string;
+  library_capsule_2x?: string;
+  header?: string;
+}
+
+interface StoreItem {
+  appid?: number;
+  assets?: StoreItemAssets;
+}
+
+export interface StoreArt {
+  cover?: string;
+  header?: string;
+}
+
+const storeAssetUrl = (assets: StoreItemAssets, file?: string) =>
+  assets.asset_url_format && file ? STORE_ASSET_BASE + assets.asset_url_format.replace('${FILENAME}', file) : undefined;
+
+/**
+ * Store art URLs by appid. Newer games only serve art at hashed paths, so the fixed CDN URLs 404 for them.
+ * Keyless; failures just leave games on the fixed URLs.
+ */
+export const getStoreArt = async (appIds: number[]): Promise<Map<number, StoreArt>> => {
+  const art = new Map<number, StoreArt>();
+  const chunks = Array.from({ length: Math.ceil(appIds.length / STORE_ITEMS_CHUNK) }, (_, i) =>
+    appIds.slice(i * STORE_ITEMS_CHUNK, (i + 1) * STORE_ITEMS_CHUNK)
+  );
+
+  await Promise.all(
+    chunks.map(async chunk => {
+      const input = {
+        ids: chunk.map(appid => ({ appid })),
+        context: { language: 'english', country_code: 'US' },
+        data_request: { include_assets: true }
+      };
+      try {
+        const response = await fetch(
+          `https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(input))}`,
+          { next: { revalidate: 86400 } }
+        );
+        if (!response.ok) return;
+        const data = (await response.json()) as { response?: { store_items?: StoreItem[] } };
+        for (const item of data.response?.store_items ?? []) {
+          if (!item.appid || !item.assets) continue;
+          art.set(item.appid, {
+            cover: storeAssetUrl(item.assets, item.assets.library_capsule_2x ?? item.assets.library_capsule),
+            header: storeAssetUrl(item.assets, item.assets.header)
+          });
+        }
+      } catch (error) {
+        console.error('Steam store art lookup failed', error);
+      }
+    })
+  );
+
+  return art;
+};

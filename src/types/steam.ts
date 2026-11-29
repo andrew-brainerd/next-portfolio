@@ -36,11 +36,34 @@ export interface OwnedGame {
 export interface ProcessedSteamGame extends OwnedGame {
   isRecent: boolean;
   isCompleted: boolean;
+  recentMinutes: number;
+  // Hashed store art; newer games have no art at the fixed CDN paths
+  coverUrl?: string;
+  headerUrl?: string;
+}
+
+export interface SteamLibrarySummary {
+  totalMinutes: number;
+  gameCount: number;
+  recentMinutes: number;
+  completedCount: number;
 }
 
 export interface SteamGamesData {
   pageHeading: string;
   games: ProcessedSteamGame[];
+  summary: SteamLibrarySummary;
+  // ms timestamp the data was loaded, the "now" for relative last-played text
+  fetchedAt: number;
+}
+
+export type SteamLibrarySort = 'playtime' | 'recent' | 'name';
+
+export type SteamLibraryView = 'grid' | 'list';
+
+export interface SteamLibraryPrefs {
+  sort?: SteamLibrarySort;
+  view?: SteamLibraryView;
 }
 
 export interface Deck60Game {
