@@ -34,6 +34,8 @@ const EXEMPT_FILES: Record<string, string> = {
   'components/peapod/SpotifyConnect.tsx': 'Spotify brand button',
   'components/steam/GameCover.tsx': 'captions and badges over cover art',
   'components/keiken/PhotoViewer.tsx': 'full-screen photo viewer',
+  'components/watch/WatchPoster.tsx': 'captions and badges over posters',
+  'components/watch/ServiceLogo.tsx': 'brand logos need a white chip in both modes',
   'components/keiken/PhotoSection.tsx': 'controls overlaid on photos',
   'components/keiken/ExperienceCard.tsx': 'controls overlaid on photos',
   'components/peapod/FullscreenPlayer.tsx': 'always-black fullscreen player',

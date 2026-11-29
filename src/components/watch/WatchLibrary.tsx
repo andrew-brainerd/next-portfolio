@@ -1,15 +1,27 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import type { WatchListResponse, WatchStatus } from 'types/watch';
+import { SettingsIcon } from '@/components/icons/SettingsIcon';
+import { SidePanel } from '@/components/SidePanel';
+
+import type { WatchListItem, WatchListResponse, WatchStatus } from 'types/watch';
 import { getWatchList } from 'api/watch';
 import { syncYoutubeWatchlist } from 'api/youtube';
-import { WATCH_STATUS_LABELS, WATCH_STATUS_ORDER, groupByStatus, requiresRental } from 'utils/watch';
+import {
+  WATCH_SORT_LABELS,
+  WATCH_STATUS_LABELS,
+  WATCH_STATUS_ORDER,
+  groupByStatus,
+  requiresRental,
+  sortWatchItems,
+  type WatchSort
+} from 'utils/watch';
 import { useShowRentalTitles } from 'hooks/useShowRentalTitles';
 import { Loading } from 'components/Loading';
 import { WatchSearch } from 'components/watch/WatchSearch';
-import { WatchCard } from 'components/watch/WatchCard';
+import { WatchDetail } from 'components/watch/WatchDetail';
+import { WatchPoster } from 'components/watch/WatchPoster';
 import { ServiceSettingsModal } from 'components/watch/ServiceSettingsModal';
 
 const EMPTY: WatchListResponse = { items: [], settings: { country: 'us', services: [] } };
@@ -29,12 +41,27 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
   const [activeTab, setActiveTab] = useState<WatchStatus | 'favorites'>('watching');
   const [settingsOpen, setSettingsOpen] = useState(Boolean(youtubeNotice));
   const [syncNotice, setSyncNotice] = useState<{ tone: 'error' | 'warn' | 'info'; text: string } | null>(null);
-  const [showRentalTitles, setShowRentalTitles] = useShowRentalTitles();
+  const [showRentalTitles] = useShowRentalTitles();
+  const [sort, setSort] = useState<WatchSort>('leaving');
+  const [openId, setOpenId] = useState<string | null>(null);
 
   // Re-fetch after mutations (called from child event handlers, not from an effect).
+  // Only the newest reload may write, so a slow response can't undo a later change
+  const latestLoad = useRef(0);
   const refresh = useCallback(async () => {
+    const load = ++latestLoad.current;
     const result = await getWatchList();
-    setData(result ?? EMPTY);
+    if (load === latestLoad.current) setData(result ?? EMPTY);
+  }, []);
+
+  // Local update so the panel and grid react immediately; the detail panel reloads once the save succeeds
+  const patchItem = useCallback((id: string, change: Partial<WatchListItem>) => {
+    latestLoad.current++;
+    setData(current =>
+      current
+        ? { ...current, items: current.items.map(item => (item.id === id ? { ...item, ...change } : item)) }
+        : current
+    );
   }, []);
 
   useEffect(() => {
@@ -84,37 +111,35 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
     return groupByStatus(showRentalTitles ? items : items.filter(item => !requiresRental(item)));
   }, [data, showRentalTitles]);
   const favorites = useMemo(() => (data?.items ?? []).filter(item => item.favorite), [data]);
-  const services = data?.settings.services ?? [];
+  const services = useMemo(() => data?.settings.services ?? [], [data]);
   const existingIds = useMemo(() => new Set((data?.items ?? []).map(item => item.id)), [data]);
-  const activeItems = activeTab === 'favorites' ? favorites : groups[activeTab];
+  const activeItems = useMemo(
+    () => sortWatchItems(activeTab === 'favorites' ? favorites : groups[activeTab], sort, services),
+    [activeTab, favorites, groups, sort, services]
+  );
+  const openItem = openId ? data?.items.find(item => item.id === openId) : undefined;
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted">
-          {services.length > 0
-            ? `Highlighting what's on your ${services.length} service${services.length === 1 ? '' : 's'}.`
-            : 'Set your streaming services to see what you can watch now.'}
-        </p>
-        <div className="flex items-center gap-4">
-          <label className="flex items-center gap-1.5 text-sm text-muted" title="Show titles only available to rent or buy">
-            <input
-              type="checkbox"
-              checked={showRentalTitles}
-              onChange={e => setShowRentalTitles(e.target.checked)}
-              className="h-4 w-4 accent-accent"
-            />
-            Show rentals
-          </label>
-          <button
-            type="button"
-            onClick={() => setSettingsOpen(true)}
-            className="rounded border border-line px-3 py-1.5 text-sm text-fg transition-colors hover:border-muted hover:text-fg"
-          >
-            Settings
-          </button>
+      <header className="mb-6 flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-fg sm:text-4xl">Watch</h1>
+          <p className="mt-1 text-muted">
+            {services.length > 0
+              ? `Your movies and shows, and where they’re streaming on your ${services.length} service${services.length === 1 ? '' : 's'}.`
+              : 'Your movies and shows. Set your streaming services to see where to watch.'}
+          </p>
         </div>
-      </div>
+        <button
+          type="button"
+          onClick={() => setSettingsOpen(true)}
+          aria-label="Watch settings"
+          title="Watch settings"
+          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-muted hover:text-fg"
+        >
+          <SettingsIcon className="h-5 w-5 fill-current" />
+        </button>
+      </header>
 
       {syncNotice && (
         <div
@@ -147,55 +172,81 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
         </div>
       ) : (
         <>
-          <div role="tablist" aria-label="Watch lists" className="mt-8 flex flex-wrap gap-1 border-b border-line">
-            {WATCH_STATUS_ORDER.map(status => (
-              <button
-                key={status}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === status}
-                onClick={() => setActiveTab(status)}
-                className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
-                  activeTab === status
-                    ? 'border-accent text-fg'
-                    : 'border-transparent text-muted hover:text-fg'
-                }`}
+          <div className="mt-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-line">
+            <div role="tablist" aria-label="Watch lists" className="flex flex-wrap gap-x-6">
+              {[...WATCH_STATUS_ORDER, 'favorites' as const].map(tab => {
+                const count = tab === 'favorites' ? favorites.length : groups[tab].length;
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === tab}
+                    onClick={() => setActiveTab(tab)}
+                    className={`-mb-px cursor-pointer border-b-2 pb-2 font-oswald text-lg transition-colors ${
+                      activeTab === tab ? 'border-link text-fg' : 'border-transparent text-muted hover:text-fg'
+                    }`}
+                  >
+                    {tab === 'favorites' ? 'Favorites' : WATCH_STATUS_LABELS[tab]}{' '}
+                    <span className="text-sm text-subtle">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <label className="mb-2 flex items-center gap-2 text-sm text-muted">
+              Sort
+              <select
+                value={sort}
+                onChange={e => setSort(e.target.value as WatchSort)}
+                className="cursor-pointer rounded-lg border border-line bg-surface px-2 py-1.5 text-sm text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
-                {WATCH_STATUS_LABELS[status]} ({groups[status].length})
-              </button>
-            ))}
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'favorites'}
-              onClick={() => setActiveTab('favorites')}
-              className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
-                activeTab === 'favorites'
-                  ? 'border-accent text-fg'
-                  : 'border-transparent text-muted hover:text-fg'
-              }`}
-            >
-              Favorites ({favorites.length})
-            </button>
+                {(Object.keys(WATCH_SORT_LABELS) as WatchSort[]).map(option => (
+                  <option key={option} value={option}>
+                    {WATCH_SORT_LABELS[option]}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
 
           <div className="mt-6">
             {activeItems.length === 0 ? (
-              <p className="py-10 text-center text-sm text-subtle">
+              <p className="rounded-xl border border-dashed border-line py-12 text-center text-sm text-muted">
                 {activeTab === 'favorites'
-                  ? 'No favorites yet. Tap the star on a title to add it here.'
+                  ? 'No favorites yet. Open a title and tap ☆ Favorite to add it here.'
                   : `Nothing in ${WATCH_STATUS_LABELS[activeTab].toLowerCase()} yet. Search above to add something.`}
               </p>
             ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 min-[480px]:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                 {activeItems.map(item => (
-                  <WatchCard key={item.id} item={item} services={services} onChanged={refresh} />
+                  <li key={item.id}>
+                    <WatchPoster item={item} services={services} onOpen={() => setOpenId(item.id)} />
+                  </li>
                 ))}
-              </div>
+              </ul>
             )}
           </div>
         </>
       )}
+
+      <SidePanel open={!!openItem} title={openItem?.media?.title ?? ''} onClose={() => setOpenId(null)}>
+        {openItem && (
+          <WatchDetail
+            key={openItem.id}
+            item={openItem}
+            services={services}
+            onPatched={change => patchItem(openItem.id, change)}
+            onSaved={refresh}
+            onRemoved={() => {
+              setData(current =>
+                current ? { ...current, items: current.items.filter(item => item.id !== openItem.id) } : current
+              );
+              setOpenId(null);
+              refresh();
+            }}
+          />
+        )}
+      </SidePanel>
 
       <ServiceSettingsModal
         isOpen={settingsOpen}

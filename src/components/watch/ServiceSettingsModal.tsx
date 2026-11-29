@@ -4,7 +4,11 @@ import { useEffect, useState } from 'react';
 
 import type { StreamingServiceRef } from 'types/watch';
 import { getWatchServices, updateWatchSettings } from 'api/watch';
+import Link from 'next/link';
+
 import { Modal } from 'components/peapod/Modal';
+import { WATCH_USAGE_ROUTE } from 'constants/routes';
+import { useShowRentalTitles } from 'hooks/useShowRentalTitles';
 import { YoutubeConnectCard } from 'components/watch/YoutubeConnectCard';
 
 interface ServiceSettingsModalProps {
@@ -24,6 +28,8 @@ export const ServiceSettingsModal = ({
   youtubeNotice = null,
   onSaved
 }: ServiceSettingsModalProps) => {
+  // Applies immediately (per browser), unlike the services list which saves with the button
+  const [showRentalTitles, setShowRentalTitles] = useShowRentalTitles();
   const [services, setServices] = useState<StreamingServiceRef[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set(currentServices));
   const [loading, setLoading] = useState(false);
@@ -103,6 +109,21 @@ export const ServiceSettingsModal = ({
             })}
           </div>
         )}
+
+        <h3 className="mt-6 font-semibold text-fg">Display</h3>
+        <label className="mt-2 flex items-center gap-2 text-sm text-fg">
+          <input
+            type="checkbox"
+            checked={showRentalTitles}
+            onChange={e => setShowRentalTitles(e.target.checked)}
+            className="h-4 w-4 accent-accent"
+          />
+          Show titles that are only available to rent or buy
+        </label>
+
+        <Link href={WATCH_USAGE_ROUTE} className="mt-4 inline-block text-sm text-link hover:underline">
+          Streaming API usage →
+        </Link>
 
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" onClick={onClose} className="rounded px-3 py-1.5 text-sm text-muted hover:text-fg">

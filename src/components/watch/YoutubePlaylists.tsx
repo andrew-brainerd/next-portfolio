@@ -173,7 +173,11 @@ export const YoutubePlaylists = () => {
                               />
                               {item.thumbnail && (
                                 // eslint-disable-next-line @next/next/no-img-element
-                                <img src={item.thumbnail} alt="" className="h-10 w-16 flex-shrink-0 rounded object-cover" />
+                                <img
+                                  src={item.thumbnail}
+                                  alt=""
+                                  className="h-10 w-16 flex-shrink-0 rounded object-cover"
+                                />
                               )}
                               <span className="min-w-0 flex-1">
                                 <span className="block truncate text-sm text-fg">{item.title}</span>

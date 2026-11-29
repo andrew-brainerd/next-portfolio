@@ -1,9 +1,23 @@
 import { describe, expect, it } from 'vitest';
 
 import type { StreamingOption, WatchListItem } from '../types/watch';
-import { groupByStatus, hasLeavingSoon, requiresRental, splitAvailability } from './watch';
+import {
+  formatLeavingDate,
+  groupByStatus,
+  hasLeavingSoon,
+  leavingDate,
+  progressLabel,
+  requiresRental,
+  serviceLeavingDates,
+  sortWatchItems,
+  splitAvailability
+} from './watch';
 
-const option = (serviceId: string, type: StreamingOption['type'], extra: Partial<StreamingOption> = {}): StreamingOption => ({
+const option = (
+  serviceId: string,
+  type: StreamingOption['type'],
+  extra: Partial<StreamingOption> = {}
+): StreamingOption => ({
   service: { id: serviceId, name: serviceId },
   type,
   link: `https://${serviceId}.com/title`,
@@ -97,5 +111,67 @@ describe('requiresRental', () => {
 
   it('is false when availability is unknown (no options)', () => {
     expect(requiresRental(itemWith([]))).toBe(false);
+  });
+});
+
+describe('sorting and labels', () => {
+  const titled = (
+    id: string,
+    title: string,
+    extra: Partial<WatchListItem> = {},
+    options: StreamingOption[] = []
+  ): WatchListItem =>
+    ({
+      id,
+      showType: 'movie',
+      status: 'watchlist',
+      addedAt: 0,
+      updatedAt: 0,
+      ...extra,
+      media: { id, country: 'us', showType: 'movie', title, streamingOptions: options, year: extra.addedAt }
+    }) as WatchListItem;
+
+  const leaving = (expiresOn: number) => option('netflix', 'subscription', { expiresSoon: true, expiresOn });
+
+  it('finds the earliest leaving date among watch-now options only', () => {
+    const item = titled('a', 'A', {}, [
+      leaving(300),
+      leaving(200),
+      option('max', 'subscription', { expiresSoon: true, expiresOn: 100 })
+    ]);
+    expect(leavingDate(item, ['netflix'])).toBe(200);
+    expect(leavingDate(titled('b', 'B'), ['netflix'])).toBeNull();
+  });
+
+  it('keys leaving dates by service, so a second listing on the same service still counts', () => {
+    const item = titled('a', 'A', {}, [option('netflix', 'subscription'), leaving(400)]);
+    expect(serviceLeavingDates(item, ['netflix'])).toEqual(new Map([['netflix', 400]]));
+  });
+
+  it('puts leaving-soon titles first, soonest first, then recently updated', () => {
+    const items = [
+      titled('old', 'Old', { updatedAt: 1 }),
+      titled('later', 'Later', {}, [leaving(500)]),
+      titled('new', 'New', { updatedAt: 9 }),
+      titled('soon', 'Soon', {}, [leaving(100)])
+    ];
+    expect(sortWatchItems(items, 'leaving', ['netflix']).map(i => i.id)).toEqual(['soon', 'later', 'new', 'old']);
+  });
+
+  it('sorts by title ignoring a leading "The", by added date and by release year', () => {
+    const items = [
+      titled('s', 'The Sopranos', { addedAt: 2001 }),
+      titled('r', 'Rick and Morty', { addedAt: 2013 }),
+      titled('a', 'Arcane', { addedAt: 2021 })
+    ];
+    expect(sortWatchItems(items, 'title', []).map(i => i.id)).toEqual(['a', 'r', 's']);
+    expect(sortWatchItems(items, 'added', []).map(i => i.id)).toEqual(['a', 'r', 's']);
+    expect(sortWatchItems(items, 'year', []).map(i => i.id)).toEqual(['a', 'r', 's']);
+  });
+
+  it('labels progress and leaving dates', () => {
+    expect(progressLabel(titled('x', 'X', { progress: { season: 2, episode: 5, updatedAt: 0 } }))).toBe('S2 · E5');
+    expect(progressLabel(titled('x', 'X'))).toBeNull();
+    expect(formatLeavingDate(Date.UTC(2026, 0, 5) / 1000)).toBe('Jan 5');
   });
 });

@@ -12,7 +12,9 @@ const barColor = (percent: number): string =>
 const formatDate = (iso: string | null): string | null => {
   if (!iso) return null;
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? null : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  return Number.isNaN(date.getTime())
+    ? null
+    : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 };
 
 const formatUpdated = (ms: number): string =>
@@ -75,7 +77,10 @@ export const UsageDashboard = () => {
             {stats ? (
               <>
                 <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface-raised">
-                  <div className={`h-full rounded-full ${barColor(stats.percent)}`} style={{ width: `${stats.percent}%` }} />
+                  <div
+                    className={`h-full rounded-full ${barColor(stats.percent)}`}
+                    style={{ width: `${stats.percent}%` }}
+                  />
                 </div>
                 <p className="mt-2 text-sm text-muted">
                   {stats.used.toLocaleString()} / {stats.quota.toLocaleString()} used

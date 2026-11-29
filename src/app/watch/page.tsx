@@ -1,9 +1,8 @@
-import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { TOKEN_COOKIE } from 'constants/authentication';
-import { LOGIN_ROUTE, WATCH_ROUTE, WATCH_USAGE_ROUTE } from 'constants/routes';
+import { LOGIN_ROUTE, WATCH_ROUTE } from 'constants/routes';
 import { getYoutubeConnection } from 'api/youtube';
 import { WatchLibrary } from 'components/watch/WatchLibrary';
 
@@ -28,17 +27,7 @@ export default async function WatchPage({ searchParams }: WatchPageProps) {
   const youtubeConnected = await getYoutubeConnection();
 
   return (
-    <div className="container mx-auto p-6">
-      <h1 className="mb-1 text-3xl font-bold text-fg">Watch</h1>
-      <div className="mb-6 flex items-center justify-between gap-3">
-        <p className="text-sm text-muted">Your movies and shows, and where to stream them.</p>
-        <Link
-          href={WATCH_USAGE_ROUTE}
-          className="whitespace-nowrap text-sm text-muted transition-colors hover:text-fg"
-        >
-          API usage →
-        </Link>
-      </div>
+    <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6">
       <WatchLibrary youtubeConnected={youtubeConnected} youtubeNotice={youtubeNotice} />
     </div>
   );

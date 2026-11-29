@@ -13,7 +13,7 @@ import { ExperienceForm } from '@/components/keiken/ExperienceForm';
 import { GroupForm } from '@/components/keiken/GroupForm';
 import { MembersSection } from '@/components/keiken/MembersSection';
 import { UserAvatar } from '@/components/UserAvatar';
-import { SidePanel } from '@/components/keiken/SidePanel';
+import { SidePanel } from '@/components/SidePanel';
 import { KEIKEN_ROUTE } from '@/constants/routes';
 import type { Experience, ExperienceGroup, ExperienceSort, ExperienceStatus, GroupMember } from '@/types/keiken';
 import { filterExperiences, groupStats, pickRandom, sortExperiences } from '@/utils/keiken';

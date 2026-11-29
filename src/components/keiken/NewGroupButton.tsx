@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { PrimaryButton } from '@/components/auth/AuthButtons';
 import { GroupForm } from '@/components/keiken/GroupForm';
-import { SidePanel } from '@/components/keiken/SidePanel';
+import { SidePanel } from '@/components/SidePanel';
 import { KEIKEN_ROUTE } from '@/constants/routes';
 
 interface NewGroupButtonProps {
