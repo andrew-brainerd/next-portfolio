@@ -8,7 +8,7 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { HomeIcon } from '@/components/icons/HomeIcon';
 import { STEAM_ONLY_NAV_LINKS } from '@/constants/sections';
 import { isActivePath } from '@/utils/navigation';
-import { CONDENSATE_ROUTE, LOGIN_ROUTE } from 'constants/routes';
+import { GAME_NIGHTS_ROUTE, LOGIN_ROUTE } from 'constants/routes';
 
 interface NavigationProps {
   isLoggedIn: boolean;
@@ -26,7 +26,7 @@ export const Navigation = ({ isLoggedIn, isSteamOnly, pathname }: NavigationProp
       <div className="container mx-auto px-3 py-4">
         <div className="flex justify-between items-center">
           <Link
-            href={isSteamOnly ? CONDENSATE_ROUTE : '/'}
+            href={isSteamOnly ? GAME_NIGHTS_ROUTE : '/'}
             aria-label="Home"
             className="text-fg hover:text-link transition-colors"
           >

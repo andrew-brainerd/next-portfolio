@@ -9,10 +9,10 @@ describe('Steam-only accounts', () => {
     expect(isSteamOnlyUid(undefined)).toBe(false);
   });
 
-  it('may use Condensate, downloads, device linking, sign-in and settings only', () => {
+  it('may use game nights, downloads, device linking, sign-in and settings only', () => {
     for (const path of [
-      '/condensate',
-      '/condensate/polls/abc',
+      '/game-nights',
+      '/game-nights/abc',
       '/apps/condensate',
       '/link',
       '/login/steam',
@@ -20,7 +20,7 @@ describe('Steam-only accounts', () => {
     ]) {
       expect(steamOnlyAllows(path)).toBe(true);
     }
-    for (const path of ['/', '/manga', '/watch', '/scorebook/frisbee-golf', '/linker', '/condensates']) {
+    for (const path of ['/', '/manga', '/watch', '/scorebook/frisbee-golf', '/linker', '/game-nightsx', '/condensate']) {
       expect(steamOnlyAllows(path)).toBe(false);
     }
   });

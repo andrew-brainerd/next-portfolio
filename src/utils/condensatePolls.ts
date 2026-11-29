@@ -1,6 +1,6 @@
 import type { CondensatePoll, CondensatePollOption, CondensatePollPreview } from 'types/condensatePoll';
 
-export const condensatePollPath = (pollId: string) => `/condensate/polls/${pollId}`;
+export const condensatePollPath = (pollId: string) => `/game-nights/${pollId}`;
 
 export const steamHeaderArt = (appId: number) =>
   `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/header.jpg`;

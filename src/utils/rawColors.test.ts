@@ -25,7 +25,6 @@ const EXEMPT_DIRS = [
 
 const EXEMPT_FILES: Record<string, string> = {
   'app/addons/page.tsx': 'app icon brand gradient',
-  'app/condensate/page.tsx': 'app icon brand gradient',
   'app/apps/condensate/page.tsx': 'app icon brand gradient',
   'app/apps/download-all/page.tsx': 'app icon brand gradient',
   'components/apps/AppCard.tsx': 'app icon brand gradients',

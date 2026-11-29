@@ -12,7 +12,7 @@ import {
   APPS_ROUTE,
   BOARD_ROUTE,
   BUZZED_ROUTE,
-  CONDENSATE_ROUTE,
+  GAME_NIGHTS_ROUTE,
   KALSHME_ROUTE,
   KEIKEN_ROUTE,
   MANGA_ROUTE,
@@ -44,7 +44,7 @@ export const SECTIONS: SectionLink[] = [
   { href: ROLL_WITH_ME_ROUTE, label: 'Roll With Me', group: 'play', Icon: RollWithMeIcon, requiresLogin: false },
   { href: SCOREBOOK_ROUTE, label: 'Scorebook', group: 'play', Icon: ScorebookIcon, requiresLogin: true },
   { href: BUZZED_ROUTE, label: 'Buzzed', group: 'play', requiresLogin: true },
-  { href: CONDENSATE_ROUTE, label: 'Condensate', group: 'play', Icon: CondensateIcon, requiresLogin: true },
+  { href: GAME_NIGHTS_ROUTE, label: 'Game nights', group: 'play', Icon: CondensateIcon, requiresLogin: true },
   { href: BOARD_ROUTE, label: 'Board', group: 'everyday', requiresLogin: true },
   { href: OISHII_ROUTE, label: 'Oishii', group: 'everyday', requiresLogin: true },
   { href: WATCH_ROUTE, label: 'Watch', group: 'everyday', requiresLogin: true },
@@ -60,4 +60,6 @@ export const SECTIONS: SectionLink[] = [
 ];
 
 // Steam-only accounts are Condensate-only (condensate spec FR-48)
-export const STEAM_ONLY_NAV_LINKS: NavLink[] = [{ href: CONDENSATE_ROUTE, label: 'Condensate', Icon: CondensateIcon }];
+export const STEAM_ONLY_NAV_LINKS: NavLink[] = [
+  { href: GAME_NIGHTS_ROUTE, label: 'Game nights', Icon: CondensateIcon }
+];

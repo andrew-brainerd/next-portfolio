@@ -11,7 +11,10 @@ const nextConfig = {
         has: [{ type: 'host', value: '(www\\.)?brainerd\\.wedding' }],
         destination: 'https://brainerd.dev/wedding',
         permanent: true
-      }
+      },
+      // Condensate's built-in poll links use the old address (condensate spec AC-26.2)
+      { source: '/condensate', destination: '/game-nights', permanent: true },
+      { source: '/condensate/polls/:id', destination: '/game-nights/:id', permanent: true }
     ];
   },
 

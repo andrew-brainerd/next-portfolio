@@ -15,7 +15,7 @@ interface PollPageProps {
 // Open Graph tags from the public preview, so the link unfurls in Discord without naming anyone (AC-26.8).
 export async function generateMetadata({ params }: PollPageProps): Promise<Metadata> {
   const preview = await getPollPreview((await params).id);
-  if (!preview) return { title: 'Condensate poll' };
+  if (!preview) return { title: 'Game night poll' };
   const description = previewDescription(preview, 'en-US');
   const images = preview.leading ? [{ url: steamHeaderArt(preview.leading.appId), width: 460, height: 215 }] : [];
   return {
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PollPageProps): Promise<Metad
   };
 }
 
-export default async function CondensatePollPage({ params }: PollPageProps) {
+export default async function GameNightPollPage({ params }: PollPageProps) {
   const { id } = await params;
   const signedIn = Boolean((await cookies()).get(TOKEN_COOKIE)?.value);
   const signIn = `${LOGIN_ROUTE}?from=${encodeURIComponent(condensatePollPath(id))}`;
@@ -35,7 +35,7 @@ export default async function CondensatePollPage({ params }: PollPageProps) {
     const preview = await getPollPreview(id);
     return (
       <div className="container mx-auto max-w-2xl p-6">
-        <h1 className="mb-2 text-3xl font-bold text-fg">{preview?.title ?? 'Condensate poll'}</h1>
+        <h1 className="mb-2 text-3xl font-bold text-fg">{preview?.title ?? 'Game night poll'}</h1>
         {preview ? (
           <p className="mb-6 text-muted">{previewDescription(preview)}</p>
         ) : (
@@ -63,7 +63,7 @@ export default async function CondensatePollPage({ params }: PollPageProps) {
         </>
       ) : (
         <>
-          <h1 className="mb-2 text-3xl font-bold text-fg">Condensate poll</h1>
+          <h1 className="mb-2 text-3xl font-bold text-fg">Game night poll</h1>
           <p className="text-muted">
             Condensate polls need a Steam account.{' '}
             <Link href={signIn} className="underline">

@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 import { getSteamLink, unlinkSteamAccount } from '@/api/steamLink';
 import { SteamSignInButton } from 'components/SteamSignInButton';
-import { CONDENSATE_ROUTE, SETTINGS_ROUTE } from 'constants/routes';
+import { GAME_NIGHTS_ROUTE, SETTINGS_ROUTE } from 'constants/routes';
 import { useFirebaseUser } from 'hooks/useFirebaseUser';
 import { isSteamOnlyUid } from 'utils/steamOnly';
 import { STEAM_LINK_RESULT_KEY, steamLinkMessage, type SteamLinkOutcome } from 'utils/steamSignIn';
@@ -62,11 +62,11 @@ export const SteamLinkSettings = () => {
         <>
           <p className="mb-4 text-sm text-muted">
             Linked to Steam account <span className="font-mono text-fg">{steamId}</span>. Sign in with Steam
-            signs in to this account, and your{' '}
-            <Link href={CONDENSATE_ROUTE} className="underline">
-              Condensate
-            </Link>{' '}
-            devices and polls live here.
+            signs in to this account. Your Condensate devices are below and your polls are in{' '}
+            <Link href={GAME_NIGHTS_ROUTE} className="underline">
+              Game nights
+            </Link>
+            .
           </p>
           {confirming ? (
             <div className="flex flex-wrap items-center gap-3">

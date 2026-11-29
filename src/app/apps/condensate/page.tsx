@@ -1,12 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { cookies } from 'next/headers';
 import { getCondensateDownloads, getReleaseManifest } from '@/api/apps';
 import { CondensateIcon } from '@/components/icons/CondensateIcon';
+import { CondensateDownloadCounts } from '@/components/condensate/CondensateDownloadCounts';
 import { CondensateLinuxDownload } from '@/components/apps/CondensateLinuxDownload';
 import { DownloadButtons } from '@/components/apps/DownloadButtons';
 import { ScreenshotGallery } from '@/components/apps/ScreenshotGallery';
 import { CONDENSATE } from '@/constants/apps';
-import { APPS_ROUTE } from '@/constants/routes';
+import { APPS_ROUTE, GAME_NIGHTS_ROUTE } from '@/constants/routes';
+import { TOKEN_COOKIE } from '@/constants/authentication';
 import { formatReleaseDate } from '@/utils/apps';
 import type { AppScreenshot } from '@/types/apps';
 
@@ -110,7 +113,8 @@ function SectionHeading({ id, children }: { id: string; children: React.ReactNod
 }
 
 export default async function CondensatePage() {
-  const { stable, beta: betaManifest, linux } = await getCondensateDownloads();
+  const { stable, beta: betaManifest, linux, counts } = await getCondensateDownloads();
+  const signedIn = Boolean((await cookies()).get(TOKEN_COOKIE)?.value);
   // S3 manifest keeps the page downloadable if brainerd-api is unreachable
   const manifest = stable ?? (await getReleaseManifest(CONDENSATE.slug));
   const releasedAt = formatReleaseDate(manifest?.releasedAt);
@@ -167,6 +171,13 @@ export default async function CondensatePage() {
             )}
             {manifest?.notes && <p className="mt-1 text-sm text-subtle">{manifest.notes}</p>}
             <CondensateLinuxDownload manifest={linux} />
+            {signedIn && (
+              <p className="mt-3 text-sm text-muted">
+                <Link href={GAME_NIGHTS_ROUTE} className="underline hover:text-fg">
+                  Open your game nights
+                </Link>
+              </p>
+            )}
           </div>
 
           {betaManifest && (
@@ -183,6 +194,8 @@ export default async function CondensatePage() {
               />
             </div>
           )}
+          {/* Site admins only; null for everyone else */}
+          {counts && <CondensateDownloadCounts counts={counts} />}
         </div>
       </header>
 

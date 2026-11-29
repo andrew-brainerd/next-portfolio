@@ -3,6 +3,7 @@
 import { ProfilePictureSettings } from 'components/settings/ProfilePictureSettings';
 import { DisplayNameSettings } from 'components/settings/DisplayNameSettings';
 import { SteamLinkSettings } from 'components/settings/SteamLinkSettings';
+import { CondensateSettings } from 'components/settings/CondensateSettings';
 import { AppearanceSettings } from 'components/settings/AppearanceSettings';
 
 export const SettingsHub = () => (
@@ -18,6 +19,8 @@ export const SettingsHub = () => (
       </section>
 
       <SteamLinkSettings />
+
+      <CondensateSettings />
 
       <AppearanceSettings />
     </div>
