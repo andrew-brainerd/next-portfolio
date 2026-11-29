@@ -15,24 +15,36 @@ import {
   reverseGeocode,
   sentenceCase,
   wmoToLabel,
-  type CurrentWeather
+  type CurrentWeather,
+  type Precipitation
 } from '@/utils/weather';
 
 const GEO_FALLBACK_LABEL = 'LOCAL WEATHER';
 
+type PreviewKind = Exclude<Precipitation, null>;
+
+const PREVIEW_OPTIONS: { value: PreviewKind | null; label: string }[] = [
+  { value: null, label: 'Live' },
+  { value: 'rain', label: 'Rain' },
+  { value: 'snow', label: 'Snow' }
+];
+
 interface HomeWeatherProps {
+  isLoggedIn: boolean;
   className?: string;
 }
 
 // Current conditions in the home page corner, with optional rain/snow over the page. Ann Arbor until the visitor
 // shares a location, which the first click on the icon asks for.
-export const HomeWeather = ({ className = '' }: HomeWeatherProps) => {
+export const HomeWeather = ({ isLoggedIn, className = '' }: HomeWeatherProps) => {
   const [prefs, setPrefs] = useLocalJson<HomeWeatherPrefs>(HOME_WEATHER_STORAGE_KEY);
   const [weather, setWeather] = useState<CurrentWeather | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
   const [locating, setLocating] = useState(false);
   const [locationNotice, setLocationNotice] = useState<string | null>(null);
+  // Signed-in only, not persisted: shows an effect regardless of the live weather or the effects switch
+  const [preview, setPreview] = useState<PreviewKind | null>(null);
   const askedRef = useRef(false);
   const ref = useRef<HTMLDivElement>(null);
   const panelId = useId();
@@ -116,7 +128,7 @@ export const HomeWeather = ({ className = '' }: HomeWeatherProps) => {
   };
 
   const kind = weather ? conditionKind(weather.code) : 'cloudy';
-  const precipitation = weather ? precipitationFor(weather.code) : null;
+  const livePrecipitation = weather && effects ? precipitationFor(weather.code) : null;
   const condition = weather ? sentenceCase(wmoToLabel(weather.code)) : null;
   const temp = weather ? `${Math.round(weather.temp)}°` : null;
 
@@ -198,11 +210,41 @@ export const HomeWeather = ({ className = '' }: HomeWeatherProps) => {
             )}
             {locationNotice && <p className="mt-2 text-xs text-muted">{locationNotice}</p>}
           </div>
+
+          {isLoggedIn && (
+            <div className="mt-4 border-t border-line pt-3">
+              <p id={`${panelId}-preview`} className="mb-2 text-xs font-semibold uppercase tracking-wide text-subtle">
+                Preview
+              </p>
+              <div role="radiogroup" aria-labelledby={`${panelId}-preview`} className="flex gap-1 rounded-lg bg-surface-raised p-1">
+                {PREVIEW_OPTIONS.map(option => {
+                  const selected = preview === option.value;
+                  return (
+                    <button
+                      key={option.label}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => setPreview(option.value)}
+                      className={`flex-1 cursor-pointer rounded-md px-2 py-1 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+                        selected ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg'
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
-      {effects && precipitation && weather && (
-        <WeatherEffects kind={precipitation} intensity={precipitationIntensity(weather.code)} />
+      {preview ? (
+        <WeatherEffects kind={preview} intensity={2} />
+      ) : (
+        livePrecipitation &&
+        weather && <WeatherEffects kind={livePrecipitation} intensity={precipitationIntensity(weather.code)} />
       )}
     </div>
   );
