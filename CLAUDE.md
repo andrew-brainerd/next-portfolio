@@ -69,8 +69,8 @@ src/
 - Light/dark mode + an accent color (spec: `docs/specs/theming.md`). `<html data-color-mode="light|dark" data-accent="<name>">`, set before paint by the inline script from `buildThemeInitScript` (`utils/theme.ts`) and kept in sync by `ThemeProvider`. `data-mode="win95"` is Win95 mode, not light/dark.
 - Preferences (`hooks/useTheme.ts`): `mode` = `system` (default) | `light` | `dark`, `accent` (default `ocean`), stored in `localStorage.themePrefs`.
 - Accents live in `constants/accents.ts` (scale + per-mode solid/hover/on/text shades). `buildAccentCss` turns them into a server-rendered `<style>`. `utils/contrast.test.ts` holds every accent × mode to WCAG AA, so a new accent must pass it.
-- Use the semantic token utilities in new and migrated code: `bg-canvas` (page), `bg-surface` (cards), `bg-surface-raised` (hover rows, inputs, popovers), `border-line`, `text-fg`, `text-muted`, `text-subtle`, `bg-accent` / `hover:bg-accent-hover` with `text-on-accent`, `text-link`, `bg-accent-soft`, `ring-focus`. Don't use raw `white`/`black`/`neutral-*`/`gray-*`/hex colors there.
-- Migration: only routes in `constants/themeRoutes.ts` (`THEME_MIGRATED_ROUTES`) follow light/dark; every other route is forced dark and still uses the legacy `brand-*` aliases (derived from the accent). Add a route there once its pages use only tokens.
+- Use the semantic token utilities: `bg-canvas` (page), `bg-surface` (cards), `bg-surface-raised` (hover rows, inputs, popovers), `border-line`, `text-fg`, `text-muted`, `text-subtle`, `bg-accent` / `hover:bg-accent-hover` with `text-on-accent`, `text-link`, `bg-accent-soft`, `ring-focus`. Don't use raw `white`/`black`/`neutral-*`/`gray-*`/hex colors; `utils/rawColors.test.ts` fails on them outside its documented exemptions (black scrims are allowed).
+- Exempt routes (`THEME_EXEMPT_ROUTES` in `constants/themeRoutes.ts`: `/wedding`, `/rsvp`, `/plowed`) are forced dark and keep their own fixed colors (DEC-09). Every other route follows light/dark.
 
 ## Related Projects
 
