@@ -4,7 +4,8 @@ import { useId, useState } from 'react';
 
 interface AuthFieldProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'id'> {
   label: string;
-  // Rendered at the right of the label row, e.g. a "Forgot password?" link
+  // Shown at the right of the label row, e.g. a "Forgot password?" link; placed after the input in the DOM so Tab goes
+  // from the field above straight into this input
   labelAside?: React.ReactNode;
   testId?: string;
 }
@@ -27,13 +28,10 @@ export const AuthField = ({ label, labelAside, testId, type = 'text', ...props }
   const isPassword = type === 'password';
 
   return (
-    <div>
-      <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="text-sm font-medium text-fg">
-          {label}
-        </label>
-        {labelAside}
-      </div>
+    <div className="relative">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-fg">
+        {label}
+      </label>
       <div className="relative">
         <input
           id={id}
@@ -54,6 +52,7 @@ export const AuthField = ({ label, labelAside, testId, type = 'text', ...props }
           </button>
         )}
       </div>
+      {labelAside && <div className="absolute right-0 top-0 text-sm leading-5">{labelAside}</div>}
     </div>
   );
 };
