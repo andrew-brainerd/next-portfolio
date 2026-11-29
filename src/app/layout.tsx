@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
 import { GoogleAnalytics } from '@next/third-parties/google';
 
+import { ConsoleGreeting } from '@/components/ConsoleGreeting';
 import { SiteChrome } from '@/components/SiteChrome';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
 import ThemeProvider from '@/providers/ThemeProvider';
@@ -117,6 +118,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </MuiThemeBridge>
         </ThemeProvider>
         <ServiceWorkerRegister />
+        <ConsoleGreeting />
       </body>
       {gaMeasurementId && <GoogleAnalytics gaId={gaMeasurementId} />}
     </html>
