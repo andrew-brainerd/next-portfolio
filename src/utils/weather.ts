@@ -103,3 +103,52 @@ export const reverseGeocode = async (lat: number, lon: number): Promise<string> 
     return 'LOCAL WEATHER';
   }
 };
+
+export type Precipitation = 'rain' | 'snow' | null;
+export type ConditionKind = 'clear' | 'cloudy' | 'fog' | 'rain' | 'snow' | 'storm';
+
+const SNOW_CODES = new Set([71, 73, 75, 77, 85, 86]);
+const STORM_CODES = new Set([95, 96, 99]);
+
+/** Which precipitation effect a WMO code should show; freezing drizzle/rain count as rain. */
+export const precipitationFor = (code: number): Precipitation => {
+  if (SNOW_CODES.has(code)) return 'snow';
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || STORM_CODES.has(code)) return 'rain';
+  return null;
+};
+
+/** Heavier codes get denser particles: 1 light, 2 moderate, 3 heavy. */
+export const precipitationIntensity = (code: number): 1 | 2 | 3 => {
+  if ([55, 57, 65, 67, 75, 82, 86, 96, 99].includes(code)) return 3;
+  if ([53, 63, 73, 81, 95].includes(code)) return 2;
+  return 1;
+};
+
+export const conditionKind = (code: number): ConditionKind => {
+  if (STORM_CODES.has(code)) return 'storm';
+  const precipitation = precipitationFor(code);
+  if (precipitation) return precipitation;
+  if (code === 45 || code === 48) return 'fog';
+  if (code === 2 || code === 3) return 'cloudy';
+  return 'clear';
+};
+
+/** "PARTLY CLOUDY" → "Partly cloudy" for regular UI text. */
+export const sentenceCase = (label: string): string => label.charAt(0) + label.slice(1).toLowerCase();
+
+export interface CurrentWeather {
+  temp: number;
+  code: number;
+  isDay: boolean;
+}
+
+/** Current temperature (°F) and WMO code for a coordinate. */
+export const fetchCurrentWeather = async (lat: number, lon: number): Promise<CurrentWeather> => {
+  const url =
+    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+    `&current=temperature_2m,weather_code,is_day&temperature_unit=fahrenheit&timezone=auto`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`weather ${res.status}`);
+  const data = (await res.json()) as { current: { temperature_2m: number; weather_code: number; is_day: number } };
+  return { temp: data.current.temperature_2m, code: data.current.weather_code, isDay: data.current.is_day === 1 };
+};

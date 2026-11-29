@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { cookies } from 'next/headers';
 
 import { HomeSections } from 'components/HomeSections';
+import { HomeWeather } from 'components/home/HomeWeather';
 import { UserMenu } from 'components/UserMenu';
 import { SectionsMenu } from 'components/SectionsMenu';
 import { ModeSwitch } from 'components/win95/ModeSwitch';
@@ -19,6 +20,7 @@ export default async function Home() {
       normal={
         <main className="relative min-h-screen flex flex-col">
           <div className="absolute right-4 top-4 z-20 flex items-center gap-3 sm:right-6 sm:top-6">
+            <HomeWeather className="text-fg hover:text-link" />
             {isLoggedIn ? (
               <>
                 <SectionsMenu isLoggedIn className="text-fg hover:text-link" />
