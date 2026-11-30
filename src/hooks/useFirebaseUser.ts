@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { firebaseAuth } from '@/utils/firebase';
 
@@ -9,17 +9,29 @@ interface FirebaseUserState {
   ready: boolean;
 }
 
-export const useFirebaseUser = (): FirebaseUserState => {
-  const [state, setState] = useState<FirebaseUserState>({
-    user: firebaseAuth.currentUser,
-    ready: !!firebaseAuth.currentUser
+// Hydration must match the server, which never has a user
+const SERVER_SNAPSHOT: FirebaseUserState = { user: null, ready: false };
+
+let snapshot: FirebaseUserState = SERVER_SNAPSHOT;
+const listeners = new Set<() => void>();
+
+if (typeof window !== 'undefined') {
+  onAuthStateChanged(firebaseAuth, user => {
+    snapshot = { user, ready: true };
+    listeners.forEach(listener => listener());
   });
+}
 
-  useEffect(() => {
-    return onAuthStateChanged(firebaseAuth, user => {
-      setState({ user, ready: true });
-    });
-  }, []);
-
-  return state;
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 };
+
+export const useFirebaseUser = (): FirebaseUserState =>
+  useSyncExternalStore(
+    subscribe,
+    () => snapshot,
+    () => SERVER_SNAPSHOT
+  );
