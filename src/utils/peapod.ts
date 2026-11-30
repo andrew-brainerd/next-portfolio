@@ -1,4 +1,4 @@
-import type { SpotifyTrack, SpotifyDevice, Artist, SearchArtist, SearchAlbum, SearchResult } from '@/types/peapod';
+import type { SpotifyTrack, SpotifyDevice, Artist, SearchArtist, SearchAlbum, SearchResult, Pod, PodMember } from '@/types/peapod';
 
 const PEAPOD_PLAYER_NAME = 'Peapod Web Player';
 
@@ -76,4 +76,28 @@ export function buildSearchResults(
  */
 export function deduplicateHistory(history: SpotifyTrack[]): SpotifyTrack[] {
   return deduplicateByKey([...history].reverse(), t => t.uri);
+}
+
+/**
+ * Up to `max` distinct album covers for a pod tile: most recently played first, then the queue.
+ */
+export function podArtwork(pod: Pick<Pod, 'history' | 'queue'>, max = 4): string[] {
+  const seen = new Set<string>();
+  const covers: string[] = [];
+  for (const track of [...(pod.history || [])].reverse().concat(pod.queue || [])) {
+    const url = track.album?.images?.[1]?.url || track.album?.images?.[0]?.url;
+    const key = track.album?.id || url;
+    if (!url || !key || seen.has(key)) continue;
+    seen.add(key);
+    covers.push(url);
+    if (covers.length === max) break;
+  }
+  return covers;
+}
+
+/**
+ * Display name for a pod member, falling back through the available fields.
+ */
+export function memberName(member: PodMember): string {
+  return member.display_name || member.name || member.id;
 }

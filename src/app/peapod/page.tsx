@@ -6,7 +6,7 @@ import { useSpotifyAuth } from '@/hooks/usePeapod';
 import { useWin95Mode } from '@/hooks/useWin95Mode';
 import { LoginPanel } from '@/components/LoginPanel';
 import { SpotifyConnect } from '@/components/peapod/SpotifyConnect';
-import { PodList } from '@/components/peapod/PodList';
+import { PodList, PodListSkeleton } from '@/components/peapod/PodList';
 import { Win95SpotifyConnect } from '@/components/win95/apps/Win95SpotifyConnect';
 import { Win95PodList } from '@/components/win95/apps/Win95PodList';
 import { PEAPOD_ROUTE } from '@/constants/routes';
@@ -26,13 +26,15 @@ export default function PeapodPage() {
     init();
   }, [loadLocalAuth]);
 
-  if (!authReady) return null;
+  const pending = win95 ? null : <PodListSkeleton />;
+
+  if (!authReady) return pending;
 
   if (!user) {
     return <LoginPanel redirectRoute={PEAPOD_ROUTE} />;
   }
 
-  if (!spotifyReady) return null;
+  if (!spotifyReady) return pending;
 
   if (!hasAuth()) {
     return win95 ? <Win95SpotifyConnect /> : <SpotifyConnect />;
@@ -42,10 +44,5 @@ export default function PeapodPage() {
     return <Win95PodList />;
   }
 
-  return (
-    <div className="container mx-auto p-6">
-      <h1 className="text-3xl font-bold mb-6">Peapod</h1>
-      <PodList />
-    </div>
-  );
+  return <PodList />;
 }

@@ -46,5 +46,5 @@ export const usePodList = () => {
 
   const openPod = (id: string) => router.push(`${PEAPOD_ROUTE}/${id}`);
 
-  return { pods, isLoading, isCreating, handleCreatePod, openPod };
+  return { pods, profile, isLoading, isCreating, handleCreatePod, openPod };
 };

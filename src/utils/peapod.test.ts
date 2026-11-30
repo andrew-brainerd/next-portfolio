@@ -7,7 +7,9 @@ import {
   scoreMatch,
   sortDevicesWithPeapodFirst,
   deduplicateHistory,
-  buildSearchResults
+  buildSearchResults,
+  podArtwork,
+  memberName
 } from './peapod';
 
 const makeTrack = (uri: string, name: string, artistName = 'Artist'): SpotifyTrack => ({
@@ -180,5 +182,38 @@ describe('buildSearchResults', () => {
     const results = buildSearchResults(data, 'Same Song');
     const tracks = results.filter(r => r.type === 'track');
     expect(tracks).toHaveLength(1);
+  });
+});
+
+describe('podArtwork', () => {
+  const withAlbum = (uri: string, albumId: string) => ({
+    ...makeTrack(uri, albumId),
+    album: { id: albumId, images: [{ url: `${albumId}-640.jpg`, height: 640, width: 640 }, { url: `${albumId}-300.jpg`, height: 300, width: 300 }] }
+  });
+
+  it('puts the most recent play first, then the queue, one cover per album', () => {
+    const pod = {
+      history: [withAlbum('t1', 'a'), withAlbum('t2', 'b'), withAlbum('t3', 'a')],
+      queue: [withAlbum('t4', 'c'), withAlbum('t5', 'b')]
+    };
+    expect(podArtwork(pod)).toEqual(['a-300.jpg', 'b-300.jpg', 'c-300.jpg']);
+  });
+
+  it('caps at max and skips tracks without art', () => {
+    const bare = { ...makeTrack('x', 'x'), album: { images: [] } };
+    const pod = { history: [bare, withAlbum('1', 'a'), withAlbum('2', 'b'), withAlbum('3', 'c')], queue: [] };
+    expect(podArtwork(pod, 2)).toEqual(['c-300.jpg', 'b-300.jpg']);
+  });
+
+  it('returns nothing for an empty pod', () => {
+    expect(podArtwork({ history: [], queue: [] })).toEqual([]);
+  });
+});
+
+describe('memberName', () => {
+  it('prefers display_name, then name, then id', () => {
+    expect(memberName({ id: 'u1', display_name: 'Drew' })).toBe('Drew');
+    expect(memberName({ id: 'u1', display_name: '', name: 'Andrew' })).toBe('Andrew');
+    expect(memberName({ id: 'u1', display_name: '' })).toBe('u1');
   });
 });
