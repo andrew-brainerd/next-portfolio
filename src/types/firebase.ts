@@ -1,6 +1,8 @@
 export interface AuthResponse {
   isError: boolean;
   message: string;
+  // Google sign-in found no existing brainerd.dev account
+  noAccount?: boolean;
 }
 
 export type DataRecord = Record<string, string | undefined>;

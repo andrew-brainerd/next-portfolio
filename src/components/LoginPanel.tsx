@@ -10,6 +10,7 @@ import { SteamSignInButton } from 'components/SteamSignInButton';
 import { isCondensateReturnPath } from 'utils/steamOnly';
 import { useWin95Mode } from 'hooks/useWin95Mode';
 import { Win95LoginDialog } from 'components/win95/apps/Win95LoginDialog';
+import type { AuthResponse } from 'types/firebase';
 
 interface LoginPanelProps {
   redirectRoute: string;
@@ -32,6 +33,12 @@ const SwitchLink = ({ onClick, children, testId }: { onClick: () => void; childr
 // (condensate spec AC-24.1).
 export const LoginPanel = ({ redirectRoute }: LoginPanelProps) => {
   const [mode, setMode] = useState<Mode>('signIn');
+  const [signUpMessage, setSignUpMessage] = useState<AuthResponse>();
+
+  const sendToSignUp = (message: string) => {
+    setSignUpMessage({ isError: false, message });
+    setMode('signUp');
+  };
   const win95 = useWin95Mode(s => s.enabled);
 
   if (win95) {
@@ -64,7 +71,7 @@ export const LoginPanel = ({ redirectRoute }: LoginPanelProps) => {
         </>
       }
     >
-      <SignIn redirectRoute={redirectRoute} />
+      <SignIn redirectRoute={redirectRoute} showGoogle onNoAccount={sendToSignUp} />
     </AuthCard>
   ) : (
     <AuthCard
@@ -73,13 +80,19 @@ export const LoginPanel = ({ redirectRoute }: LoginPanelProps) => {
       footer={
         <>
           Already have an account?{' '}
-          <SwitchLink onClick={() => setMode('signIn')} testId="signInTab">
+          <SwitchLink
+            onClick={() => {
+              setSignUpMessage(undefined);
+              setMode('signIn');
+            }}
+            testId="signInTab"
+          >
             Sign in
           </SwitchLink>
         </>
       }
     >
-      <SignUp redirectRoute={redirectRoute} />
+      <SignUp redirectRoute={redirectRoute} initialMessage={signUpMessage} />
     </AuthCard>
   );
 };

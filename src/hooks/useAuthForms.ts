@@ -9,7 +9,7 @@ import { useAppLoading } from 'hooks/useAppLoading';
 const EMPTY: AuthResponse = { isError: false, message: '' };
 
 /** Sign-in form state + handlers, shared by the MUI and Win95 presentations. */
-export const useSignInForm = (redirectRoute: string) => {
+export const useSignInForm = (redirectRoute: string, onNoAccount?: (message: string) => void) => {
   const { isLoading, setIsLoading } = useAppLoading();
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -37,6 +37,22 @@ export const useSignInForm = (redirectRoute: string) => {
     }
   };
 
+  const handleGoogleSignIn = async (): Promise<void> => {
+    setIsLoading(true);
+    setAuthResponse(EMPTY);
+    const response = await signInWithGoogle({ allowNew: false });
+    if (!response.isError) {
+      window.location.href = redirectRoute;
+      return;
+    }
+    setIsLoading(false);
+    if (response.noAccount && onNoAccount) {
+      onNoAccount(response.message);
+      return;
+    }
+    setAuthResponse(response);
+  };
+
   return {
     email,
     setEmail,
@@ -47,18 +63,19 @@ export const useSignInForm = (redirectRoute: string) => {
     isLoading,
     authResponse,
     handleSignIn,
+    handleGoogleSignIn,
     goToForgotPassword: () => router.push(FORGOT_PASSWORD_ROUTE)
   };
 };
 
 /** Sign-up form state + handlers (invite code, email, Google), shared across presentations. */
-export const useSignUpForm = (redirectRoute: string) => {
+export const useSignUpForm = (redirectRoute: string, initialMessage?: AuthResponse) => {
   const { isLoading, setIsLoading } = useAppLoading();
   const [inviteCode, setInviteCode] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [authResponse, setAuthResponse] = useState<AuthResponse>(EMPTY);
+  const [authResponse, setAuthResponse] = useState<AuthResponse>(initialMessage ?? EMPTY);
 
   const handleSuccess = (message: string) => {
     setAuthResponse({ isError: false, message });

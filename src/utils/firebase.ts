@@ -3,6 +3,7 @@ import {
   type AuthError,
   confirmPasswordReset,
   createUserWithEmailAndPassword,
+  getAdditionalUserInfo,
   getAuth,
   GoogleAuthProvider,
   sendPasswordResetEmail,
@@ -112,10 +113,22 @@ export const signUpUser = async (email: string, password: string): Promise<AuthR
   }
 };
 
-export const signInWithGoogle = async (): Promise<AuthResponse> => {
+// Sign-up passes allowNew after checking the invite code. Sign-in doesn't, so an unknown Google account is
+// removed again instead of becoming an account without an invite.
+export const signInWithGoogle = async ({ allowNew = true }: { allowNew?: boolean } = {}): Promise<AuthResponse> => {
   try {
     const provider = new GoogleAuthProvider();
     const userCredential = await signInWithPopup(firebaseAuth, provider);
+
+    if (!allowNew && getAdditionalUserInfo(userCredential)?.isNewUser) {
+      await userCredential.user.delete().catch(() => signOut(firebaseAuth));
+      return {
+        isError: true,
+        noAccount: true,
+        message: 'No account uses that Google address yet. Enter your invite code to create one.'
+      };
+    }
+
     const idToken = await userCredential.user.getIdToken();
 
     await bakeCookie(idToken);
