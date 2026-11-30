@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { ChartDataPoint, SettlementWithDetails } from '@/types/kalshi';
+import { settlementPnl } from '@/utils/kalshi';
 
 const formatChartDate = (dateString: string): string => {
   return new Date(dateString).toLocaleDateString('en-US', {
@@ -11,11 +12,6 @@ const formatChartDate = (dateString: string): string => {
   });
 };
 
-const calculatePnl = (settlement: SettlementWithDetails): number => {
-  const totalCost = (settlement.yes_total_cost + settlement.no_total_cost) / 100;
-  const revenue = settlement.revenue / 100;
-  return revenue - totalCost - parseFloat(settlement.fee_cost);
-};
 
 interface PnLChartProps {
   settlements: SettlementWithDetails[];
@@ -28,7 +24,7 @@ export const PnLChart = ({ settlements }: PnLChartProps) => {
     );
 
     return sorted.reduce<ChartDataPoint[]>((acc, s) => {
-      const pnl = calculatePnl(s);
+      const pnl = settlementPnl(s);
       const prevCumulative = acc.length > 0 ? acc[acc.length - 1].cumulativePnl : 0;
       const cumulativePnl = Math.round((prevCumulative + pnl) * 100) / 100;
 
@@ -54,7 +50,7 @@ export const PnLChart = ({ settlements }: PnLChartProps) => {
 
   return (
     <div className="bg-surface border border-line rounded-lg p-4 mb-6">
-      <h3 className="text-fg text-sm font-medium mb-4">Cumulative P&L Over Time</h3>
+      <h3 className="text-fg text-sm font-medium mb-4">P&L over time</h3>
       <div className="h-48">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={chartData} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>

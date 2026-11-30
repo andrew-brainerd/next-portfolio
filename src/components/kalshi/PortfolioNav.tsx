@@ -5,34 +5,29 @@ import { usePathname } from 'next/navigation';
 
 const tabs = [
   { href: '/kalshme/positions', label: 'Positions' },
-  { href: '/kalshme/settlements', label: 'Settlements' }
+  { href: '/kalshme/settlements', label: 'Settlements' },
+  { href: '/kalshme/orders', label: 'Orders' }
 ];
 
 export const PortfolioNav = () => {
   const pathname = usePathname();
 
   return (
-    <div className="flex border-b border-line mb-6">
+    <nav className="mb-8 flex items-center gap-6 border-b border-line" aria-label="Portfolio">
       {tabs.map(tab => {
         const isActive = pathname === tab.href;
         return (
           <Link
             key={tab.href}
             href={tab.href}
-            className={`px-6 py-3 font-medium transition-colors relative ${
-              isActive ? 'text-fg' : 'text-muted hover:text-fg'
-            }`}
+            aria-current={isActive ? 'page' : undefined}
+            className={`relative py-3 font-medium transition-colors ${isActive ? 'text-fg' : 'text-muted hover:text-fg'}`}
           >
             {tab.label}
-            {isActive && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-accent" />}
+            {isActive && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-accent" />}
           </Link>
         );
       })}
-      <div className="flex-1 flex justify-end items-center pr-2">
-        <Link href="/kalshme/orders" className="text-link hover:opacity-80 text-sm">
-          View Orders →
-        </Link>
-      </div>
-    </div>
+    </nav>
   );
 };

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
@@ -15,11 +16,16 @@ export default async function KalshmeLayout({ children }: { children: React.Reac
   }
 
   return (
-    <div className="container mx-auto p-3 sm:p-6">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold mb-2">Portfolio</h1>
-        <p className="text-muted">View your active positions and settlement history</p>
-      </div>
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-fg sm:text-4xl">Kalshme</h1>
+          <p className="mt-1 text-muted">Your Kalshi positions, results and orders.</p>
+        </div>
+        <Link href="/kalshme/lol" className="text-sm text-link hover:underline">
+          LoL esports markets →
+        </Link>
+      </header>
 
       <PortfolioNav />
 
