@@ -3,16 +3,17 @@
 import { useState } from 'react';
 
 import type { StreamingOption, StreamingOptionType, WatchListItem, WatchStatus } from 'types/watch';
-import { removeFromWatch, updateWatchItem } from 'api/watch';
+import { updateWatchItem } from 'api/watch';
+import { EpisodeProgress } from 'components/watch/EpisodeProgress';
 import { ServiceLogo } from 'components/watch/ServiceLogo';
 import { TrailerModal } from 'components/watch/TrailerModal';
 import {
   WATCH_STATUS_LABELS,
   WATCH_STATUS_ORDER,
   formatLeavingDate,
-  progressLabel,
   serviceLeavingDates,
-  splitAvailability
+  splitAvailability,
+  type Episode
 } from 'utils/watch';
 
 interface WatchDetailProps {
@@ -21,7 +22,10 @@ interface WatchDetailProps {
   // Applied to the library right away; the full list reloads in the background
   onPatched: (patch: Partial<WatchListItem>) => void;
   onSaved: () => void;
-  onRemoved: () => void;
+  // Offered as an Undo after a status change saves
+  onStatusChanged: (previous: WatchStatus, next: WatchStatus) => void;
+  // The library hides the title at once and deletes it unless Undo is pressed
+  onRemove: () => void;
 }
 
 const TYPE_LABELS: Record<StreamingOptionType, string> = {
@@ -75,15 +79,13 @@ const OptionRow = ({ option, highlight, leavingOn }: OptionRowProps) => (
 );
 
 // Everything about one title, in the side panel (watch spec W-D1)
-export const WatchDetail = ({ item, services, onPatched, onSaved, onRemoved }: WatchDetailProps) => {
+export const WatchDetail = ({ item, services, onPatched, onSaved, onStatusChanged, onRemove }: WatchDetailProps) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [trailerOpen, setTrailerOpen] = useState(false);
-  const [confirmRemove, setConfirmRemove] = useState(false);
   const media = item.media;
   const title = media?.title ?? item.id;
   const { primary, more } = splitAvailability(media?.streamingOptions ?? [], services);
-  const progress = progressLabel(item);
   const leavingByService = serviceLeavingDates(item, services);
   const facts = [
     media?.showType === 'series' ? 'Series' : media?.showType === 'video' ? 'Video' : 'Movie',
@@ -95,28 +97,29 @@ export const WatchDetail = ({ item, services, onPatched, onSaved, onRemoved }: W
     media?.rating ? `★ ${(media.rating / 10).toFixed(1)}` : null
   ].filter(Boolean);
 
-  const mutate = async (run: () => Promise<{ ok: boolean; message?: string }>) => {
+  // Shows the change at once and rolls it back if the save fails
+  const patch = async (change: { status?: WatchStatus; progress?: Episode; favorite?: boolean }) => {
+    const previous = { status: item.status, favorite: item.favorite, progress: item.progress };
+    const { progress, ...rest } = change;
+    onPatched(progress ? { ...rest, progress: { ...progress, updatedAt: item.progress?.updatedAt ?? 0 } } : rest);
     setBusy(true);
     setError('');
-    const result = await run();
-    if (!result.ok) setError(result.message ?? 'Something went wrong.');
+    const result = await updateWatchItem(item.id, change);
     setBusy(false);
-    return result.ok;
-  };
-
-  // Shows the change at once and rolls it back if the save fails
-  const patch = async (change: Partial<WatchListItem>) => {
-    const previous = { status: item.status, favorite: item.favorite };
-    onPatched(change);
-    if (await mutate(() => updateWatchItem(item.id, change))) onSaved();
-    else onPatched(previous);
+    if (!result.ok) {
+      setError(result.message ?? 'Something went wrong.');
+      onPatched(previous);
+      return;
+    }
+    onSaved();
+    if (change.status && change.status !== previous.status) onStatusChanged(previous.status, change.status);
   };
 
   const setStatus = (status: WatchStatus) => status !== item.status && patch({ status });
   const toggleFavorite = () => patch({ favorite: !item.favorite });
-  const remove = async () => {
-    if (await mutate(() => removeFromWatch(item.id))) onRemoved();
-  };
+  // Logging an episode starts a Watchlist title
+  const setProgress = (progress: Episode) =>
+    patch(item.status === 'watchlist' ? { progress, status: 'watching' } : { progress });
 
   return (
     <div className="flex flex-col gap-6">
@@ -128,7 +131,6 @@ export const WatchDetail = ({ item, services, onPatched, onSaved, onRemoved }: W
         <div className="min-w-0">
           <h3 className="font-oswald text-2xl leading-tight text-fg">{title}</h3>
           <p className="mt-1 text-sm text-muted">{facts.join(' · ')}</p>
-          {progress && <p className="mt-1 text-sm text-fg">Up to {progress}</p>}
           {media?.genres?.length ? (
             <p className="mt-2 flex flex-wrap gap-1">
               {media.genres.slice(0, 4).map(genre => (
@@ -192,6 +194,15 @@ export const WatchDetail = ({ item, services, onPatched, onSaved, onRemoved }: W
         </div>
       </section>
 
+      {media?.showType === 'series' && (
+        <EpisodeProgress
+          item={item}
+          busy={busy}
+          onProgress={setProgress}
+          onComplete={() => setStatus('completed')}
+        />
+      )}
+
       <section>
         <h4 className="mb-2 text-xs uppercase tracking-wide text-subtle">Where to watch</h4>
         {primary.length === 0 && more.length === 0 ? (
@@ -235,34 +246,9 @@ export const WatchDetail = ({ item, services, onPatched, onSaved, onRemoved }: W
       {error && <p className="text-sm text-danger">{error}</p>}
 
       <div className="border-t border-line pt-5">
-        {confirmRemove ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="w-full text-sm text-fg">Remove “{title}” from your library?</p>
-            <button
-              type="button"
-              onClick={remove}
-              disabled={busy}
-              className="cursor-pointer rounded-lg border border-danger px-3 py-1.5 text-sm text-danger hover:bg-danger/10 disabled:opacity-50"
-            >
-              Remove
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirmRemove(false)}
-              className="cursor-pointer rounded-lg border border-line px-3 py-1.5 text-sm text-fg hover:border-fg/40"
-            >
-              Cancel
-            </button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setConfirmRemove(true)}
-            className="cursor-pointer text-sm text-danger hover:underline"
-          >
-            Remove from library
-          </button>
-        )}
+        <button type="button" onClick={onRemove} className="cursor-pointer text-sm text-danger hover:underline">
+          Remove from library
+        </button>
       </div>
 
       <TrailerModal isOpen={trailerOpen} onClose={() => setTrailerOpen(false)} title={title} trailer={media?.trailer} />

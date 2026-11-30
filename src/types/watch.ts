@@ -137,3 +137,10 @@ export interface YoutubeSearchPage {
   items: YoutubePlaylistItem[];
   nextPageToken?: string;
 }
+
+// A notice in the /watch Undo toast; `commit` runs when it expires or another notice replaces it
+export interface UndoNotice {
+  message: string;
+  undo?: () => void;
+  commit?: () => void;
+}

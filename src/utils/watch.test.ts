@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { StreamingOption, WatchListItem } from '../types/watch';
 import {
+  episodeCounts,
+  nextEpisode,
   formatLeavingDate,
   groupByStatus,
   hasLeavingSoon,
@@ -173,5 +175,34 @@ describe('sorting and labels', () => {
     expect(progressLabel(titled('x', 'X', { progress: { season: 2, episode: 5, updatedAt: 0 } }))).toBe('S2 · E5');
     expect(progressLabel(titled('x', 'X'))).toBeNull();
     expect(formatLeavingDate(Date.UTC(2026, 0, 5) / 1000)).toBe('Jan 5');
+  });
+});
+
+describe('episode progress', () => {
+  const counts = [10, 8];
+
+  it('starts at S1 E1', () => {
+    expect(nextEpisode(undefined, counts)).toEqual({ season: 1, episode: 1 });
+  });
+
+  it('steps within a season and rolls into the next one', () => {
+    expect(nextEpisode({ season: 1, episode: 4 }, counts)).toEqual({ season: 1, episode: 5 });
+    expect(nextEpisode({ season: 1, episode: 10 }, counts)).toEqual({ season: 2, episode: 1 });
+  });
+
+  it('ends after the last known episode', () => {
+    expect(nextEpisode({ season: 2, episode: 8 }, counts)).toBeNull();
+  });
+
+  it('keeps counting when the season sizes are unknown', () => {
+    expect(nextEpisode({ season: 3, episode: 2 }, counts)).toEqual({ season: 3, episode: 3 });
+    expect(nextEpisode({ season: 1, episode: 12 }, [])).toEqual({ season: 1, episode: 13 });
+  });
+
+  it('reads season sizes from the media', () => {
+    const item = {
+      media: { seasons: [{ episodes: [{}, {}] }, { episodes: [{}] }] }
+    } as unknown as WatchListItem;
+    expect(episodeCounts(item)).toEqual([2, 1]);
   });
 });

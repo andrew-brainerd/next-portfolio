@@ -4,9 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { SettingsIcon } from '@/components/icons/SettingsIcon';
 import { SidePanel } from '@/components/SidePanel';
+import { UndoToast } from '@/components/UndoToast';
 
-import type { WatchListItem, WatchListResponse, WatchStatus } from 'types/watch';
-import { getWatchList } from 'api/watch';
+import type { UndoNotice, WatchListItem, WatchListResponse, WatchStatus } from 'types/watch';
+import { getWatchList, removeFromWatch, updateWatchItem } from 'api/watch';
 import { syncYoutubeWatchlist } from 'api/youtube';
 import {
   WATCH_SORT_LABELS,
@@ -23,6 +24,8 @@ import { WatchSearch } from 'components/watch/WatchSearch';
 import { WatchDetail } from 'components/watch/WatchDetail';
 import { WatchPoster } from 'components/watch/WatchPoster';
 import { ServiceSettingsModal } from 'components/watch/ServiceSettingsModal';
+
+const UNDO_MS = 6000;
 
 const EMPTY: WatchListResponse = { items: [], settings: { country: 'us', services: [] } };
 
@@ -44,6 +47,10 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
   const [showRentalTitles] = useShowRentalTitles();
   const [sort, setSort] = useState<WatchSort>('leaving');
   const [openId, setOpenId] = useState<string | null>(null);
+  // Removed titles stay hidden until the delete is committed or undone
+  const [hiddenIds, setHiddenIds] = useState<ReadonlySet<string>>(new Set());
+  const [notice, setNotice] = useState<UndoNotice | null>(null);
+  const noticeRef = useRef<UndoNotice | null>(null);
 
   // Re-fetch after mutations (called from child event handlers, not from an effect).
   // Only the newest reload may write, so a slow response can't undo a later change
@@ -63,6 +70,75 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
         : current
     );
   }, []);
+
+  const showNotice = useCallback((next: UndoNotice) => {
+    noticeRef.current?.commit?.();
+    noticeRef.current = next;
+    setNotice(next);
+  }, []);
+
+  const settleNotice = useCallback(() => {
+    const current = noticeRef.current;
+    noticeRef.current = null;
+    setNotice(null);
+    current?.commit?.();
+  }, []);
+
+  const undoNotice = () => {
+    const current = noticeRef.current;
+    noticeRef.current = null;
+    setNotice(null);
+    current?.undo?.();
+  };
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(settleNotice, UNDO_MS);
+    return () => clearTimeout(timer);
+  }, [notice, settleNotice]);
+
+  // Leaving the page still carries out a pending removal
+  useEffect(() => () => noticeRef.current?.commit?.(), []);
+
+  const unhide = useCallback((id: string) => {
+    setHiddenIds(current => {
+      const next = new Set(current);
+      next.delete(id);
+      return next;
+    });
+  }, []);
+
+  const removeItem = (item: WatchListItem) => {
+    const title = item.media?.title ?? item.id;
+    setOpenId(null);
+    setHiddenIds(current => new Set(current).add(item.id));
+    showNotice({
+      message: `Removed “${title}”`,
+      undo: () => unhide(item.id),
+      commit: async () => {
+        const result = await removeFromWatch(item.id);
+        if (!result.ok) showNotice({ message: `Couldn’t remove “${title}”: ${result.message}` });
+        await refresh();
+        unhide(item.id);
+      }
+    });
+  };
+
+  const statusChanged = (item: WatchListItem, previous: WatchStatus, next: WatchStatus) => {
+    const title = item.media?.title ?? item.id;
+    showNotice({
+      message: `Moved “${title}” to ${WATCH_STATUS_LABELS[next]}`,
+      undo: async () => {
+        patchItem(item.id, { status: previous });
+        const result = await updateWatchItem(item.id, { status: previous });
+        if (result.ok) refresh();
+        else {
+          patchItem(item.id, { status: next });
+          showNotice({ message: `Couldn’t undo: ${result.message}` });
+        }
+      }
+    });
+  };
 
   useEffect(() => {
     let active = true;
@@ -106,11 +182,15 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
   }, [youtubeConnected]);
 
   // Status tabs respect the rental filter (counts + items stay consistent); favorites always show all.
-  const groups = useMemo(() => {
-    const items = data?.items ?? [];
-    return groupByStatus(showRentalTitles ? items : items.filter(item => !requiresRental(item)));
-  }, [data, showRentalTitles]);
-  const favorites = useMemo(() => (data?.items ?? []).filter(item => item.favorite), [data]);
+  const visibleItems = useMemo(
+    () => (data?.items ?? []).filter(item => !hiddenIds.has(item.id)),
+    [data, hiddenIds]
+  );
+  const groups = useMemo(
+    () => groupByStatus(showRentalTitles ? visibleItems : visibleItems.filter(item => !requiresRental(item))),
+    [visibleItems, showRentalTitles]
+  );
+  const favorites = useMemo(() => visibleItems.filter(item => item.favorite), [visibleItems]);
   const services = useMemo(() => data?.settings.services ?? [], [data]);
   const existingIds = useMemo(() => new Set((data?.items ?? []).map(item => item.id)), [data]);
   const activeItems = useMemo(
@@ -237,16 +317,19 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
             services={services}
             onPatched={change => patchItem(openItem.id, change)}
             onSaved={refresh}
-            onRemoved={() => {
-              setData(current =>
-                current ? { ...current, items: current.items.filter(item => item.id !== openItem.id) } : current
-              );
-              setOpenId(null);
-              refresh();
-            }}
+            onStatusChanged={(previous, next) => statusChanged(openItem, previous, next)}
+            onRemove={() => removeItem(openItem)}
           />
         )}
       </SidePanel>
+
+      {notice && (
+        <UndoToast
+          message={notice.message}
+          onUndo={notice.undo ? undoNotice : undefined}
+          onDismiss={settleNotice}
+        />
+      )}
 
       <ServiceSettingsModal
         isOpen={settingsOpen}

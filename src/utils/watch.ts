@@ -123,3 +123,22 @@ export const progressLabel = (item: WatchListItem): string | null =>
 /** Unix seconds → "Jan 5". */
 export const formatLeavingDate = (unixSeconds: number): string =>
   new Date(unixSeconds * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+export interface Episode {
+  season: number;
+  episode: number;
+}
+
+/** Episodes per season, from the streaming data; empty when unknown. */
+export const episodeCounts = (item: WatchListItem): number[] =>
+  (item.media?.seasons ?? []).map(season => season.episodes.length);
+
+/** The episode after the last one watched, or null once the final known episode is done. */
+export const nextEpisode = (progress: Episode | undefined, counts: number[]): Episode | null => {
+  if (!progress) return { season: 1, episode: 1 };
+  const inSeason = counts[progress.season - 1];
+  if (inSeason && progress.episode >= inSeason) {
+    return progress.season < counts.length ? { season: progress.season + 1, episode: 1 } : null;
+  }
+  return { season: progress.season, episode: progress.episode + 1 };
+};
