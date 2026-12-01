@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Button from '@mui/material/Button';
+import { Button } from '@/components/Button';
 
 import { setBuzzedVideo, startBuzzedGame } from '@/api/buzzed';
 import { useBuzzedGameSync } from '@/hooks/useBuzzedGameSync';
@@ -72,14 +72,14 @@ export const GameLobby = ({ initialGame, currentUserId }: GameLobbyProps) => {
   return (
     <div className="mx-auto max-w-lg space-y-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="min-w-0 truncate text-2xl font-bold text-fg sm:text-3xl">{game.name}</h1>
+        <h1 className="min-w-0 truncate font-oswald text-3xl text-fg sm:text-4xl">{game.name}</h1>
         <GameMenu game={game} currentUserId={currentUserId} onChange={setGame} />
       </div>
 
       <div className="rounded-lg border border-line bg-surface p-5 text-center">
         <p className="mb-1 text-sm text-muted">Share this to let people in</p>
         <p className="font-mono text-4xl font-bold tracking-[0.3em] text-fg">{game.joinCode}</p>
-        <Button variant="outlined" size="small" className="mt-3" onClick={onCopy}>
+        <Button variant="secondary" size="sm" className="mt-3" onClick={onCopy}>
           {copied ? 'Link copied' : 'Copy join link'}
         </Button>
       </div>
@@ -156,9 +156,9 @@ export const GameLobby = ({ initialGame, currentUserId }: GameLobbyProps) => {
                 id="lobby-video"
               />
               <Button
-                fullWidth
-                variant="outlined"
-                size="small"
+                variant="secondary"
+                size="sm"
+                className="w-full"
                 disabled={!pendingVideoId || savingVideo}
                 onClick={onSaveVideo}
               >
@@ -175,7 +175,7 @@ export const GameLobby = ({ initialGame, currentUserId }: GameLobbyProps) => {
       </p>
 
       {isHost ? (
-        <Button fullWidth variant="contained" disabled={pending || !enoughPlayers} onClick={onStart}>
+        <Button size="lg" className="w-full" disabled={pending || !enoughPlayers} onClick={onStart}>
           Start game
         </Button>
       ) : (

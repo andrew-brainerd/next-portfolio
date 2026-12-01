@@ -50,7 +50,7 @@ export default async function BuzzedResultsPage({ params }: BuzzedResultsPagePro
           ← Back to games
         </Link>
       </div>
-      <h1 className="mb-1 text-2xl font-bold text-fg sm:text-3xl">{game.name}</h1>
+      <h1 className="mb-1 font-oswald text-3xl text-fg sm:text-4xl">{game.name}</h1>
       <p className="mb-6 text-muted">Final results</p>
 
       <GameResults game={game} currentUserId={userId ?? ''} />

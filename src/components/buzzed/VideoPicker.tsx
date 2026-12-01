@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Button from '@mui/material/Button';
+import { Button, ButtonLink } from '@/components/Button';
 
 import {
   getYoutubeConnection,
@@ -148,9 +148,9 @@ export const VideoPicker = ({ value, onChange, returnPath, id }: VideoPickerProp
         <div className="rounded-md border border-line bg-surface p-4 text-center">
           <p className="text-sm text-muted">Connect YouTube to browse or search.</p>
           <p className="mt-1 text-xs text-subtle">Read-only.</p>
-          <Button variant="contained" size="small" className="mt-3" href={connectHref}>
+          <ButtonLink size="sm" className="mt-3" href={connectHref}>
             Connect YouTube
-          </Button>
+          </ButtonLink>
         </div>
       )}
 
@@ -197,7 +197,7 @@ export const VideoPicker = ({ value, onChange, returnPath, id }: VideoPickerProp
               placeholder="anime opening quiz"
               className="min-w-0 flex-1 rounded-md border border-line bg-surface px-3 py-2 text-base text-fg placeholder:text-subtle focus:border-focus focus:outline-none"
             />
-            <Button variant="outlined" disabled={!query.trim() || searching} onClick={() => void onSearch()}>
+            <Button variant="secondary" disabled={!query.trim() || searching} onClick={() => void onSearch()}>
               Search
             </Button>
           </div>

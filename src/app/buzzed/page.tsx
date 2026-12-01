@@ -21,10 +21,7 @@ export default async function BuzzedPage() {
   const games = await listBuzzedGames();
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 sm:py-6">
-      <h1 className="mb-1 text-2xl font-bold text-fg sm:text-3xl">Buzzed</h1>
-      <p className="mb-6 text-muted">Ring in first. Name the anime.</p>
-
+    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
       <GamesList games={games} />
     </div>
   );

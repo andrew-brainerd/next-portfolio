@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import Button from '@mui/material/Button';
+import { buttonClass } from '@/components/Button';
 
 import { computeStandings, formatBuzzMs, medalForRank } from '@/utils/buzzed';
 import { BUZZED_NEW_ROUTE, BUZZED_ROUTE } from '@/constants/routes';
@@ -108,12 +108,12 @@ export const GameResults = ({ game, currentUserId }: GameResultsProps) => {
       </div>
 
       <div className="flex gap-3">
-        <Button fullWidth variant="outlined" component={Link} href={BUZZED_ROUTE}>
+        <Link href={BUZZED_ROUTE} className={buttonClass('secondary', 'md', 'flex-1')}>
           Back to games
-        </Button>
-        <Button fullWidth variant="contained" component={Link} href={BUZZED_NEW_ROUTE}>
+        </Link>
+        <Link href={BUZZED_NEW_ROUTE} className={buttonClass('primary', 'md', 'flex-1')}>
           New game
-        </Button>
+        </Link>
       </div>
     </div>
   );

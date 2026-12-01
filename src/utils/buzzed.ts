@@ -266,3 +266,10 @@ export const applyGraded = (game: BuzzedGame, payload: GradedPayload): BuzzedGam
       : q
   )
 });
+
+// One-line result for a finished game's card; null when nobody scored
+export const winnerSummary = (game: BuzzedGame): string | null => {
+  const winners = computeStandings(game).filter(row => row.rank === 1);
+  if (winners.length === 0 || winners[0].score <= 0) return null;
+  return winners.length === 1 ? `🏆 ${winners[0].displayName}` : 'Tie';
+};

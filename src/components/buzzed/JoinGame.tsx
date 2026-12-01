@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Button from '@mui/material/Button';
+import { Button } from '@/components/Button';
 
 import { joinBuzzedGameByCode } from '@/api/buzzed';
 import { BUZZED_ROUTE } from '@/constants/routes';
@@ -41,7 +41,7 @@ export const JoinGame = ({ game }: JoinGameProps) => {
     <div className="mx-auto max-w-md space-y-6">
       <div className="rounded-lg border border-line bg-surface p-6 text-center">
         <p className="text-sm text-muted">You’ve been invited to</p>
-        <h1 className="mt-1 text-2xl font-bold text-fg">{game.name}</h1>
+        <h1 className="mt-1 font-oswald text-3xl text-fg">{game.name}</h1>
         <p className="mt-2 text-sm text-subtle">
           {game.players.length === 0
             ? 'Be the first to join'
@@ -58,7 +58,7 @@ export const JoinGame = ({ game }: JoinGameProps) => {
 
       {error && <p className="text-sm text-danger">{error}</p>}
 
-      <Button fullWidth variant="contained" disabled={pending} onClick={onJoin}>
+      <Button size="lg" className="w-full" disabled={pending} onClick={onJoin}>
         Join game
       </Button>
     </div>

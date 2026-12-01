@@ -1,6 +1,6 @@
 'use client';
 
-import Button from '@mui/material/Button';
+import { Button } from '@/components/Button';
 
 import type { BuzzedGrade, BuzzedQuestion } from '@/types/buzzed';
 
@@ -17,18 +17,18 @@ export const GradePrompt = ({ question, pending, onGrade }: GradePromptProps) =>
 
     <div className="flex gap-2">
       <Button
-        fullWidth
-        variant="contained"
-        color="success"
+        variant="success"
+        size="lg"
+        className="flex-1"
         disabled={pending}
         onClick={() => onGrade(question.index, 'correct')}
       >
         👍 Got it
       </Button>
       <Button
-        fullWidth
-        variant="outlined"
-        color="error"
+        variant="danger"
+        size="lg"
+        className="flex-1"
         disabled={pending}
         onClick={() => onGrade(question.index, 'missed')}
       >

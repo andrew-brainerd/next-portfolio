@@ -1,31 +1,4 @@
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
-
-const BUTTON_BASE =
-  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-60';
-
-const BUTTON_VARIANT: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-on-accent hover:bg-accent-hover',
-  secondary: 'border border-line bg-surface-raised text-fg hover:border-fg/30',
-  ghost: 'text-muted hover:bg-surface-raised hover:text-fg',
-  danger: 'border border-danger/50 text-danger hover:bg-danger/10'
-};
-
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: ButtonVariant;
-}
-
-export const Button = ({ variant = 'primary', type = 'button', className = '', ...props }: ButtonProps) => (
-  <button type={type} className={`${BUTTON_BASE} ${BUTTON_VARIANT[variant]} ${className}`} {...props} />
-);
-
-interface ButtonLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
-  variant?: ButtonVariant;
-}
-
-// Full-page navigation styled as a button (e.g. the Gmail OAuth entry point)
-export const ButtonLink = ({ variant = 'primary', className = '', ...props }: ButtonLinkProps) => (
-  <a className={`${BUTTON_BASE} ${BUTTON_VARIANT[variant]} ${className}`} {...props} />
-);
+export { Button, ButtonLink } from '@/components/Button';
 
 interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   label: string;

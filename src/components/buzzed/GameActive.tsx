@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Button from '@mui/material/Button';
+import { Button } from '@/components/Button';
 
 import {
   completeBuzzedGame,
@@ -157,7 +157,7 @@ export const GameActive = ({ initialGame, currentUserId }: GameActiveProps) => {
   return (
     <>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h1 className="min-w-0 truncate text-2xl font-bold text-fg sm:text-3xl">{game.name}</h1>
+        <h1 className="min-w-0 truncate font-oswald text-3xl text-fg sm:text-4xl">{game.name}</h1>
         <GameMenu game={game} currentUserId={currentUserId} onChange={setGame} />
       </div>
 
@@ -175,8 +175,8 @@ export const GameActive = ({ initialGame, currentUserId }: GameActiveProps) => {
 
               {isHost && (
                 <Button
-                  variant="outlined"
-                  size="small"
+                  variant="secondary"
+                  size="sm"
                   className="mt-2"
                   disabled={pending}
                   onClick={() => run(() => advanceNow(game.id))}
@@ -212,13 +212,12 @@ export const GameActive = ({ initialGame, currentUserId }: GameActiveProps) => {
 
           {isHost && !paused && (
             <div className="flex gap-2">
-              <Button variant="outlined" size="small" disabled={pending} onClick={onPause}>
+              <Button variant="secondary" size="sm" disabled={pending} onClick={onPause}>
                 Pause game
               </Button>
               <Button
-                variant="outlined"
-                size="small"
-                color="error"
+                variant="danger"
+                size="sm"
                 disabled={pending}
                 onClick={onEndGame}
               >

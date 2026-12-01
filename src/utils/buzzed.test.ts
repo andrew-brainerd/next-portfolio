@@ -15,7 +15,8 @@ import {
   pendingGrade,
   ringInPosition,
   scoreQuestion,
-  shadeColor
+  shadeColor,
+  winnerSummary
 } from '@/utils/buzzed';
 import type { BuzzedGame, BuzzedQuestion, BuzzedRingIn } from '@/types/buzzed';
 
@@ -285,6 +286,21 @@ describe('computeStandings', () => {
 
   it('gives a genuine tie the same rank', () => {
     expect(computeStandings(game()).map(s => s.rank)).toEqual([1, 1, 1]);
+  });
+});
+
+describe('winnerSummary', () => {
+  it('names an outright winner', () => {
+    expect(winnerSummary(game({ scores: { alice: 2, bob: 5, carol: 0 } }))).toBe('🏆 Bob');
+  });
+
+  it('calls a shared top score a tie', () => {
+    expect(winnerSummary(game({ scores: { alice: 4, bob: 4, carol: 1 } }))).toBe('Tie');
+  });
+
+  it('says nothing when nobody scored or nobody played', () => {
+    expect(winnerSummary(game())).toBeNull();
+    expect(winnerSummary(game({ players: [], scores: {} }))).toBeNull();
   });
 });
 

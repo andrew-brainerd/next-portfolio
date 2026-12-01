@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Button from '@mui/material/Button';
+import { Button } from '@/components/Button';
 
 import { createBuzzedGame } from '@/api/buzzed';
 import { BUZZED_NEW_ROUTE, BUZZED_ROUTE } from '@/constants/routes';
@@ -210,7 +210,7 @@ export const NewGameForm = () => {
 
       {error && <p className="text-sm text-danger">{error}</p>}
 
-      <Button fullWidth variant="contained" disabled={!canSubmit} onClick={onSubmit}>
+      <Button size="lg" className="w-full" disabled={!canSubmit} onClick={onSubmit}>
         Create game
       </Button>
     </div>

@@ -25,7 +25,7 @@ export default async function NewBuzzedGamePage() {
           ← Back to games
         </Link>
       </div>
-      <h1 className="mb-6 text-2xl font-bold text-fg sm:text-3xl">New game</h1>
+      <h1 className="mb-6 font-oswald text-3xl text-fg sm:text-4xl">New game</h1>
 
       <NewGameForm />
     </div>

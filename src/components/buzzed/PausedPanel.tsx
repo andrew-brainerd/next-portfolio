@@ -1,6 +1,6 @@
 'use client';
 
-import Button from '@mui/material/Button';
+import { Button } from '@/components/Button';
 
 interface PausedPanelProps {
   isHost: boolean;
@@ -19,7 +19,7 @@ export const PausedPanel = ({ isHost, pending, onResume }: PausedPanelProps) => 
     </p>
 
     {isHost && (
-      <Button variant="contained" className="mt-2" disabled={pending} onClick={onResume}>
+      <Button className="mt-2" disabled={pending} onClick={onResume}>
         Resume game
       </Button>
     )}
