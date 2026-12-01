@@ -41,3 +41,4 @@ export const SCOREBOOK_FRISBEE_GOLF_NEW_ROUTE = '/scorebook/frisbee-golf/new';
 export const SCOREBOOK_FRISBEE_GOLF_STATS_ROUTE = '/scorebook/frisbee-golf/stats';
 export const ZILLOW_ROUTE = '/zillow';
 export const US_ROUTE = '/us';
+export const US_MOVE_ROUTE = '/us/move';

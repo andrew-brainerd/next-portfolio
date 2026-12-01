@@ -76,7 +76,7 @@ const errorMessage = (err: AxiosError) => {
  * with a generic message in production, so a thrown error would lose it.
  */
 export const apiRequest = async <R>(
-  method: 'post' | 'patch' | 'delete',
+  method: 'get' | 'post' | 'put' | 'patch' | 'delete',
   url: string,
   data?: unknown
 ): Promise<ApiResult<R>> => {
@@ -85,12 +85,12 @@ export const apiRequest = async <R>(
     const response = await client.request<R>({
       method,
       url,
-      data: method === 'delete' ? undefined : (data ?? {}),
+      data: method === 'delete' || method === 'get' ? undefined : (data ?? {}),
       headers
     });
     return { ok: true, data: response.data };
   } catch (err) {
     handleError(method.toUpperCase() as Method, url, err as AxiosError);
-    return { ok: false, message: errorMessage(err as AxiosError) };
+    return { ok: false, message: errorMessage(err as AxiosError), status: (err as AxiosError).response?.status };
   }
 };
