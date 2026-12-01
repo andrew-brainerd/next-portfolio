@@ -1,41 +1,27 @@
 'use client';
 
 import { useState } from 'react';
-import IconButton from '@mui/material/IconButton';
-import AddIcon from '@mui/icons-material/Add';
-import RemoveIcon from '@mui/icons-material/Remove';
-import DeleteIcon from '@mui/icons-material/Delete';
 
 import { removeItem, updateItem } from '@/api/oishii';
+import { IconButton, MinusIcon, PlusIcon, ReceiptIcon, TrashIcon } from '@/components/oishii/OishiiUI';
 import type { PantryDetail, PantryItem } from '@/types/oishii';
+import { groupItemsByCategory } from '@/utils/oishii';
 
 interface ItemGridProps {
   pantry: PantryDetail;
   onChanged: () => void | Promise<void>;
 }
 
-const SOURCE_LABEL: Record<PantryItem['source'], string> = {
-  'manual': 'Manual',
-  'instacart-scan': 'Instacart scan'
-};
-
-const SOURCE_CLASS: Record<PantryItem['source'], string> = {
-  'manual': 'bg-surface-raised text-muted',
-  'instacart-scan': 'bg-accent-soft text-link'
-};
-
 export const ItemGrid = ({ pantry, onChanged }: ItemGridProps) => {
   const [pendingId, setPendingId] = useState<string | null>(null);
 
   const memberName = (userId: string) =>
-    pantry.members.find(member => member.userId === userId)?.displayName ?? 'Someone';
+    pantry.members.find(member => member.userId === userId)?.displayName ?? 'someone';
 
-  const adjustQuantity = async (item: PantryItem, delta: number) => {
-    const next = Math.max(0, item.quantity + delta);
-    if (next === item.quantity) return;
+  const run = async (item: PantryItem, action: () => Promise<unknown>) => {
     setPendingId(item.id);
     try {
-      await updateItem(pantry.id, item.id, { quantity: next });
+      await action();
       await onChanged();
     } catch (err) {
       console.error(err);
@@ -44,84 +30,72 @@ export const ItemGrid = ({ pantry, onChanged }: ItemGridProps) => {
     }
   };
 
-  const handleRemove = async (item: PantryItem) => {
-    if (!window.confirm(`Remove “${item.name}” from the pantry?`)) return;
-    setPendingId(item.id);
-    try {
-      await removeItem(pantry.id, item.id);
-      await onChanged();
-    } catch (err) {
-      console.error(err);
-      setPendingId(null);
-    }
+  const adjustQuantity = (item: PantryItem, delta: number) => {
+    const next = Math.max(0, item.quantity + delta);
+    if (next !== item.quantity) run(item, () => updateItem(pantry.id, item.id, { quantity: next }));
   };
 
-  if (pantry.items.length === 0) {
-    return (
-      <div className="rounded-lg border border-dashed border-line p-10 text-center">
-        <p className="text-muted">No items yet. Add the first one above.</p>
-      </div>
-    );
-  }
+  const handleRemove = (item: PantryItem) => {
+    if (window.confirm(`Remove “${item.name}” from the pantry?`)) run(item, () => removeItem(pantry.id, item.id));
+  };
 
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {pantry.items.map(item => {
-        const isPending = pendingId === item.id;
-        return (
-          <li
-            key={item.id}
-            className="flex flex-col justify-between rounded-lg border border-line bg-surface p-4"
-          >
-            <div className="mb-3 flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <h3 className="truncate font-semibold text-fg">{item.name}</h3>
-                {item.category && <p className="mt-0.5 text-xs text-muted">{item.category}</p>}
-              </div>
-              <IconButton
-                aria-label={`Remove ${item.name}`}
-                onClick={() => handleRemove(item)}
-                disabled={isPending}
-                size="small"
-              >
-                <DeleteIcon fontSize="small" sx={{ color: 'var(--color-muted)' }} />
-              </IconButton>
-            </div>
-
-            <div className="mb-3 flex items-center gap-2">
-              <IconButton
-                aria-label={`Decrease quantity of ${item.name}`}
-                onClick={() => adjustQuantity(item, -1)}
-                disabled={isPending || item.quantity <= 0}
-                size="small"
-              >
-                <RemoveIcon fontSize="small" />
-              </IconButton>
-              <span className="min-w-[3ch] text-center font-mono text-lg text-fg">{item.quantity}</span>
-              <IconButton
-                aria-label={`Increase quantity of ${item.name}`}
-                onClick={() => adjustQuantity(item, 1)}
-                disabled={isPending}
-                size="small"
-              >
-                <AddIcon fontSize="small" />
-              </IconButton>
-              {item.unit && <span className="text-sm text-muted">{item.unit}</span>}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span
-                className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${SOURCE_CLASS[item.source]}`}
-              >
-                {SOURCE_LABEL[item.source]}
-              </span>
-              <span className="rounded bg-surface-raised px-1.5 py-0.5 text-[10px] text-muted">
-                Added by {memberName(item.addedByUserId)}
-              </span>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="space-y-8">
+      {groupItemsByCategory(pantry.items).map(group => (
+        <section key={group.category}>
+          <h3 className="mb-3 flex items-baseline gap-2 font-oswald text-xl text-fg">
+            {group.category}
+            <span className="font-sans text-sm text-subtle">{group.items.length}</span>
+          </h3>
+          <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-3">
+            {group.items.map(item => {
+              const isPending = pendingId === item.id;
+              const isOut = item.quantity <= 0;
+              const scanned = item.source === 'instacart-scan';
+              return (
+                <li
+                  key={item.id}
+                  title={`Added by ${memberName(item.addedByUserId)}${scanned ? ' from an Instacart receipt' : ''}`}
+                  className={`flex items-center gap-2 rounded-lg border border-line bg-surface py-2 pr-1 pl-3 ${isPending ? 'opacity-60' : ''}`}
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className={`flex items-center gap-1.5 truncate font-medium ${isOut ? 'text-subtle line-through' : 'text-fg'}`}>
+                      <span className="truncate">{item.name}</span>
+                      {scanned && <ReceiptIcon className="h-3.5 w-3.5 shrink-0 text-link" />}
+                    </p>
+                    {isOut && <p className="text-xs text-warning">Out</p>}
+                  </div>
+                  <div className="flex items-center rounded-md bg-surface-raised">
+                    <IconButton
+                      label={`One less ${item.name}`}
+                      onClick={() => adjustQuantity(item, -1)}
+                      disabled={isPending || isOut}
+                      className="h-7 w-7"
+                    >
+                      <MinusIcon className="h-3.5 w-3.5" />
+                    </IconButton>
+                    <span className="min-w-[2.5ch] text-center text-sm tabular-nums text-fg">
+                      {item.quantity}
+                      {item.unit && <span className="ml-1 text-xs text-muted">{item.unit}</span>}
+                    </span>
+                    <IconButton
+                      label={`One more ${item.name}`}
+                      onClick={() => adjustQuantity(item, 1)}
+                      disabled={isPending}
+                      className="h-7 w-7"
+                    >
+                      <PlusIcon className="h-3.5 w-3.5" />
+                    </IconButton>
+                  </div>
+                  <IconButton label={`Remove ${item.name}`} onClick={() => handleRemove(item)} disabled={isPending}>
+                    <TrashIcon />
+                  </IconButton>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
   );
 };

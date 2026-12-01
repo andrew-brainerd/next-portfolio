@@ -2,15 +2,13 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
-import IconButton from '@mui/material/IconButton';
-import TextField from '@mui/material/TextField';
-import DeleteIcon from '@mui/icons-material/Delete';
 
 import { inviteByEmail, removeMember, revokeInvite } from '@/api/oishii';
+import { AuthField } from '@/components/auth/AuthField';
+import { AuthMessage } from '@/components/auth/AuthButtons';
+import { UserAvatar } from '@/components/UserAvatar';
+import { Button, IconButton, PanelSection, TrashIcon } from '@/components/oishii/OishiiUI';
 import { OISHII_ROUTE } from '@/constants/routes';
-import { containedButtonSx, fieldSx } from '@/components/scorebook/fieldStyles';
 import type { PantryDetail } from '@/types/oishii';
 
 interface MembersPanelProps {
@@ -96,71 +94,86 @@ export const MembersPanel = ({ pantry, currentUserId, isOwner, onChanged }: Memb
   };
 
   return (
-    <div className="max-w-2xl space-y-6 rounded-xl border border-line bg-surface p-6">
-      <ul className="space-y-2">
-        {pantry.members.map(member => {
-          const isSelf = member.userId === currentUserId;
-          return (
-            <li
-              key={member.userId}
-              className="flex items-center justify-between gap-3 rounded border border-line bg-surface-raised p-3"
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="truncate font-medium text-fg">{member.displayName}</span>
-                  {member.isOwner && (
-                    <span className="shrink-0 rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-link">
-                      Owner
-                    </span>
-                  )}
-                  {isSelf && <span className="shrink-0 text-xs text-subtle">you</span>}
+    <div>
+      <PanelSection title={`${pantry.members.length} ${pantry.members.length === 1 ? 'member' : 'members'}`}>
+        <ul className="m-0 list-none space-y-1 p-0">
+          {pantry.members.map(member => {
+            const isSelf = member.userId === currentUserId;
+            return (
+              <li key={member.userId} className="flex items-center gap-3 py-1.5">
+                <UserAvatar
+                  photoURL={member.photoURL}
+                  displayName={member.displayName}
+                  email={member.email}
+                  size={36}
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-2">
+                    <span className="truncate font-medium text-fg">{member.displayName}</span>
+                    {member.isOwner && (
+                      <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-xs text-link">Owner</span>
+                    )}
+                    {isSelf && <span className="shrink-0 text-xs text-subtle">you</span>}
+                  </p>
+                  <p className="truncate text-xs text-muted">{member.email}</p>
                 </div>
-                <p className="truncate text-xs text-muted">{member.email}</p>
-              </div>
-              {isOwner && !member.isOwner && (
-                <IconButton
-                  aria-label={`Remove ${member.displayName}`}
-                  onClick={() => handleRemoveMember(member.userId)}
-                  disabled={pendingAction === member.userId}
-                  size="small"
-                >
-                  <DeleteIcon fontSize="small" sx={{ color: 'var(--color-muted)' }} />
-                </IconButton>
-              )}
-              {!isOwner && isSelf && (
-                <Button
-                  variant="text"
-                  size="small"
-                  onClick={handleLeave}
-                  disabled={pendingAction === currentUserId}
-                  sx={{ color: 'var(--color-muted)', textTransform: 'none' }}
-                >
-                  Leave
-                </Button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+                {isOwner && !member.isOwner && (
+                  <IconButton
+                    label={`Remove ${member.displayName}`}
+                    onClick={() => handleRemoveMember(member.userId)}
+                    disabled={pendingAction === member.userId}
+                  >
+                    <TrashIcon />
+                  </IconButton>
+                )}
+                {!isOwner && isSelf && (
+                  <Button variant="ghost" onClick={handleLeave} disabled={pendingAction === currentUserId}>
+                    Leave
+                  </Button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </PanelSection>
 
       {isOwner && (
-        <>
-          {pantry.pendingInvites.length > 0 && (
+        <PanelSection title="Invite someone" description="They’ll get an email with a link to join this pantry.">
+          <form
+            className="flex flex-col gap-3"
+            onSubmit={e => {
+              e.preventDefault();
+              handleInvite();
+            }}
+          >
+            <AuthField
+              label="Email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              disabled={inviting}
+            />
             <div>
-              <h3 className="mb-2 text-sm font-semibold text-muted">Pending invites</h3>
-              <ul className="space-y-2">
+              <Button type="submit" disabled={inviting || !email.trim()}>
+                {inviting ? 'Sending…' : 'Send invite'}
+              </Button>
+            </div>
+            <AuthMessage isError message={inviteError ?? ''} />
+            <AuthMessage isError={false} message={inviteNotice ?? ''} />
+          </form>
+
+          {pantry.pendingInvites.length > 0 && (
+            <div className="mt-5">
+              <h4 className="mb-1 text-sm font-medium text-muted">Waiting to join</h4>
+              <ul className="m-0 list-none p-0">
                 {pantry.pendingInvites.map(invite => (
-                  <li
-                    key={invite.id}
-                    className="flex items-center justify-between gap-3 rounded border border-line bg-surface-raised p-3"
-                  >
+                  <li key={invite.id} className="flex items-center justify-between gap-3 py-1">
                     <span className="truncate text-sm text-fg">{invite.email}</span>
                     <Button
-                      variant="text"
-                      size="small"
+                      variant="ghost"
                       onClick={() => handleRevoke(invite.id)}
                       disabled={pendingAction === invite.id}
-                      sx={{ color: 'var(--color-muted)', textTransform: 'none' }}
                     >
                       Revoke
                     </Button>
@@ -169,44 +182,7 @@ export const MembersPanel = ({ pantry, currentUserId, isOwner, onChanged }: Memb
               </ul>
             </div>
           )}
-
-          <div className="rounded border border-line bg-surface-raised p-4 text-fg">
-            <h3 className="mb-2 text-sm font-semibold text-fg">Invite by email</h3>
-            <div className="flex items-center gap-2">
-              <TextField
-                label="Email address"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                onKeyDown={e => {
-                  if (e.key === 'Enter') handleInvite();
-                }}
-                type="email"
-                size="small"
-                fullWidth
-                disabled={inviting}
-                sx={fieldSx}
-              />
-              <Button
-                variant="contained"
-                onClick={handleInvite}
-                disabled={inviting || !email.trim()}
-                sx={containedButtonSx}
-              >
-                {inviting ? 'Sending...' : 'Invite'}
-              </Button>
-            </div>
-            {inviteError && (
-              <Alert severity="error" sx={{ mt: 2 }}>
-                {inviteError}
-              </Alert>
-            )}
-            {inviteNotice && (
-              <Alert severity="success" sx={{ mt: 2 }}>
-                {inviteNotice}
-              </Alert>
-            )}
-          </div>
-        </>
+        </PanelSection>
       )}
     </div>
   );

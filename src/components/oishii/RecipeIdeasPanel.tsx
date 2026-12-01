@@ -1,13 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 
 import { getRecipeIdeas } from '@/api/oishii';
-import { containedButtonSx } from '@/components/scorebook/fieldStyles';
-import { toggleChipSx, warningChipSx } from '@/components/oishii/chipStyles';
+import { AuthMessage } from '@/components/auth/AuthButtons';
+import { Button, ToggleChip } from '@/components/oishii/OishiiUI';
 import type { PantryDetail, RecipeIdeasResult } from '@/types/oishii';
 
 interface RecipeIdeasPanelProps {
@@ -60,37 +57,29 @@ export const RecipeIdeasPanel = ({ pantry }: RecipeIdeasPanelProps) => {
 
   return (
     <div className="space-y-5">
-      <div className="max-w-2xl rounded-xl border border-line bg-surface p-6">
-        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Cooking for</h3>
-        <div className="mb-4 flex flex-wrap gap-2">
-          {pantry.members.map(member => {
-            const selected = selectedIds.includes(member.userId);
-            return (
-              <Chip
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        {pantry.members.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm text-muted">Cooking for</span>
+            {pantry.members.map(member => (
+              <ToggleChip
                 key={member.userId}
-                label={member.displayName}
-                clickable
-                variant={selected ? 'filled' : 'outlined'}
+                selected={selectedIds.includes(member.userId)}
                 onClick={() => toggleMember(member.userId)}
-                sx={toggleChipSx(selected)}
-              />
-            );
-          })}
-        </div>
-        <Button
-          variant="contained"
-          onClick={handleGetIdeas}
-          disabled={loading || selectedIds.length === 0}
-          sx={containedButtonSx}
-        >
-          {loading ? 'Finding recipes…' : 'Get recipe ideas'}
-        </Button>
-        {selectedIds.length === 0 && (
-          <p className="mt-2 text-xs text-subtle">Pick at least one person to cook for.</p>
+                className="normal-case"
+              >
+                {member.displayName}
+              </ToggleChip>
+            ))}
+          </div>
         )}
+        <Button onClick={handleGetIdeas} disabled={loading || selectedIds.length === 0}>
+          {loading ? 'Finding recipes…' : result ? 'Refresh ideas' : 'Get recipe ideas'}
+        </Button>
+        {selectedIds.length === 0 && <p className="text-xs text-subtle">Pick at least one person to cook for.</p>}
       </div>
 
-      {error && <Alert severity="error">{error}</Alert>}
+      <AuthMessage isError message={error ?? ''} />
 
       {result && (
         <div className="space-y-4">
@@ -98,7 +87,12 @@ export const RecipeIdeasPanel = ({ pantry }: RecipeIdeasPanelProps) => {
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm text-muted">Hiding recipes with:</span>
               {appliedRestrictions.map(restriction => (
-                <Chip key={restriction} label={restriction} size="small" variant="outlined" sx={warningChipSx} />
+                <span
+                  key={restriction}
+                  className="rounded-full border border-warning/60 px-2 py-0.5 text-xs text-warning capitalize"
+                >
+                  {restriction}
+                </span>
               ))}
             </div>
           )}
@@ -113,22 +107,20 @@ export const RecipeIdeasPanel = ({ pantry }: RecipeIdeasPanelProps) => {
               {result.recipes.map(recipe => {
                 const readyToMake = recipe.missedIngredientCount === 0;
                 const card = (
-                  <div className="flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface transition hover:border-accent/60">
+                  <div className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-link/60">
                     {recipe.image ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={recipe.image}
                         alt={recipe.title}
-                        className="h-40 w-full object-cover"
+                        className="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-105"
                         loading="lazy"
                       />
                     ) : (
-                      <div className="flex h-40 w-full items-center justify-center bg-surface-raised text-subtle">
-                        No image
-                      </div>
+                      <div aria-hidden="true" className="aspect-[4/3] w-full bg-surface-raised" />
                     )}
                     <div className="flex flex-1 flex-col gap-2 p-4">
-                      <h4 className="font-semibold text-fg">{recipe.title}</h4>
+                      <h4 className="font-oswald text-lg leading-tight text-fg group-hover:text-link">{recipe.title}</h4>
                       <div>
                         {readyToMake ? (
                           <span className="inline-block rounded bg-success/15 px-2 py-0.5 text-xs font-medium text-success">

@@ -1,70 +1,57 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
-import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
 
 import { scanPantry } from '@/api/oishii';
-import { OISHII_ROUTE } from '@/constants/routes';
-import { containedButtonSx } from '@/components/scorebook/fieldStyles';
+import { gmailConnectUrl } from '@/components/oishii/GmailConnectCard';
+import { Button, ButtonLink, ReceiptIcon } from '@/components/oishii/OishiiUI';
+import type { AuthResponse } from '@/types/firebase';
 import type { ScanSummary } from '@/types/oishii';
 
 interface ScanButtonProps {
   pantryId: string;
   gmailConnected: boolean;
-  onScanned: () => void | Promise<void>;
+  onScanned: (result: AuthResponse) => void | Promise<void>;
 }
 
-// Scans the current user's own Gmail for Instacart receipts into this pantry.
-// When Gmail isn't connected, points the user to the connect card on the home page.
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+const describeScan = (summary: ScanSummary): string => {
+  if (summary.emailsFound === 0) return 'No Instacart receipts found in your Gmail.';
+  const parts = [`${plural(summary.itemsAdded, 'new item')}`, `${summary.itemsMerged} merged`];
+  if (summary.skippedAlreadySeen > 0) parts.push(`${summary.skippedAlreadySeen} already imported`);
+  return `Found ${plural(summary.emailsFound, 'receipt')}: ${parts.join(', ')}.`;
+};
+
+// Scans the current user's own Gmail for Instacart receipts into this pantry; without Gmail it links to connect
 export const ScanButton = ({ pantryId, gmailConnected, onScanned }: ScanButtonProps) => {
   const [busy, setBusy] = useState(false);
-  const [summary, setSummary] = useState<ScanSummary | null>(null);
-  const [error, setError] = useState<string | null>(null);
+
+  if (!gmailConnected) {
+    return (
+      <ButtonLink href={gmailConnectUrl()} variant="secondary" title="Connect Gmail to scan Instacart receipts">
+        <ReceiptIcon />
+        Connect Gmail to scan
+      </ButtonLink>
+    );
+  }
 
   const handleScan = async () => {
     setBusy(true);
-    setError(null);
-    setSummary(null);
     try {
-      const result = await scanPantry(pantryId);
-      setSummary(result);
-      await onScanned();
+      await onScanned({ isError: false, message: describeScan(await scanPantry(pantryId)) });
     } catch (err) {
       console.error(err);
-      setError('Scan failed. Please try again.');
+      await onScanned({ isError: true, message: 'Scan failed. Please try again.' });
     } finally {
       setBusy(false);
     }
   };
 
-  if (!gmailConnected) {
-    return (
-      <div className="rounded-lg border border-dashed border-line p-4 text-sm text-muted">
-        Connect your Gmail on the{' '}
-        <Link href={OISHII_ROUTE} className="text-link underline hover:opacity-80">
-          Oishii home page
-        </Link>{' '}
-        to scan your Instacart receipts into this pantry.
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-3">
-      <Button variant="contained" onClick={handleScan} disabled={busy} sx={containedButtonSx}>
-        {busy ? 'Scanning…' : 'Scan Gmail for receipts'}
-      </Button>
-
-      {summary && (
-        <Alert severity="success">
-          Found {summary.emailsFound} receipt{summary.emailsFound === 1 ? '' : 's'} — {summary.itemsAdded} new item
-          {summary.itemsAdded === 1 ? '' : 's'}, {summary.itemsMerged} merged
-          {summary.skippedAlreadySeen > 0 ? `, ${summary.skippedAlreadySeen} already imported` : ''}.
-        </Alert>
-      )}
-      {error && <Alert severity="error">{error}</Alert>}
-    </div>
+    <Button variant="secondary" onClick={handleScan} disabled={busy}>
+      <ReceiptIcon />
+      {busy ? 'Scanning…' : 'Scan receipts'}
+    </Button>
   );
 };
