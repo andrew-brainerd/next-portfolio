@@ -1,4 +1,4 @@
-import type { ZillowCommute, ZillowProperty, ZillowSortKey } from '@/types/zillow';
+import type { ZillowCommute, ZillowMatch, ZillowPick, ZillowProperty, ZillowSortKey } from '@/types/zillow';
 
 const METERS_PER_MILE = 1609.344;
 const MAX_LISTING_PHOTOS = 12;
@@ -95,3 +95,10 @@ export const sortListings = (properties: ZillowProperty[], key: ZillowSortKey): 
     return (aValue - bValue) * direction;
   });
 };
+
+// Picks keep their order; one whose home isn't on the page is skipped
+export const matchPicks = (picks: ZillowPick[], properties: ZillowProperty[]): ZillowMatch[] =>
+  picks.flatMap(pick => {
+    const property = properties.find(candidate => candidate.id === pick.id);
+    return property ? [{ property, reason: pick.reason }] : [];
+  });

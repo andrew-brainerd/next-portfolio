@@ -10,6 +10,7 @@ import {
   getCommuteRange,
   getListingPhotos,
   hasListingValue,
+  matchPicks,
   parseListingNumber,
   sortListings
 } from './zillow';
@@ -177,5 +178,20 @@ describe('sortListings', () => {
     const input = [far, near];
     sortListings(input, 'commute');
     expect(addresses(input)).toEqual(['far', 'near']);
+  });
+});
+
+describe('matchPicks', () => {
+  it('keeps the order of the picks and skips homes that are not on the page', () => {
+    const properties = [listing({ id: 'a' }), listing({ id: 'b' })];
+    const picks = [
+      { id: 'b', reason: 'Closest' },
+      { id: 'gone', reason: 'Removed' },
+      { id: 'a', reason: 'Biggest' }
+    ];
+    expect(matchPicks(picks, properties).map(match => [match.property.id, match.reason])).toEqual([
+      ['b', 'Closest'],
+      ['a', 'Biggest']
+    ]);
   });
 });

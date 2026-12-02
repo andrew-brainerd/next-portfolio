@@ -1,10 +1,12 @@
 import { cookies } from 'next/headers';
 import { getZillowProperties } from '@/api/zillow';
-import { PropertyGrid } from '@/components/zillow/PropertyGrid';
-import { PropertyViewsWrapper } from '@/components/zillow/PropertyViewsWrapper';
+import { ZillowHomes } from '@/components/zillow/ZillowHomes';
 import type { Metadata } from 'next';
 import { TOKEN_COOKIE } from '@/constants/authentication';
 import { formatCommuteRange, getCommuteRange } from '@/utils/zillow';
+
+// Questions about the homes wait on Claude
+export const maxDuration = 30;
 
 export const metadata: Metadata = {
   title: 'Madison rentals',
@@ -47,13 +49,7 @@ export default async function ZillowPage() {
         </p>
       </header>
 
-      <div className="hidden md:block">
-        <PropertyViewsWrapper properties={properties} isLoggedIn={isLoggedIn} />
-      </div>
-
-      <div className="md:hidden">
-        <PropertyGrid properties={properties} />
-      </div>
+      <ZillowHomes properties={properties} isLoggedIn={isLoggedIn} />
     </div>
   );
 }

@@ -78,7 +78,8 @@ const errorMessage = (err: AxiosError) => {
 export const apiRequest = async <R>(
   method: 'get' | 'post' | 'put' | 'patch' | 'delete',
   url: string,
-  data?: unknown
+  data?: unknown,
+  timeoutMs?: number
 ): Promise<ApiResult<R>> => {
   const headers = await getAuthHeaders();
   try {
@@ -86,7 +87,8 @@ export const apiRequest = async <R>(
       method,
       url,
       data: method === 'delete' || method === 'get' ? undefined : (data ?? {}),
-      headers
+      headers,
+      ...(timeoutMs !== undefined && { timeout: timeoutMs })
     });
     return { ok: true, data: response.data };
   } catch (err) {

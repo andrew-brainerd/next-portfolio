@@ -17,6 +17,9 @@ import {
 interface PropertyCardProps {
   property: ZillowProperty;
   eager?: boolean;
+  // Shown when the card answers a question: its place and why it was picked
+  place?: number;
+  reason?: string;
 }
 
 const CarIcon = () => (
@@ -39,7 +42,7 @@ const ChevronIcon = ({ direction }: ChevronIconProps) => (
   </svg>
 );
 
-export const PropertyCard = ({ property, eager = false }: PropertyCardProps) => {
+export const PropertyCard = ({ property, eager = false, place, reason }: PropertyCardProps) => {
   const photos = getListingPhotos(property);
   const [photoIndex, setPhotoIndex] = useState(0);
 
@@ -76,6 +79,9 @@ export const PropertyCard = ({ property, eager = false }: PropertyCardProps) => 
         )}
 
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+          {place !== undefined && (
+            <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-on-accent shadow">#{place}</span>
+          )}
           {ZILLOW_RANKING_ENABLED && property.rank != null && (
             <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-on-accent shadow">
               #{property.rank}
@@ -114,6 +120,7 @@ export const PropertyCard = ({ property, eager = false }: PropertyCardProps) => 
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-4">
+        {reason && <p className="border-l-2 border-accent pl-3 text-sm text-fg">{reason}</p>}
         <p className="text-2xl font-bold text-fg">
           {formatRent(rent)}
           {/\/mo/.test(rent) && <span className="text-base font-medium text-muted">/mo</span>}

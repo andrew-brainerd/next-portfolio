@@ -11,7 +11,23 @@ export interface ZillowImage {
 
 export type ZillowSortKey = 'commute' | 'rentAsc' | 'rentDesc' | 'sqft' | 'beds';
 
+export interface ZillowPick {
+  id: string;
+  reason: string;
+}
+
+export interface ZillowAnswer {
+  summary: string;
+  picks: ZillowPick[];
+}
+
+export interface ZillowMatch {
+  property: ZillowProperty;
+  reason: string;
+}
+
 export interface ZillowProperty {
+  id: string;
   address: string;
   price: string;
   monthlyRent: string;
