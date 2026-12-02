@@ -1,11 +1,12 @@
 import { cookies } from 'next/headers';
+import { isWeddingAdmin } from '@/api/wedding';
 import { getZillowProperties } from '@/api/zillow';
 import { ZillowHomes } from '@/components/zillow/ZillowHomes';
 import type { Metadata } from 'next';
 import { TOKEN_COOKIE } from '@/constants/authentication';
 import { formatCommuteRange, getCommuteRange } from '@/utils/zillow';
 
-// Questions about the homes wait on Claude
+// Questions about the homes wait on Claude or Gemini
 export const maxDuration = 30;
 
 export const metadata: Metadata = {
@@ -26,7 +27,11 @@ export default async function ZillowPage() {
   const token = cookieJar.get(TOKEN_COOKIE)?.value;
   const isLoggedIn = !!token;
 
-  const properties = (await getZillowProperties())?.filter(property => property.monthlyRent);
+  const [allProperties, canAskGoogle] = await Promise.all([
+    getZillowProperties(),
+    isLoggedIn ? isWeddingAdmin().catch(() => false) : false
+  ]);
+  const properties = allProperties?.filter(property => property.monthlyRent);
 
   if (!properties || properties.length === 0) {
     return (
@@ -49,7 +54,7 @@ export default async function ZillowPage() {
         </p>
       </header>
 
-      <ZillowHomes properties={properties} isLoggedIn={isLoggedIn} />
+      <ZillowHomes properties={properties} isLoggedIn={isLoggedIn} canAskGoogle={canAskGoogle} />
     </div>
   );
 }

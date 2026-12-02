@@ -56,3 +56,14 @@ export interface ZillowProperty {
   description: string | null;
   rank: number | null;
 }
+
+export interface GoogleSource {
+  title: string;
+  url: string;
+}
+
+export interface GoogleAnswer {
+  text: string;
+  sources: GoogleSource[];
+  searchSuggestions: string[];
+}

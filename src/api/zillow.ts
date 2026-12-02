@@ -2,9 +2,9 @@
 
 import { apiRequest, getRequest } from '@/api/client';
 import type { ApiResult } from '@/types/api';
-import type { ZillowAnswer, ZillowProperty } from '@/types/zillow';
+import type { GoogleAnswer, ZillowAnswer, ZillowProperty } from '@/types/zillow';
 
-// Claude can take longer than the client's 15-second default
+// Claude and Gemini can take longer than the client's 15-second default
 const ASK_TIMEOUT_MS = 29000;
 
 /**
@@ -17,3 +17,6 @@ export const getZillowProperties = async (): Promise<ZillowProperty[] | undefine
 
 export const askAboutProperties = async (question: string): Promise<ApiResult<ZillowAnswer>> =>
   apiRequest<ZillowAnswer>('post', '/zillow/ask', { question }, ASK_TIMEOUT_MS);
+
+export const askGoogleAboutProperty = async (id: string): Promise<ApiResult<GoogleAnswer>> =>
+  apiRequest<GoogleAnswer>('post', '/zillow/ask-google', { id }, ASK_TIMEOUT_MS);

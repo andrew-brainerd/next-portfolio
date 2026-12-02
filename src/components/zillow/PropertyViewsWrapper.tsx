@@ -12,8 +12,9 @@ const PropertyViews = dynamic(() => import('@/components/zillow/PropertyViews').
 interface PropertyViewsWrapperProps {
   properties: ZillowProperty[];
   isLoggedIn: boolean;
+  onAskGoogle?: (property: ZillowProperty) => void;
 }
 
-export const PropertyViewsWrapper = ({ properties, isLoggedIn }: PropertyViewsWrapperProps) => {
-  return <PropertyViews properties={properties} isLoggedIn={isLoggedIn} />;
+export const PropertyViewsWrapper = ({ properties, isLoggedIn, onAskGoogle }: PropertyViewsWrapperProps) => {
+  return <PropertyViews properties={properties} isLoggedIn={isLoggedIn} onAskGoogle={onAskGoogle} />;
 };

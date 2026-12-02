@@ -7,6 +7,7 @@ import { PropertyCard } from './PropertyCard';
 
 interface PropertyGridProps {
   properties: ZillowProperty[];
+  onAskGoogle?: (property: ZillowProperty) => void;
 }
 
 const SORT_OPTIONS: { value: ZillowSortKey; label: string }[] = [
@@ -17,7 +18,7 @@ const SORT_OPTIONS: { value: ZillowSortKey; label: string }[] = [
   { value: 'beds', label: 'Most bedrooms' }
 ];
 
-export const PropertyGrid = ({ properties }: PropertyGridProps) => {
+export const PropertyGrid = ({ properties, onAskGoogle }: PropertyGridProps) => {
   const [sortKey, setSortKey] = useState<ZillowSortKey>('commute');
   const sorted = useMemo(() => sortListings(properties, sortKey), [properties, sortKey]);
 
@@ -42,7 +43,12 @@ export const PropertyGrid = ({ properties }: PropertyGridProps) => {
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {sorted.map((property, index) => (
-          <PropertyCard key={property.link || property.address} property={property} eager={index < 3} />
+          <PropertyCard
+            key={property.link || property.address}
+            property={property}
+            eager={index < 3}
+            onAskGoogle={onAskGoogle}
+          />
         ))}
       </div>
     </div>

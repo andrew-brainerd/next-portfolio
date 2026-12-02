@@ -10,6 +10,7 @@ import type { ZillowProperty } from '@/types/zillow';
 interface PropertyViewsProps {
   properties: ZillowProperty[];
   isLoggedIn: boolean;
+  onAskGoogle?: (property: ZillowProperty) => void;
 }
 
 type ViewMode = 'grid' | 'table' | 'map';
@@ -20,7 +21,7 @@ const VIEW_MODES: { value: ViewMode; label: string }[] = [
   { value: 'map', label: 'Map' }
 ];
 
-export const PropertyViews = ({ properties, isLoggedIn }: PropertyViewsProps) => {
+export const PropertyViews = ({ properties, isLoggedIn, onAskGoogle }: PropertyViewsProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const viewParam = searchParams.get('view');
@@ -63,7 +64,7 @@ export const PropertyViews = ({ properties, isLoggedIn }: PropertyViewsProps) =>
         ))}
       </div>
 
-      {viewMode === 'grid' && <PropertyGrid properties={properties} />}
+      {viewMode === 'grid' && <PropertyGrid properties={properties} onAskGoogle={onAskGoogle} />}
       {viewMode === 'table' && <PropertyTable properties={properties} isLoggedIn={isLoggedIn} />}
       {viewMode === 'map' && <PropertyMap properties={properties} />}
     </>

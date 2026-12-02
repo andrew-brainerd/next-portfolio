@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import type { ZillowProperty } from '@/types/zillow';
+import { Button } from '@/components/Button';
 import { ZILLOW_RANKING_ENABLED } from '@/constants/zillow';
 import {
   formatAvailability,
@@ -20,6 +21,7 @@ interface PropertyCardProps {
   // Shown when the card answers a question: its place and why it was picked
   place?: number;
   reason?: string;
+  onAskGoogle?: (property: ZillowProperty) => void;
 }
 
 const CarIcon = () => (
@@ -42,7 +44,7 @@ const ChevronIcon = ({ direction }: ChevronIconProps) => (
   </svg>
 );
 
-export const PropertyCard = ({ property, eager = false, place, reason }: PropertyCardProps) => {
+export const PropertyCard = ({ property, eager = false, place, reason, onAskGoogle }: PropertyCardProps) => {
   const photos = getListingPhotos(property);
   const [photoIndex, setPhotoIndex] = useState(0);
 
@@ -168,6 +170,12 @@ export const PropertyCard = ({ property, eager = false, place, reason }: Propert
               </span>
             ))}
           </div>
+        )}
+
+        {onAskGoogle && /^\d/.test(property.address) && (
+          <Button variant="secondary" size="sm" className="self-start" onClick={() => onAskGoogle(property)}>
+            Ask Google
+          </Button>
         )}
 
         <a
