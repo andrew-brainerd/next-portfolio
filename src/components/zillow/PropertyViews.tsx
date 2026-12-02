@@ -15,9 +15,9 @@ interface PropertyViewsProps {
 type ViewMode = 'grid' | 'table' | 'map';
 
 const VIEW_MODES: { value: ViewMode; label: string }[] = [
-  { value: 'grid', label: 'Grid View' },
-  { value: 'table', label: 'Table View' },
-  { value: 'map', label: 'Map View' }
+  { value: 'grid', label: 'Grid' },
+  { value: 'table', label: 'Table' },
+  { value: 'map', label: 'Map' }
 ];
 
 export const PropertyViews = ({ properties, isLoggedIn }: PropertyViewsProps) => {
@@ -47,15 +47,15 @@ export const PropertyViews = ({ properties, isLoggedIn }: PropertyViewsProps) =>
 
   return (
     <>
-      <div className="mb-6 flex gap-2">
+      <div role="group" aria-label="View" className="mb-6 inline-flex rounded-xl border border-line bg-surface p-1">
         {VIEW_MODES.map(mode => (
           <button
             key={mode.value}
+            type="button"
+            aria-pressed={viewMode === mode.value}
             onClick={() => setViewMode(mode.value)}
-            className={`px-6 py-2 rounded-lg font-semibold transition-all ${
-              viewMode === mode.value
-                ? 'bg-accent text-on-accent shadow-lg'
-                : 'bg-surface text-fg hover:bg-surface-raised border border-line'
+            className={`cursor-pointer rounded-lg px-4 py-1.5 text-sm font-medium transition-colors ${
+              viewMode === mode.value ? 'bg-accent text-on-accent' : 'text-muted hover:text-fg'
             }`}
           >
             {mode.label}

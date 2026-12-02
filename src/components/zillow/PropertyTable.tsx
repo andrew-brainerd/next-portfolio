@@ -15,6 +15,48 @@ interface PropertyTableProps {
   isLoggedIn: boolean;
 }
 
+interface SortHeaderProps {
+  field: SortField;
+  label: string;
+  activeField: SortField;
+  direction: SortDirection;
+  onSort: (field: SortField) => void;
+  className?: string;
+}
+
+const SortHeader = ({ field, label, activeField, direction, onSort, className = 'px-4' }: SortHeaderProps) => {
+  const active = activeField === field;
+  return (
+    <th
+      scope="col"
+      aria-sort={active ? (direction === 'asc' ? 'ascending' : 'descending') : undefined}
+      className={`py-2 text-left ${className}`}
+    >
+      <button
+        type="button"
+        onClick={() => onSort(field)}
+        className={`flex cursor-pointer items-center gap-1 rounded text-sm font-medium whitespace-nowrap transition-colors select-none hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+          active ? 'text-fg' : 'text-muted'
+        }`}
+      >
+        {label}
+        <span aria-hidden className={active ? 'text-link' : 'text-subtle'}>
+          {active ? (direction === 'asc' ? '↑' : '↓') : '↕'}
+        </span>
+      </button>
+    </th>
+  );
+};
+
+const SORT_COLUMNS: { field: SortField; label: string }[] = [
+  { field: 'address', label: 'Address' },
+  { field: 'price', label: 'Rent' },
+  { field: 'beds', label: 'Beds' },
+  { field: 'baths', label: 'Baths' },
+  { field: 'sqft', label: 'Sqft' },
+  { field: 'commute', label: 'Commute' }
+];
+
 export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) => {
   const [sortField, setSortField] = useState<SortField>('rank');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
@@ -129,28 +171,6 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
     };
   }, [propertiesWithRanks, sortField, sortDirection, backupSortField, backupSortDirection]);
 
-  const getSortIcon = (field: SortField) => {
-    if (sortField !== field) {
-      return <span className="text-on-accent/60 ml-1">↕</span>;
-    }
-    return sortDirection === 'asc' ? (
-      <span className="ml-1 text-on-accent">↑</span>
-    ) : (
-      <span className="ml-1 text-on-accent">↓</span>
-    );
-  };
-
-  const getBackupSortIcon = (field: SortField) => {
-    if (backupSortField !== field) {
-      return <span className="text-subtle ml-1">↕</span>;
-    }
-    return backupSortDirection === 'asc' ? (
-      <span className="ml-1 text-link">↑</span>
-    ) : (
-      <span className="ml-1 text-link">↓</span>
-    );
-  };
-
   const formatCurrency = (value: string) => {
     const num = parseFloat(value.replace(/[^0-9.-]+/g, ''));
     return isNaN(num) ? value : `$${num.toLocaleString()}`;
@@ -158,59 +178,38 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
 
   return (
     <>
-      <div className="overflow-x-auto">
-        <table className="min-w-full bg-surface border border-line rounded-lg overflow-hidden shadow-2xl">
-          <thead className="bg-accent text-on-accent">
+      <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+        <table className="min-w-full text-sm">
+          <thead className="border-b border-line">
             <tr>
               {ZILLOW_RANKING_ENABLED && (
-                <th
-                  className="px-2 py-3 text-center cursor-pointer hover:bg-accent-hover transition-colors select-none w-20"
-                  onClick={() => handleSort('rank')}
-                >
-                  Rank {getSortIcon('rank')}
-                </th>
+                <SortHeader
+                  field="rank"
+                  label="Rank"
+                  activeField={sortField}
+                  direction={sortDirection}
+                  onSort={handleSort}
+                  className="w-20 px-2"
+                />
               )}
-              <th className="px-4 py-3 text-left"></th>
-              <th
-                className="px-4 py-3 text-left cursor-pointer hover:bg-accent-hover transition-colors select-none"
-                onClick={() => handleSort('address')}
-              >
-                Address {getSortIcon('address')}
+              <th className="px-2 py-2">
+                <span className="sr-only">Photo</span>
               </th>
-              <th
-                className="px-4 py-3 text-left cursor-pointer hover:bg-accent-hover transition-colors select-none"
-                onClick={() => handleSort('price')}
-              >
-                Rent {getSortIcon('price')}
+              {SORT_COLUMNS.map(column => (
+                <SortHeader
+                  key={column.field}
+                  {...column}
+                  activeField={sortField}
+                  direction={sortDirection}
+                  onSort={handleSort}
+                />
+              ))}
+              <th scope="col" className="px-4 py-2 text-left text-sm font-medium text-muted">
+                Link
               </th>
-              <th
-                className="px-4 py-3 text-left cursor-pointer hover:bg-accent-hover transition-colors select-none"
-                onClick={() => handleSort('beds')}
-              >
-                Beds {getSortIcon('beds')}
-              </th>
-              <th
-                className="px-4 py-3 text-left cursor-pointer hover:bg-accent-hover transition-colors select-none"
-                onClick={() => handleSort('baths')}
-              >
-                Baths {getSortIcon('baths')}
-              </th>
-              <th
-                className="px-4 py-3 text-left cursor-pointer hover:bg-accent-hover transition-colors select-none"
-                onClick={() => handleSort('sqft')}
-              >
-                Sqft {getSortIcon('sqft')}
-              </th>
-              <th
-                className="px-4 py-3 text-left cursor-pointer hover:bg-accent-hover transition-colors select-none"
-                onClick={() => handleSort('commute')}
-              >
-                Commute {getSortIcon('commute')}
-              </th>
-              <th className="px-4 py-3 text-left">Link</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-line">
             {rankedProperties.map((property, index) => (
               <tr
                 key={`${property.address}-${index}`}
@@ -280,17 +279,19 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                   )}
                 </td>
                 <td className="px-4 py-3">{property.address}</td>
-                <td className="px-4 py-3">{formatCurrency(property.price)}</td>
+                <td className="px-4 py-3 font-semibold tabular-nums">{formatCurrency(property.price)}</td>
                 <td className="px-4 py-3">{property.beds}</td>
                 <td className="px-4 py-3">{property.baths}</td>
                 <td className="px-4 py-3">{property.sqft?.toLocaleString()}</td>
-                <td className="px-4 py-3 whitespace-nowrap">{property.commute ? formatCommute(property.commute) : '—'}</td>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  {property.commute ? formatCommute(property.commute) : '—'}
+                </td>
                 <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
                   <a
                     href={property.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-link hover:opacity-80 underline font-semibold"
+                    className="font-semibold text-link hover:underline"
                   >
                     View
                   </a>
@@ -303,99 +304,78 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
 
       {/* Backups table for unranked properties */}
       {backupProperties.length > 0 && (
-        <div className="overflow-x-auto mt-8">
-          <h3 className="text-xl font-semibold text-fg mb-4">Backups</h3>
-          <table className="min-w-full bg-surface border border-line rounded-lg overflow-hidden shadow-2xl">
-            <thead className="bg-surface-raised text-fg border-b border-line">
-              <tr>
-                <th className="px-4 py-3 text-left"></th>
-                <th
-                  className="px-4 py-3 text-left cursor-pointer hover:bg-line transition-colors select-none"
-                  onClick={() => handleBackupSort('address')}
-                >
-                  Address {getBackupSortIcon('address')}
-                </th>
-                <th
-                  className="px-4 py-3 text-left cursor-pointer hover:bg-line transition-colors select-none"
-                  onClick={() => handleBackupSort('price')}
-                >
-                  Rent {getBackupSortIcon('price')}
-                </th>
-                <th
-                  className="px-4 py-3 text-left cursor-pointer hover:bg-line transition-colors select-none"
-                  onClick={() => handleBackupSort('beds')}
-                >
-                  Beds {getBackupSortIcon('beds')}
-                </th>
-                <th
-                  className="px-4 py-3 text-left cursor-pointer hover:bg-line transition-colors select-none"
-                  onClick={() => handleBackupSort('baths')}
-                >
-                  Baths {getBackupSortIcon('baths')}
-                </th>
-                <th
-                  className="px-4 py-3 text-left cursor-pointer hover:bg-line transition-colors select-none"
-                  onClick={() => handleBackupSort('sqft')}
-                >
-                  Sqft {getBackupSortIcon('sqft')}
-                </th>
-                <th
-                  className="px-4 py-3 text-left cursor-pointer hover:bg-line transition-colors select-none"
-                  onClick={() => handleBackupSort('commute')}
-                >
-                  Commute {getBackupSortIcon('commute')}
-                </th>
-                <th className="px-4 py-3 text-left">Link</th>
-              </tr>
-            </thead>
-            <tbody>
-              {backupProperties.map((property, index) => (
-                <tr
-                  key={`backup-${property.address}-${index}`}
-                  className="hover:bg-surface-raised transition-colors text-fg"
-                >
-                  <td className="px-2 py-3 text-center">
-                    {property.image ? (
-                      <div className="inline-block">
-                        <Image
-                          src={property.image}
-                          alt={property.address}
-                          width={100}
-                          height={75}
-                          className="rounded object-cover cursor-pointer"
-                          onMouseEnter={() => handleImageMouseEnter(property.image)}
-                          onMouseLeave={handleImageMouseLeave}
-                        />
-                      </div>
-                    ) : (
-                      <div className="w-[100px] h-[75px] bg-surface-raised rounded flex items-center justify-center text-xs text-muted mx-auto">
-                        No Image
-                      </div>
-                    )}
-                  </td>
-                  <td className="px-4 py-3">{property.address}</td>
-                  <td className="px-4 py-3">{formatCurrency(property.price)}</td>
-                  <td className="px-4 py-3">{property.beds}</td>
-                  <td className="px-4 py-3">{property.baths}</td>
-                  <td className="px-4 py-3">{property.sqft?.toLocaleString()}</td>
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    {property.commute ? formatCommute(property.commute) : '—'}
-                  </td>
-                  <td className="px-4 py-3">
-                    <a
-                      href={property.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-link hover:opacity-80 underline font-semibold"
-                    >
-                      View
-                    </a>
-                  </td>
+        <section className="mt-8">
+          <h2 className="mb-3 font-oswald text-xl text-fg">Backups</h2>
+          <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+            <table className="min-w-full text-sm">
+              <thead className="border-b border-line">
+                <tr>
+                  <th className="px-2 py-2">
+                    <span className="sr-only">Photo</span>
+                  </th>
+                  {SORT_COLUMNS.map(column => (
+                    <SortHeader
+                      key={column.field}
+                      {...column}
+                      activeField={backupSortField}
+                      direction={backupSortDirection}
+                      onSort={handleBackupSort}
+                    />
+                  ))}
+                  <th scope="col" className="px-4 py-2 text-left text-sm font-medium text-muted">
+                    Link
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {backupProperties.map((property, index) => (
+                  <tr
+                    key={`backup-${property.address}-${index}`}
+                    className="hover:bg-surface-raised transition-colors text-fg"
+                  >
+                    <td className="px-2 py-3 text-center">
+                      {property.image ? (
+                        <div className="inline-block">
+                          <Image
+                            src={property.image}
+                            alt={property.address}
+                            width={100}
+                            height={75}
+                            className="rounded object-cover cursor-pointer"
+                            onMouseEnter={() => handleImageMouseEnter(property.image)}
+                            onMouseLeave={handleImageMouseLeave}
+                          />
+                        </div>
+                      ) : (
+                        <div className="w-[100px] h-[75px] bg-surface-raised rounded flex items-center justify-center text-xs text-muted mx-auto">
+                          No Image
+                        </div>
+                      )}
+                    </td>
+                    <td className="px-4 py-3">{property.address}</td>
+                    <td className="px-4 py-3 font-semibold tabular-nums">{formatCurrency(property.price)}</td>
+                    <td className="px-4 py-3">{property.beds}</td>
+                    <td className="px-4 py-3">{property.baths}</td>
+                    <td className="px-4 py-3">{property.sqft?.toLocaleString()}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      {property.commute ? formatCommute(property.commute) : '—'}
+                    </td>
+                    <td className="px-4 py-3">
+                      <a
+                        href={property.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-link hover:underline"
+                      >
+                        View
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
 
       {/* Image preview overlay - centered on page */}

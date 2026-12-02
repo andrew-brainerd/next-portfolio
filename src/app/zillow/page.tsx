@@ -7,15 +7,15 @@ import { TOKEN_COOKIE } from '@/constants/authentication';
 import { formatCommuteRange, getCommuteRange } from '@/utils/zillow';
 
 export const metadata: Metadata = {
-  title: 'Zillow Properties',
-  description: 'Browse available rental properties from Zillow',
+  title: 'Madison rentals',
+  description: 'Rental homes saved from Zillow, with the drive to work',
   openGraph: {
-    title: 'Zillow Properties',
-    description: 'Browse available rental properties from Zillow'
+    title: 'Madison rentals',
+    description: 'Rental homes saved from Zillow, with the drive to work'
   },
   twitter: {
-    title: 'Zillow Properties',
-    description: 'Browse available rental properties from Zillow'
+    title: 'Madison rentals',
+    description: 'Rental homes saved from Zillow, with the drive to work'
   }
 };
 
@@ -28,9 +28,9 @@ export default async function ZillowPage() {
 
   if (!properties || properties.length === 0) {
     return (
-      <div className="container mx-auto p-6">
-        <h1 className="text-3xl font-bold mb-6">Zillow Properties</h1>
-        <p className="text-muted">No properties found.</p>
+      <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+        <h1 className="mb-6 font-oswald text-4xl text-fg sm:text-5xl">Madison rentals</h1>
+        <p className="text-muted">No homes saved yet.</p>
       </div>
     );
   }
@@ -38,14 +38,14 @@ export default async function ZillowPage() {
   const commuteRange = getCommuteRange(properties);
 
   return (
-    <div className="container mx-auto p-6">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold mb-2">Zillow Properties</h1>
-        <p className="text-muted">
-          Showing {properties.length} available rental {properties.length === 1 ? 'property' : 'properties'}
+    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <header className="mb-6">
+        <h1 className="font-oswald text-4xl text-fg sm:text-5xl">Madison rentals</h1>
+        <p className="mt-1 text-muted">
+          {properties.length} {properties.length === 1 ? 'home' : 'homes'} saved on Zillow
           {commuteRange && <> · {formatCommuteRange(commuteRange)} drive to work</>}
         </p>
-      </div>
+      </header>
 
       <div className="hidden md:block">
         <PropertyViewsWrapper properties={properties} isLoggedIn={isLoggedIn} />
