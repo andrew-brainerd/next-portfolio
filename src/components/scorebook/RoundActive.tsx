@@ -2,13 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import IconButton from '@mui/material/IconButton';
-import Button from '@mui/material/Button';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import RemoveIcon from '@mui/icons-material/Remove';
-import AddIcon from '@mui/icons-material/Add';
-import SettingsIcon from '@mui/icons-material/Settings';
 
 import {
   clearFrisbeeGolfScore,
@@ -18,7 +11,9 @@ import {
   setFrisbeeGolfScore
 } from '@/api/scorebook';
 import { useFrisbeeGolfRoundSync } from '@/hooks/useFrisbeeGolfRoundSync';
-import { outlinedButtonSx, containedButtonSx } from '@/components/scorebook/fieldStyles';
+import { Button } from '@/components/Button';
+import { IconButton, MinusIcon, PlusIcon } from '@/components/oishii/OishiiUI';
+import { ChevronIcon, DqBadge, GearIcon, SECTION_TITLE_CLASS } from '@/components/scorebook/ScorebookUI';
 import { computeLeaderboard, formatOverUnder, medalForRank } from '@/utils/frisbeeGolfLeaderboard';
 import { PlayerAvatar } from '@/components/scorebook/PlayerAvatar';
 import { PlayerScoreEntry } from '@/components/scorebook/PlayerScoreEntry';
@@ -46,8 +41,8 @@ export const RoundActive = ({ initialRound, isOwner, currentUserId }: RoundActiv
   const myPlayer = round.players.find(p => p.kind === 'user' && p.userId === currentUserId);
 
   const tabClass = (active: boolean) =>
-    `rounded-md px-4 py-1.5 transition-colors ${
-      active ? 'bg-accent font-medium text-on-accent' : 'text-muted hover:text-fg'
+    `cursor-pointer rounded-lg px-4 py-1.5 font-medium transition-colors ${
+      active ? 'bg-accent text-on-accent' : 'text-muted hover:text-fg'
     }`;
 
   useFrisbeeGolfRoundSync(initialRound.id, fresh => {
@@ -149,7 +144,7 @@ export const RoundActive = ({ initialRound, isOwner, currentUserId }: RoundActiv
   return (
     <div className="space-y-6 max-w-2xl sm:space-y-8">
       <div className="flex justify-center">
-        <div className="inline-flex rounded-lg border border-line bg-surface p-1 text-sm">
+        <div className="inline-flex rounded-xl border border-line bg-surface p-1 text-sm">
           <button type="button" onClick={() => setView('manage')} className={tabClass(view === 'manage')}>
             Manage Round
           </button>
@@ -170,24 +165,23 @@ export const RoundActive = ({ initialRound, isOwner, currentUserId }: RoundActiv
         <ScorecardGrid round={round} canEdit onRoundUpdate={setRound} />
       ) : (
         <>
-      <section className="flex flex-wrap items-center justify-between gap-2 rounded border border-line bg-surface p-3">
+      <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface p-3">
         <span className="min-w-0 truncate text-sm text-muted">
           Gamemaster: <span className="font-medium text-fg">{gamemasterName}</span>
         </span>
         <Button
-          variant="outlined"
-          size="small"
-          startIcon={<SettingsIcon />}
+          variant="secondary"
+          size="sm"
           onClick={() => setShowSettings(true)}
-          sx={outlinedButtonSx}
         >
+          <GearIcon />
           Round settings
         </Button>
       </section>
 
       <section>
-        <h2 className="text-xl font-semibold text-fg mb-3">Leaderboard</h2>
-        <ol className="rounded border border-line bg-surface divide-y divide-line">
+        <h2 className={SECTION_TITLE_CLASS}>Leaderboard</h2>
+        <ol className="m-0 list-none divide-y divide-line rounded-xl border border-line bg-surface p-0">
           {leaderboard.map((entry, index) => {
             const medal = !entry.disqualified && entry.holesPlayed > 0 ? medalForRank(index) : null;
             return (
@@ -210,9 +204,7 @@ export const RoundActive = ({ initialRound, isOwner, currentUserId }: RoundActiv
                     {entry.displayName}
                   </span>
                   {entry.disqualified && (
-                    <span className="shrink-0 rounded bg-danger/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-danger">
-                      DQ
-                    </span>
+                    <DqBadge />
                   )}
                 </div>
                 <div className="shrink-0 text-right">
@@ -230,17 +222,18 @@ export const RoundActive = ({ initialRound, isOwner, currentUserId }: RoundActiv
       <section>
         <div className="flex items-center justify-between mb-2">
           <IconButton
-            aria-label="Previous hole"
+            label="Previous hole"
+            className="h-11 w-11 border border-line"
             onClick={() => setViewedHole(round.holes[viewedIndex - 1].number)}
             disabled={isFirstHole}
           >
-            <ChevronLeftIcon />
+            <ChevronIcon direction="left" />
           </IconButton>
           <div className="text-center">
             <div className="text-xs uppercase tracking-wider text-muted">
               Hole {hole.number} of {round.holes.length}
             </div>
-            <div className="text-2xl text-fg">Par {hole.par}</div>
+            <div className="font-oswald text-3xl text-fg">Par {hole.par}</div>
             {viewingLive ? (
               <span className="mt-1 inline-block rounded bg-success/15 px-2 py-0.5 text-xs font-medium text-success">
                 Live hole
@@ -252,11 +245,12 @@ export const RoundActive = ({ initialRound, isOwner, currentUserId }: RoundActiv
             )}
           </div>
           <IconButton
-            aria-label="Next hole"
+            label="Next hole"
+            className="h-11 w-11 border border-line"
             onClick={() => setViewedHole(round.holes[viewedIndex + 1].number)}
             disabled={isLastHole}
           >
-            <ChevronRightIcon />
+            <ChevronIcon direction="right" />
           </IconButton>
         </div>
 
@@ -264,10 +258,8 @@ export const RoundActive = ({ initialRound, isOwner, currentUserId }: RoundActiv
           {viewingLive ? (
             !isLastHole && (
               <Button
-                variant="contained"
                 onClick={() => setLiveHole(nextHoleNumber)}
                 disabled={holePending}
-                sx={containedButtonSx}
               >
                 Advance group to hole {nextHoleNumber} →
               </Button>
@@ -275,17 +267,14 @@ export const RoundActive = ({ initialRound, isOwner, currentUserId }: RoundActiv
           ) : (
             <>
               <Button
-                variant="text"
+                variant="ghost"
                 onClick={() => setViewedHole(liveHole)}
-                sx={{ color: 'var(--color-link)', textTransform: 'none' }}
               >
                 Jump to live hole
               </Button>
               <Button
-                variant="contained"
                 onClick={() => setLiveHole(hole.number)}
                 disabled={holePending}
-                sx={containedButtonSx}
               >
                 Set hole {hole.number} as current
               </Button>
@@ -293,7 +282,7 @@ export const RoundActive = ({ initialRound, isOwner, currentUserId }: RoundActiv
           )}
         </div>
 
-        <ul className="space-y-2">
+        <ul className="m-0 list-none space-y-2 p-0">
           {round.players.map(player => {
             const score = round.scores[player.id]?.[hole.number];
             const key = `${player.id}-${hole.number}`;
@@ -301,7 +290,7 @@ export const RoundActive = ({ initialRound, isOwner, currentUserId }: RoundActiv
             return (
               <li
                 key={player.id}
-                className="flex items-center justify-between gap-2 rounded border border-line bg-surface p-3"
+                className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface p-3"
               >
                 <span className="flex min-w-0 items-center gap-2 font-medium text-fg">
                   <PlayerAvatar
@@ -314,32 +303,30 @@ export const RoundActive = ({ initialRound, isOwner, currentUserId }: RoundActiv
                 </span>
                 <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                   <IconButton
-                    aria-label="Decrease score"
+                    label="Decrease score"
+                    className="h-11 w-11 border border-line"
                     onClick={() => adjustScore(player.id, -1)}
                     disabled={isPending || score === 1}
-                    size="small"
                   >
-                    <RemoveIcon fontSize="small" />
+                    <MinusIcon />
                   </IconButton>
                   <span className="text-2xl text-fg font-mono min-w-[2ch] text-center">
                     {typeof score === 'number' ? score : '—'}
                   </span>
                   <IconButton
-                    aria-label="Increase score"
+                    label="Increase score"
+                    className="h-11 w-11 border border-line"
                     onClick={() => adjustScore(player.id, 1)}
                     disabled={isPending}
-                    size="small"
                   >
-                    <AddIcon fontSize="small" />
+                    <PlusIcon />
                   </IconButton>
                   {typeof score === 'number' && (
                     <Button
-                      size="small"
-                      variant="text"
-                      color="inherit"
+                      size="sm"
+                      variant="ghost"
                       onClick={() => clearScore(player.id)}
                       disabled={isPending}
-                      sx={{ color: 'var(--color-muted)', textTransform: 'none', ml: 1 }}
                     >
                       Clear
                     </Button>
@@ -367,16 +354,10 @@ export const RoundActive = ({ initialRound, isOwner, currentUserId }: RoundActiv
               : `${missingScores} score${missingScores === 1 ? '' : 's'} still missing.`}
           </div>
           <Button
-            variant="contained"
             onClick={handleComplete}
             disabled={completing}
-            sx={{
-              'backgroundColor': 'var(--color-accent)',
-              'color': 'var(--color-on-accent)',
-              '&:hover': { backgroundColor: 'var(--color-accent-hover)' }
-            }}
           >
-            {completing ? 'Completing...' : 'Complete round'}
+            {completing ? 'Completing…' : 'Complete round'}
           </Button>
         </div>
       )}

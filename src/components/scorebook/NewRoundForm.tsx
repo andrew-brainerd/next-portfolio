@@ -2,14 +2,13 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
-import TextField from '@mui/material/TextField';
 
 import { createFrisbeeGolfRound } from '@/api/scorebook';
 import { useFirebaseUser } from '@/hooks/useFirebaseUser';
 import { SCOREBOOK_FRISBEE_GOLF_ROUTE } from 'constants/routes';
-import { fieldSx, containedButtonSx } from '@/components/scorebook/fieldStyles';
+import { AuthMessage } from '@/components/auth/AuthButtons';
+import { Button } from '@/components/Button';
+import { ColorField, FIELD_CLASS, LABEL_CLASS } from '@/components/scorebook/ScorebookUI';
 import { NumberInput } from '@/components/scorebook/NumberInput';
 import { DEFAULT_DISC_COLOR } from '@/components/scorebook/PlayerColorDot';
 import type { CreateFrisbeeGolfRoundInput } from '@/types/scorebook';
@@ -64,18 +63,52 @@ export const NewRoundForm = () => {
   if (!ready) return null;
 
   return (
-    <div className="max-w-xl space-y-6 rounded-xl border border-line bg-surface p-6 text-fg shadow-sm">
+    <form
+      className="max-w-xl space-y-6 rounded-xl border border-line bg-surface p-6 text-fg"
+      onSubmit={e => {
+        e.preventDefault();
+        handleSubmit();
+      }}
+    >
       <div>
-        <TextField
-          label="Round name (optional)"
+        <label htmlFor="round-name" className={LABEL_CLASS}>
+          Round name (optional)
+        </label>
+        <input
+          id="round-name"
           value={name}
           onChange={e => setName(e.target.value)}
-          fullWidth
-          size="small"
           placeholder="e.g. 4th of July 2026"
           disabled={submitting}
-          sx={fieldSx}
+          className={FIELD_CLASS}
         />
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <span className={LABEL_CLASS}>Holes</span>
+          <NumberInput
+            value={holeCount}
+            onChange={setHoleCount}
+            min={1}
+            max={MAX_HOLES}
+            disabled={submitting}
+            fullWidth
+            ariaLabel="Holes"
+          />
+        </div>
+        <div>
+          <span className={LABEL_CLASS}>Default par</span>
+          <NumberInput
+            value={defaultPar}
+            onChange={setDefaultPar}
+            min={1}
+            max={9}
+            disabled={submitting}
+            fullWidth
+            ariaLabel="Default par"
+          />
+        </div>
       </div>
 
       <label className="flex items-center gap-2 text-sm text-fg">
@@ -92,60 +125,27 @@ export const NewRoundForm = () => {
       {isPlaying && (
         <>
           <div>
-            <TextField
-              label="Your nickname"
-              value={nickname}
-              onChange={e => setNicknameInput(e.target.value)}
-              fullWidth
-              size="small"
-              placeholder="The name others will see"
-              disabled={submitting}
-              sx={fieldSx}
-            />
-          </div>
-
-          <div className="flex items-center gap-3">
-            <label htmlFor="disc-color" className="text-sm text-muted">
-              Your frisbee color
+            <label htmlFor="round-nickname" className={LABEL_CLASS}>
+              Your nickname
             </label>
             <input
-              id="disc-color"
-              type="color"
-              value={color}
-              onChange={e => setColor(e.target.value)}
+              id="round-nickname"
+              value={nickname}
+              onChange={e => setNicknameInput(e.target.value)}
+              placeholder="The name others will see"
               disabled={submitting}
-              className="h-9 w-12 cursor-pointer rounded border border-line bg-surface p-1"
+              className={FIELD_CLASS}
             />
           </div>
+          <ColorField
+            id="disc-color"
+            label="Your frisbee color"
+            value={color}
+            onChange={setColor}
+            disabled={submitting}
+          />
         </>
       )}
-
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="mb-1 block text-sm text-muted">Holes</label>
-          <NumberInput
-            value={holeCount}
-            onChange={setHoleCount}
-            min={1}
-            max={MAX_HOLES}
-            disabled={submitting}
-            fullWidth
-            ariaLabel="Holes"
-          />
-        </div>
-        <div>
-          <label className="mb-1 block text-sm text-muted">Default par</label>
-          <NumberInput
-            value={defaultPar}
-            onChange={setDefaultPar}
-            min={1}
-            max={9}
-            disabled={submitting}
-            fullWidth
-            ariaLabel="Default par"
-          />
-        </div>
-      </div>
 
       <p className="text-sm text-subtle">
         {isPlaying
@@ -153,21 +153,16 @@ export const NewRoundForm = () => {
           : 'You’ll run the round as organizer — players join from the invite link or code once it’s created.'}
       </p>
 
-      {error && <Alert severity="error">{error}</Alert>}
+      <AuthMessage isError message={error ?? ''} />
 
       <div className="flex gap-2">
-        <Button variant="contained" onClick={handleSubmit} disabled={submitting || !user} sx={containedButtonSx}>
-          {submitting ? 'Creating...' : 'Create round'}
+        <Button type="submit" disabled={submitting || !user}>
+          {submitting ? 'Creating…' : 'Create round'}
         </Button>
-        <Button
-          variant="text"
-          onClick={() => router.back()}
-          disabled={submitting}
-          sx={{ color: 'var(--color-link)' }}
-        >
+        <Button variant="ghost" onClick={() => router.back()} disabled={submitting}>
           Cancel
         </Button>
       </div>
-    </div>
+    </form>
   );
 };

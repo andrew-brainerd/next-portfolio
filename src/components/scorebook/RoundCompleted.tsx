@@ -6,7 +6,9 @@ import { computeLeaderboard, formatOverUnder, medalForRank } from '@/utils/frisb
 import { getFrisbeeGolfRound, setFrisbeeGolfDisqualified } from '@/api/scorebook';
 import { useFrisbeeGolfRoundSync } from '@/hooks/useFrisbeeGolfRoundSync';
 import { Modal } from '@/components/peapod/Modal';
+import { Button } from '@/components/Button';
 import { PlayerAvatar } from '@/components/scorebook/PlayerAvatar';
+import { DqBadge, FIELD_CLASS, SECTION_TITLE_CLASS } from '@/components/scorebook/ScorebookUI';
 import type { FrisbeeGolfRound } from '@/types/scorebook';
 
 interface RoundCompletedProps {
@@ -46,19 +48,15 @@ export const RoundCompleted = ({ round: initialRound, canControl }: RoundComplet
       <div className="flex flex-wrap items-center justify-between gap-3">
         {completedDate && <p className="text-sm text-muted">Completed {completedDate}</p>}
         {canControl && (
-          <button
-            type="button"
-            onClick={() => setModalOpen(true)}
-            className="rounded-lg border border-line bg-surface-raised px-4 py-2 text-sm text-fg transition-colors hover:bg-surface-raised"
-          >
-            Modify Results
-          </button>
+          <Button variant="secondary" onClick={() => setModalOpen(true)}>
+            Modify results
+          </Button>
         )}
       </div>
 
       <section>
-        <h2 className="text-xl font-semibold text-fg mb-3">Final standings</h2>
-        <ol className="rounded border border-line bg-surface divide-y divide-line">
+        <h2 className={SECTION_TITLE_CLASS}>Final standings</h2>
+        <ol className="m-0 list-none divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface p-0">
           {leaderboard.map((entry, index) => {
             const isWinner = index === 0 && entry.holesPlayed > 0 && !entry.disqualified;
             const medal = !entry.disqualified && entry.holesPlayed > 0 ? medalForRank(index) : null;
@@ -85,9 +83,7 @@ export const RoundCompleted = ({ round: initialRound, canControl }: RoundComplet
                     {entry.displayName}
                   </span>
                   {entry.disqualified && (
-                    <span className="rounded bg-danger/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-danger">
-                      DQ
-                    </span>
+                    <DqBadge />
                   )}
                   {isWinner && <span className="text-xs uppercase tracking-wider text-link">Winner</span>}
                 </div>
@@ -104,22 +100,22 @@ export const RoundCompleted = ({ round: initialRound, canControl }: RoundComplet
       </section>
 
       <section>
-        <h2 className="text-xl font-semibold text-fg mb-3">Scorecard</h2>
-        <div className="overflow-x-auto">
+        <h2 className={SECTION_TITLE_CLASS}>Scorecard</h2>
+        <div className="overflow-x-auto rounded-xl border border-line bg-surface">
           <table className="min-w-full text-sm border-collapse">
             <thead>
-              <tr className="bg-surface text-muted">
-                <th className="sticky left-0 bg-surface px-3 py-2 text-left font-medium border border-line">
+              <tr className="text-muted">
+                <th className="sticky left-0 bg-surface px-3 py-2 text-left font-medium">
                   Player
                 </th>
                 {round.holes.map(hole => (
-                  <th key={hole.number} className="px-3 py-2 text-center border border-line">
+                  <th key={hole.number} className="px-3 py-2 text-center">
                     <div>{hole.number}</div>
                     <div className="text-xs text-subtle">Par {hole.par}</div>
                   </th>
                 ))}
-                <th className="px-3 py-2 text-center border border-line">Total</th>
-                <th className="px-3 py-2 text-center border border-line">+/-</th>
+                <th className="px-3 py-2 text-center">Total</th>
+                <th className="px-3 py-2 text-center">+/-</th>
               </tr>
             </thead>
             <tbody>
@@ -132,8 +128,8 @@ export const RoundCompleted = ({ round: initialRound, canControl }: RoundComplet
                 })[0];
                 const disqualified = round.disqualifiedPlayerIds.includes(player.id);
                 return (
-                  <tr key={player.id} className="text-fg">
-                    <td className="sticky left-0 bg-surface px-3 py-2 font-medium border border-line">
+                  <tr key={player.id} className="border-t border-line text-fg">
+                    <td className="sticky left-0 bg-surface px-3 py-2 font-medium">
                       <span className="flex items-center gap-2">
                         <PlayerAvatar
                           userId={player.userId}
@@ -144,9 +140,7 @@ export const RoundCompleted = ({ round: initialRound, canControl }: RoundComplet
                         />
                         <span className={disqualified ? 'text-subtle line-through' : ''}>{player.displayName}</span>
                         {disqualified && (
-                          <span className="rounded bg-danger/15 px-1 text-[9px] font-semibold uppercase text-danger">
-                            DQ
-                          </span>
+                          <DqBadge />
                         )}
                       </span>
                     </td>
@@ -164,16 +158,16 @@ export const RoundCompleted = ({ round: initialRound, canControl }: RoundComplet
                       return (
                         <td
                           key={hole.number}
-                          className={`px-3 py-2 text-center border border-line font-mono ${tone}`}
+                          className={`px-3 py-2 text-center font-mono ${tone}`}
                         >
                           {typeof score === 'number' ? score : '—'}
                         </td>
                       );
                     })}
-                    <td className="px-3 py-2 text-center border border-line font-mono">
+                    <td className="px-3 py-2 text-center font-mono">
                       {totals.holesPlayed > 0 ? totals.total : '—'}
                     </td>
-                    <td className="px-3 py-2 text-center border border-line font-mono">
+                    <td className="px-3 py-2 text-center font-mono">
                       {totals.holesPlayed > 0 ? formatOverUnder(totals.overUnder) : '—'}
                     </td>
                   </tr>
@@ -186,7 +180,7 @@ export const RoundCompleted = ({ round: initialRound, canControl }: RoundComplet
 
       <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)}>
         <div className="w-full max-w-md rounded-lg border border-line bg-surface p-6 shadow-xl">
-          <h3 className="font-oswald text-xl uppercase tracking-wide text-fg">Modify results</h3>
+          <h3 className="font-oswald text-xl text-fg">Modify results</h3>
           <p className="mt-1 text-sm text-muted">
             Disqualify or reinstate a player. Disqualified players drop out of the standings and winner, and are
             excluded from stats.
@@ -199,7 +193,7 @@ export const RoundCompleted = ({ round: initialRound, canControl }: RoundComplet
             id="dq-player"
             value={selectedPlayerId}
             onChange={e => setSelectedPlayerId(e.target.value)}
-            className="mt-1 w-full rounded border border-line bg-surface-raised px-3 py-2 text-sm text-fg outline-none focus:border-focus"
+            className={`${FIELD_CLASS} mt-1`}
           >
             <option value="">Select a player…</option>
             {round.players.map(player => {
@@ -214,32 +208,24 @@ export const RoundCompleted = ({ round: initialRound, canControl }: RoundComplet
           </select>
 
           {selectedPlayer && (
-            <button
-              type="button"
+            <Button
+              variant={selectedDisqualified ? 'primary' : 'danger'}
+              className="mt-4 w-full"
               onClick={() => handleToggleDisqualified(selectedPlayer.id, !selectedDisqualified)}
               disabled={pending}
-              className={`mt-4 w-full rounded-lg px-4 py-2 font-medium transition-colors disabled:opacity-50 ${
-                selectedDisqualified
-                  ? 'bg-accent text-on-accent hover:bg-accent-hover'
-                  : 'border border-danger/50 bg-danger/15 text-danger hover:bg-danger/25'
-              }`}
             >
               {pending
                 ? 'Saving…'
                 : selectedDisqualified
                   ? `Reinstate ${selectedPlayer.displayName}`
                   : `Disqualify ${selectedPlayer.displayName}`}
-            </button>
+            </Button>
           )}
 
           <div className="mt-6 flex justify-end">
-            <button
-              type="button"
-              onClick={() => setModalOpen(false)}
-              className="text-sm text-muted transition-colors hover:text-fg"
-            >
+            <Button variant="ghost" onClick={() => setModalOpen(false)}>
               Done
-            </button>
+            </Button>
           </div>
         </div>
       </Modal>

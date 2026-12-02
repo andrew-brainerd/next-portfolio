@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import Button from '@mui/material/Button';
 
 import { clearFrisbeeGolfScore, getFrisbeeGolfRound, setFrisbeeGolfScore } from '@/api/scorebook';
 import { formatOverUnder } from '@/utils/frisbeeGolfLeaderboard';
-import { outlinedButtonSx, containedButtonSx } from '@/components/scorebook/fieldStyles';
+import { Button } from '@/components/Button';
+import { DqBadge } from '@/components/scorebook/ScorebookUI';
 import { NumberInput } from '@/components/scorebook/NumberInput';
 import { PlayerAvatar } from '@/components/scorebook/PlayerAvatar';
 import type { FrisbeeGolfRound } from '@/types/scorebook';
@@ -74,7 +74,7 @@ export const ScorecardGrid = ({ round, canEdit, onRoundUpdate }: ScorecardGridPr
 
   return (
     <section className="space-y-4">
-      <div className="overflow-x-auto rounded border border-line">
+      <div className="overflow-x-auto rounded-xl border border-line">
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="bg-surface text-muted">
@@ -113,9 +113,7 @@ export const ScorecardGrid = ({ round, canEdit, onRoundUpdate }: ScorecardGridPr
                         {player.displayName}
                       </span>
                       {disqualified && (
-                        <span className="rounded bg-danger/15 px-1 text-[9px] font-semibold uppercase text-danger">
-                          DQ
-                        </span>
+                        <DqBadge />
                       )}
                     </span>
                   </td>
@@ -133,7 +131,7 @@ export const ScorecardGrid = ({ round, canEdit, onRoundUpdate }: ScorecardGridPr
                             type="button"
                             onClick={() => openCell(player.id, h.number, h.par)}
                             aria-label={`${player.displayName} hole ${h.number} score`}
-                            className={`${cellBase} transition-colors hover:bg-surface-raised ${
+                            className={`${cellBase} cursor-pointer transition-colors hover:bg-surface-raised ${
                               isEditing ? 'ring-2 ring-focus' : ''
                             }`}
                           >
@@ -157,7 +155,7 @@ export const ScorecardGrid = ({ round, canEdit, onRoundUpdate }: ScorecardGridPr
       </div>
 
       {canEdit && editing && editingPlayer && editingHole && (
-        <div className="flex flex-wrap items-center gap-3 rounded border border-accent/50 bg-surface p-3">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-accent/50 bg-surface p-3">
           <div className="min-w-0">
             <div className="truncate font-medium text-fg">{editingPlayer.displayName}</div>
             <div className="text-xs text-muted">
@@ -166,19 +164,18 @@ export const ScorecardGrid = ({ round, canEdit, onRoundUpdate }: ScorecardGridPr
           </div>
           <div className="ml-auto flex items-center gap-2">
             <NumberInput value={draft} onChange={setDraft} min={1} max={MAX_SCORE} ariaLabel="Score" />
-            <Button variant="contained" onClick={save} disabled={saving} sx={containedButtonSx}>
+            <Button onClick={save} disabled={saving}>
               Save
             </Button>
             {typeof editingSaved === 'number' && (
-              <Button variant="outlined" onClick={clear} disabled={saving} sx={outlinedButtonSx}>
+              <Button variant="secondary" onClick={clear} disabled={saving}>
                 Clear
               </Button>
             )}
             <Button
-              variant="text"
+              variant="ghost"
               onClick={() => setEditing(null)}
               disabled={saving}
-              sx={{ color: 'var(--color-muted)', textTransform: 'none' }}
             >
               Cancel
             </Button>

@@ -23,13 +23,13 @@ export default async function NewFrisbeeGolfRoundPage() {
   }
 
   return (
-    <div className="container mx-auto p-6">
+    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
       <div className="mb-4">
         <Link href={SCOREBOOK_FRISBEE_GOLF_ROUTE} className="text-sm text-muted hover:text-fg">
           ← Back to rounds
         </Link>
       </div>
-      <h1 className="text-3xl font-bold text-fg mb-6">New round</h1>
+      <h1 className="mb-6 font-oswald text-4xl text-fg sm:text-5xl">New round</h1>
       <NewRoundForm />
     </div>
   );

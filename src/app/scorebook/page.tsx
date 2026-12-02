@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { TOKEN_COOKIE } from '@/constants/authentication';
+import { BasketIcon } from '@/components/scorebook/ScorebookUI';
 import { LOGIN_ROUTE, SCOREBOOK_ROUTE } from 'constants/routes';
 import { SCOREBOOK_GAMES } from 'constants/scorebookGames';
 
@@ -19,27 +20,41 @@ export default async function ScorebookPage() {
   }
 
   return (
-    <div className="container mx-auto p-6">
-      <h1 className="text-3xl font-bold mb-2 text-fg">Scorebook</h1>
-      <p className="text-muted mb-6">Keep score for the games you play together.</p>
+    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+      <header className="mb-8">
+        <h1 className="font-oswald text-4xl text-fg sm:text-5xl">Scorebook</h1>
+        <p className="mt-1 text-muted">Keep score for the games you play together.</p>
+      </header>
 
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {SCOREBOOK_GAMES.map(game => {
-          const card = (
-            <div className="rounded-lg border border-line bg-surface p-5 h-full transition hover:border-accent hover:bg-surface-raised">
-              <div className="flex items-baseline justify-between mb-2">
-                <h2 className="text-xl font-semibold text-fg">{game.name}</h2>
-                {!game.available && (
-                  <span className="text-xs uppercase tracking-wider text-muted">Soon</span>
-                )}
-              </div>
-              <p className="text-sm text-muted">{game.description}</p>
-            </div>
+          const body = (
+            <>
+              <span className="flex aspect-video items-center justify-center bg-accent-soft text-link">
+                <BasketIcon className="h-16 w-16" />
+              </span>
+              <span className="block p-4">
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="font-oswald text-2xl text-fg group-hover:text-link">{game.name}</span>
+                  {!game.available && <span className="text-xs text-subtle">Coming soon</span>}
+                </span>
+                <span className="mt-1 block text-sm text-muted">{game.description}</span>
+              </span>
+            </>
           );
 
           return (
             <li key={game.id}>
-              {game.available ? <Link href={game.route}>{card}</Link> : card}
+              {game.available ? (
+                <Link
+                  href={game.route}
+                  className="group block overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-fg/30"
+                >
+                  {body}
+                </Link>
+              ) : (
+                <div className="overflow-hidden rounded-xl border border-dashed border-line opacity-60">{body}</div>
+              )}
             </li>
           );
         })}

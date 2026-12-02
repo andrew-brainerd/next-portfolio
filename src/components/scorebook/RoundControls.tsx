@@ -1,10 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
-import IconButton from '@mui/material/IconButton';
-import DeleteIcon from '@mui/icons-material/Delete';
 
 import {
   addFrisbeeGolfPlayer,
@@ -16,7 +12,10 @@ import {
 } from '@/api/scorebook';
 import { useFirebaseUser } from '@/hooks/useFirebaseUser';
 import { SCOREBOOK_FRISBEE_GOLF_ROUTE } from 'constants/routes';
-import { outlinedButtonSx, containedButtonSx } from '@/components/scorebook/fieldStyles';
+import { AuthMessage } from '@/components/auth/AuthButtons';
+import { Button } from '@/components/Button';
+import { IconButton, TrashIcon } from '@/components/oishii/OishiiUI';
+import { DqBadge, FIELD_CLASS } from '@/components/scorebook/ScorebookUI';
 import { NumberInput } from '@/components/scorebook/NumberInput';
 import { PlayerAvatar } from '@/components/scorebook/PlayerAvatar';
 import type { FrisbeeGolfFamilyMember, FrisbeeGolfRound } from '@/types/scorebook';
@@ -26,10 +25,6 @@ interface RoundControlsProps {
   isOwner: boolean;
   onRoundUpdate: (round: FrisbeeGolfRound) => void;
 }
-
-const darkSelectClass =
-  'w-full rounded border border-line bg-surface px-3 py-2 text-sm text-fg outline-none ' +
-  'focus:border-focus disabled:opacity-60';
 
 // Mid-round tools for the owner/gamemaster: reassign the gamemaster, adjust par,
 // invite late joiners, and manage the roster once play is underway. Rendered
@@ -162,7 +157,7 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
   return (
     <div className="space-y-8">
       <section>
-        <h3 className="mb-1 text-base font-semibold text-fg">Gamemaster</h3>
+        <h3 className="mb-1 font-oswald text-lg text-fg">Gamemaster</h3>
         <p className="mb-2 text-xs text-subtle">
           The gamemaster runs the round live — controlling the current hole and entering scores.
         </p>
@@ -172,7 +167,7 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
             onChange={e => handleSetGamemaster(e.target.value)}
             disabled={pending}
             aria-label="Gamemaster"
-            className={darkSelectClass}
+            className={FIELD_CLASS}
           >
             {gamemasterChoices.map(p => (
               <option key={p.userId} value={p.userId}>
@@ -187,10 +182,10 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
       </section>
 
       <section>
-        <h3 className="mb-2 text-base font-semibold text-fg">Adjust par</h3>
-        <ul className="grid grid-cols-3 gap-2">
+        <h3 className="mb-2 font-oswald text-lg text-fg">Adjust par</h3>
+        <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
           {round.holes.map(hole => (
-            <li key={hole.number} className="rounded border border-line bg-surface-raised p-2 text-center">
+            <li key={hole.number} className="rounded-lg border border-line bg-surface-raised p-2 text-center">
               <div className="text-xs text-subtle mb-1">Hole {hole.number}</div>
               <NumberInput
                 value={parDrafts[hole.number] ?? hole.par}
@@ -205,22 +200,22 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
           ))}
         </ul>
         {parDirty && (
-          <Button variant="outlined" onClick={handleSavePars} disabled={pending} sx={{ ...outlinedButtonSx, mt: 2 }}>
+          <Button variant="secondary" className="mt-3" onClick={handleSavePars} disabled={pending}>
             Save par changes
           </Button>
         )}
       </section>
 
       <section>
-        <h3 className="mb-2 text-base font-semibold text-fg">Players &amp; invites</h3>
-        <ul className="space-y-2">
+        <h3 className="mb-2 font-oswald text-lg text-fg">Players &amp; invites</h3>
+        <ul className="m-0 list-none space-y-2 p-0">
           {round.players.map(player => {
             const isRoundOwner = player.userId === round.ownerUserId;
             const disqualified = (round.disqualifiedPlayerIds ?? []).includes(player.id);
             return (
               <li
                 key={player.id}
-                className="flex items-center justify-between gap-2 rounded border border-line bg-surface p-2"
+                className="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface p-2"
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <PlayerAvatar
@@ -233,36 +228,27 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
                     {player.displayName}
                   </span>
                   {disqualified && (
-                    <span className="rounded bg-danger/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-danger">
-                      DQ
-                    </span>
+                    <DqBadge />
                   )}
                   <span className="ml-1 text-xs text-subtle">{isRoundOwner ? 'owner' : player.kind}</span>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
                   <Button
-                    size="small"
-                    variant="text"
-                    color={disqualified ? 'inherit' : 'error'}
+                    size="sm"
+                    variant="ghost"
+                    className={disqualified ? 'text-link' : 'text-danger'}
                     onClick={() => handleToggleDisqualified(player.id, !disqualified)}
                     disabled={pending}
-                    sx={{
-                      minWidth: 0,
-                      textTransform: 'none',
-                      ...(disqualified ? { color: 'var(--color-link)' } : {})
-                    }}
                   >
                     {disqualified ? 'Reinstate' : 'Disqualify'}
                   </Button>
                   {(!isRoundOwner || isOwner) && (
                     <IconButton
-                      aria-label={isRoundOwner ? 'Remove yourself as a player' : `Remove ${player.displayName}`}
+                      label={isRoundOwner ? 'Remove yourself as a player' : `Remove ${player.displayName}`}
                       onClick={() => handleRemovePlayer(player.id, isRoundOwner)}
                       disabled={pending}
-                      size="small"
-                      sx={{ color: 'var(--color-muted)' }}
                     >
-                      <DeleteIcon fontSize="small" />
+                      <TrashIcon />
                     </IconButton>
                   )}
                 </div>
@@ -272,7 +258,7 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
         </ul>
 
         {isOwner && !ownerIsPlayer && (
-          <Button variant="outlined" onClick={handleAddSelf} disabled={pending || !user} sx={{ ...outlinedButtonSx, mt: 3 }}>
+          <Button variant="secondary" className="mt-3" onClick={handleAddSelf} disabled={pending || !user}>
             Add me as a player
           </Button>
         )}
@@ -285,7 +271,7 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
               onChange={e => handleAddFamily(e.target.value)}
               disabled={pending}
               aria-label="Add family member"
-              className={darkSelectClass}
+              className={FIELD_CLASS}
             >
               <option value="" disabled>
                 Add a family member…
@@ -310,9 +296,9 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
               readOnly
               onFocus={e => e.target.select()}
               aria-label="Invite link"
-              className="min-w-0 flex-1 rounded border border-line bg-surface px-3 py-2 text-sm text-fg outline-none focus:border-focus"
+              className={`${FIELD_CLASS} min-w-0 flex-1`}
             />
-            <Button variant="contained" onClick={handleCopyInvite} sx={containedButtonSx}>
+            <Button onClick={handleCopyInvite}>
               {copied ? 'Copied!' : 'Copy link'}
             </Button>
           </div>
@@ -320,7 +306,7 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="text-xs text-subtle">Or share this code:</span>
               <span className="font-mono text-lg font-bold tracking-[0.3em] text-fg">{round.joinCode}</span>
-              <Button variant="outlined" size="small" onClick={handleCopyCode} sx={outlinedButtonSx}>
+              <Button variant="secondary" size="sm" onClick={handleCopyCode}>
                 {copiedCode ? 'Copied!' : 'Copy code'}
               </Button>
             </div>
@@ -328,7 +314,7 @@ export const RoundControls = ({ round, isOwner, onRoundUpdate }: RoundControlsPr
         </div>
       </section>
 
-      {error && <Alert severity="error">{error}</Alert>}
+      {error && <AuthMessage isError message={error} />}
     </div>
   );
 };

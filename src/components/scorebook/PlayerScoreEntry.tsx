@@ -1,13 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Button from '@mui/material/Button';
 
 import { setFrisbeeGolfScore } from '@/api/scorebook';
 import { golfTermForScore } from '@/utils/frisbeeGolfTerms';
 import { playScoreError, playScoreSuccess } from '@/utils/scorebookSound';
 import { speak } from '@/utils/speech';
-import { containedButtonSx } from '@/components/scorebook/fieldStyles';
+import { Button } from '@/components/Button';
 import { NumberInput } from '@/components/scorebook/NumberInput';
 import { ScoreCelebration, type Celebration } from '@/components/scorebook/ScoreCelebration';
 import type { FrisbeeGolfPlayer, FrisbeeGolfRound } from '@/types/scorebook';
@@ -75,11 +74,11 @@ export const PlayerScoreEntry = ({ round, myPlayer, onRoundUpdate }: PlayerScore
     <>
       <ScoreCelebration celebration={celebration} />
       <div className="mx-auto max-w-md space-y-6">
-        <div className="rounded-xl border border-line bg-surface p-6 text-center text-fg shadow-sm">
+        <div className="rounded-xl border border-line bg-surface p-6 text-center text-fg">
           <div className="text-xs uppercase tracking-wider text-subtle">
             Hole {hole.number} of {round.holes.length}
           </div>
-          <div className="text-3xl font-bold">Par {hole.par}</div>
+          <div className="font-oswald text-4xl">Par {hole.par}</div>
 
           <p className="mt-4 text-sm text-subtle">Your score</p>
           <div className="mt-2 flex justify-center">
@@ -87,10 +86,10 @@ export const PlayerScoreEntry = ({ round, myPlayer, onRoundUpdate }: PlayerScore
           </div>
 
           <Button
-            variant="contained"
+            size="lg"
+            className="mt-4 w-full"
             onClick={handleSubmit}
             disabled={saving || !isDirty}
-            sx={{ ...containedButtonSx, mt: 3 }}
           >
             {submitLabel}
           </Button>
@@ -104,7 +103,7 @@ export const PlayerScoreEntry = ({ round, myPlayer, onRoundUpdate }: PlayerScore
           <button
             type="button"
             onClick={() => setShowScorecard(s => !s)}
-            className="text-sm text-link underline-offset-2 hover:underline"
+            className="cursor-pointer text-sm text-link underline-offset-2 hover:underline"
           >
             {showScorecard ? 'Hide my scorecard' : 'My scorecard'}
           </button>

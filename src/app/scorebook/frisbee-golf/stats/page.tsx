@@ -20,7 +20,7 @@ function StatsLoading() {
   return (
     <div className="flex flex-col items-center justify-center py-10">
       <Loading />
-      <p className="mt-4 text-muted">Crunching numbers...</p>
+      <p className="mt-4 text-muted">Crunching numbers…</p>
     </div>
   );
 }
@@ -34,13 +34,13 @@ export default async function FrisbeeGolfStatsPage() {
   }
 
   return (
-    <div className="container mx-auto p-6">
+    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
       <div className="mb-4">
         <Link href={SCOREBOOK_FRISBEE_GOLF_ROUTE} className="text-sm text-muted hover:text-fg">
           ← Back to rounds
         </Link>
       </div>
-      <h1 className="text-3xl font-bold text-fg mb-6">Your stats</h1>
+      <h1 className="mb-6 font-oswald text-4xl text-fg sm:text-5xl">Your stats</h1>
       <Suspense fallback={<StatsLoading />}>
         <StatsView />
       </Suspense>

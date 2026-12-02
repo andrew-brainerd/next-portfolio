@@ -69,3 +69,17 @@ const MEDALS = ['🥇', '🥈', '🥉'];
 
 /** Gold/silver/bronze medal for the top three finishers; null beyond third place. */
 export const medalForRank = (index: number): string | null => MEDALS[index] ?? null;
+
+/** One line for a round card: who won, or who is ahead so far. Null before any score counts. */
+export const roundSummary = (
+  round: Pick<FrisbeeGolfRound, 'status' | 'holes' | 'players' | 'scores'> & { disqualifiedPlayerIds?: string[] }
+): string | null => {
+  if (round.status === 'setup') return null;
+  const ranked = computeLeaderboard(round).filter(entry => !entry.disqualified && entry.holesPlayed > 0);
+  const best = ranked[0];
+  if (!best) return null;
+  const tied = ranked.filter(entry => entry.overUnder === best.overUnder && entry.total === best.total).length > 1;
+  const score = formatOverUnder(best.overUnder);
+  if (round.status === 'completed') return tied ? `Tie at ${score}` : `🏆 ${best.displayName} (${score})`;
+  return tied ? `Tied at ${score}` : `${best.displayName} leads (${score})`;
+};

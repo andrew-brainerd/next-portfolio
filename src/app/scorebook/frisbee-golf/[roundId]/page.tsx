@@ -10,9 +10,16 @@ import { RoundPlayerActive } from '@/components/scorebook/RoundPlayerActive';
 import { RoundCompleted } from '@/components/scorebook/RoundCompleted';
 import { RoundSetup } from '@/components/scorebook/RoundSetup';
 import { RoundWaiting } from '@/components/scorebook/RoundWaiting';
+import type { FrisbeeGolfRoundStatus } from '@/types/scorebook';
 
 export const metadata = {
   title: 'Frisbee Golf round'
+};
+
+const STATUS_LABEL: Record<FrisbeeGolfRoundStatus, string> = {
+  setup: 'Setting up',
+  active: 'In progress',
+  completed: 'Finished'
 };
 
 interface RoundDetailPageProps {
@@ -33,7 +40,7 @@ export default async function FrisbeeGolfRoundPage({ params }: RoundDetailPagePr
 
   if (!round) {
     return (
-      <div className="container mx-auto p-6">
+      <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
         <p className="text-fg">Round not found.</p>
         <Link href={SCOREBOOK_FRISBEE_GOLF_ROUTE} className="text-link underline hover:opacity-80">
           Back to rounds
@@ -48,15 +55,16 @@ export default async function FrisbeeGolfRoundPage({ params }: RoundDetailPagePr
   const isSetup = round.status === 'setup';
 
   return (
-    <div className="container mx-auto p-4 sm:p-6">
+    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
       <div className="mb-4">
         <Link href={SCOREBOOK_FRISBEE_GOLF_ROUTE} className="text-sm text-muted hover:text-fg">
           ← Back to rounds
         </Link>
       </div>
-      <h1 className="text-2xl font-bold text-fg mb-2 sm:text-3xl">{round.name}</h1>
+      <h1 className="mb-1 font-oswald text-3xl text-fg sm:text-4xl">{round.name}</h1>
       <p className="text-muted mb-6">
-        Status: {round.status} · {round.holes.length} holes · {round.players.length} players
+        {STATUS_LABEL[round.status]} · {round.holes.length} holes · {round.players.length}{' '}
+        {round.players.length === 1 ? 'player' : 'players'}
       </p>
 
       {isSetup && isOwner ? (

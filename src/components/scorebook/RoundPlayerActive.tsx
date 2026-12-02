@@ -36,14 +36,14 @@ export const RoundPlayerActive = ({ initialRound, currentUserId }: RoundPlayerAc
   });
 
   const tabClass = (active: boolean) =>
-    `rounded-md px-4 py-1.5 transition-colors ${
-      active ? 'bg-accent font-medium text-on-accent' : 'text-muted hover:text-fg'
+    `cursor-pointer rounded-lg px-4 py-1.5 font-medium transition-colors ${
+      active ? 'bg-accent text-on-accent' : 'text-muted hover:text-fg'
     }`;
 
   return (
     <div className="space-y-6">
       <div className="flex justify-center">
-        <div className="inline-flex rounded-lg border border-line bg-surface p-1 text-sm">
+        <div className="inline-flex rounded-xl border border-line bg-surface p-1 text-sm">
           {myPlayer && (
             <button type="button" onClick={() => setView('mine')} className={tabClass(view === 'mine')}>
               My Score

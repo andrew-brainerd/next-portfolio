@@ -2,13 +2,12 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Button from '@mui/material/Button';
-import TextField from '@mui/material/TextField';
 
 import { useFirebaseUser } from '@/hooks/useFirebaseUser';
 import { joinFrisbeeGolfRound } from '@/api/scorebook';
 import { SCOREBOOK_FRISBEE_GOLF_ROUTE } from 'constants/routes';
-import { fieldSx, containedButtonSx } from '@/components/scorebook/fieldStyles';
+import { Button } from '@/components/Button';
+import { ColorField, FIELD_CLASS, LABEL_CLASS } from '@/components/scorebook/ScorebookUI';
 import { DEFAULT_DISC_COLOR } from '@/components/scorebook/PlayerColorDot';
 
 interface JoinRoundProps {
@@ -48,55 +47,45 @@ export const JoinRound = ({ roundId }: JoinRoundProps) => {
   }
 
   return (
-    <div className="container mx-auto max-w-md p-6">
-      <div className="rounded-xl border border-line bg-surface p-6 text-fg shadow-sm">
-        <h1 className="mb-1 text-2xl font-bold">Join the round</h1>
-        <p className="mb-4 text-sm text-subtle">Pick the name the group will see on the scoreboard.</p>
-        <TextField
-          label="Your nickname"
-          value={nickname}
-          onChange={e => setNicknameInput(e.target.value)}
-          onKeyDown={e => {
-            if (e.key === 'Enter') handleJoin();
-          }}
-          fullWidth
-          size="small"
-          disabled={joining}
-          sx={fieldSx}
-        />
-        <div className="mt-4 flex items-center gap-3">
-          <label htmlFor="join-color" className="text-sm text-muted">
-            Your frisbee color
+    <div className="mx-auto w-full max-w-md px-4 py-6 sm:py-8">
+      <form
+        className="space-y-4 rounded-xl border border-line bg-surface p-6 text-fg"
+        onSubmit={e => {
+          e.preventDefault();
+          handleJoin();
+        }}
+      >
+        <div>
+          <h1 className="font-oswald text-3xl text-fg">Join the round</h1>
+          <p className="mt-1 text-sm text-muted">Pick the name the group will see on the scoreboard.</p>
+        </div>
+        <div>
+          <label htmlFor="join-nickname" className={LABEL_CLASS}>
+            Your nickname
           </label>
           <input
-            id="join-color"
-            type="color"
-            value={color}
-            onChange={e => setColor(e.target.value)}
+            id="join-nickname"
+            value={nickname}
+            onChange={e => setNicknameInput(e.target.value)}
             disabled={joining}
-            className="h-9 w-12 cursor-pointer rounded border border-line bg-surface p-1"
+            className={FIELD_CLASS}
           />
         </div>
-        {error && <p className="mt-3 text-sm text-danger">{error}</p>}
-        <div className="mt-4 flex gap-2">
-          <Button
-            variant="contained"
-            onClick={handleJoin}
-            disabled={joining || !nickname.trim()}
-            sx={containedButtonSx}
-          >
+        <ColorField id="join-color" label="Your frisbee color" value={color} onChange={setColor} disabled={joining} />
+        {error && (
+          <p role="alert" className="text-sm text-danger">
+            {error}
+          </p>
+        )}
+        <div className="flex gap-2">
+          <Button type="submit" disabled={joining || !nickname.trim()}>
             {joining ? 'Joining…' : 'Join round'}
           </Button>
-          <Button
-            variant="text"
-            onClick={() => router.push(SCOREBOOK_FRISBEE_GOLF_ROUTE)}
-            disabled={joining}
-            sx={{ color: 'var(--color-link)' }}
-          >
+          <Button variant="ghost" onClick={() => router.push(SCOREBOOK_FRISBEE_GOLF_ROUTE)} disabled={joining}>
             Cancel
           </Button>
         </div>
-      </div>
+      </form>
     </div>
   );
 };

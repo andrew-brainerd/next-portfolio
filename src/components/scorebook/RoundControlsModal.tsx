@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect } from 'react';
-import IconButton from '@mui/material/IconButton';
-import CloseIcon from '@mui/icons-material/Close';
 
+import { IconButton } from '@/components/oishii/OishiiUI';
 import { RoundControls } from '@/components/scorebook/RoundControls';
+import { CloseIcon } from '@/components/scorebook/ScorebookUI';
 import type { FrisbeeGolfRound } from '@/types/scorebook';
 
 interface RoundControlsModalProps {
@@ -44,12 +44,10 @@ export const RoundControlsModal = ({ isOpen, onClose, round, isOwner, onRoundUpd
     >
       <div className="flex h-full w-full flex-col bg-surface sm:h-auto sm:max-h-[85vh] sm:max-w-lg sm:rounded-xl sm:border sm:border-line">
         <header className="flex items-center justify-between border-b border-line px-4 py-3">
-          <h2 className="text-lg font-semibold text-fg">Round settings</h2>
+          <h2 className="font-oswald text-xl text-fg">Round settings</h2>
           <IconButton
-            aria-label="Close settings"
+            label="Close settings"
             onClick={onClose}
-            size="small"
-            sx={{ color: 'var(--color-muted)' }}
           >
             <CloseIcon />
           </IconButton>

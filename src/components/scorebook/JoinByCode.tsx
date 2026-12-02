@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useFirebaseUser } from '@/hooks/useFirebaseUser';
 import { joinFrisbeeGolfRoundByCode } from '@/api/scorebook';
 import { SCOREBOOK_FRISBEE_GOLF_ROUTE } from 'constants/routes';
+import { Button } from '@/components/Button';
+import { ColorField, FIELD_CLASS, LABEL_CLASS } from '@/components/scorebook/ScorebookUI';
 import { DEFAULT_DISC_COLOR } from '@/components/scorebook/PlayerColorDot';
 
 export const JoinByCode = () => {
@@ -37,62 +39,64 @@ export const JoinByCode = () => {
   };
 
   return (
-    <div className="rounded-lg border border-line bg-surface-raised/60 p-3">
-      <span className="mb-2 block text-sm font-medium text-muted">Have a join code?</span>
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="text-xs text-muted">
-          Nickname
-          <input
-            value={nickname}
-            onChange={e => setNicknameInput(e.target.value)}
-            placeholder="Your name"
-            disabled={pending}
-            aria-label="Nickname"
-            className="mt-1 block w-40 rounded border border-line bg-surface px-3 py-2 text-fg placeholder-subtle outline-none focus:border-focus disabled:opacity-60"
-          />
-        </label>
-        <label className="text-xs text-muted">
-          Color
-          <input
-            type="color"
-            value={color}
-            onChange={e => setColor(e.target.value)}
-            disabled={pending}
-            aria-label="Frisbee color"
-            className="mt-1 block h-10 w-12 cursor-pointer rounded border border-line bg-surface p-1 disabled:opacity-60"
-          />
-        </label>
-        <label className="text-xs text-muted">
-          Code
-          <input
-            value={code}
-            onChange={e =>
-              setCode(
-                e.target.value
-                  .toUpperCase()
-                  .replace(/[^0-9A-Z]/g, '')
-                  .slice(0, 10)
-              )
-            }
-            onKeyDown={e => {
-              if (e.key === 'Enter') handleJoin();
-            }}
-            placeholder="ABC12"
-            disabled={pending}
-            aria-label="Join code"
-            className="mt-1 block w-32 rounded border border-line bg-surface px-3 py-2 font-mono uppercase tracking-[0.3em] text-fg placeholder-subtle outline-none focus:border-focus disabled:opacity-60"
-          />
-        </label>
-        <button
-          type="button"
-          onClick={handleJoin}
-          disabled={pending}
-          className="cursor-pointer rounded bg-accent px-4 py-2 text-on-accent transition-colors hover:bg-accent-hover disabled:opacity-60"
-        >
-          {pending ? 'Joining…' : 'Join'}
-        </button>
+    <form
+      className="space-y-4 rounded-xl border border-line bg-surface p-4 lg:sticky lg:top-4"
+      onSubmit={e => {
+        e.preventDefault();
+        handleJoin();
+      }}
+    >
+      <div>
+        <h2 className="font-oswald text-lg text-fg">Join with a code</h2>
+        <p className="text-sm text-muted">Ask whoever set up the round for their code.</p>
       </div>
-      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
-    </div>
+      <div className="flex gap-2">
+        <input
+          value={code}
+          onChange={e =>
+            setCode(
+              e.target.value
+                .toUpperCase()
+                .replace(/[^0-9A-Z]/g, '')
+                .slice(0, 10)
+            )
+          }
+          placeholder="ABC12"
+          disabled={pending}
+          aria-label="Join code"
+          autoCapitalize="characters"
+          autoComplete="off"
+          className={`${FIELD_CLASS} min-w-0 flex-1 font-mono tracking-widest uppercase`}
+        />
+        <Button type="submit" disabled={pending}>
+          {pending ? 'Joining…' : 'Join'}
+        </Button>
+      </div>
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      )}
+      <div>
+        <label htmlFor="join-code-nickname" className={LABEL_CLASS}>
+          Nickname
+        </label>
+        <input
+          id="join-code-nickname"
+          value={nickname}
+          onChange={e => setNicknameInput(e.target.value)}
+          placeholder="Your name"
+          disabled={pending}
+          className={FIELD_CLASS}
+        />
+      </div>
+      <ColorField
+        id="join-code-color"
+        label="Your frisbee color"
+        value={color}
+        onChange={setColor}
+        disabled={pending}
+      />
+    </form>
   );
 };

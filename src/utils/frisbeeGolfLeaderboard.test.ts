@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { FrisbeeGolfRound } from '@/types/scorebook';
-import { computeLeaderboard, formatOverUnder, medalForRank } from '@/utils/frisbeeGolfLeaderboard';
+import { computeLeaderboard, formatOverUnder, medalForRank, roundSummary } from '@/utils/frisbeeGolfLeaderboard';
 
 const buildRound = (overrides: Partial<FrisbeeGolfRound> = {}): FrisbeeGolfRound => ({
   id: 'r1',
@@ -118,5 +118,31 @@ describe('formatOverUnder', () => {
   });
   it('keeps negative sign for under par', () => {
     expect(formatOverUnder(-2)).toBe('-2');
+  });
+});
+
+describe('roundSummary', () => {
+  const scores = { p1: { 1: 3, 2: 4, 3: 2 }, p2: { 1: 3, 2: 4, 3: 3 } };
+
+  it('says nothing before the round starts or before any score', () => {
+    expect(roundSummary(buildRound({ status: 'setup', scores }))).toBeNull();
+    expect(roundSummary(buildRound())).toBeNull();
+  });
+
+  it('names the leader of a live round and the winner of a finished one', () => {
+    expect(roundSummary(buildRound({ scores }))).toBe('Alice leads (-1)');
+    expect(roundSummary(buildRound({ status: 'completed', scores }))).toBe('🏆 Alice (-1)');
+  });
+
+  it('reports ties', () => {
+    const tied = { p1: { 1: 3 }, p2: { 1: 3 } };
+    expect(roundSummary(buildRound({ scores: tied }))).toBe('Tied at E');
+    expect(roundSummary(buildRound({ status: 'completed', scores: tied }))).toBe('Tie at E');
+  });
+
+  it('skips disqualified players', () => {
+    expect(roundSummary(buildRound({ status: 'completed', scores, disqualifiedPlayerIds: ['p1'] }))).toBe(
+      '🏆 Bob (E)'
+    );
   });
 });
