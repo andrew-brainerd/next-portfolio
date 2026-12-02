@@ -67,3 +67,56 @@ export interface GoogleAnswer {
   sources: GoogleSource[];
   searchSuggestions: string[];
 }
+
+export interface GoogleAsk {
+  property: ZillowProperty;
+  answer?: GoogleAnswer;
+  error?: string;
+}
+
+export interface ResearchFinding {
+  text: string;
+  // "listing", "public-records" or the URL it came from
+  sourceUrl: string;
+  confidence: 'high' | 'medium' | 'low';
+}
+
+export interface ResearchSection {
+  topic: string;
+  findings: ResearchFinding[];
+}
+
+export interface ResearchReport {
+  summary: string;
+  sections: ResearchSection[];
+  questionsToAsk: string[];
+  notFound: string[];
+}
+
+export interface ResearchRecords {
+  flood: Record<string, unknown> | null;
+  stateParcel: Record<string, unknown> | null;
+  cityParcel: Record<string, unknown> | null;
+}
+
+export interface ZillowResearch {
+  report: ResearchReport;
+  records: ResearchRecords;
+  sources: string[];
+  researchedAt: number;
+}
+
+export type ZillowResearchMap = Record<string, ZillowResearch>;
+
+export interface ZillowFact {
+  label: string;
+  value: string;
+}
+
+export interface CompareRow {
+  label: string;
+  // One per home, in order; null when unknown
+  values: (string | null)[];
+  // Positions of the best homes, empty when the row has no better or worse
+  best: number[];
+}

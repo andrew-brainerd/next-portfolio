@@ -2,7 +2,7 @@
 
 import { apiRequest, getRequest } from '@/api/client';
 import type { ApiResult } from '@/types/api';
-import type { GoogleAnswer, ZillowAnswer, ZillowProperty } from '@/types/zillow';
+import type { GoogleAnswer, ZillowAnswer, ZillowProperty, ZillowResearchMap } from '@/types/zillow';
 
 // Claude and Gemini can take longer than the client's 15-second default
 const ASK_TIMEOUT_MS = 29000;
@@ -20,3 +20,7 @@ export const askAboutProperties = async (question: string): Promise<ApiResult<Zi
 
 export const askGoogleAboutProperty = async (id: string): Promise<ApiResult<GoogleAnswer>> =>
   apiRequest<GoogleAnswer>('post', '/zillow/ask-google', { id }, ASK_TIMEOUT_MS);
+
+/** Saved research by home id. Members only; anyone else gets undefined. */
+export const getZillowResearch = async (): Promise<ZillowResearchMap | undefined> =>
+  getRequest<ZillowResearchMap>('/zillow/research');

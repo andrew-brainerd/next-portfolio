@@ -1,0 +1,114 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { cookies } from 'next/headers';
+import { notFound } from 'next/navigation';
+
+import { isWeddingAdmin } from '@/api/wedding';
+import { getZillowProperties, getZillowResearch } from '@/api/zillow';
+import { FactList } from '@/components/zillow/FactList';
+import { PropertyActions } from '@/components/zillow/PropertyActions';
+import { PropertyGallery } from '@/components/zillow/PropertyGallery';
+import { ResearchView } from '@/components/zillow/ResearchView';
+import { TOKEN_COOKIE } from '@/constants/authentication';
+import { ZILLOW_ROUTE } from '@/constants/routes';
+import {
+  formatCommute,
+  formatRent,
+  getListingPhotos,
+  hasListingValue,
+  listingFacts,
+  parseListingNumber,
+  recordFacts
+} from '@/utils/zillow';
+
+// Ask Google waits on Gemini
+export const maxDuration = 30;
+
+interface PropertyPageProps {
+  params: Promise<{ id: string }>;
+}
+
+const findProperty = async (id: string) =>
+  (await getZillowProperties())?.find(property => property.id === id && property.monthlyRent);
+
+export const generateMetadata = async ({ params }: PropertyPageProps): Promise<Metadata> => {
+  const property = await findProperty((await params).id);
+  return { title: property?.address ?? 'Home not found' };
+};
+
+export default async function PropertyPage({ params }: PropertyPageProps) {
+  const { id } = await params;
+  const isLoggedIn = !!(await cookies()).get(TOKEN_COOKIE)?.value;
+  const [property, isMember] = await Promise.all([
+    findProperty(id),
+    isLoggedIn ? isWeddingAdmin().catch(() => false) : false
+  ]);
+  if (!property) notFound();
+
+  const research = isMember ? (await getZillowResearch().catch(() => undefined))?.[id] : undefined;
+  const stats = [
+    { value: parseListingNumber(property.beds), unit: 'bd' },
+    { value: parseListingNumber(property.baths), unit: 'ba' },
+    { value: parseListingNumber(property.sqft), unit: 'sqft' }
+  ].filter(stat => stat.value !== null);
+
+  return (
+    <div className="mx-auto w-full max-w-7xl px-4 pt-6 pb-24 sm:px-6 sm:pt-8">
+      <Link href={ZILLOW_ROUTE} className="text-sm text-link hover:underline">
+        ← All homes
+      </Link>
+      <header className="mt-3 mb-6">
+        <h1 className="font-oswald text-3xl text-fg sm:text-4xl">{property.address}</h1>
+        <p className="mt-2 text-fg">
+          <strong className="text-2xl">{formatRent(property.monthlyRent || property.price)}</strong>
+          <span className="text-muted">/mo</span>
+          {stats.map(stat => (
+            <span key={stat.unit} className="ml-3">
+              <strong>{stat.value?.toLocaleString('en-US')}</strong> {stat.unit}
+            </span>
+          ))}
+        </p>
+        {property.commute && <p className="mt-1 mb-4 text-muted">{formatCommute(property.commute)} to work</p>}
+        <PropertyActions property={property} canAskGoogle={isMember} />
+      </header>
+
+      <div className="grid gap-8 lg:grid-cols-[3fr_2fr]">
+        <div className="min-w-0 space-y-8">
+          <PropertyGallery photos={getListingPhotos(property, Infinity)} address={property.address} />
+          {hasListingValue(property.description) && (
+            <section>
+              <h2 className="mb-3 font-oswald text-2xl text-fg">Description</h2>
+              <p className="whitespace-pre-line text-fg">{property.description}</p>
+            </section>
+          )}
+        </div>
+        <div className="min-w-0 space-y-8">
+          <FactList title="Listing" facts={listingFacts(property)} />
+          {property.amenities?.length > 0 && (
+            <section>
+              <h2 className="mb-3 font-oswald text-2xl text-fg">Amenities</h2>
+              <ul className="flex flex-wrap gap-2">
+                {property.amenities.map(amenity => (
+                  <li key={amenity} className="rounded-full border border-line px-3 py-1 text-sm text-fg">
+                    {amenity}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {research && <FactList title="Public records" facts={recordFacts(research.records)} />}
+        </div>
+      </div>
+
+      {isMember && (
+        <div className="mt-8">
+          {research ? (
+            <ResearchView research={research} />
+          ) : (
+            <p className="text-muted">No research for this home yet.</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

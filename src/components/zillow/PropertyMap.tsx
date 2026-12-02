@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import Image from 'next/image';
+import Link from 'next/link';
 import type { ZillowProperty } from '@/types/zillow';
+import { zillowPropertyRoute } from '@/constants/routes';
 import { geocodeAddress } from '@/utils/geocoding';
 import { formatCommute } from '@/utils/zillow';
 import 'leaflet/dist/leaflet.css';
@@ -173,7 +175,9 @@ export const PropertyMap = ({ properties }: PropertyMapProps) => {
             <Marker key={`${property.address}-${index}`} position={[property.lat, property.lng]} icon={customIcon}>
               <Popup className="custom-popup">
                 <div className="p-2 min-w-[250px]">
-                  <h3 className="font-bold text-fg mb-2">{property.address}</h3>
+                  <h3 className="font-bold text-fg mb-2">
+                    <Link href={zillowPropertyRoute(property.id)}>{property.address}</Link>
+                  </h3>
                   <div className="space-y-1 text-sm">
                     <div>
                       <span className="text-muted font-semibold">Rent:</span>{' '}

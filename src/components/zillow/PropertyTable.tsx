@@ -2,8 +2,11 @@
 
 import { useState, useMemo } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import type { ZillowProperty } from '@/types/zillow';
 import { setPropertyRank } from '@/api/propertyRankings';
+import { CompareToggle } from '@/components/zillow/CompareToggle';
+import { zillowPropertyRoute } from '@/constants/routes';
 import { ZILLOW_RANKING_ENABLED } from '@/constants/zillow';
 import { formatCommute } from '@/utils/zillow';
 
@@ -207,6 +210,9 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
               <th scope="col" className="px-4 py-2 text-left text-sm font-medium text-muted">
                 Link
               </th>
+              <th scope="col" className="px-4 py-2">
+                <span className="sr-only">Compare</span>
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -278,7 +284,11 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                     </div>
                   )}
                 </td>
-                <td className="px-4 py-3">{property.address}</td>
+                <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
+                  <Link href={zillowPropertyRoute(property.id)} className="font-semibold text-link hover:underline">
+                    {property.address}
+                  </Link>
+                </td>
                 <td className="px-4 py-3 font-semibold tabular-nums">{formatCurrency(property.price)}</td>
                 <td className="px-4 py-3">{property.beds}</td>
                 <td className="px-4 py-3">{property.baths}</td>
@@ -295,6 +305,9 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                   >
                     View
                   </a>
+                </td>
+                <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
+                  <CompareToggle id={property.id} address={property.address} />
                 </td>
               </tr>
             ))}
@@ -325,6 +338,9 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                   <th scope="col" className="px-4 py-2 text-left text-sm font-medium text-muted">
                     Link
                   </th>
+                  <th scope="col" className="px-4 py-2">
+                    <span className="sr-only">Compare</span>
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -352,7 +368,11 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                         </div>
                       )}
                     </td>
-                    <td className="px-4 py-3">{property.address}</td>
+                    <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
+                      <Link href={zillowPropertyRoute(property.id)} className="font-semibold text-link hover:underline">
+                        {property.address}
+                      </Link>
+                    </td>
                     <td className="px-4 py-3 font-semibold tabular-nums">{formatCurrency(property.price)}</td>
                     <td className="px-4 py-3">{property.beds}</td>
                     <td className="px-4 py-3">{property.baths}</td>
@@ -369,6 +389,9 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                       >
                         View
                       </a>
+                    </td>
+                    <td className="px-4 py-3">
+                      <CompareToggle id={property.id} address={property.address} />
                     </td>
                   </tr>
                 ))}

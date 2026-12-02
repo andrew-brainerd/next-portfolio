@@ -1,15 +1,16 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useState } from 'react';
 
-import { askAboutProperties, askGoogleAboutProperty } from '@/api/zillow';
+import { askAboutProperties } from '@/api/zillow';
 import { Button } from '@/components/Button';
-import { SidePanel } from '@/components/SidePanel';
-import { GoogleAnswerView } from '@/components/zillow/GoogleAnswerView';
+import { CompareBar } from '@/components/zillow/CompareBar';
+import { GooglePanel } from '@/components/zillow/GooglePanel';
 import { PropertyCard } from '@/components/zillow/PropertyCard';
 import { PropertyGrid } from '@/components/zillow/PropertyGrid';
 import { PropertyViewsWrapper } from '@/components/zillow/PropertyViewsWrapper';
-import type { GoogleAnswer, ZillowAnswer, ZillowProperty } from '@/types/zillow';
+import { useGoogleAsk } from '@/hooks/useGoogleAsk';
+import type { ZillowAnswer, ZillowProperty } from '@/types/zillow';
 import { matchPicks } from '@/utils/zillow';
 
 const QUESTION_MAX = 300;
@@ -25,19 +26,12 @@ interface ZillowHomesProps {
   canAskGoogle: boolean;
 }
 
-interface GoogleAsk {
-  property: ZillowProperty;
-  answer?: GoogleAnswer;
-  error?: string;
-}
-
 export const ZillowHomes = ({ properties, isLoggedIn, canAskGoogle }: ZillowHomesProps) => {
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState<ZillowAnswer | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [googleAsk, setGoogleAsk] = useState<GoogleAsk | null>(null);
-  const googleAskId = useRef(0);
+  const { googleAsk, askGoogle, closeGoogle } = useGoogleAsk();
 
   const ask = async (text: string) => {
     const trimmed = text.trim();
@@ -50,23 +44,6 @@ export const ZillowHomes = ({ properties, isLoggedIn, canAskGoogle }: ZillowHome
     if (result?.ok) setAnswer(result.data);
     else setError(result?.message ?? 'Couldn’t get an answer. Try again.');
   };
-
-  const askGoogle = async (property: ZillowProperty) => {
-    const askId = ++googleAskId.current;
-    setGoogleAsk({ property });
-    const result = await askGoogleAboutProperty(property.id).catch(() => null);
-    if (askId !== googleAskId.current) return;
-    setGoogleAsk(
-      result?.ok
-        ? { property, answer: result.data }
-        : { property, error: result?.message ?? 'Couldn’t get an answer from Google. Try again.' }
-    );
-  };
-
-  const closeGoogle = useCallback(() => {
-    googleAskId.current++;
-    setGoogleAsk(null);
-  }, []);
 
   const onAskGoogle = canAskGoogle ? askGoogle : undefined;
 
@@ -159,24 +136,8 @@ export const ZillowHomes = ({ properties, isLoggedIn, canAskGoogle }: ZillowHome
         </>
       )}
 
-      <SidePanel open={googleAsk !== null} title={googleAsk?.property.address ?? ''} onClose={closeGoogle}>
-        {googleAsk?.answer && <GoogleAnswerView answer={googleAsk.answer} />}
-        {googleAsk?.error && (
-          <div className="space-y-3">
-            <p role="alert" className="text-sm text-danger">
-              {googleAsk.error}
-            </p>
-            <Button variant="secondary" size="sm" onClick={() => askGoogle(googleAsk.property)}>
-              Try again
-            </Button>
-          </div>
-        )}
-        {googleAsk && !googleAsk.answer && !googleAsk.error && (
-          <p role="status" className="text-muted">
-            Searching Google…
-          </p>
-        )}
-      </SidePanel>
+      <GooglePanel googleAsk={googleAsk} onAsk={askGoogle} onClose={closeGoogle} />
+      <CompareBar />
     </>
   );
 };

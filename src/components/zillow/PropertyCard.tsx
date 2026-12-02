@@ -2,8 +2,11 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import type { ZillowProperty } from '@/types/zillow';
 import { Button } from '@/components/Button';
+import { CompareToggle } from '@/components/zillow/CompareToggle';
+import { zillowPropertyRoute } from '@/constants/routes';
 import { ZILLOW_RANKING_ENABLED } from '@/constants/zillow';
 import {
   formatAvailability,
@@ -12,6 +15,7 @@ import {
   formatRent,
   getListingPhotos,
   hasListingValue,
+  hasStreetAddress,
   parseListingNumber
 } from '@/utils/zillow';
 
@@ -65,7 +69,7 @@ export const PropertyCard = ({ property, eager = false, place, reason, onAskGoog
   const showPhoto = (step: number) => setPhotoIndex(index => (index + step + photos.length) % photos.length);
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-lg transition-shadow hover:shadow-2xl">
+    <article className="group relative flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-lg transition-shadow hover:shadow-2xl">
       <div className="relative aspect-[4/3] bg-surface-raised">
         {photos.length > 0 ? (
           <Image
@@ -102,7 +106,7 @@ export const PropertyCard = ({ property, eager = false, place, reason, onAskGoog
               type="button"
               onClick={() => showPhoto(-1)}
               aria-label="Previous photo"
-              className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-neutral-800 shadow transition-opacity md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100"
+              className="absolute left-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-neutral-800 shadow transition-opacity md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100"
             >
               <ChevronIcon direction="left" />
             </button>
@@ -110,7 +114,7 @@ export const PropertyCard = ({ property, eager = false, place, reason, onAskGoog
               type="button"
               onClick={() => showPhoto(1)}
               aria-label="Next photo"
-              className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-neutral-800 shadow transition-opacity md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100"
+              className="absolute right-2 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-neutral-800 shadow transition-opacity md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100"
             >
               <ChevronIcon direction="right" />
             </button>
@@ -135,13 +139,17 @@ export const PropertyCard = ({ property, eager = false, place, reason, onAskGoog
               <strong>{fact.value.toLocaleString('en-US')}</strong> {fact.unit}
             </span>
           ))}
-          {hasListingValue(property.propertyType) && (
-            <span className="text-muted"> · {property.propertyType}</span>
-          )}
+          {hasListingValue(property.propertyType) && <span className="text-muted"> · {property.propertyType}</span>}
         </p>
 
         <p className="truncate text-sm text-muted" title={property.address}>
-          {property.address}
+          {/* Stretched over the card; the controls below sit above it */}
+          <Link
+            href={zillowPropertyRoute(property.id)}
+            className="after:absolute after:inset-0 after:rounded-xl focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-focus"
+          >
+            {property.address}
+          </Link>
         </p>
 
         {property.commute ? (
@@ -162,31 +170,42 @@ export const PropertyCard = ({ property, eager = false, place, reason, onAskGoog
         {details.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {details.map(detail => (
-              <span
-                key={detail.label}
-                className="rounded-full border border-line px-2 py-0.5 text-xs text-fg"
-              >
+              <span key={detail.label} className="rounded-full border border-line px-2 py-0.5 text-xs text-fg">
                 <span className="text-muted">{detail.label}:</span> {detail.value}
               </span>
             ))}
           </div>
         )}
 
-        {onAskGoogle && /^\d/.test(property.address) && (
-          <Button variant="secondary" size="sm" className="self-start" onClick={() => onAskGoogle(property)}>
-            Ask Google
-          </Button>
-        )}
+        <div className="relative z-10 flex flex-wrap gap-2 self-start">
+          <CompareToggle id={property.id} address={property.address} />
+          {onAskGoogle && hasStreetAddress(property.address) && (
+            <Button variant="secondary" size="sm" onClick={() => onAskGoogle(property)}>
+              Ask Google
+            </Button>
+          )}
+        </div>
 
         <a
           href={property.link}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-auto inline-flex items-center gap-1 self-start pt-2 text-sm font-semibold text-link underline hover:opacity-80"
+          className="relative z-10 mt-auto inline-flex items-center gap-1 self-start pt-2 text-sm font-semibold text-link underline hover:opacity-80"
         >
           View on Zillow
-          <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} aria-hidden>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+          <svg
+            className="h-3.5 w-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.5}
+            aria-hidden
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"
+            />
           </svg>
         </a>
       </div>

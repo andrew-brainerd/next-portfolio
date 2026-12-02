@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import type { ZillowProperty } from '@/types/zillow';
+import type { ResearchRecords, ZillowProperty, ZillowResearch } from '@/types/zillow';
 import {
+  compareRows,
   formatAvailability,
   formatCommute,
   formatCommuteRange,
@@ -12,7 +13,10 @@ import {
   hasListingValue,
   matchPicks,
   parseListingNumber,
-  sortListings
+  pickCompared,
+  recordFacts,
+  sortListings,
+  sourceLabel
 } from './zillow';
 
 const listing = (overrides: Partial<ZillowProperty>): ZillowProperty =>
@@ -156,8 +160,18 @@ describe('hasListingValue', () => {
 });
 
 describe('sortListings', () => {
-  const near = listing({ address: 'near', monthlyRent: '$2,500/mo', sqft: 900, commute: { durationSeconds: 600, distanceMeters: 1 } });
-  const far = listing({ address: 'far', monthlyRent: '$1,900/mo', sqft: 1500, commute: { durationSeconds: 1500, distanceMeters: 1 } });
+  const near = listing({
+    address: 'near',
+    monthlyRent: '$2,500/mo',
+    sqft: 900,
+    commute: { durationSeconds: 600, distanceMeters: 1 }
+  });
+  const far = listing({
+    address: 'far',
+    monthlyRent: '$1,900/mo',
+    sqft: 1500,
+    commute: { durationSeconds: 1500, distanceMeters: 1 }
+  });
   const unknown = listing({ address: 'unknown', monthlyRent: '', price: '', sqft: undefined, commute: null });
   const addresses = (list: ZillowProperty[]) => list.map(p => p.address);
 
@@ -193,5 +207,97 @@ describe('matchPicks', () => {
       ['b', 'Closest'],
       ['a', 'Biggest']
     ]);
+  });
+});
+
+const records = (overrides: Partial<ResearchRecords> = {}): ResearchRecords => ({
+  flood: { FLD_ZONE: 'X', ZONE_SUBTY: 'AREA OF MINIMAL FLOOD HAZARD' },
+  stateParcel: { PLACENAME: 'CITY OF MONONA', CNTASSDVALUE: 203300 },
+  cityParcel: null,
+  ...overrides
+});
+
+const valueOf = (facts: { label: string; value: string }[], label: string) =>
+  facts.find(fact => fact.label === label)?.value;
+
+describe('recordFacts', () => {
+  it('shows one home’s city figures', () => {
+    const facts = recordFacts(
+      records({
+        cityParcel: {
+          DwellingUnits: 1,
+          YearBuilt: 1955,
+          FullBaths: 1,
+          HalfBaths: 0,
+          TotalLivingArea: 894,
+          CurrentTotal: 217500
+        }
+      })
+    );
+    expect(valueOf(facts, 'Baths (city)')).toBe('1 full');
+    expect(valueOf(facts, 'Living area (city)')).toBe('894 sqft');
+    expect(valueOf(facts, 'Assessed value')).toBe('$217,500');
+    expect(valueOf(facts, 'Flood zone')).toBe('X (Area Of Minimal Flood Hazard)');
+  });
+
+  it('leaves a multi-unit building’s totals out', () => {
+    const facts = recordFacts(
+      records({
+        cityParcel: { DwellingUnits: 4, Bedrooms: 12, FullBaths: 8, TotalLivingArea: 6160, CurrentTotal: 1354200 }
+      })
+    );
+    expect(valueOf(facts, 'Units in building')).toBe('4');
+    expect(valueOf(facts, 'Bedrooms (city)')).toBeUndefined();
+    expect(valueOf(facts, 'Assessed value (whole building)')).toBe('$1,354,200');
+  });
+
+  it('falls back to the statewide parcel and tolerates no records at all', () => {
+    expect(valueOf(recordFacts(records()), 'Assessed value')).toBe('$203,300');
+    expect(recordFacts({ flood: null, stateParcel: null, cityParcel: null })).toEqual([]);
+  });
+});
+
+describe('compareRows', () => {
+  const homes = [
+    listing({ id: 'a', monthlyRent: '$2,000/mo', beds: 3 }),
+    listing({ id: 'b', monthlyRent: '$2,500/mo', beds: 3, sqft: 2000 })
+  ];
+  const row = (label: string, rows = compareRows(homes)) => rows.find(candidate => candidate.label === label);
+
+  it('marks the best value and leaves ties unmarked', () => {
+    expect(row('Rent')).toEqual({ label: 'Rent', values: ['$2,000', '$2,500'], best: [0] });
+    expect(row('Sqft')?.best).toEqual([1]);
+    expect(row('Beds')?.best).toEqual([]);
+  });
+
+  it('drops rows no home has a value for', () => {
+    expect(row('Drive to work')).toBeUndefined();
+  });
+
+  it('adds research rows with a gap for homes without any', () => {
+    const research = {
+      b: { report: { summary: 'Roomy' }, records: records(), sources: [], researchedAt: 1 } as unknown as ZillowResearch
+    };
+    const rows = compareRows(homes, research);
+    expect(row('Research', rows)?.values).toEqual([null, 'Roomy']);
+    expect(row('Municipality', rows)?.values).toEqual([null, 'City Of Monona']);
+  });
+});
+
+describe('pickCompared', () => {
+  const homes = ['a', 'b', 'c'].map(id => listing({ id }));
+
+  it('keeps the link’s order, drops unknown and repeated ids and caps the count', () => {
+    expect(pickCompared('c,x,a,c', homes, 4).map(home => home.id)).toEqual(['c', 'a']);
+    expect(pickCompared('a,b,c', homes, 2)).toHaveLength(2);
+    expect(pickCompared(undefined, homes, 4)).toEqual([]);
+  });
+});
+
+describe('sourceLabel', () => {
+  it('names known sources and falls back to the host', () => {
+    expect(sourceLabel('public-records')).toBe('Public records');
+    expect(sourceLabel('https://accessdane.danecounty.gov/1')).toBe('Dane County property record');
+    expect(sourceLabel('https://example.com/a')).toBe('example.com');
   });
 });

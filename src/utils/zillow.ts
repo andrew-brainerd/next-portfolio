@@ -1,4 +1,14 @@
-import type { ZillowCommute, ZillowMatch, ZillowPick, ZillowProperty, ZillowSortKey } from '@/types/zillow';
+import type {
+  CompareRow,
+  ResearchRecords,
+  ZillowCommute,
+  ZillowFact,
+  ZillowMatch,
+  ZillowPick,
+  ZillowProperty,
+  ZillowResearchMap,
+  ZillowSortKey
+} from '@/types/zillow';
 
 const METERS_PER_MILE = 1609.344;
 const MAX_LISTING_PHOTOS = 12;
@@ -42,11 +52,11 @@ export const formatCommuteRange = (range: { min: number; max: number }): string 
 };
 
 // Cover photo first, then the gallery without repeating it
-export const getListingPhotos = (property: ZillowProperty): string[] => {
+export const getListingPhotos = (property: ZillowProperty, max = MAX_LISTING_PHOTOS): string[] => {
   const cover = property.image ? [property.image] : [];
   const coverHash = property.image?.match(/\/fp\/([0-9a-f]+)-/)?.[1];
   const gallery = (property.images ?? []).filter(image => image.hash !== coverHash).map(image => image.url);
-  return [...cover, ...gallery].slice(0, MAX_LISTING_PHOTOS);
+  return [...cover, ...gallery].slice(0, max);
 };
 
 // Scraped dates look like "Fri Jan 1 2027"; dates on or before today read as available now
@@ -102,3 +112,207 @@ export const matchPicks = (picks: ZillowPick[], properties: ZillowProperty[]): Z
     const property = properties.find(candidate => candidate.id === pick.id);
     return property ? [{ property, reason: pick.reason }] : [];
   });
+
+// The scraper saves "--" when a listing hides its street address
+export const hasStreetAddress = (address: string): boolean => /^\d/.test(address.trim());
+
+const toFacts = (entries: [string, string | null | undefined][]): ZillowFact[] =>
+  entries.flatMap(([label, value]) => (hasListingValue(value) ? [{ label, value }] : []));
+
+const textOf = (value: unknown): string | null => {
+  const text = value === null || value === undefined ? '' : String(value).trim();
+  return hasListingValue(text) ? text : null;
+};
+
+const rentPerSqft = (property: ZillowProperty): number | null => {
+  const rent = parseListingNumber(property.monthlyRent || property.price);
+  const sqft = parseListingNumber(property.sqft);
+  return rent && sqft ? rent / sqft : null;
+};
+
+const formatRentPerSqft = (property: ZillowProperty): string | null => {
+  const value = rentPerSqft(property);
+  return value === null ? null : `$${value.toFixed(2)}`;
+};
+
+const formatCount = (value: string | number | null | undefined): string | null =>
+  parseListingNumber(value)?.toLocaleString('en-US') ?? null;
+
+/** Everything the listing says, minus what the page shows on its own (photos, description, amenities). */
+export const listingFacts = (property: ZillowProperty): ZillowFact[] =>
+  toFacts([
+    ['Rent per sqft', formatRentPerSqft(property)],
+    ['Type', property.propertyType],
+    ['Year built', textOf(property.yearBuilt)],
+    ['Lot size', property.lotSize],
+    ['Available', formatAvailability(property.availableDate)?.replace(/^Available (?!Now)/, '') ?? null],
+    ['Lease', property.leaseTerm],
+    ['Deposit', property.deposit],
+    ['Pets', property.petsAllowed],
+    ['Laundry', property.laundry],
+    ['Parking', property.parking],
+    ['Heating', property.heating],
+    ['Cooling', property.cooling]
+  ]);
+
+const titleCase = (text: string): string => text.toLowerCase().replace(/\b[a-z]/g, letter => letter.toUpperCase());
+
+const recordNumber = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
+
+const recordDollars = (value: unknown): string | null => {
+  const amount = recordNumber(value);
+  return amount === null ? null : `$${Math.round(amount).toLocaleString('en-US')}`;
+};
+
+const recordCount = (value: unknown, unit = ''): string | null => {
+  const amount = recordNumber(value);
+  return amount === null ? null : `${Math.round(amount).toLocaleString('en-US')}${unit}`;
+};
+
+const recordTitle = (value: unknown): string | null => {
+  const text = textOf(value);
+  return text === null ? null : titleCase(text);
+};
+
+const formatBaths = (full: unknown, half: unknown): string | null => {
+  const fullCount = recordNumber(full);
+  if (fullCount === null) return null;
+  const halfCount = recordNumber(half);
+  return halfCount === null ? `${fullCount} full` : `${fullCount} full, ${halfCount} half`;
+};
+
+/** The public records behind the research. A multi-unit building's totals are not one home's, so they are left out. */
+export const recordFacts = (records: ResearchRecords): ZillowFact[] => {
+  const flood = records.flood ?? {};
+  const state = records.stateParcel ?? {};
+  const city = records.cityParcel ?? {};
+  const units = recordNumber(city.DwellingUnits);
+  const single = units === null || units === 1;
+  const zone = textOf(flood.FLD_ZONE);
+  const zoneName = recordTitle(flood.ZONE_SUBTY);
+
+  return toFacts([
+    ['Municipality', recordTitle(state.PLACENAME)],
+    ['School district', recordTitle(state.SCHOOLDIST)],
+    ['Elementary school', textOf(city.ElementarySchool)],
+    ['Middle school', textOf(city.MiddleSchool)],
+    ['High school', textOf(city.HighSchool)],
+    ['Flood zone', zone && (zoneName ? `${zone} (${zoneName})` : zone)],
+    ['Year built (city)', textOf(recordNumber(city.YearBuilt))],
+    ['Style (city)', textOf(city.HomeStyle)],
+    ['Units in building', units !== null && units > 1 ? String(units) : null],
+    ['Bedrooms (city)', single ? recordCount(city.Bedrooms) : null],
+    ['Baths (city)', single ? formatBaths(city.FullBaths, city.HalfBaths) : null],
+    ['Living area (city)', single ? recordCount(city.TotalLivingArea, ' sqft') : null],
+    ['Finished basement (city)', single ? recordCount(city.FinishedBasement, ' sqft') : null],
+    ['Lot size (city)', recordCount(city.LotSize, ' sqft')],
+    [
+      units !== null && units > 1 ? 'Assessed value (whole building)' : 'Assessed value',
+      recordDollars(city.CurrentTotal) ?? recordDollars(state.CNTASSDVALUE)
+    ]
+  ]);
+};
+
+// Nothing is best when fewer than two homes have a value or all of them match
+const bestOf = (values: (number | null)[], direction: 'low' | 'high' | undefined): number[] => {
+  const known = values.filter((value): value is number => value !== null);
+  if (!direction || known.length < 2 || new Set(known).size === 1) return [];
+  const best = direction === 'low' ? Math.min(...known) : Math.max(...known);
+  return values.flatMap((value, index) => (value === best ? [index] : []));
+};
+
+const measuredRow = (
+  label: string,
+  properties: ZillowProperty[],
+  valueOf: (property: ZillowProperty) => number | null,
+  format: (property: ZillowProperty) => string | null,
+  direction: 'low' | 'high'
+): CompareRow => ({
+  label,
+  values: properties.map(format),
+  best: bestOf(properties.map(valueOf), direction)
+});
+
+const factRows = (facts: ZillowFact[][]): CompareRow[] => {
+  const labels = [...new Set(facts.flatMap(list => list.map(fact => fact.label)))];
+  return labels.map(label => ({
+    label,
+    values: facts.map(list => list.find(fact => fact.label === label)?.value ?? null),
+    best: []
+  }));
+};
+
+/** Listing rows for every home, then record and summary rows for the homes that have research. */
+export const compareRows = (properties: ZillowProperty[], research: ZillowResearchMap = {}): CompareRow[] => {
+  const numberRow = (label: string, key: 'beds' | 'baths' | 'sqft'): CompareRow =>
+    measuredRow(
+      label,
+      properties,
+      property => parseListingNumber(property[key]),
+      property => formatCount(property[key]),
+      'high'
+    );
+
+  const rows: CompareRow[] = [
+    measuredRow(
+      'Rent',
+      properties,
+      property => parseListingNumber(property.monthlyRent || property.price),
+      property => formatRent(property.monthlyRent || property.price),
+      'low'
+    ),
+    measuredRow('Rent per sqft', properties, rentPerSqft, formatRentPerSqft, 'low'),
+    measuredRow(
+      'Drive to work',
+      properties,
+      property => property.commute?.durationSeconds ?? null,
+      property => (property.commute ? formatCommute(property.commute) : null),
+      'low'
+    ),
+    numberRow('Beds', 'beds'),
+    numberRow('Baths', 'baths'),
+    numberRow('Sqft', 'sqft'),
+    ...factRows(properties.map(property => listingFacts(property).filter(fact => fact.label !== 'Rent per sqft'))),
+    ...factRows(
+      properties.map(property =>
+        toFacts([['Amenities', property.amenities?.length ? property.amenities.join(', ') : null]])
+      )
+    ),
+    ...factRows(properties.map(({ id }) => (research[id] ? recordFacts(research[id].records) : []))),
+    ...factRows(properties.map(({ id }) => toFacts([['Research', research[id]?.report.summary]])))
+  ];
+  return rows.filter(row => row.values.some(value => value !== null));
+};
+
+/** Homes for a compare link, in its order; unknown and repeated ids are dropped. */
+export const pickCompared = (
+  ids: string | string[] | undefined,
+  properties: ZillowProperty[],
+  max: number
+): ZillowProperty[] => {
+  const wanted = [...new Set((Array.isArray(ids) ? ids.join(',') : (ids ?? '')).split(','))];
+  return wanted
+    .flatMap(id => {
+      const property = properties.find(candidate => candidate.id === id);
+      return property ? [property] : [];
+    })
+    .slice(0, max);
+};
+
+const SOURCE_LABELS: Record<string, string> = {
+  'listing': 'Listing',
+  'public-records': 'Public records',
+  'accessdane.danecounty.gov': 'Dane County property record',
+  'www.cityofmadison.com': 'City of Madison'
+};
+
+export const sourceLabel = (source: string): string => {
+  if (!source.startsWith('https://')) return SOURCE_LABELS[source] ?? source;
+  try {
+    const { hostname } = new URL(source);
+    return SOURCE_LABELS[hostname] ?? hostname;
+  } catch {
+    return source;
+  }
+};
