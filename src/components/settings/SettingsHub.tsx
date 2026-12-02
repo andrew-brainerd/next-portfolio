@@ -1,28 +1,20 @@
 'use client';
 
-import { ProfilePictureSettings } from 'components/settings/ProfilePictureSettings';
-import { DisplayNameSettings } from 'components/settings/DisplayNameSettings';
+import { AccountSettings } from 'components/settings/AccountSettings';
 import { SteamLinkSettings } from 'components/settings/SteamLinkSettings';
 import { CondensateSettings } from 'components/settings/CondensateSettings';
 import { AppearanceSettings } from 'components/settings/AppearanceSettings';
 
 export const SettingsHub = () => (
-  <main className="min-h-screen py-12 px-6">
-    <div className="container mx-auto max-w-2xl">
-      <h1 className="text-3xl font-bold mb-2">Settings</h1>
-      <p className="text-muted mb-8">Manage your account and appearance.</p>
+  <main className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-8">
+    <header className="mb-8">
+      <h1 className="font-oswald text-4xl text-fg sm:text-5xl">Settings</h1>
+      <p className="mt-1 text-muted">Manage your account and appearance.</p>
+    </header>
 
-      <section className="mb-10">
-        <h2 className="text-xl font-semibold mb-4 text-fg">Account</h2>
-        <ProfilePictureSettings />
-        <DisplayNameSettings />
-      </section>
-
-      <SteamLinkSettings />
-
-      <CondensateSettings />
-
-      <AppearanceSettings />
-    </div>
+    <AccountSettings />
+    <SteamLinkSettings />
+    <CondensateSettings />
+    <AppearanceSettings />
   </main>
 );

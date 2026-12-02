@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 
 import { getSteamLink, unlinkSteamAccount } from '@/api/steamLink';
+import { Button } from 'components/Button';
 import { SteamSignInButton } from 'components/SteamSignInButton';
 import { GAME_NIGHTS_ROUTE, SETTINGS_ROUTE } from 'constants/routes';
 import { useFirebaseUser } from 'hooks/useFirebaseUser';
@@ -57,7 +58,7 @@ export const SteamLinkSettings = () => {
 
   return (
     <section className="mb-10">
-      <h2 className="mb-2 text-xl font-semibold text-fg">Steam</h2>
+      <h2 className="mb-2 font-oswald text-2xl text-fg">Steam</h2>
       {steamId ? (
         <>
           <p className="mb-4 text-sm text-muted">
@@ -71,31 +72,17 @@ export const SteamLinkSettings = () => {
           {confirming ? (
             <div className="flex flex-wrap items-center gap-3">
               <p className="text-sm text-muted">Unlinking signs out your Condensate devices.</p>
-              <button
-                type="button"
-                onClick={unlink}
-                disabled={busy}
-                className="rounded-lg border border-danger px-3 py-1.5 text-sm text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
-              >
+              <Button variant="danger" size="sm" onClick={unlink} disabled={busy}>
                 {busy ? 'Unlinking…' : 'Unlink Steam'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirming(false)}
-                disabled={busy}
-                className="rounded-lg border border-line px-3 py-1.5 text-sm text-fg transition-colors hover:border-fg/40 disabled:opacity-50"
-              >
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => setConfirming(false)} disabled={busy}>
                 Cancel
-              </button>
+              </Button>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={() => setConfirming(true)}
-              className="rounded-lg border border-line px-3 py-1.5 text-sm text-fg transition-colors hover:border-danger hover:text-danger"
-            >
+            <Button variant="secondary" size="sm" onClick={() => setConfirming(true)}>
               Unlink
-            </button>
+            </Button>
           )}
         </>
       ) : (

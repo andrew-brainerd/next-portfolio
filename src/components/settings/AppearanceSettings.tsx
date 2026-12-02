@@ -12,7 +12,7 @@ export const AppearanceSettings = () => {
 
   return (
     <section>
-      <h2 className="mb-1 text-xl font-semibold text-fg">Appearance</h2>
+      <h2 className="mb-1 font-oswald text-2xl text-fg">Appearance</h2>
       <p className="mb-6 text-sm text-muted">Choose light or dark, and the color used for buttons, links and highlights.</p>
 
       <h3 className="mb-2 text-sm font-medium text-fg" id="color-mode-label">

@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 
 import { useProfilePicture } from 'hooks/useProfilePicture';
+import { Button } from 'components/Button';
 import { UserAvatar } from 'components/UserAvatar';
 import { AvatarCropDialog } from 'components/settings/AvatarCropDialog';
 
@@ -36,23 +37,13 @@ export const ProfilePictureSettings = () => {
       />
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            disabled={busy}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
-          >
+          <Button onClick={() => inputRef.current?.click()} disabled={busy}>
             {busy ? 'Working…' : photoURL ? 'Change picture' : 'Upload picture'}
-          </button>
+          </Button>
           {photoURL && (
-            <button
-              type="button"
-              onClick={remove}
-              disabled={busy}
-              className="rounded-lg px-4 py-2 text-sm text-muted transition-colors hover:text-fg disabled:opacity-50"
-            >
+            <Button variant="ghost" onClick={remove} disabled={busy}>
               Remove
-            </button>
+            </Button>
           )}
         </div>
         <p className="text-sm text-subtle">JPG or PNG. Square works best.</p>

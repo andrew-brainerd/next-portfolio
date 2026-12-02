@@ -41,7 +41,7 @@ export const CondensateSettings = () => {
 
   return (
     <section className="mb-10">
-      <h2 className="mb-2 text-xl font-semibold text-fg">Condensate</h2>
+      <h2 className="mb-2 font-oswald text-2xl text-fg">Condensate</h2>
       <p className="mb-4 text-sm text-muted">
         The Steam account Condensate uses. Your polls are in{' '}
         <Link href={GAME_NIGHTS_ROUTE} className="underline hover:text-fg">

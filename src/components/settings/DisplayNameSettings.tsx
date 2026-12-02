@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 
+import { Button } from 'components/Button';
 import { useDisplayName } from 'hooks/useDisplayName';
 import { LOGIN_ROUTE } from 'constants/routes';
 
@@ -39,14 +40,9 @@ export const DisplayNameSettings = () => {
           disabled={saving}
           className="flex-1 rounded-lg border border-line bg-surface-raised px-3 py-2 text-sm text-fg placeholder:text-subtle focus:border-focus focus:outline-none disabled:opacity-60"
         />
-        <button
-          type="button"
-          onClick={save}
-          disabled={!canSave}
-          className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
-        >
+        <Button onClick={save} disabled={!canSave}>
           {saving ? 'Saving…' : 'Save'}
-        </button>
+        </Button>
       </div>
       <p className="mt-2 text-sm text-subtle">
         Shown on shared pages like Scorebook and Roll With Me.
