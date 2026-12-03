@@ -1,8 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useZillowCardTags } from '@/hooks/useZillowCardTags';
-import type { ZillowProperty, ZillowSortKey } from '@/types/zillow';
+import { ZILLOW_CARD_OPTIONS } from '@/constants/zillow';
+import { useZillowCardOption } from '@/hooks/useZillowCardOption';
+import type { ZillowCardOption, ZillowProperty, ZillowSortKey } from '@/types/zillow';
 import { sortListings } from '@/utils/zillow';
 import { PropertyCard } from './PropertyCard';
 
@@ -19,23 +20,39 @@ const SORT_OPTIONS: { value: ZillowSortKey; label: string }[] = [
   { value: 'beds', label: 'Most bedrooms' }
 ];
 
+interface CardOptionToggleProps {
+  option: ZillowCardOption;
+  label: string;
+}
+
+const CardOptionToggle = ({ option, label }: CardOptionToggleProps) => {
+  const [show, setShow] = useZillowCardOption(option);
+  return (
+    <label className="flex cursor-pointer items-center gap-2 text-fg">
+      <input
+        type="checkbox"
+        checked={show}
+        onChange={event => setShow(event.target.checked)}
+        className="h-4 w-4 accent-accent"
+      />
+      {label}
+    </label>
+  );
+};
+
 export const PropertyGrid = ({ properties, onAskGoogle }: PropertyGridProps) => {
   const [sortKey, setSortKey] = useState<ZillowSortKey>('commute');
   const sorted = useMemo(() => sortListings(properties, sortKey), [properties, sortKey]);
-  const [showTags, setShowTags] = useZillowCardTags();
 
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-end gap-x-5 gap-y-2">
-        <label className="flex cursor-pointer items-center gap-2 text-sm text-fg">
-          <input
-            type="checkbox"
-            checked={showTags}
-            onChange={event => setShowTags(event.target.checked)}
-            className="h-4 w-4 accent-accent"
-          />
-          Show tags
-        </label>
+        <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+          <legend className="float-left mr-1 text-muted">Show</legend>
+          {ZILLOW_CARD_OPTIONS.map(({ option, label }) => (
+            <CardOptionToggle key={option} option={option} label={label} />
+          ))}
+        </fieldset>
         <label className="flex items-center gap-2 text-sm text-muted">
           Sort by
           <select

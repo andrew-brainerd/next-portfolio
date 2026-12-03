@@ -9,7 +9,7 @@ import { CompareToggle } from '@/components/zillow/CompareToggle';
 import { ListingTags } from '@/components/zillow/ListingTags';
 import { zillowPropertyRoute } from '@/constants/routes';
 import { ZILLOW_RANKING_ENABLED } from '@/constants/zillow';
-import { useZillowCardTags } from '@/hooks/useZillowCardTags';
+import { useZillowCardOption } from '@/hooks/useZillowCardOption';
 import {
   formatAvailability,
   formatDriveTime,
@@ -62,7 +62,10 @@ export const PropertyCard = ({ property, eager = false, place, reason, onAskGoog
   ].filter((fact): fact is { value: number; unit: string } => fact.value !== null);
   const rent = property.monthlyRent || property.price;
   const availability = formatAvailability(property.availableDate);
-  const [showTags] = useZillowCardTags();
+  const [showTags] = useZillowCardOption('tags');
+  const [showCompare] = useZillowCardOption('compare');
+  const [showDistance] = useZillowCardOption('distance');
+  const canAskGoogle = !!onAskGoogle && hasStreetAddress(property.address);
   // The photo already shows when it's available
   const tags = showTags ? listingTags(property).filter(tag => tag.icon !== 'calendar') : [];
 
@@ -152,31 +155,34 @@ export const PropertyCard = ({ property, eager = false, place, reason, onAskGoog
           </Link>
         </p>
 
-        {property.commute ? (
-          <div className="flex items-center gap-2 rounded-lg bg-accent-soft px-3 py-2 text-sm text-link">
-            <CarIcon />
-            <span>
-              <span className="font-semibold">{formatDriveTime(property.commute.durationSeconds)}</span> ·{' '}
-              {formatMiles(property.commute.distanceMeters)} to work
-            </span>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 rounded-lg bg-surface-raised px-3 py-2 text-sm text-muted">
-            <CarIcon />
-            <span>Commute unavailable</span>
-          </div>
-        )}
+        {showDistance &&
+          (property.commute ? (
+            <div className="flex items-center gap-2 rounded-lg bg-accent-soft px-3 py-2 text-sm text-link">
+              <CarIcon />
+              <span>
+                <span className="font-semibold">{formatDriveTime(property.commute.durationSeconds)}</span> ·{' '}
+                {formatMiles(property.commute.distanceMeters)} to work
+              </span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 rounded-lg bg-surface-raised px-3 py-2 text-sm text-muted">
+              <CarIcon />
+              <span>Commute unavailable</span>
+            </div>
+          ))}
 
         <ListingTags tags={tags} size="sm" />
 
-        <div className="relative z-10 flex flex-wrap gap-2 self-start">
-          <CompareToggle id={property.id} address={property.address} />
-          {onAskGoogle && hasStreetAddress(property.address) && (
-            <Button variant="secondary" size="sm" onClick={() => onAskGoogle(property)}>
-              Ask Google
-            </Button>
-          )}
-        </div>
+        {(showCompare || canAskGoogle) && (
+          <div className="relative z-10 flex flex-wrap gap-2 self-start">
+            {showCompare && <CompareToggle id={property.id} address={property.address} />}
+            {canAskGoogle && (
+              <Button variant="secondary" size="sm" onClick={() => onAskGoogle(property)}>
+                Ask Google
+              </Button>
+            )}
+          </div>
+        )}
 
         <a
           href={property.link}

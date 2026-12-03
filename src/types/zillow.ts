@@ -46,6 +46,9 @@ export interface ZillowDescriptionGroup {
 export type ZillowTagIcon =
   'calendar' | 'paw' | 'washer' | 'car' | 'snowflake' | 'flame' | 'lease' | 'sparkle' | 'home' | 'tree' | 'bus' | 'ban';
 
+// Parts of a home card that can be shown or hidden
+export type ZillowCardOption = 'tags' | 'compare' | 'distance';
+
 export type ZillowTagColor = 'emerald' | 'sky' | 'violet' | 'amber' | 'rose' | 'danger';
 
 export interface ZillowTag {
