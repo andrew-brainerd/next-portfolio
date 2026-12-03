@@ -2,12 +2,16 @@ import type {
   CompareRow,
   ResearchRecords,
   ZillowCommute,
+  ZillowDescriptionGroup,
+  ZillowDescriptionKind,
+  ZillowDescriptionPoint,
   ZillowFact,
   ZillowMatch,
   ZillowPick,
   ZillowProperty,
   ZillowResearchMap,
-  ZillowSortKey
+  ZillowSortKey,
+  ZillowTag
 } from '@/types/zillow';
 
 const METERS_PER_MILE = 1609.344;
@@ -320,3 +324,102 @@ export const sourceLabel = (source: string): string => {
     return source;
   }
 };
+
+const RECENT_BUILD_YEAR = 2015;
+
+const petTag = (pets: string | null | undefined): ZillowTag | null => {
+  if (!hasListingValue(pets)) return null;
+  const text = pets.toLowerCase();
+  const cats = /\bcats?\b/.test(text);
+  const dogs = /\bdogs?\b/.test(text.replace(/small dogs?/g, ''));
+  const smallDogs = /small dogs?/.test(text);
+  const label =
+    cats && dogs
+      ? 'Cats & dogs OK'
+      : cats && smallDogs
+        ? 'Cats & small dogs'
+        : dogs
+          ? 'Dogs OK'
+          : smallDogs
+            ? 'Small dogs only'
+            : cats
+              ? 'Cats only'
+              : null;
+  return label ? { label, icon: 'paw', color: 'amber' } : null;
+};
+
+const laundryTag = (laundry: string | null | undefined): ZillowTag | null => {
+  if (!hasListingValue(laundry)) return null;
+  const text = laundry.toLowerCase();
+  if (text.includes('in unit')) return { label: 'In-unit laundry', icon: 'washer', color: 'sky' };
+  if (text.includes('hookup')) return { label: 'Washer/dryer hookups', icon: 'washer', color: 'sky' };
+  if (text.includes('none')) return { label: 'No laundry', icon: 'ban', color: 'danger' };
+  return null;
+};
+
+const parkingTag = (parking: string | null | undefined): ZillowTag | null => {
+  if (!hasListingValue(parking) || !/garage/i.test(parking)) return null;
+  const spaces = parking.match(/(\d+)\s+(?:attached\s+)?garage spaces?/i)?.[1];
+  const label = spaces ? `${spaces}-car garage` : /attached/i.test(parking) ? 'Attached garage' : 'Garage';
+  return { label, icon: 'car', color: 'violet' };
+};
+
+const coolingTag = (cooling: string | null | undefined): ZillowTag | null => {
+  if (!hasListingValue(cooling)) return null;
+  if (/central/i.test(cooling)) return { label: 'Central air', icon: 'snowflake', color: 'sky' };
+  if (/air condition/i.test(cooling)) return { label: 'A/C', icon: 'snowflake', color: 'sky' };
+  return null;
+};
+
+const leaseTag = (lease: string | null | undefined): ZillowTag | null => {
+  if (!hasListingValue(lease)) return null;
+  if (/short[ -]term|6[ -]9 months?/i.test(lease)) return { label: 'Short lease OK', icon: 'lease', color: 'emerald' };
+  if (/6[ -]month/i.test(lease)) return { label: '6-month lease', icon: 'lease', color: 'emerald' };
+  if (/1[ -]year|12[ -]month/i.test(lease)) return { label: '1-year lease', icon: 'lease', color: 'emerald' };
+  return null;
+};
+
+// Amenities worth a tag, matched case-insensitively; the first match of each wins
+const AMENITY_TAGS: { pattern: RegExp; tag: ZillowTag }[] = [
+  { pattern: /dishwasher/i, tag: { label: 'Dishwasher', icon: 'home', color: 'violet' } },
+  { pattern: /\byard\b/i, tag: { label: 'Yard', icon: 'tree', color: 'emerald' } },
+  { pattern: /basement/i, tag: { label: 'Basement', icon: 'home', color: 'violet' } },
+  { pattern: /walk[ -]in closet/i, tag: { label: 'Walk-in closet', icon: 'home', color: 'violet' } },
+  { pattern: /fire ?pit/i, tag: { label: 'Fire pit', icon: 'flame', color: 'rose' } },
+  { pattern: /renovated/i, tag: { label: 'Renovated', icon: 'sparkle', color: 'emerald' } },
+  { pattern: /furnished/i, tag: { label: 'Furnished', icon: 'home', color: 'violet' } },
+  { pattern: /bus ?line/i, tag: { label: 'Near a bus line', icon: 'bus', color: 'sky' } }
+];
+
+/** Quick tags for a home's best-known features, drawn from its listing fields. */
+export const listingTags = (property: ZillowProperty, now = new Date()): ZillowTag[] => {
+  const availability = formatAvailability(property.availableDate, now);
+  const year = typeof property.yearBuilt === 'number' ? property.yearBuilt : Number(property.yearBuilt);
+  const fireplace =
+    /fireplace/i.test(property.heating ?? '') || (property.amenities ?? []).some(item => /fireplace/i.test(item));
+  const amenities = AMENITY_TAGS.filter(({ pattern }) =>
+    (property.amenities ?? []).some(item => pattern.test(item))
+  ).map(({ tag }) => tag);
+
+  return [
+    availability && { label: availability, icon: 'calendar', color: 'emerald' },
+    petTag(property.petsAllowed),
+    laundryTag(property.laundry),
+    parkingTag(property.parking),
+    coolingTag(property.cooling),
+    fireplace && { label: 'Fireplace', icon: 'flame', color: 'rose' },
+    leaseTag(property.leaseTerm),
+    Number.isInteger(year) &&
+      year >= RECENT_BUILD_YEAR && { label: `Built ${year}`, icon: 'sparkle', color: 'emerald' },
+    ...amenities
+  ].filter((tag): tag is ZillowTag => Boolean(tag));
+};
+
+const DESCRIPTION_ORDER: ZillowDescriptionKind[] = ['costs', 'rules', 'inside', 'outside', 'location'];
+
+/** The description's facts grouped by kind, costs and rules first; empty kinds are left out. */
+export const groupDescription = (points: ZillowDescriptionPoint[] | undefined): ZillowDescriptionGroup[] =>
+  DESCRIPTION_ORDER.map(kind => ({
+    kind,
+    points: (points ?? []).filter(point => point.kind === kind).map(point => point.text)
+  })).filter(group => group.points.length > 0);

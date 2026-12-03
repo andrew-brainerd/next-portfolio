@@ -26,6 +26,34 @@ export interface ZillowMatch {
   reason: string;
 }
 
+export type ZillowDescriptionKind = 'inside' | 'outside' | 'location' | 'costs' | 'rules';
+
+export interface ZillowDescriptionPoint {
+  text: string;
+  kind: ZillowDescriptionKind;
+}
+
+// Written by brainerd-api scripts/zillow-descriptions.js: the description's facts without the sales copy
+export interface ZillowDescriptionSummary {
+  points: ZillowDescriptionPoint[];
+}
+
+export interface ZillowDescriptionGroup {
+  kind: ZillowDescriptionKind;
+  points: string[];
+}
+
+export type ZillowTagIcon =
+  'calendar' | 'paw' | 'washer' | 'car' | 'snowflake' | 'flame' | 'lease' | 'sparkle' | 'home' | 'tree' | 'bus' | 'ban';
+
+export type ZillowTagColor = 'emerald' | 'sky' | 'violet' | 'amber' | 'rose' | 'danger';
+
+export interface ZillowTag {
+  label: string;
+  icon: ZillowTagIcon;
+  color: ZillowTagColor;
+}
+
 export interface ZillowProperty {
   id: string;
   address: string;
@@ -54,6 +82,7 @@ export interface ZillowProperty {
   filename: string;
   lotSize: string | null;
   description: string | null;
+  descriptionSummary?: ZillowDescriptionSummary;
   rank: number | null;
 }
 

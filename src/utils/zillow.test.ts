@@ -10,7 +10,9 @@ import {
   formatRent,
   getCommuteRange,
   getListingPhotos,
+  groupDescription,
   hasListingValue,
+  listingTags,
   matchPicks,
   parseListingNumber,
   pickCompared,
@@ -312,5 +314,78 @@ describe('sourceLabel', () => {
     expect(sourceLabel('public-records')).toBe('Public records');
     expect(sourceLabel('https://accessdane.danecounty.gov/1')).toBe('Dane County property record');
     expect(sourceLabel('https://example.com/a')).toBe('example.com');
+  });
+});
+
+describe('listingTags', () => {
+  const now = new Date(2026, 11, 2);
+  const labels = (overrides: Partial<ZillowProperty>) => listingTags(listing(overrides), now).map(tag => tag.label);
+
+  it('tags the common features in a fixed order', () => {
+    expect(
+      labels({
+        availableDate: 'Available Now',
+        petsAllowed: 'Cats, Dogs, Small Dogs',
+        laundry: 'In Unit',
+        parking: '2 Garage spaces',
+        cooling: 'Air Conditioner, Central Air',
+        heating: 'Fireplace, Natural Gas',
+        leaseTerm: '1 Year',
+        yearBuilt: 2023,
+        amenities: ['Dishwasher', 'Large Yard', 'Close To Busline']
+      })
+    ).toEqual([
+      'Available Now',
+      'Cats & dogs OK',
+      'In-unit laundry',
+      '2-car garage',
+      'Central air',
+      'Fireplace',
+      '1-year lease',
+      'Built 2023',
+      'Dishwasher',
+      'Yard',
+      'Near a bus line'
+    ]);
+  });
+
+  it('reads the pet mix', () => {
+    expect(labels({ petsAllowed: 'Small Dogs' })).toContain('Small dogs only');
+    expect(labels({ petsAllowed: 'Cats, Small Dogs' })).toContain('Cats & small dogs');
+    expect(labels({ petsAllowed: 'Dogs, Small Dogs' })).toContain('Dogs OK');
+  });
+
+  it('marks a home with no laundry and skips unknowns', () => {
+    const tags = listingTags(
+      listing({ laundry: 'Hookups, None', parking: 'Contact manager', leaseTerm: 'Contact For Details' }),
+      now
+    );
+    expect(tags.map(tag => tag.label)).toEqual(['Washer/dryer hookups']);
+    expect(labels({ laundry: 'None' })).toEqual(['No laundry']);
+    expect(listingTags(listing({ laundry: 'None' }), now)[0].color).toBe('danger');
+  });
+
+  it('leaves out older build years and short or unknown leases', () => {
+    expect(labels({ yearBuilt: 1982 })).toEqual([]);
+    expect(labels({ leaseTerm: '1 year, or 6-9 months available' })).toEqual(['Short lease OK']);
+    expect(labels({ parking: 'Attached Garage' })).toEqual(['Attached garage']);
+  });
+});
+
+describe('groupDescription', () => {
+  it('groups facts with costs and rules first and drops empty kinds', () => {
+    expect(
+      groupDescription([
+        { text: 'Large yard', kind: 'outside' },
+        { text: 'Tenant pays gas', kind: 'costs' },
+        { text: 'Two family rooms', kind: 'inside' },
+        { text: 'Landlord pays water', kind: 'costs' }
+      ])
+    ).toEqual([
+      { kind: 'costs', points: ['Tenant pays gas', 'Landlord pays water'] },
+      { kind: 'inside', points: ['Two family rooms'] },
+      { kind: 'outside', points: ['Large yard'] }
+    ]);
+    expect(groupDescription(undefined)).toEqual([]);
   });
 });

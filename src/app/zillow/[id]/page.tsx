@@ -5,7 +5,9 @@ import { notFound } from 'next/navigation';
 
 import { isWeddingAdmin } from '@/api/wedding';
 import { getZillowProperties, getZillowResearch } from '@/api/zillow';
+import { DescriptionView } from '@/components/zillow/DescriptionView';
 import { FactList } from '@/components/zillow/FactList';
+import { ListingTags } from '@/components/zillow/ListingTags';
 import { PropertyActions } from '@/components/zillow/PropertyActions';
 import { PropertyGallery } from '@/components/zillow/PropertyGallery';
 import { ResearchView } from '@/components/zillow/ResearchView';
@@ -15,8 +17,8 @@ import {
   formatCommute,
   formatRent,
   getListingPhotos,
-  hasListingValue,
   listingFacts,
+  listingTags,
   parseListingNumber,
   recordFacts
 } from '@/utils/zillow';
@@ -68,19 +70,17 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
             </span>
           ))}
         </p>
-        {property.commute && <p className="mt-1 mb-4 text-muted">{formatCommute(property.commute)} to work</p>}
+        {property.commute && <p className="mt-1 text-muted">{formatCommute(property.commute)} to work</p>}
+        <div className="mt-4 mb-5">
+          <ListingTags tags={listingTags(property)} />
+        </div>
         <PropertyActions property={property} canAskGoogle={isMember} />
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[3fr_2fr]">
         <div className="min-w-0 space-y-8">
           <PropertyGallery photos={getListingPhotos(property, Infinity)} address={property.address} />
-          {hasListingValue(property.description) && (
-            <section>
-              <h2 className="mb-3 font-oswald text-2xl text-fg">Description</h2>
-              <p className="whitespace-pre-line text-fg">{property.description}</p>
-            </section>
-          )}
+          <DescriptionView property={property} />
         </div>
         <div className="min-w-0 space-y-8">
           <FactList title="Listing" facts={listingFacts(property)} />

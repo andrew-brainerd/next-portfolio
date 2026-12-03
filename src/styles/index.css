@@ -42,6 +42,11 @@ html[data-color-mode='light'] {
   --color-success: #166534;
   --color-danger: #b91c1c;
   --color-warning: #92400e;
+  --color-tag-emerald: #047857;
+  --color-tag-sky: #0369a1;
+  --color-tag-violet: #6d28d9;
+  --color-tag-amber: #b45309;
+  --color-tag-rose: #be123c;
   --hero-glow: 14%;
 
   color-scheme: light;
@@ -94,6 +99,13 @@ html[data-color-mode='light'] {
   --color-success: #4ade80;
   --color-danger: #f87171;
   --color-warning: #fbbf24;
+
+  /* Colored tags, such as the listing tags on a Zillow home */
+  --color-tag-emerald: #6ee7b7;
+  --color-tag-sky: #7dd3fc;
+  --color-tag-violet: #c4b5fd;
+  --color-tag-amber: #fcd34d;
+  --color-tag-rose: #fda4af;
 
   /* Legacy palette kept by the exempt routes (DEC-09) */
   --color-error-400: #e8827c;
