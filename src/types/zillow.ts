@@ -93,6 +93,19 @@ export interface ResearchReport {
   notFound: string[];
 }
 
+export interface ResearchHighlight {
+  text: string;
+  tone: 'good' | 'watch' | 'concern';
+  // "listing", "public-records" or the URLs behind it
+  sources: string[];
+}
+
+export interface ResearchHighlights {
+  verdict: string;
+  points: ResearchHighlight[];
+  questions: string[];
+}
+
 export interface ResearchRecords {
   flood: Record<string, unknown> | null;
   stateParcel: Record<string, unknown> | null;
@@ -101,6 +114,7 @@ export interface ResearchRecords {
 
 export interface ZillowResearch {
   report: ResearchReport;
+  highlights: ResearchHighlights | null;
   records: ResearchRecords;
   sources: string[];
   researchedAt: number;

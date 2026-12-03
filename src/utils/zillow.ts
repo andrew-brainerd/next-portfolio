@@ -280,7 +280,11 @@ export const compareRows = (properties: ZillowProperty[], research: ZillowResear
       )
     ),
     ...factRows(properties.map(({ id }) => (research[id] ? recordFacts(research[id].records) : []))),
-    ...factRows(properties.map(({ id }) => toFacts([['Research', research[id]?.report.summary]])))
+    ...factRows(
+      properties.map(({ id }) =>
+        toFacts([['Research', research[id] && (research[id].highlights?.verdict ?? research[id].report.summary)]])
+      )
+    )
   ];
   return rows.filter(row => row.values.some(value => value !== null));
 };

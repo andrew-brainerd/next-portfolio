@@ -282,6 +282,19 @@ describe('compareRows', () => {
     expect(row('Research', rows)?.values).toEqual([null, 'Roomy']);
     expect(row('Municipality', rows)?.values).toEqual([null, 'City Of Monona']);
   });
+
+  it('prefers the highlights verdict for the research row', () => {
+    const research = {
+      a: {
+        report: { summary: 'Long summary' },
+        highlights: { verdict: 'Short verdict', points: [], questions: [] },
+        records: records(),
+        sources: [],
+        researchedAt: 1
+      } as unknown as ZillowResearch
+    };
+    expect(row('Research', compareRows(homes, research))?.values).toEqual(['Short verdict', null]);
+  });
 });
 
 describe('pickCompared', () => {
