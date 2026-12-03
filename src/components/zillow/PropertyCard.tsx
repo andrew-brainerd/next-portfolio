@@ -6,8 +6,10 @@ import Link from 'next/link';
 import type { ZillowProperty } from '@/types/zillow';
 import { Button } from '@/components/Button';
 import { CompareToggle } from '@/components/zillow/CompareToggle';
+import { ListingTags } from '@/components/zillow/ListingTags';
 import { zillowPropertyRoute } from '@/constants/routes';
 import { ZILLOW_RANKING_ENABLED } from '@/constants/zillow';
+import { useZillowCardTags } from '@/hooks/useZillowCardTags';
 import {
   formatAvailability,
   formatDriveTime,
@@ -16,6 +18,7 @@ import {
   getListingPhotos,
   hasListingValue,
   hasStreetAddress,
+  listingTags,
   parseListingNumber
 } from '@/utils/zillow';
 
@@ -59,12 +62,9 @@ export const PropertyCard = ({ property, eager = false, place, reason, onAskGoog
   ].filter((fact): fact is { value: number; unit: string } => fact.value !== null);
   const rent = property.monthlyRent || property.price;
   const availability = formatAvailability(property.availableDate);
-
-  const details = [
-    { label: 'Laundry', value: property.laundry },
-    { label: 'Parking', value: property.parking },
-    { label: 'Pets', value: property.petsAllowed }
-  ].filter(detail => hasListingValue(detail.value));
+  const [showTags] = useZillowCardTags();
+  // The photo already shows when it's available
+  const tags = showTags ? listingTags(property).filter(tag => tag.icon !== 'calendar') : [];
 
   const showPhoto = (step: number) => setPhotoIndex(index => (index + step + photos.length) % photos.length);
 
@@ -167,15 +167,7 @@ export const PropertyCard = ({ property, eager = false, place, reason, onAskGoog
           </div>
         )}
 
-        {details.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {details.map(detail => (
-              <span key={detail.label} className="rounded-full border border-line px-2 py-0.5 text-xs text-fg">
-                <span className="text-muted">{detail.label}:</span> {detail.value}
-              </span>
-            ))}
-          </div>
-        )}
+        <ListingTags tags={tags} size="sm" />
 
         <div className="relative z-10 flex flex-wrap gap-2 self-start">
           <CompareToggle id={property.id} address={property.address} />

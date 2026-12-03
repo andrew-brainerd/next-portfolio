@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useZillowCardTags } from '@/hooks/useZillowCardTags';
 import type { ZillowProperty, ZillowSortKey } from '@/types/zillow';
 import { sortListings } from '@/utils/zillow';
 import { PropertyCard } from './PropertyCard';
@@ -21,10 +22,20 @@ const SORT_OPTIONS: { value: ZillowSortKey; label: string }[] = [
 export const PropertyGrid = ({ properties, onAskGoogle }: PropertyGridProps) => {
   const [sortKey, setSortKey] = useState<ZillowSortKey>('commute');
   const sorted = useMemo(() => sortListings(properties, sortKey), [properties, sortKey]);
+  const [showTags, setShowTags] = useZillowCardTags();
 
   return (
     <div>
-      <div className="mb-4 flex justify-end">
+      <div className="mb-4 flex flex-wrap items-center justify-end gap-x-5 gap-y-2">
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-fg">
+          <input
+            type="checkbox"
+            checked={showTags}
+            onChange={event => setShowTags(event.target.checked)}
+            className="h-4 w-4 accent-accent"
+          />
+          Show tags
+        </label>
         <label className="flex items-center gap-2 text-sm text-muted">
           Sort by
           <select

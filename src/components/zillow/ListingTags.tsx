@@ -2,6 +2,7 @@ import type { ZillowTag, ZillowTagColor, ZillowTagIcon } from '@/types/zillow';
 
 interface ListingTagsProps {
   tags: ZillowTag[];
+  size?: 'md' | 'sm';
 }
 
 const COLORS: Record<ZillowTagColor, string> = {
@@ -33,11 +34,12 @@ const ICON_PATHS: Record<ZillowTagIcon, string> = {
 
 interface TagIconProps {
   icon: ZillowTagIcon;
+  className?: string;
 }
 
-export const TagIcon = ({ icon }: TagIconProps) => (
+export const TagIcon = ({ icon, className = 'h-4 w-4' }: TagIconProps) => (
   <svg
-    className="h-4 w-4 shrink-0"
+    className={`${className} shrink-0`}
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -52,15 +54,20 @@ export const TagIcon = ({ icon }: TagIconProps) => (
 
 export const tagColorClass = (color: ZillowTagColor): string => COLORS[color];
 
-export const ListingTags = ({ tags }: ListingTagsProps) =>
+const SIZES = {
+  md: { list: 'gap-2', tag: 'gap-1.5 px-3 py-1 text-sm', icon: 'h-4 w-4' },
+  sm: { list: 'gap-1.5', tag: 'gap-1 px-2 py-0.5 text-xs', icon: 'h-3.5 w-3.5' }
+};
+
+export const ListingTags = ({ tags, size = 'md' }: ListingTagsProps) =>
   tags.length > 0 ? (
-    <ul className="flex flex-wrap gap-2">
+    <ul className={`flex flex-wrap ${SIZES[size].list}`}>
       {tags.map(tag => (
         <li
           key={tag.label}
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ${COLORS[tag.color]}`}
+          className={`inline-flex items-center rounded-full font-semibold ${SIZES[size].tag} ${COLORS[tag.color]}`}
         >
-          <TagIcon icon={tag.icon} />
+          <TagIcon icon={tag.icon} className={SIZES[size].icon} />
           {tag.label}
         </li>
       ))}
