@@ -11,6 +11,7 @@ import { zillowPropertyRoute } from '@/constants/routes';
 import { ZILLOW_RANKING_ENABLED } from '@/constants/zillow';
 import { useZillowCardOption } from '@/hooks/useZillowCardOption';
 import {
+  buildingLabel,
   formatAvailability,
   formatDriveTime,
   formatMiles,
@@ -61,6 +62,7 @@ export const PropertyCard = ({ property, eager = false, place, reason, onAskGoog
     { value: parseListingNumber(property.sqft), unit: 'sqft' }
   ].filter((fact): fact is { value: number; unit: string } => fact.value !== null);
   const rent = property.monthlyRent || property.price;
+  const building = buildingLabel(property.building);
   const availability = formatAvailability(property.availableDate);
   const [showTags] = useZillowCardOption('tags');
   const [showCompare] = useZillowCardOption('compare');
@@ -154,6 +156,7 @@ export const PropertyCard = ({ property, eager = false, place, reason, onAskGoog
             {property.address}
           </Link>
         </p>
+        {building && <p className="-mt-1 truncate text-xs text-subtle">{building}</p>}
 
         {showDistance &&
           (property.commute ? (

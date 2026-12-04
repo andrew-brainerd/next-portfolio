@@ -14,6 +14,7 @@ import { ResearchView } from '@/components/zillow/ResearchView';
 import { TOKEN_COOKIE } from '@/constants/authentication';
 import { ZILLOW_ROUTE } from '@/constants/routes';
 import {
+  buildingLabel,
   formatCommute,
   formatRent,
   getListingPhotos,
@@ -61,6 +62,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
       </Link>
       <header className="mt-3 mb-6">
         <h1 className="font-oswald text-3xl text-fg sm:text-4xl">{property.address}</h1>
+        {property.building?.floorPlan && <p className="mt-1 text-muted">{buildingLabel(property.building, true)}</p>}
         <p className="mt-2 text-fg">
           <strong className="text-2xl">{formatRent(property.monthlyRent || property.price)}</strong>
           <span className="text-muted">/mo</span>

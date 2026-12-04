@@ -57,6 +57,24 @@ export interface ZillowTag {
   color: ZillowTagColor;
 }
 
+export interface ZillowFloorPlan {
+  beds: number;
+  baths: number | null;
+  sqft: number | null;
+  price: number;
+  unit: string | null;
+  /** False when the building has no 3-bed plan and the largest one was used */
+  matchesTarget: boolean;
+}
+
+/** Set when the favorite is an apartment building; the listing's rent, beds, baths and sqft are for floorPlan */
+export interface ZillowBuilding {
+  name: string | null;
+  planCount?: number;
+  unitCount?: number | null;
+  floorPlan?: ZillowFloorPlan | null;
+}
+
 export interface ZillowProperty {
   id: string;
   address: string;
@@ -86,6 +104,7 @@ export interface ZillowProperty {
   lotSize: string | null;
   description: string | null;
   descriptionSummary?: ZillowDescriptionSummary;
+  building?: ZillowBuilding | null;
   rank: number | null;
 }
 

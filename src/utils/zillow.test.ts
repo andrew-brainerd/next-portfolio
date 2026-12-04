@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { ResearchRecords, ZillowProperty, ZillowResearch } from '@/types/zillow';
 import {
+  buildingLabel,
   compareRows,
   formatAvailability,
   formatCommute,
@@ -387,5 +388,30 @@ describe('groupDescription', () => {
       { kind: 'outside', points: ['Large yard'] }
     ]);
     expect(groupDescription(undefined)).toEqual([]);
+  });
+});
+
+describe('buildingLabel', () => {
+  const plan = { beds: 3, baths: 2.5, sqft: 1533, price: 2395, unit: 'Unit B-118', matchesTarget: true };
+
+  it('names the building and the floor plan', () => {
+    expect(buildingLabel({ name: 'Park Central', planCount: 7, floorPlan: plan })).toBe('Park Central · 3-bed plan');
+    expect(buildingLabel({ name: 'Park Central', planCount: 7, floorPlan: plan }, true)).toBe(
+      'Park Central · 3-bed plan (Unit B-118) of 7 floor plans'
+    );
+  });
+
+  it('says when there was no 3-bed plan', () => {
+    const building = {
+      name: 'Alena Townhomes',
+      planCount: 1,
+      floorPlan: { ...plan, beds: 2, unit: null, matchesTarget: false }
+    };
+    expect(buildingLabel(building, true)).toBe('Alena Townhomes · 2-bed plan (no 3-bed listed)');
+  });
+
+  it('is empty for houses', () => {
+    expect(buildingLabel(undefined)).toBeNull();
+    expect(buildingLabel({ name: 'X', floorPlan: null })).toBeNull();
   });
 });

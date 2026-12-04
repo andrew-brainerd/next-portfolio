@@ -11,7 +11,8 @@ import type {
   ZillowProperty,
   ZillowResearchMap,
   ZillowSortKey,
-  ZillowTag
+  ZillowTag,
+  ZillowBuilding
 } from '@/types/zillow';
 
 const METERS_PER_MILE = 1609.344;
@@ -423,3 +424,16 @@ export const groupDescription = (points: ZillowDescriptionPoint[] | undefined): 
     kind,
     points: (points ?? []).filter(point => point.kind === kind).map(point => point.text)
   })).filter(group => group.points.length > 0);
+
+/** "Park Central · 3-bed plan"; detailed adds the unit and how many plans the building has */
+export const buildingLabel = (building: ZillowBuilding | null | undefined, detailed = false): string | null => {
+  const plan = building?.floorPlan;
+  if (!plan) return null;
+  const parts = [building.name, `${plan.beds}-bed plan${detailed && plan.unit ? ` (${plan.unit})` : ''}`].filter(
+    Boolean
+  );
+  let label = parts.join(' · ');
+  if (detailed && building.planCount && building.planCount > 1) label += ` of ${building.planCount} floor plans`;
+  if (!plan.matchesTarget) label += ' (no 3-bed listed)';
+  return label;
+};
