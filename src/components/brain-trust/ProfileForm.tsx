@@ -43,7 +43,14 @@ export const ProfileForm = ({ profile }: ProfileFormProps) => {
       difficulty
     });
     setBusy(false);
-    setStatus(result.ok ? { ok: true, text: 'Saved' } : { ok: false, text: result.message });
+    if (!result.ok) {
+      setStatus({ ok: false, text: result.message });
+      return;
+    }
+    // The server fixes spelling and casing, so show what it kept.
+    setInterests(result.data.interests);
+    setBlocked(result.data.blockedTopics.join(', '));
+    setStatus({ ok: true, text: 'Saved' });
   };
 
   return (

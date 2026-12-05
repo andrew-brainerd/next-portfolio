@@ -55,6 +55,7 @@ export const SettingsForm = ({ presets: initialPresets }: SettingsFormProps) => 
     if (result.ok) {
       setPresets(list => [result.data, ...list]);
       setPresetName('');
+      setTopicsText(result.data.settings.partyTopics.join(', '));
     } else {
       setError(result.message);
     }
