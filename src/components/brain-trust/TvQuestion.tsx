@@ -1,6 +1,6 @@
 import { FitText } from '@/components/brain-trust/FitText';
 import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
-import { rectStyle, SLOT_CLIP, STAGE } from '@/components/brain-trust/TvStage';
+import { rectStyle, STAGE } from '@/components/brain-trust/TvStage';
 import { BRAIN_TRUST_CHOICE_LABELS } from '@/constants/brainTrust';
 import { formatPoints, phaseLabel, pickersByChoice, playerName, remainingMs } from '@/utils/brainTrust';
 import type { BrainTrustGame } from '@/types/brainTrust';
@@ -41,7 +41,7 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
     <>
       <div
         style={rectStyle(STAGE.topBar)}
-        className="flex items-center justify-between gap-[1cqw] rounded-[0.8cqw] bg-bt-night/75 px-[1.4cqw] backdrop-blur-sm"
+        className="flex items-center justify-between gap-[1cqw] rounded-[1.4cqw] bg-bt-night/75 px-[1.4cqw] backdrop-blur-sm"
       >
         <div className="min-w-0">
           <p className="truncate text-[1.1cqw] text-bt-mist">{phaseLabel(game)}</p>
@@ -89,8 +89,8 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
         return (
           <div
             key={choice}
-            style={{ ...rectStyle(slot), clipPath: SLOT_CLIP }}
-            className={`flex items-center gap-[0.8cqw] px-[1.4cqw] transition-all duration-500 ${
+            style={rectStyle(slot)}
+            className={`flex items-center gap-[0.8cqw] rounded-full px-[1.4cqw] transition-all duration-500 ${
               correct ? 'bg-bt-right/40' : dim ? 'bg-bt-night/70 opacity-60' : ''
             }`}
           >

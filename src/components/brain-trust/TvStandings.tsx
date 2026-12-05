@@ -44,7 +44,7 @@ export const TvStandings = ({ game, isOwner }: TvStandingsProps) => {
   return (
     <div
       style={rectStyle(STAGE.panel)}
-      className="flex animate-fade flex-col gap-[1cqw] rounded-[1.2cqw] border-[0.2cqw] border-bt-line/60 bg-bt-navy/90 p-[1.8cqw] backdrop-blur"
+      className="flex animate-fade flex-col gap-[1cqw] rounded-[2cqw] border-[0.2cqw] border-bt-line/60 bg-bt-navy/90 p-[1.8cqw] backdrop-blur"
     >
       <p className="text-center text-[2.6cqw] font-bold tracking-wide text-bt-gold uppercase">
         {final ? 'Final scores' : `After round ${roundDone} of ${game.settings.rounds}`}

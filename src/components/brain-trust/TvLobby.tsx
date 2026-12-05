@@ -71,7 +71,7 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
 
       <div
         style={{ ...rectStyle({ ...STAGE.strip, top: STAGE.slots[0]!.top, height: STAGE.strip.top + STAGE.strip.height - STAGE.slots[0]!.top }) }}
-        className="flex flex-col gap-[1cqw] rounded-[1cqw] border-[0.15cqw] border-bt-line/50 bg-bt-navy/85 p-[1.4cqw] backdrop-blur-sm"
+        className="flex flex-col gap-[1cqw] rounded-[2cqw] border-[0.15cqw] border-bt-line/50 bg-bt-navy/85 p-[1.4cqw] backdrop-blur-sm"
       >
         <div className="flex items-baseline justify-between">
           <p className="text-[1.8cqw] font-semibold">

@@ -20,7 +20,7 @@ export const TvIntro = ({ game, now }: TvIntroProps) => {
     <div
       key={q.key}
       style={rectStyle(STAGE.panel)}
-      className="flex animate-fade-in-up flex-col items-center justify-center gap-[1.2cqw] rounded-[1.2cqw] border-[0.15cqw] border-bt-line/60 bg-bt-night/85 px-[3cqw] text-center backdrop-blur-sm"
+      className="flex animate-fade-in-up flex-col items-center justify-center gap-[1.2cqw] rounded-[2cqw] border-[0.15cqw] border-bt-line/60 bg-bt-night/85 px-[3cqw] text-center backdrop-blur-sm"
     >
       <p className="text-[1.6cqw] tracking-widest text-bt-mist uppercase">{phaseLabel(game)}</p>
       <p className="text-[1.4cqw] tracking-[0.3em] text-bt-cream/70 uppercase">Next category</p>

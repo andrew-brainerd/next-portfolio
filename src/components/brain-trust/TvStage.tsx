@@ -1,7 +1,7 @@
 import { BRAIN_TRUST_HOST_ART } from '@/constants/brainTrust';
 import type { BrainTrustHost } from '@/types/brainTrust';
 
-// Regions are percentages of the 1280×720 host art, so overlays land on the board drawn into it.
+// Regions are percentages of the 1280×720 host art, so overlays land on its screen.
 export interface StageRect {
   left: number;
   top: number;
@@ -11,6 +11,7 @@ export interface StageRect {
 
 export const STAGE = {
   topBar: { left: 41.4, top: 2.2, width: 52, height: 6.2 },
+  boardPanel: { left: 41.4, top: 10.4, width: 52, height: 27.8 },
   board: { left: 45, top: 12.6, width: 44.8, height: 23.6 },
   slots: [
     { left: 41.4, top: 39.9, width: 24.1, height: 7.3 },
@@ -31,8 +32,7 @@ export const rectStyle = (rect: StageRect): React.CSSProperties => ({
   height: `${rect.height}%`
 });
 
-// The answer slots on the art are elongated hexagons.
-export const SLOT_CLIP = 'polygon(4% 0, 96% 0, 100% 50%, 96% 100%, 4% 100%, 0 50%)';
+export const PANEL_EDGE = 'border-[0.18cqw] border-bt-line/80 shadow-[0_0_1.2cqw_rgb(243_220_174/0.35)]';
 
 interface TvStageProps {
   host: BrainTrustHost;
@@ -44,6 +44,10 @@ export const TvStage = ({ host, children }: TvStageProps) => (
     <div className="@container relative aspect-video w-[min(100vw,calc(100dvh*16/9))] overflow-hidden font-oswald text-bt-cream">
       {/* eslint-disable-next-line @next/next/no-img-element -- full-bleed stage art, sized by its container */}
       <img src={BRAIN_TRUST_HOST_ART[host]} alt="" className="absolute inset-0 size-full select-none" draggable={false} />
+      <div style={rectStyle(STAGE.boardPanel)} className={`rounded-[2cqw] bg-bt-night/45 ${PANEL_EDGE}`} />
+      {STAGE.slots.map((slot, i) => (
+        <div key={i} style={rectStyle(slot)} className={`rounded-full bg-bt-night/45 ${PANEL_EDGE}`} />
+      ))}
       {children}
     </div>
   </div>
