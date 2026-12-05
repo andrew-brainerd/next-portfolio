@@ -24,7 +24,6 @@ const line = (ids: string[], start = false): TourDrives => {
 };
 
 const settings = (overrides: Partial<TourSettings> = {}): TourSettings => ({
-  start: '',
   viewMinutes: 30,
   days: [
     { date: '2026-12-11', start: '09:00', end: '11:00' },

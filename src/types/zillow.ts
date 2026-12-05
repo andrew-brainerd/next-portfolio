@@ -234,7 +234,6 @@ export interface TourDaySettings {
 }
 
 export interface TourSettings {
-  start: string;
   viewMinutes: number;
   days: TourDaySettings[];
   skipped: string[];

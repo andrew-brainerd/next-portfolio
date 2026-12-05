@@ -25,8 +25,9 @@ export const ZILLOW_LONG_COMMUTE_MINUTES = 20;
 
 // Tour planner (docs/specs/zillow-tour.md ZT-4)
 export const ZILLOW_TOUR_KEY = 'zillowTour';
+// Where we're staying; every day starts and ends here
+export const ZILLOW_TOUR_HOTEL = { name: 'Hotel Indigo', address: '901 E Washington Ave, Madison, WI 53703' };
 export const ZILLOW_TOUR_DEFAULTS: TourSettings = {
-  start: '',
   viewMinutes: 30,
   days: [
     { date: '2026-12-11', start: '09:00', end: '17:00' },

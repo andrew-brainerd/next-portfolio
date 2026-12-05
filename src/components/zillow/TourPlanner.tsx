@@ -1,12 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { getTourDrives } from '@/api/zillow';
 import { Button } from '@/components/Button';
 import { zillowPropertyRoute } from '@/constants/routes';
-import { ZILLOW_TOUR_DEFAULTS, ZILLOW_TOUR_KEY } from '@/constants/zillow';
+import { ZILLOW_TOUR_DEFAULTS, ZILLOW_TOUR_HOTEL, ZILLOW_TOUR_KEY } from '@/constants/zillow';
 import { useLocalJson } from '@/hooks/useLocalJson';
 import type { TourDay, TourDaySettings, TourDrives, TourSettings, ZillowProperty } from '@/types/zillow';
 import { formatRent } from '@/utils/zillow';
@@ -70,7 +70,7 @@ const DayPlan = ({ day, startAddress }: DayPlanProps) => {
             <li key={stop.property.id}>
               {(index > 0 || startAddress) && (
                 <p className="py-1.5 pl-[5.25rem] text-xs text-subtle">
-                  {stop.driveMinutes} min drive{index === 0 ? ' from the start' : ''}
+                  {stop.driveMinutes} min drive{index === 0 ? ' from the hotel' : ''}
                 </p>
               )}
               <div className="flex items-start gap-3">
@@ -96,7 +96,7 @@ const DayPlan = ({ day, startAddress }: DayPlanProps) => {
           ))}
           {startAddress && (
             <li className="py-1.5 pl-[5.25rem] text-xs text-subtle">
-              {day.returnDriveMinutes} min drive back · {formatClock(day.finishMinutes)}
+              {day.returnDriveMinutes} min drive back to the hotel · {formatClock(day.finishMinutes)}
             </li>
           )}
         </ol>
@@ -124,9 +124,7 @@ const DayPlan = ({ day, startAddress }: DayPlanProps) => {
 export const TourPlanner = ({ properties }: TourPlannerProps) => {
   const [stored, setStored] = useLocalJson<TourSettings>(ZILLOW_TOUR_KEY);
   const settings = useMemo(() => ({ ...ZILLOW_TOUR_DEFAULTS, ...stored }), [stored]);
-  const [startInput, setStartInput] = useState<string | null>(null);
   const [drives, setDrives] = useState<TourDrives | null>(null);
-  const [routedStart, setRoutedStart] = useState('');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showHomes, setShowHomes] = useState(false);
@@ -135,73 +133,32 @@ export const TourPlanner = ({ properties }: TourPlannerProps) => {
   const updateDay = (index: number, patch: Partial<TourDaySettings>) =>
     update({ days: settings.days.map((day, i) => (i === index ? { ...day, ...patch } : day)) });
 
-  const latest = useRef(0);
-  const loadDrives = useCallback(async (start: string) => {
-    const request = ++latest.current;
+  const loadDrives = useCallback(async () => {
     setPending(true);
     setError(null);
-    const result = await getTourDrives(start).catch(() => null);
-    // A newer request (e.g. the saved start arriving from the browser) wins
-    if (request !== latest.current) return;
+    const result = await getTourDrives(ZILLOW_TOUR_HOTEL.address).catch(() => null);
     setPending(false);
-    if (result?.ok) {
-      setDrives(result.data);
-      setRoutedStart(start.trim());
-    } else {
-      setError(result?.message ?? 'Couldn’t get drive times. Try again.');
-    }
+    if (result?.ok) setDrives(result.data);
+    else setError(result?.message ?? 'Couldn’t get drive times. Try again.');
   }, []);
 
-  // Reroutes when the saved start changes, including when it first loads from the browser
   useEffect(() => {
-    loadDrives(settings.start);
-  }, [loadDrives, settings.start]);
+    loadDrives();
+  }, [loadDrives]);
 
   const ordered = useMemo(() => tourOrder(properties), [properties]);
-  const plan = useMemo(
-    () => (drives ? planTour(ordered, drives, { ...settings, start: routedStart }) : null),
-    [drives, ordered, settings, routedStart]
-  );
-  const startUnreachable =
-    !!drives && drives.points.includes('start') && drives.seconds[drives.points.indexOf('start')].every(s => s === null || s === 0);
+  const plan = useMemo(() => (drives ? planTour(ordered, drives, settings) : null), [drives, ordered, settings]);
 
   const skipped = new Set(settings.skipped);
   const rankedCount = properties.filter(property => property.rank != null).length;
-  const startValue = startInput ?? settings.start;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[22rem_1fr] lg:items-start">
       <aside className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-4 lg:sticky lg:top-4">
-        <form
-          className="flex flex-col gap-2"
-          onSubmit={event => {
-            event.preventDefault();
-            const start = startValue.trim();
-            setStartInput(null);
-            if (start === settings.start) loadDrives(start);
-            else update({ start });
-          }}
-        >
-          <label htmlFor="tour-start" className="text-sm font-medium text-fg">
-            Start and end at
-          </label>
-          <div className="flex gap-2">
-            <input
-              id="tour-start"
-              value={startValue}
-              onChange={event => setStartInput(event.target.value)}
-              maxLength={200}
-              placeholder="Hotel address (optional)"
-              className={`min-w-0 flex-1 ${INPUT}`}
-            />
-            <Button type="submit" disabled={pending}>
-              {pending ? 'Routing…' : 'Route'}
-            </Button>
-          </div>
-          {startUnreachable && (
-            <p className="text-sm text-danger">Google couldn’t find drives from that address. Check it and try again.</p>
-          )}
-        </form>
+        <div>
+          <p className="text-sm font-medium text-fg">Start and end at {ZILLOW_TOUR_HOTEL.name}</p>
+          <p className="text-sm text-muted">{ZILLOW_TOUR_HOTEL.address}</p>
+        </div>
 
         <label className="flex items-center justify-between gap-3 text-sm font-medium text-fg">
           Minutes at each home
@@ -292,15 +249,18 @@ export const TourPlanner = ({ properties }: TourPlannerProps) => {
 
       <div className="flex min-w-0 flex-col gap-5">
         {error && (
-          <p role="alert" className="rounded-xl border border-line bg-surface p-4 text-danger">
-            {error}
-          </p>
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4">
+            <p className="text-danger">{error}</p>
+            <Button variant="secondary" size="sm" disabled={pending} onClick={loadDrives}>
+              Try again
+            </Button>
+          </div>
         )}
         {!plan && !error && <p className="text-muted">Getting drive times…</p>}
         {plan && (
           <>
             {plan.days.map(day => (
-              <DayPlan key={day.date} day={day} startAddress={routedStart} />
+              <DayPlan key={day.date} day={day} startAddress={ZILLOW_TOUR_HOTEL.address} />
             ))}
             {(plan.leftOver.length > 0 || plan.noAddress.length > 0) && (
               <section className="rounded-xl border border-line bg-surface p-4 sm:p-5">
