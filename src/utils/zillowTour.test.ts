@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { TourDrives, TourSettings, ZillowProperty } from '@/types/zillow';
 import {
+  appleMapsLink,
   directionsLinks,
   formatClock,
   formatDuration,
@@ -126,5 +127,12 @@ describe('directionsLinks', () => {
     expect(links[0].get('waypoints')?.split('|')).toHaveLength(9);
     expect(links[1].get('origin')).toBe('S10');
     expect(links[1].get('destination')).toBe('S12');
+  });
+});
+
+describe('appleMapsLink', () => {
+  it('gives driving directions from one address to the next', () => {
+    const params = new URL(appleMapsLink('1 A St', '2 B St')).searchParams;
+    expect([params.get('saddr'), params.get('daddr'), params.get('dirflg')]).toEqual(['1 A St', '2 B St', 'd']);
   });
 });

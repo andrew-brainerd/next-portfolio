@@ -5,6 +5,7 @@ import { parseListingNumber } from '@/utils/zillow';
 // Tour planner (docs/specs/zillow-tour.md ZT-3)
 
 const MAPS_DIRECTIONS = 'https://www.google.com/maps/dir/';
+const APPLE_MAPS = 'https://maps.apple.com/';
 // Google Maps directions links take at most 9 stops between the start and the end
 const MAPS_MAX_WAYPOINTS = 9;
 
@@ -163,3 +164,7 @@ export const directionsLinks = (addresses: string[]): string[] => {
   }
   return links;
 };
+
+/** Apple Maps driving directions for one leg; Apple Maps links take no stops in between. */
+export const appleMapsLink = (from: string, to: string): string =>
+  `${APPLE_MAPS}?${new URLSearchParams({ saddr: from, daddr: to, dirflg: 'd' }).toString()}`;

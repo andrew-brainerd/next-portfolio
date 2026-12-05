@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -11,6 +12,7 @@ import { useLocalJson } from '@/hooks/useLocalJson';
 import type { TourDay, TourDaySettings, TourDrives, TourSettings, ZillowProperty } from '@/types/zillow';
 import { formatRent } from '@/utils/zillow';
 import {
+  appleMapsLink,
   directionsLinks,
   formatClock,
   formatDuration,
@@ -25,6 +27,17 @@ const INPUT =
 interface TourPlannerProps {
   properties: ZillowProperty[];
 }
+
+interface AppleMapsLinkProps {
+  from: string;
+  to: string;
+}
+
+const AppleMapsLink = ({ from, to }: AppleMapsLinkProps) => (
+  <a href={appleMapsLink(from, to)} target="_blank" rel="noreferrer" className="text-link hover:underline">
+    Apple Maps ↗
+  </a>
+);
 
 const RankChip = ({ rank }: { rank: number | null }) =>
   rank != null ? (
@@ -70,33 +83,49 @@ const DayPlan = ({ day, startAddress }: DayPlanProps) => {
             <li key={stop.property.id}>
               {(index > 0 || startAddress) && (
                 <p className="py-1.5 pl-[5.25rem] text-xs text-subtle">
-                  {stop.driveMinutes} min drive{index === 0 ? ' from the hotel' : ''}
+                  {stop.driveMinutes} min drive{index === 0 ? ' from the hotel' : ''} ·{' '}
+                  <AppleMapsLink
+                    from={index === 0 ? startAddress : day.stops[index - 1].property.address}
+                    to={stop.property.address}
+                  />
                 </p>
               )}
               <div className="flex items-start gap-3">
                 <span className="w-[4.5rem] shrink-0 pt-0.5 text-right text-sm font-semibold whitespace-nowrap tabular-nums text-fg">
                   {formatClock(stop.arrive)}
                 </span>
-                <div className="min-w-0 flex-1 rounded-lg bg-surface-raised px-3 py-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <Link
-                      href={zillowPropertyRoute(stop.property.id)}
-                      className="min-w-0 font-medium text-link hover:underline"
-                    >
-                      {stop.property.address}
-                    </Link>
-                    <RankChip rank={stop.property.rank} />
+                <div className="flex min-w-0 flex-1 gap-3 rounded-lg bg-surface-raised p-2">
+                  {stop.property.image && (
+                    <Image
+                      src={stop.property.image}
+                      alt=""
+                      width={120}
+                      height={80}
+                      className="aspect-[3/2] w-24 shrink-0 rounded-md object-cover sm:w-30"
+                    />
+                  )}
+                  <div className="min-w-0 flex-1 py-0.5 pr-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <Link
+                        href={zillowPropertyRoute(stop.property.id)}
+                        className="min-w-0 font-medium text-link hover:underline"
+                      >
+                        {stop.property.address}
+                      </Link>
+                      <RankChip rank={stop.property.rank} />
+                    </div>
+                    <p className="mt-0.5 text-sm text-muted">
+                      {formatRent(stop.property.monthlyRent || stop.property.price)} · until {formatClock(stop.leave)}
+                    </p>
                   </div>
-                  <p className="mt-0.5 text-sm text-muted">
-                    {formatRent(stop.property.monthlyRent || stop.property.price)} · until {formatClock(stop.leave)}
-                  </p>
                 </div>
               </div>
             </li>
           ))}
           {startAddress && (
             <li className="py-1.5 pl-[5.25rem] text-xs text-subtle">
-              {day.returnDriveMinutes} min drive back to the hotel · {formatClock(day.finishMinutes)}
+              {day.returnDriveMinutes} min drive back to the hotel · {formatClock(day.finishMinutes)} ·{' '}
+              <AppleMapsLink from={day.stops[day.stops.length - 1].property.address} to={startAddress} />
             </li>
           )}
         </ol>
@@ -112,7 +141,7 @@ const DayPlan = ({ day, startAddress }: DayPlanProps) => {
               rel="noreferrer"
               className="rounded-full border border-line px-3 py-1 text-sm text-link hover:bg-surface-raised"
             >
-              Directions{links.length > 1 ? ` part ${index + 1}` : ''} ↗
+              Google Maps route{links.length > 1 ? ` part ${index + 1}` : ''} ↗
             </a>
           ))}
         </div>
