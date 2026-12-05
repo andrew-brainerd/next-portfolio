@@ -1,12 +1,17 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { controlBrainTrustGame, startBrainTrustGame } from '@/api/brainTrust';
 import { QrCode } from '@/components/brain-trust/QrCode';
 import { rectStyle, STAGE } from '@/components/brain-trust/TvStage';
 import { brainTrustJoinUrl, prepLabel } from '@/utils/brainTrust';
 import type { BrainTrustGame } from '@/types/brainTrust';
+
+const PRIMARY =
+  'cursor-pointer rounded-[0.8cqw] bg-bt-coral px-[2.4cqw] py-[0.7cqw] text-[1.8cqw] font-bold text-bt-night uppercase transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50';
+const SECONDARY =
+  'cursor-pointer shrink-0 rounded-[0.8cqw] border-[0.15cqw] border-bt-line px-[1.8cqw] py-[0.6cqw] text-[1.5cqw] font-semibold text-bt-cream uppercase transition hover:bg-bt-line/30';
 
 interface TvLobbyProps {
   game: BrainTrustGame;
@@ -20,17 +25,33 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
   const [error, setError] = useState<string>();
   const joinUrl = brainTrustJoinUrl(origin, game.joinCode);
   const prep = prepLabel(game);
+  const writing = !!game.prep?.running && game.prep.ready < game.prep.needed;
+  const [waiting, setWaiting] = useState(false);
 
-  const start = async () => {
+  const autoStarting = waiting && !writing;
+  const launching = starting || autoStarting;
+
+  const requestStart = () =>
+    startBrainTrustGame(game.id).then(result => {
+      if (!result.ok) {
+        setError(result.message);
+        setStarting(false);
+        setWaiting(false);
+      }
+      onChange();
+    });
+
+  const start = () => {
     setStarting(true);
     setError(undefined);
-    const result = await startBrainTrustGame(game.id);
-    if (!result.ok) {
-      setError(result.message);
-      setStarting(false);
-    }
-    onChange();
+    void requestStart();
   };
+
+  useEffect(() => {
+    if (autoStarting) void requestStart();
+    // Runs once each time the wait ends.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStarting]);
 
   const kick = async (userId: string) => {
     await controlBrainTrustGame(game.id, 'kick', userId);
@@ -81,14 +102,39 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
         </ul>
         {isOwner ? (
           <div className="flex items-center gap-[1.2cqw]">
-            <button
-              type="button"
-              disabled={starting || game.players.length === 0}
-              onClick={start}
-              className="cursor-pointer rounded-[0.8cqw] bg-bt-coral px-[2.4cqw] py-[0.7cqw] text-[1.8cqw] font-bold text-bt-night uppercase transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {starting ? 'Warming up the host…' : 'Start the game'}
-            </button>
+            {launching ? (
+              <p className="text-[1.8cqw] font-bold text-bt-gold uppercase">Warming up the host…</p>
+            ) : waiting ? (
+              <>
+                <p className="text-[1.4cqw] text-bt-cream">The game starts as soon as your questions are written.</p>
+                <button type="button" onClick={() => setWaiting(false)} className={SECONDARY}>
+                  Cancel
+                </button>
+              </>
+            ) : writing ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(undefined);
+                    setWaiting(true);
+                  }}
+                  className={PRIMARY}
+                >
+                  Start when ready
+                </button>
+                <button type="button" onClick={start} className={SECONDARY}>
+                  Start now
+                </button>
+                <p className="text-[1.2cqw] leading-snug text-bt-mist">
+                  Start now fills the gaps with questions from past games.
+                </p>
+              </>
+            ) : (
+              <button type="button" disabled={game.players.length === 0} onClick={start} className={PRIMARY}>
+                Start the game
+              </button>
+            )}
             {error && <p className="text-[1.3cqw] text-bt-wrong">{error}</p>}
           </div>
         ) : (
