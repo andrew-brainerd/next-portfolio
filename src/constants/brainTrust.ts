@@ -31,6 +31,7 @@ export const BRAIN_TRUST_LIMITS = {
   interests: 20,
   guestInterests: 3,
   topicLength: 60,
+  hostPrompt: 200,
   displayName: 30,
   joinCode: 10
 };
@@ -39,7 +40,8 @@ export const BRAIN_TRUST_HOST_STYLES: { value: BrainTrustHostStyle; label: strin
   { value: 'classic', label: 'Game-show classic' },
   { value: 'dry', label: 'Dry and sarcastic' },
   { value: 'cheer', label: 'Wholesome cheerleader' },
-  { value: 'noir', label: 'Noir narrator' }
+  { value: 'noir', label: 'Noir narrator' },
+  { value: 'custom', label: 'Custom…' }
 ];
 
 // Every frame shares one stage; only the host differs, so frames swap without the stage moving.

@@ -216,6 +216,18 @@ export const SettingsForm = ({ presets: initialPresets }: SettingsFormProps) => 
             ))}
           </select>
         </label>
+        {settings.hostStyle === 'custom' && (
+          <label className={LABEL}>
+            Describe your host
+            <input
+              className={FIELD}
+              value={settings.hostPrompt ?? ''}
+              maxLength={BRAIN_TRUST_LIMITS.hostPrompt}
+              placeholder="e.g. a pirate captain who loves terrible puns"
+              onChange={event => set('hostPrompt', event.target.value)}
+            />
+          </label>
+        )}
         <label className="flex items-center gap-2 text-fg">
           <input type="checkbox" checked={settings.voice} onChange={event => set('voice', event.target.checked)} />
           Host speaks out loud
