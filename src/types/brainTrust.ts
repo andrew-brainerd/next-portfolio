@@ -6,6 +6,7 @@ export type BrainTrustFormat = 'multiple_choice' | 'true_false';
 export type BrainTrustScoring = 'flat' | 'speed';
 export type BrainTrustTopicMix = 'players' | 'party' | 'blend';
 export type BrainTrustHost = 'm' | 'f';
+export type BrainTrustHostPose = 'idle' | 'cheer' | 'wince';
 export type BrainTrustHostStyle = 'classic' | 'dry' | 'cheer' | 'noir';
 export type BrainTrustInterestDepth = 'casual' | 'fan' | 'expert';
 export type BrainTrustRating = 'up' | 'down' | 'wrong';

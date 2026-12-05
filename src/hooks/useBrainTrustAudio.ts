@@ -21,6 +21,7 @@ const setSource = (el: HTMLAudioElement, url: string) => {
 export const useBrainTrustAudio = (game: BrainTrustGame | undefined, serverNow: () => number) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [soundOn, setSoundOn] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
 
   const element = useCallback(() => {
     audioRef.current ??= new Audio();
@@ -42,6 +43,23 @@ export const useBrainTrustAudio = (game: BrainTrustGame | undefined, serverNow: 
         if (resume) setSource(el, resume);
       })
       .catch(() => setSoundOn(false));
+  }, [element]);
+
+  useEffect(() => {
+    const el = element();
+    // The silent unlock clip has no data-src, so it never counts as the host talking.
+    const start = () => setSpeaking(!!el.dataset.src);
+    const stop = () => setSpeaking(false);
+    el.addEventListener('playing', start);
+    el.addEventListener('pause', stop);
+    el.addEventListener('ended', stop);
+    el.addEventListener('emptied', stop);
+    return () => {
+      el.removeEventListener('playing', start);
+      el.removeEventListener('pause', stop);
+      el.removeEventListener('ended', stop);
+      el.removeEventListener('emptied', stop);
+    };
   }, [element]);
 
   useEffect(() => {
@@ -84,5 +102,5 @@ export const useBrainTrustAudio = (game: BrainTrustGame | undefined, serverNow: 
       .catch(() => setSoundOn(false));
   }, [element, status, key, url, paused, startedAt, serverNow]);
 
-  return { soundOn, enableSound };
+  return { soundOn, enableSound, speaking };
 };

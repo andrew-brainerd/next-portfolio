@@ -16,6 +16,7 @@ import { useFirebaseUser } from '@/hooks/useFirebaseUser';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import { BRAIN_TRUST_ROUTE, LOGIN_ROUTE } from '@/constants/routes';
 import { DEFAULT_BRAIN_TRUST_SETTINGS } from '@/constants/brainTrust';
+import { hostPose } from '@/utils/brainTrust';
 
 interface TvScreenProps {
   gameId: string;
@@ -30,7 +31,7 @@ export const TvScreen = ({ gameId }: TvScreenProps) => {
   const [origin] = useState(() => (typeof window === 'undefined' ? '' : window.location.origin));
   useBrainTrustTicker(game, serverNow, refetch);
   useWakeLock(true);
-  const { soundOn, enableSound } = useBrainTrustAudio(game, serverNow);
+  const { soundOn, enableSound, speaking } = useBrainTrustAudio(game, serverNow);
 
   const host = game?.settings.host ?? DEFAULT_BRAIN_TRUST_SETTINGS.host;
 
@@ -54,7 +55,7 @@ export const TvScreen = ({ gameId }: TvScreenProps) => {
   const live = game.status === 'reading' || game.status === 'question' || game.status === 'reveal';
 
   return (
-    <TvStage host={host}>
+    <TvStage host={host} pose={hostPose(game)} speaking={speaking}>
       {game.status === 'lobby' && <TvLobby game={game} isOwner={isOwner} origin={origin} onChange={refetch} />}
       {game.status === 'intro' && <TvIntro game={game} now={now} />}
       {live && <TvQuestion game={game} now={now} />}

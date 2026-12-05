@@ -1,5 +1,5 @@
 import { BRAIN_TRUST_LIMITS } from '@/constants/brainTrust';
-import type { BrainTrustGame, BrainTrustPlayer, BrainTrustStanding } from '@/types/brainTrust';
+import type { BrainTrustGame, BrainTrustHostPose, BrainTrustPlayer, BrainTrustStanding } from '@/types/brainTrust';
 
 const TIMED: BrainTrustGame['status'][] = ['intro', 'reading', 'question', 'reveal', 'scoreboard'];
 
@@ -77,6 +77,15 @@ export const prepLabel = (game: Pick<BrainTrustGame, 'prep'>): string | undefine
   return prep.running
     ? `Writing your questions… ${prep.ready} of ${prep.needed} ready`
     : `${prep.ready} of ${prep.needed} fresh questions ready; the rest come from the archive`;
+};
+
+// Cheers only when the whole room got it, and winces only when nobody did, matching the host's lines.
+export const hostPose = (game: Pick<BrainTrustGame, 'status' | 'players' | 'answers'>): BrainTrustHostPose => {
+  if (game.status === 'completed') return 'cheer';
+  if (game.status !== 'reveal' || game.players.length === 0) return 'idle';
+  const right = game.players.filter(p => game.answers[p.userId]?.correct).length;
+  if (right === game.players.length) return 'cheer';
+  return right === 0 ? 'wince' : 'idle';
 };
 
 export const brainTrustJoinUrl = (origin: string, code: string): string => `${origin}/brain-trust/play/${code}`;

@@ -4,6 +4,7 @@ import { DEFAULT_BRAIN_TRUST_SETTINGS } from '@/constants/brainTrust';
 import type { BrainTrustGame, BrainTrustPlayer } from '@/types/brainTrust';
 import {
   advanceDue,
+  hostPose,
   normalizeJoinCode,
   parseTopics,
   phaseLabel,
@@ -77,6 +78,20 @@ describe('standings', () => {
       ['a', 2],
       ['c', 2]
     ]);
+  });
+});
+
+describe('hostPose', () => {
+  const right = { choice: 0, ms: 100, correct: true };
+  const wrong = { choice: 1, ms: 100, correct: false };
+  it('cheers when everyone is right and winces when nobody is', () => {
+    expect(hostPose(makeGame({ status: 'reveal', answers: { a: right, b: right } }))).toBe('cheer');
+    expect(hostPose(makeGame({ status: 'reveal', answers: { a: wrong } }))).toBe('wince');
+    expect(hostPose(makeGame({ status: 'reveal', answers: { a: right, b: wrong } }))).toBe('idle');
+  });
+  it('stays idle outside the reveal and cheers at the end', () => {
+    expect(hostPose(makeGame({ status: 'question', answers: { a: right, b: right } }))).toBe('idle');
+    expect(hostPose(makeGame({ status: 'completed' }))).toBe('cheer');
   });
 });
 

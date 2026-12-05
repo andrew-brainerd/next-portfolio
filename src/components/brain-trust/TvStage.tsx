@@ -1,5 +1,8 @@
-import { BRAIN_TRUST_HOST_ART } from '@/constants/brainTrust';
-import type { BrainTrustHost } from '@/types/brainTrust';
+'use client';
+
+import { BRAIN_TRUST_HOST_FRAMES, brainTrustHostArt } from '@/constants/brainTrust';
+import { useBrainTrustHostFrame } from '@/hooks/useBrainTrustHostFrame';
+import type { BrainTrustHost, BrainTrustHostPose } from '@/types/brainTrust';
 
 // Regions are percentages of the 1280×720 host art, so overlays land on its screen.
 export interface StageRect {
@@ -36,19 +39,33 @@ export const PANEL_EDGE = 'border-[0.18cqw] border-bt-line/80 shadow-[0_0_1.2cqw
 
 interface TvStageProps {
   host: BrainTrustHost;
+  pose?: BrainTrustHostPose;
+  speaking?: boolean;
   children: React.ReactNode;
 }
 
-export const TvStage = ({ host, children }: TvStageProps) => (
-  <div className="flex min-h-dvh items-center justify-center bg-bt-night">
-    <div className="@container relative aspect-video w-[min(100vw,calc(100dvh*16/9))] overflow-hidden font-oswald text-bt-cream">
-      {/* eslint-disable-next-line @next/next/no-img-element -- full-bleed stage art, sized by its container */}
-      <img src={BRAIN_TRUST_HOST_ART[host]} alt="" className="absolute inset-0 size-full select-none" draggable={false} />
-      <div style={rectStyle(STAGE.boardPanel)} className={`rounded-[2cqw] bg-bt-night/45 ${PANEL_EDGE}`} />
-      {STAGE.slots.map((slot, i) => (
-        <div key={i} style={rectStyle(slot)} className={`rounded-full bg-bt-night/45 ${PANEL_EDGE}`} />
-      ))}
-      {children}
+export const TvStage = ({ host, pose = 'idle', speaking = false, children }: TvStageProps) => {
+  const frame = useBrainTrustHostFrame(pose, speaking);
+  return (
+    <div className="flex min-h-dvh items-center justify-center bg-bt-night">
+      <div className="@container relative aspect-video w-[min(100vw,calc(100dvh*16/9))] overflow-hidden font-oswald text-bt-cream">
+        {/* Every frame stays mounted and decoded so swapping one in never flashes. */}
+        {BRAIN_TRUST_HOST_FRAMES.map(name => (
+          // eslint-disable-next-line @next/next/no-img-element -- full-bleed stage art, sized by its container
+          <img
+            key={name}
+            src={brainTrustHostArt(host, name)}
+            alt=""
+            className={`absolute inset-0 size-full select-none ${name === frame ? '' : 'opacity-0'}`}
+            draggable={false}
+          />
+        ))}
+        <div style={rectStyle(STAGE.boardPanel)} className={`rounded-[2cqw] bg-bt-night/45 ${PANEL_EDGE}`} />
+        {STAGE.slots.map((slot, i) => (
+          <div key={i} style={rectStyle(slot)} className={`rounded-full bg-bt-night/45 ${PANEL_EDGE}`} />
+        ))}
+        {children}
+      </div>
     </div>
-  </div>
-);
+  );
+};

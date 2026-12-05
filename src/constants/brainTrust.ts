@@ -42,10 +42,10 @@ export const BRAIN_TRUST_HOST_STYLES: { value: BrainTrustHostStyle; label: strin
   { value: 'noir', label: 'Noir narrator' }
 ];
 
-export const BRAIN_TRUST_HOST_ART: Record<'m' | 'f', string> = {
-  m: '/brain-trust/host-m.webp',
-  f: '/brain-trust/host-f.webp'
-};
+// Every frame shares one stage; only the host differs, so frames swap without the stage moving.
+export const BRAIN_TRUST_HOST_FRAMES = ['idle', 'talk', 'blink', 'cheer', 'wince'] as const;
+export const brainTrustHostArt = (host: 'm' | 'f', frame: (typeof BRAIN_TRUST_HOST_FRAMES)[number]) =>
+  `/brain-trust/host-${host}-${frame}.webp`;
 
 export const BRAIN_TRUST_CHOICE_LABELS = ['A', 'B', 'C', 'D'];
 
