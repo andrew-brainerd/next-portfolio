@@ -121,6 +121,8 @@ export interface BrainTrustGame {
   pausedRemainingMs?: number;
   prep?: BrainTrustPrep;
   hostLine: string | null;
+  // The spoken hostLine, sent only in phases where the host talks.
+  hostAudioUrl?: string;
   myRating?: BrainTrustRating;
   summary?: BrainTrustPlayerSummary[];
   rematch?: { gameId: string; joinCode: string };

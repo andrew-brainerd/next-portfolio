@@ -8,6 +8,8 @@ import type { BrainTrustGame } from '@/types/brainTrust';
 const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 // Skip ahead only when the TV is noticeably behind, e.g. after a reload mid-reading.
 const SEEK_THRESHOLD_S = 0.4;
+// A host line already playing when the TV loaded is skipped once it's this far in, rather than started late.
+const STALE_LINE_MS = 3000;
 
 const setSource = (el: HTMLAudioElement, url: string) => {
   if (el.dataset.src === url) return;
@@ -16,51 +18,65 @@ const setSource = (el: HTMLAudioElement, url: string) => {
   el.load();
 };
 
-// Plays the host's reading of each question on the TV. Browsers block audio until the page is clicked, so
-// any click on the page turns sound on, and `soundOn` tells the screen whether to show the prompt.
-export const useBrainTrustAudio = (game: BrainTrustGame | undefined, serverNow: () => number) => {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [soundOn, setSoundOn] = useState(false);
-  const [speaking, setSpeaking] = useState(false);
+const unlock = (el: HTMLAudioElement) => {
+  const resume = el.dataset.src;
+  el.src = SILENT_WAV;
+  el.dataset.src = '';
+  return el.play().then(() => {
+    if (resume) setSource(el, resume);
+  });
+};
 
-  const element = useCallback(() => {
-    audioRef.current ??= new Audio();
-    return audioRef.current;
+// Tracks whether an element is playing real audio. The silent unlock clip has no data-src, so it never counts.
+const usePlaying = (element: () => HTMLAudioElement) => {
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const el = element();
+    const start = () => setPlaying(!!el.dataset.src);
+    const stop = () => setPlaying(false);
+    const events = ['pause', 'ended', 'emptied'] as const;
+    el.addEventListener('playing', start);
+    events.forEach(e => el.addEventListener(e, stop));
+    return () => {
+      el.removeEventListener('playing', start);
+      events.forEach(e => el.removeEventListener(e, stop));
+    };
+  }, [element]);
+  return playing;
+};
+
+// Plays the host on the TV: the reading of each question, and the host's spoken lines (intros, reactions,
+// scores) on a second element so the two never cut each other off. Browsers block audio until the page is
+// clicked, so any click on the page turns sound on, and `soundOn` tells the screen whether to show the prompt.
+export const useBrainTrustAudio = (game: BrainTrustGame | undefined, serverNow: () => number) => {
+  const readingRef = useRef<HTMLAudioElement | null>(null);
+  const lineRef = useRef<HTMLAudioElement | null>(null);
+  const playedLineRef = useRef<string | undefined>(undefined);
+  const firstLineRef = useRef<string | null | undefined>(undefined);
+  const [soundOn, setSoundOn] = useState(false);
+
+  const reading = useCallback(() => {
+    readingRef.current ??= new Audio();
+    return readingRef.current;
+  }, []);
+  const lineEl = useCallback(() => {
+    lineRef.current ??= new Audio();
+    return lineRef.current;
   }, []);
 
+  const readingPlaying = usePlaying(reading);
+  const linePlaying = usePlaying(lineEl);
+
   const enableSound = useCallback(() => {
-    const el = element();
+    const el = reading();
     if (el.dataset.src && !el.paused) {
       setSoundOn(true);
       return;
     }
-    const resume = el.dataset.src;
-    el.src = SILENT_WAV;
-    el.dataset.src = '';
-    el.play()
-      .then(() => {
-        setSoundOn(true);
-        if (resume) setSource(el, resume);
-      })
+    Promise.all([unlock(el), unlock(lineEl())])
+      .then(() => setSoundOn(true))
       .catch(() => setSoundOn(false));
-  }, [element]);
-
-  useEffect(() => {
-    const el = element();
-    // The silent unlock clip has no data-src, so it never counts as the host talking.
-    const start = () => setSpeaking(!!el.dataset.src);
-    const stop = () => setSpeaking(false);
-    el.addEventListener('playing', start);
-    el.addEventListener('pause', stop);
-    el.addEventListener('ended', stop);
-    el.addEventListener('emptied', stop);
-    return () => {
-      el.removeEventListener('playing', start);
-      el.removeEventListener('pause', stop);
-      el.removeEventListener('ended', stop);
-      el.removeEventListener('emptied', stop);
-    };
-  }, [element]);
+  }, [reading, lineEl]);
 
   useEffect(() => {
     if (soundOn) return;
@@ -75,11 +91,13 @@ export const useBrainTrustAudio = (game: BrainTrustGame | undefined, serverNow: 
   const status = game?.status;
   const key = game?.question?.key;
   const url = game?.question?.audioUrl;
+  const lineUrl = game?.hostAudioUrl;
   const paused = game?.paused ?? false;
   const startedAt = game?.current?.phaseStartedAt;
+  const loaded = !!game;
 
   useEffect(() => {
-    const el = element();
+    const el = reading();
     if (status === 'intro' && url) {
       setSource(el, url);
       return;
@@ -100,7 +118,31 @@ export const useBrainTrustAudio = (game: BrainTrustGame | undefined, serverNow: 
     el.play()
       .then(() => setSoundOn(true))
       .catch(() => setSoundOn(false));
-  }, [element, status, key, url, paused, startedAt, serverNow]);
+  }, [reading, status, key, url, paused, startedAt, serverNow]);
 
-  return { soundOn, enableSound, speaking };
+  useEffect(() => {
+    if (!loaded) return;
+    const el = lineEl();
+    if (firstLineRef.current === undefined) firstLineRef.current = lineUrl ?? null;
+    // The question reading takes over from any lead-in still going.
+    if (status === 'reading' || paused) {
+      el.pause();
+      return;
+    }
+    if (!lineUrl) return;
+    if (playedLineRef.current === lineUrl) {
+      if (el.paused && !el.ended && el.dataset.src === lineUrl) void el.play().catch(() => undefined);
+      return;
+    }
+    playedLineRef.current = lineUrl;
+    const late = startedAt !== undefined && serverNow() - startedAt > STALE_LINE_MS;
+    if (lineUrl === firstLineRef.current && late) return;
+    setSource(el, lineUrl);
+    el.currentTime = 0;
+    el.play()
+      .then(() => setSoundOn(true))
+      .catch(() => setSoundOn(false));
+  }, [lineEl, loaded, status, lineUrl, paused, startedAt, serverNow]);
+
+  return { soundOn, enableSound, speaking: readingPlaying || linePlaying };
 };
