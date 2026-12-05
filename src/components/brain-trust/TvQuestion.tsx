@@ -1,3 +1,4 @@
+import { FitText } from '@/components/brain-trust/FitText';
 import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
 import { rectStyle, SLOT_CLIP, STAGE } from '@/components/brain-trust/TvStage';
 import { BRAIN_TRUST_CHOICE_LABELS } from '@/constants/brainTrust';
@@ -49,7 +50,7 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
           </p>
         </div>
         {!revealed && (
-          <p className={`text-[2.8cqw] font-bold tabular-nums ${left <= 5000 ? 'text-bt-coral' : 'text-bt-cream'}`}>
+          <p className={`w-[2ch] shrink-0 text-right text-[2.8cqw] font-bold tabular-nums ${left <= 5000 ? 'text-bt-coral' : 'text-bt-cream'}`}>
             {Math.ceil(left / 1000)}
           </p>
         )}
@@ -60,7 +61,12 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
         )}
       </div>
 
-      <div style={rectStyle(STAGE.board)} className="flex flex-col items-center justify-center gap-[0.8cqw] text-center">
+      <FitText
+        fitKey={`${q.key}:${revealed}`}
+        style={rectStyle(STAGE.board)}
+        className="flex items-center justify-center"
+        innerClassName="flex flex-col items-center gap-[0.8cqw] text-center"
+      >
         <p className={`leading-snug font-semibold ${promptSize(q.prompt, revealed)} ${revealed ? 'text-bt-mist' : ''}`}>
           {q.prompt}
         </p>
@@ -70,7 +76,7 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
             {sourceHost(q.sourceUrl) && <p className="text-[1.1cqw] text-bt-mist">Source: {sourceHost(q.sourceUrl)}</p>}
           </>
         )}
-      </div>
+      </FitText>
 
       {q.choices.map((choice, i) => {
         const slot = STAGE.slots[i];
@@ -91,7 +97,9 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
             >
               {label ?? (i === 0 ? '✓' : '✗')}
             </span>
-            <span className="min-w-0 flex-1 truncate text-[1.6cqw] font-semibold">{choice}</span>
+            <FitText fitKey={choice} minScale={0.55} className="flex h-full min-w-0 flex-1 items-center">
+              <span className="text-[1.6cqw] leading-tight font-semibold">{choice}</span>
+            </FitText>
             {revealed && pickers[i]!.length > 0 && (
               <span className="shrink-0 rounded-full bg-bt-night/70 px-[0.7cqw] text-[1.2cqw]">{pickers[i]!.length}</span>
             )}

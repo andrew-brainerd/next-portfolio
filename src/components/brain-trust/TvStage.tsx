@@ -11,7 +11,7 @@ export interface StageRect {
 
 export const STAGE = {
   topBar: { left: 41.4, top: 2.2, width: 52, height: 6.2 },
-  board: { left: 43.4, top: 12, width: 48, height: 24.6 },
+  board: { left: 45, top: 12.6, width: 44.8, height: 23.6 },
   slots: [
     { left: 41.4, top: 39.9, width: 24.1, height: 7.3 },
     { left: 66.4, top: 39.9, width: 26.6, height: 7.3 },

@@ -41,7 +41,7 @@ export const PhoneAnswer = ({ game, userId, now, onChange }: PhoneAnswerProps) =
     <div className="flex flex-1 flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <p className="text-lg leading-snug font-semibold">{q.prompt}</p>
-        <p className={`font-oswald text-4xl font-bold tabular-nums ${left <= 5000 ? 'text-bt-coral' : 'text-bt-gold'}`}>
+        <p className={`w-[2ch] shrink-0 text-center font-oswald text-4xl font-bold tabular-nums ${left <= 5000 ? 'text-bt-coral' : 'text-bt-gold'}`}>
           {Math.ceil(left / 1000)}
         </p>
       </div>
