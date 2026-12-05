@@ -5,7 +5,12 @@ import { useRouter } from 'next/navigation';
 
 import { createBrainTrustGame, createBrainTrustPreset, deleteBrainTrustPreset } from '@/api/brainTrust';
 import { Button } from '@/components/Button';
-import { BRAIN_TRUST_HOST_STYLES, BRAIN_TRUST_LIMITS, DEFAULT_BRAIN_TRUST_SETTINGS } from '@/constants/brainTrust';
+import {
+  BRAIN_TRUST_HOST_STYLES,
+  BRAIN_TRUST_LIMITS,
+  DEFAULT_BRAIN_TRUST_SETTINGS,
+  brainTrustHostArt
+} from '@/constants/brainTrust';
 import { brainTrustTvRoute } from '@/constants/routes';
 import { parseTopics } from '@/utils/brainTrust';
 import type { BrainTrustFormat, BrainTrustPreset, BrainTrustSettings } from '@/types/brainTrust';
@@ -197,7 +202,7 @@ export const SettingsForm = ({ presets: initialPresets }: SettingsFormProps) => 
               className={`cursor-pointer overflow-hidden rounded-xl border-2 ${settings.host === host ? 'border-accent' : 'border-line'}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- small preview of the stage art */}
-              <img src={`/brain-trust/host-${host}.webp`} alt={host === 'm' ? 'Host M' : 'Host F'} className="h-24 w-[170px] object-cover object-left" />
+              <img src={brainTrustHostArt(host, 'idle')} alt={host === 'm' ? 'Host M' : 'Host F'} className="h-24 w-[170px] object-cover object-left" />
             </button>
           ))}
         </div>
@@ -210,6 +215,11 @@ export const SettingsForm = ({ presets: initialPresets }: SettingsFormProps) => 
               </option>
             ))}
           </select>
+        </label>
+        <label className="flex items-center gap-2 text-fg">
+          <input type="checkbox" checked={settings.voice} onChange={event => set('voice', event.target.checked)} />
+          Host speaks out loud
+          <span className="text-sm text-muted">(off: captions only, no voice credits used)</span>
         </label>
       </section>
 
