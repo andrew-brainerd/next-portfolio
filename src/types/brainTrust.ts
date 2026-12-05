@@ -9,7 +9,7 @@ export type BrainTrustHost = 'm' | 'f';
 export type BrainTrustHostStyle = 'classic' | 'dry' | 'cheer' | 'noir';
 export type BrainTrustInterestDepth = 'casual' | 'fan' | 'expert';
 export type BrainTrustRating = 'up' | 'down' | 'wrong';
-export type BrainTrustStatus = 'lobby' | 'question' | 'reveal' | 'scoreboard' | 'completed';
+export type BrainTrustStatus = 'lobby' | 'intro' | 'question' | 'reveal' | 'scoreboard' | 'completed';
 
 export interface BrainTrustInterest {
   label: string;

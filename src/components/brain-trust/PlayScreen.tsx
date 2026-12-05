@@ -177,6 +177,14 @@ const PlayGame = ({ gameId, initial, onRematch }: PlayGameProps) => {
         </div>
       )}
 
+      {game.status === 'intro' && game.question && (
+        <div key={game.question.key} className="flex flex-1 animate-fade-in-up flex-col items-center justify-center gap-3 text-center">
+          <p className="text-sm tracking-widest text-bt-mist uppercase">Get ready</p>
+          <p className="font-oswald text-5xl leading-tight font-bold text-bt-gold">{game.question.topic}</p>
+          {game.question.targetUserId === userId && <p className="text-lg">This one&apos;s for you!</p>}
+        </div>
+      )}
+
       {game.status === 'question' && game.question && me && (
         <PhoneAnswer key={game.question.key} game={game} userId={userId} now={now} onChange={refetch} />
       )}

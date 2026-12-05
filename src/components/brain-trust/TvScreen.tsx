@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { HostCaption } from '@/components/brain-trust/HostCaption';
 import { OwnerControls } from '@/components/brain-trust/OwnerControls';
 import { TvLobby } from '@/components/brain-trust/TvLobby';
+import { TvIntro } from '@/components/brain-trust/TvIntro';
 import { TvQuestion } from '@/components/brain-trust/TvQuestion';
 import { TvStage } from '@/components/brain-trust/TvStage';
 import { TvStandings } from '@/components/brain-trust/TvStandings';
@@ -53,6 +54,7 @@ export const TvScreen = ({ gameId }: TvScreenProps) => {
   return (
     <TvStage host={host}>
       {game.status === 'lobby' && <TvLobby game={game} isOwner={isOwner} origin={origin} onChange={refetch} />}
+      {game.status === 'intro' && <TvIntro game={game} now={now} />}
       {live && <TvQuestion game={game} now={now} />}
       {(game.status === 'scoreboard' || game.status === 'completed') && <TvStandings game={game} isOwner={isOwner} />}
       <HostCaption line={game.status === 'lobby' ? LOBBY_LINE : game.hostLine} />
