@@ -1,0 +1,50 @@
+import { BRAIN_TRUST_HOST_ART } from '@/constants/brainTrust';
+import type { BrainTrustHost } from '@/types/brainTrust';
+
+// Regions are percentages of the 1280×720 host art, so overlays land on the board drawn into it.
+export interface StageRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+export const STAGE = {
+  topBar: { left: 41.4, top: 2.2, width: 52, height: 6.2 },
+  board: { left: 43.4, top: 12, width: 48, height: 24.6 },
+  slots: [
+    { left: 41.4, top: 39.9, width: 24.1, height: 7.3 },
+    { left: 66.4, top: 39.9, width: 26.6, height: 7.3 },
+    { left: 41.4, top: 47.9, width: 24.1, height: 7.3 },
+    { left: 66.4, top: 47.9, width: 26.6, height: 7.3 }
+  ],
+  strip: { left: 41.4, top: 57.5, width: 51.6, height: 20 },
+  panel: { left: 40, top: 9, width: 54, height: 69 },
+  caption: { left: 3, top: 81, width: 94, height: 15 }
+} satisfies Record<string, StageRect | StageRect[]>;
+
+export const rectStyle = (rect: StageRect): React.CSSProperties => ({
+  position: 'absolute',
+  left: `${rect.left}%`,
+  top: `${rect.top}%`,
+  width: `${rect.width}%`,
+  height: `${rect.height}%`
+});
+
+// The answer slots on the art are elongated hexagons.
+export const SLOT_CLIP = 'polygon(4% 0, 96% 0, 100% 50%, 96% 100%, 4% 100%, 0 50%)';
+
+interface TvStageProps {
+  host: BrainTrustHost;
+  children: React.ReactNode;
+}
+
+export const TvStage = ({ host, children }: TvStageProps) => (
+  <div className="flex min-h-dvh items-center justify-center bg-bt-night">
+    <div className="@container relative aspect-video w-[min(100vw,calc(100dvh*16/9))] overflow-hidden font-oswald text-bt-cream">
+      {/* eslint-disable-next-line @next/next/no-img-element -- full-bleed stage art, sized by its container */}
+      <img src={BRAIN_TRUST_HOST_ART[host]} alt="" className="absolute inset-0 size-full select-none" draggable={false} />
+      {children}
+    </div>
+  </div>
+);

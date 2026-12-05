@@ -124,6 +124,19 @@ html[data-color-mode='light']:not([data-mode='win95']) select:not([multiple], [s
   --color-tag-amber: #fcd34d;
   --color-tag-rose: #fda4af;
 
+  /* Brain Trust quiz-show palette (brain-trust spec D-7): the TV and phone screens ignore light/dark */
+  --color-bt-night: #070d22;
+  --color-bt-navy: #0f1b3d;
+  --color-bt-panel: #162a5a;
+  --color-bt-line: #f3dcae;
+  --color-bt-teal: #1f9a95;
+  --color-bt-coral: #ff7a66;
+  --color-bt-gold: #ffd27a;
+  --color-bt-cream: #fff6e3;
+  --color-bt-mist: #b9c4e4;
+  --color-bt-right: #3ddc8f;
+  --color-bt-wrong: #ff5d6c;
+
   /* Legacy palette kept by the exempt routes (DEC-09) */
   --color-error-400: #e8827c;
   --color-error-700: #dc2f24;

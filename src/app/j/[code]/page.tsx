@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { TOKEN_COOKIE, USER_COOKIE } from '@/constants/authentication';
-import { LOGIN_ROUTE, SCOREBOOK_FRISBEE_GOLF_ROUTE } from 'constants/routes';
+import { brainTrustPlayRoute, LOGIN_ROUTE, SCOREBOOK_FRISBEE_GOLF_ROUTE } from 'constants/routes';
 import { lookupFrisbeeGolfRoundByCode } from '@/api/scorebook';
 
 export const metadata = {
@@ -25,8 +25,8 @@ export default async function JoinCodePage({ params }: JoinCodePageProps) {
 
   const round = await lookupFrisbeeGolfRoundByCode(code);
   if (!round) {
-    // Unknown/expired code — drop them on the Frisbee Golf home to retry the code.
-    redirect(SCOREBOOK_FRISBEE_GOLF_ROUTE);
+    // Not a Frisbee Golf round: Brain Trust games share the code format, and its page handles unknown codes.
+    redirect(brainTrustPlayRoute(code));
   }
 
   // Already in this round (owner, added, or previously joined)? Skip the join view

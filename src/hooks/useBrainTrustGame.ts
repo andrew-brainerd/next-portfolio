@@ -1,0 +1,122 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { getBrainTrustGame } from '@/api/brainTrust';
+import { advanceNow } from '@/api/brainTrustClient';
+import { getChannel, leaveChannel, onPusherReconnect } from '@/utils/pusher';
+import { advanceDue } from '@/utils/brainTrust';
+import {
+  BRAIN_TRUST_ANSWER_COUNT,
+  BRAIN_TRUST_HOST,
+  BRAIN_TRUST_PREP,
+  BRAIN_TRUST_UPDATED,
+  brainTrustChannelName
+} from '@/constants/brainTrust';
+import type { BrainTrustGame } from '@/types/brainTrust';
+
+const EVENTS = [BRAIN_TRUST_UPDATED, BRAIN_TRUST_ANSWER_COUNT, BRAIN_TRUST_PREP, BRAIN_TRUST_HOST];
+
+// Pusher misses are silent, so a reconnect, a re-focus and a slow poll each reconcile on their own.
+const RECONCILE_MS = 8_000;
+const RECONCILE_DEBOUNCE_MS = 150;
+const ADVANCE_RETRY_MS = 1_000;
+
+export const useBrainTrustGame = (gameId: string | undefined, initial?: BrainTrustGame) => {
+  const [game, setGame] = useState<BrainTrustGame | undefined>(initial);
+  const [error, setError] = useState<string>();
+  // Refetches race: drop any response a newer request has superseded.
+  const requestRef = useRef(0);
+  const appliedRef = useRef(0);
+
+  // Server clock offset from game responses; the fastest round trip gives the best estimate.
+  const clockRef = useRef<{ offset: number; rtt: number }>({ offset: 0, rtt: Infinity });
+
+  const refetch = useCallback(async () => {
+    if (!gameId) return;
+    const request = (requestRef.current += 1);
+    const sentAt = Date.now();
+    const result = await getBrainTrustGame(gameId);
+    const receivedAt = Date.now();
+    if (result.ok && receivedAt - sentAt < clockRef.current.rtt) {
+      clockRef.current = { offset: result.data.serverNow + (receivedAt - sentAt) / 2 - receivedAt, rtt: receivedAt - sentAt };
+    }
+    if (request <= appliedRef.current) return;
+    appliedRef.current = request;
+    if (result.ok) {
+      setGame(result.data);
+      setError(undefined);
+    } else {
+      setError(result.message);
+    }
+  }, [gameId]);
+
+  useEffect(() => {
+    if (!gameId) return undefined;
+    const name = brainTrustChannelName(gameId);
+    const channel = getChannel(name);
+    let pending: ReturnType<typeof setTimeout> | undefined;
+    const reconcileSoon = () => {
+      clearTimeout(pending);
+      pending = setTimeout(refetch, RECONCILE_DEBOUNCE_MS);
+    };
+    EVENTS.forEach(event => channel.bind(event, reconcileSoon));
+    const offReconnect = onPusherReconnect(refetch);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void refetch();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    const reconcile = setInterval(refetch, RECONCILE_MS);
+    reconcileSoon();
+
+    return () => {
+      EVENTS.forEach(event => channel.unbind(event, reconcileSoon));
+      clearTimeout(pending);
+      offReconnect();
+      document.removeEventListener('visibilitychange', onVisible);
+      clearInterval(reconcile);
+      // The Pusher instance method; `channel.unsubscribe()` can leave the client silently deaf.
+      leaveChannel(name);
+    };
+  }, [gameId, refetch]);
+
+  const serverNow = useCallback(() => Date.now() + clockRef.current.offset, []);
+
+  return { game, setGame, error, refetch, serverNow };
+};
+
+const TICK_MS = 200;
+
+// Server time as state, so renders see it change. Calling `serverNow()` during render isn't enough: the
+// React Compiler memoizes the call because the function itself never changes.
+export const useBrainTrustNow = (serverNow: () => number) => {
+  const [now, setNow] = useState(serverNow);
+  useEffect(() => {
+    const id = setInterval(() => setNow(serverNow()), TICK_MS);
+    return () => clearInterval(id);
+  }, [serverNow]);
+  return now;
+};
+
+// Any participant may advance once a phase is over; the server refuses early calls.
+export const useBrainTrustTicker = (
+  game: BrainTrustGame | undefined,
+  serverNow: () => number,
+  refetch: () => Promise<void>,
+  delayMs = 0
+) => {
+  const attemptRef = useRef<{ seq: number; at: number }>({ seq: -1, at: 0 });
+
+  useEffect(() => {
+    if (!game) return undefined;
+    const id = setInterval(() => {
+      const now = serverNow();
+      if (!advanceDue(game, now, delayMs)) return;
+      const last = attemptRef.current;
+      if (last.seq === game.seq && Date.now() - last.at < ADVANCE_RETRY_MS) return;
+      attemptRef.current = { seq: game.seq, at: Date.now() };
+      void advanceNow(game.id).then(refetch);
+    }, 250);
+    return () => clearInterval(id);
+  }, [game, serverNow, refetch, delayMs]);
+};

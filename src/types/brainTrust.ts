@@ -1,0 +1,140 @@
+// Mirrors brainerd-api src/types/brainTrust.ts (public shapes only).
+
+export type BrainTrustDifficulty = 'easy' | 'medium' | 'hard';
+export type BrainTrustDifficultySetting = BrainTrustDifficulty | 'adaptive';
+export type BrainTrustFormat = 'multiple_choice' | 'true_false';
+export type BrainTrustScoring = 'flat' | 'speed';
+export type BrainTrustTopicMix = 'players' | 'party' | 'blend';
+export type BrainTrustHost = 'm' | 'f';
+export type BrainTrustHostStyle = 'classic' | 'dry' | 'cheer' | 'noir';
+export type BrainTrustInterestDepth = 'casual' | 'fan' | 'expert';
+export type BrainTrustRating = 'up' | 'down' | 'wrong';
+export type BrainTrustStatus = 'lobby' | 'question' | 'reveal' | 'scoreboard' | 'completed';
+
+export interface BrainTrustInterest {
+  label: string;
+  depth: BrainTrustInterestDepth;
+}
+
+export interface BrainTrustProfile {
+  userId: string;
+  interests: BrainTrustInterest[];
+  blockedTopics: string[];
+  difficulty: BrainTrustDifficulty;
+  updatedAt: number;
+}
+
+export interface BrainTrustSettings {
+  rounds: number;
+  questionsPerRound: number;
+  topicMix: BrainTrustTopicMix;
+  partyTopics: string[];
+  difficulty: BrainTrustDifficultySetting;
+  timerSec: number;
+  scoring: BrainTrustScoring;
+  formats: BrainTrustFormat[];
+  host: BrainTrustHost;
+  hostStyle: BrainTrustHostStyle;
+  voice: boolean;
+  familyFriendly: boolean;
+}
+
+export interface BrainTrustPreset {
+  id: string;
+  ownerUserId: string;
+  name: string;
+  settings: BrainTrustSettings;
+  createdAt: number;
+}
+
+export interface BrainTrustPlayer {
+  userId: string;
+  displayName: string;
+  guest: boolean;
+  interests: BrainTrustInterest[];
+  joinedAt: number;
+}
+
+export interface BrainTrustAnswer {
+  choice: number;
+  ms: number;
+  correct?: boolean;
+  points?: number;
+}
+
+export interface BrainTrustCursor {
+  round: number;
+  index: number;
+  phaseStartedAt: number;
+  phaseEndsAt: number;
+}
+
+export interface BrainTrustQuestion {
+  key: string;
+  round: number;
+  index: number;
+  topic: string;
+  difficulty: BrainTrustDifficulty;
+  format: BrainTrustFormat;
+  targetUserId?: string;
+  prompt: string;
+  choices: string[];
+  answerIndex?: number;
+  explanation?: string;
+  sourceUrl?: string;
+}
+
+export interface BrainTrustPrep {
+  running: boolean;
+  needed: number;
+  ready: number;
+  updatedAt: number;
+}
+
+export interface BrainTrustPlayerSummary {
+  userId: string;
+  score: number;
+  rank: number;
+  correct: number;
+  answered: number;
+  fastestMs: number | null;
+  bestTopic: string | null;
+}
+
+export interface BrainTrustGame {
+  id: string;
+  ownerUserId: string;
+  joinCode: string;
+  settings: BrainTrustSettings;
+  status: BrainTrustStatus;
+  players: BrainTrustPlayer[];
+  scores: Record<string, number>;
+  totalQuestions: number;
+  current: BrainTrustCursor | null;
+  question: BrainTrustQuestion | null;
+  answeredUserIds: string[];
+  answers: Record<string, BrainTrustAnswer>;
+  paused: boolean;
+  pausedRemainingMs?: number;
+  prep?: BrainTrustPrep;
+  hostLine: string | null;
+  myRating?: BrainTrustRating;
+  summary?: BrainTrustPlayerSummary[];
+  rematch?: { gameId: string; joinCode: string };
+  seq: number;
+  serverNow: number;
+}
+
+export interface BrainTrustJoinInput {
+  code: string;
+  displayName?: string;
+  interests?: string[];
+}
+
+export interface BrainTrustStanding {
+  player: BrainTrustPlayer;
+  score: number;
+  rank: number;
+}
+
+export type BrainTrustControlAction = 'pause' | 'resume' | 'skip' | 'kick';

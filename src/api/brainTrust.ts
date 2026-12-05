@@ -1,0 +1,91 @@
+'use server';
+
+import QRCode from 'qrcode';
+
+import { apiRequest } from '@/api/client';
+import type { ApiResult } from '@/types/api';
+import type {
+  BrainTrustControlAction,
+  BrainTrustGame,
+  BrainTrustJoinInput,
+  BrainTrustPreset,
+  BrainTrustProfile,
+  BrainTrustRating,
+  BrainTrustSettings
+} from '@/types/brainTrust';
+
+// Start waits for gathering questions and up to 10 s of host lines.
+const START_TIMEOUT_MS = 45_000;
+
+export const getBrainTrustProfile = async (): Promise<ApiResult<BrainTrustProfile>> =>
+  apiRequest<BrainTrustProfile>('get', '/brain-trust/profile');
+
+export const saveBrainTrustProfile = async (
+  profile: Pick<BrainTrustProfile, 'interests' | 'blockedTopics' | 'difficulty'>
+): Promise<ApiResult<BrainTrustProfile>> => apiRequest<BrainTrustProfile>('put', '/brain-trust/profile', profile);
+
+export const listBrainTrustPresets = async (): Promise<ApiResult<{ presets: BrainTrustPreset[] }>> =>
+  apiRequest<{ presets: BrainTrustPreset[] }>('get', '/brain-trust/presets');
+
+export const createBrainTrustPreset = async (
+  name: string,
+  settings: BrainTrustSettings
+): Promise<ApiResult<BrainTrustPreset>> => apiRequest<BrainTrustPreset>('post', '/brain-trust/presets', { name, settings });
+
+export const deleteBrainTrustPreset = async (presetId: string): Promise<ApiResult<{ deleted: boolean }>> =>
+  apiRequest<{ deleted: boolean }>('delete', `/brain-trust/presets/${presetId}`);
+
+export const listBrainTrustGames = async (): Promise<ApiResult<{ games: BrainTrustGame[] }>> =>
+  apiRequest<{ games: BrainTrustGame[] }>('get', '/brain-trust/games');
+
+export const createBrainTrustGame = async (input: {
+  settings: BrainTrustSettings;
+  ownerPlays: boolean;
+  displayName?: string;
+}): Promise<ApiResult<BrainTrustGame>> => apiRequest<BrainTrustGame>('post', '/brain-trust/games', input);
+
+export const joinBrainTrustGame = async (input: BrainTrustJoinInput): Promise<ApiResult<BrainTrustGame>> =>
+  apiRequest<BrainTrustGame>('post', '/brain-trust/games/join', input);
+
+export const getBrainTrustGame = async (gameId: string): Promise<ApiResult<BrainTrustGame>> =>
+  apiRequest<BrainTrustGame>('get', `/brain-trust/games/${gameId}`);
+
+export const leaveBrainTrustGame = async (gameId: string): Promise<ApiResult<{ left: boolean }>> =>
+  apiRequest<{ left: boolean }>('post', `/brain-trust/games/${gameId}/leave`);
+
+export const startBrainTrustGame = async (gameId: string): Promise<ApiResult<BrainTrustGame>> =>
+  apiRequest<BrainTrustGame>('post', `/brain-trust/games/${gameId}/start`, {}, START_TIMEOUT_MS);
+
+export const answerBrainTrustQuestion = async (
+  gameId: string,
+  round: number,
+  index: number,
+  choice: number
+): Promise<ApiResult<{ accepted: boolean; choice: number; ms: number }>> =>
+  apiRequest('post', `/brain-trust/games/${gameId}/answer`, { round, index, choice });
+
+export const advanceBrainTrustGame = async (
+  gameId: string
+): Promise<ApiResult<{ advanced: boolean; game: BrainTrustGame }>> =>
+  apiRequest('post', `/brain-trust/games/${gameId}/advance`);
+
+export const controlBrainTrustGame = async (
+  gameId: string,
+  action: BrainTrustControlAction,
+  userId?: string
+): Promise<ApiResult<BrainTrustGame>> =>
+  apiRequest<BrainTrustGame>('post', `/brain-trust/games/${gameId}/control`, { action, userId });
+
+export const rateBrainTrustQuestion = async (
+  gameId: string,
+  round: number,
+  index: number,
+  rating: BrainTrustRating
+): Promise<ApiResult<{ rated: boolean }>> =>
+  apiRequest('post', `/brain-trust/games/${gameId}/rate`, { round, index, rating });
+
+export const rematchBrainTrustGame = async (gameId: string): Promise<ApiResult<BrainTrustGame>> =>
+  apiRequest<BrainTrustGame>('post', `/brain-trust/games/${gameId}/rematch`);
+
+export const brainTrustQrSvg = async (url: string): Promise<string> =>
+  QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });

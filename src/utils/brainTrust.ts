@@ -1,0 +1,82 @@
+import { BRAIN_TRUST_LIMITS } from '@/constants/brainTrust';
+import type { BrainTrustGame, BrainTrustPlayer, BrainTrustStanding } from '@/types/brainTrust';
+
+const TIMED: BrainTrustGame['status'][] = ['question', 'reveal', 'scoreboard'];
+
+// During a question everyone having answered also ends the phase early.
+export const advanceDue = (game: BrainTrustGame, now: number, delayMs = 0): boolean => {
+  const at = game.current;
+  if (!at || game.paused || !TIMED.includes(game.status)) return false;
+  if (game.status === 'question' && game.players.length > 0 && game.answeredUserIds.length >= game.players.length) {
+    return true;
+  }
+  return now >= at.phaseEndsAt + delayMs;
+};
+
+export const remainingMs = (game: BrainTrustGame, now: number): number => {
+  if (!game.current) return 0;
+  if (game.paused) return game.pausedRemainingMs ?? 0;
+  return Math.max(0, game.current.phaseEndsAt - now);
+};
+
+export const standings = (game: Pick<BrainTrustGame, 'players' | 'scores'>): BrainTrustStanding[] => {
+  const ranked = [...game.players]
+    .map(player => ({ player, score: game.scores[player.userId] ?? 0, rank: 0 }))
+    .sort((a, b) => b.score - a.score || a.player.joinedAt - b.player.joinedAt);
+  ranked.forEach((row, i) => {
+    row.rank = i > 0 && ranked[i - 1]!.score === row.score ? ranked[i - 1]!.rank : i + 1;
+  });
+  return ranked;
+};
+
+export const playerName = (game: Pick<BrainTrustGame, 'players'>, userId?: string): string | undefined =>
+  game.players.find(p => p.userId === userId)?.displayName;
+
+// Who picked each choice, once answers are revealed.
+export const pickersByChoice = (game: Pick<BrainTrustGame, 'players' | 'answers'>, choiceCount: number) =>
+  Array.from({ length: choiceCount }, (_, choice) =>
+    game.players.filter((p: BrainTrustPlayer) => game.answers[p.userId]?.choice === choice)
+  );
+
+export const normalizeJoinCode = (raw: string): string =>
+  raw
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, BRAIN_TRUST_LIMITS.joinCode);
+
+export const parseTopics = (text: string, max: number): string[] => {
+  const seen = new Set<string>();
+  const topics: string[] = [];
+  for (const part of text.split(/[,\n]/)) {
+    const topic = part.replace(/\s+/g, ' ').trim().slice(0, BRAIN_TRUST_LIMITS.topicLength);
+    const key = topic.toLowerCase();
+    if (!topic || seen.has(key)) continue;
+    seen.add(key);
+    topics.push(topic);
+    if (topics.length >= max) break;
+  }
+  return topics;
+};
+
+export const formatSeconds = (ms: number): string => `${(ms / 1000).toFixed(1)}s`;
+
+export const formatPoints = (points: number): string => points.toLocaleString('en-US');
+
+export const questionNumber = (game: Pick<BrainTrustGame, 'current' | 'settings'>): number =>
+  game.current ? game.current.round * game.settings.questionsPerRound + game.current.index + 1 : 0;
+
+export const phaseLabel = (game: Pick<BrainTrustGame, 'current' | 'settings'>): string =>
+  game.current
+    ? `Round ${game.current.round + 1} of ${game.settings.rounds} · Question ${game.current.index + 1} of ${game.settings.questionsPerRound}`
+    : '';
+
+export const prepLabel = (game: Pick<BrainTrustGame, 'prep'>): string | undefined => {
+  const prep = game.prep;
+  if (!prep || prep.needed === 0) return undefined;
+  if (prep.ready >= prep.needed) return 'Your questions are ready';
+  return prep.running
+    ? `Writing your questions… ${prep.ready} of ${prep.needed} ready`
+    : `${prep.ready} of ${prep.needed} fresh questions ready; the rest come from the archive`;
+};
+
+export const brainTrustJoinUrl = (origin: string, code: string): string => `${origin}/brain-trust/play/${code}`;

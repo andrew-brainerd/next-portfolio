@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import {
+  BRAIN_TRUST_ROUTE,
   PLOWED_ROUTE,
   WEDDING_CARDS_ROUTE,
   WEDDING_DETAILS_ROUTE,
@@ -42,8 +43,10 @@ export const ConditionalNavigation = ({ isLoggedIn, isSteamOnly }: ConditionalNa
   const isWeddingCards = pathname === WEDDING_CARDS_ROUTE;
   // The game owns the whole screen on touch devices (room for the d-pad).
   const isPlowedTouch = pathname === PLOWED_ROUTE && isTouch;
+  // The TV view and the phone controller are full-screen game surfaces.
+  const isBrainTrustScreen = pathname.startsWith(`${BRAIN_TRUST_ROUTE}/tv/`) || pathname.startsWith(`${BRAIN_TRUST_ROUTE}/play/`);
 
-  if (isHomePage || isUsPage || isWeddingGuestPage || isWeddingCards || isPlowedTouch) {
+  if (isHomePage || isUsPage || isWeddingGuestPage || isWeddingCards || isPlowedTouch || isBrainTrustScreen) {
     return null;
   }
 
