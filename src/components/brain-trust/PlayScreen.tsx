@@ -185,10 +185,10 @@ const PlayGame = ({ gameId, initial, onRematch }: PlayGameProps) => {
         </div>
       )}
 
-      {game.status === 'question' && game.question && me && (
+      {(game.status === 'reading' || game.status === 'question') && game.question && me && (
         <PhoneAnswer key={game.question.key} game={game} userId={userId} now={now} onChange={refetch} />
       )}
-      {game.status === 'question' && game.question && !me && (
+      {(game.status === 'reading' || game.status === 'question') && game.question && !me && (
         <div className="flex flex-1 items-center justify-center text-center text-lg">{game.question.prompt}</div>
       )}
 

@@ -30,6 +30,7 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
   const at = game.current;
   if (!q || !at) return null;
   const revealed = q.answerIndex !== undefined;
+  const reading = game.status === 'reading';
   const left = remainingMs(game, now);
   const total = Math.max(1, at.phaseEndsAt - at.phaseStartedAt);
   const target = playerName(game, q.targetUserId);
@@ -49,12 +50,13 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
             {target && <span className="text-bt-cream"> · for {target}</span>}
           </p>
         </div>
-        {!revealed && (
+        {reading && <p className="text-[1.6cqw] font-semibold tracking-widest text-bt-gold uppercase">Listen</p>}
+        {!revealed && !reading && (
           <p className={`w-[2ch] shrink-0 text-right text-[2.8cqw] font-bold tabular-nums ${left <= 5000 ? 'text-bt-coral' : 'text-bt-cream'}`}>
             {Math.ceil(left / 1000)}
           </p>
         )}
-        {!revealed && (
+        {!revealed && !reading && (
           <div className="absolute inset-x-[1.4cqw] bottom-[0.3cqw] h-[0.3cqw] overflow-hidden rounded-full bg-bt-cream/15">
             <div className="h-full bg-bt-gold transition-[width] duration-200 ease-linear" style={{ width: `${(left / total) * 100}%` }} />
           </div>

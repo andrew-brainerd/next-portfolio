@@ -1,7 +1,7 @@
 import { BRAIN_TRUST_LIMITS } from '@/constants/brainTrust';
 import type { BrainTrustGame, BrainTrustPlayer, BrainTrustStanding } from '@/types/brainTrust';
 
-const TIMED: BrainTrustGame['status'][] = ['intro', 'question', 'reveal', 'scoreboard'];
+const TIMED: BrainTrustGame['status'][] = ['intro', 'reading', 'question', 'reveal', 'scoreboard'];
 
 // During a question everyone having answered also ends the phase early.
 export const advanceDue = (game: BrainTrustGame, now: number, delayMs = 0): boolean => {

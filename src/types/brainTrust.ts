@@ -9,7 +9,7 @@ export type BrainTrustHost = 'm' | 'f';
 export type BrainTrustHostStyle = 'classic' | 'dry' | 'cheer' | 'noir';
 export type BrainTrustInterestDepth = 'casual' | 'fan' | 'expert';
 export type BrainTrustRating = 'up' | 'down' | 'wrong';
-export type BrainTrustStatus = 'lobby' | 'intro' | 'question' | 'reveal' | 'scoreboard' | 'completed';
+export type BrainTrustStatus = 'lobby' | 'intro' | 'reading' | 'question' | 'reveal' | 'scoreboard' | 'completed';
 
 export interface BrainTrustInterest {
   label: string;
@@ -82,6 +82,8 @@ export interface BrainTrustQuestion {
   answerIndex?: number;
   explanation?: string;
   sourceUrl?: string;
+  // The host reading the question; sent during the intro and the reading.
+  audioUrl?: string;
 }
 
 export interface BrainTrustPrep {

@@ -23,9 +23,10 @@ export const PhoneAnswer = ({ game, userId, now, onChange }: PhoneAnswerProps) =
   const picked = saved ?? (pending?.key === q.key ? pending.choice : undefined);
   const left = remainingMs(game, now);
   const trueFalse = q.format === 'true_false';
+  const reading = game.status === 'reading';
 
   const answer = async (choice: number) => {
-    if (picked !== undefined || game.paused) return;
+    if (picked !== undefined || game.paused || reading) return;
     navigator.vibrate?.(30);
     setPending({ key: q.key, choice });
     setFailed(undefined);
@@ -42,7 +43,7 @@ export const PhoneAnswer = ({ game, userId, now, onChange }: PhoneAnswerProps) =
       <div className="flex items-start justify-between gap-3">
         <p className="text-lg leading-snug font-semibold">{q.prompt}</p>
         <p className={`w-[2ch] shrink-0 text-center font-oswald text-4xl font-bold tabular-nums ${left <= 5000 ? 'text-bt-coral' : 'text-bt-gold'}`}>
-          {Math.ceil(left / 1000)}
+          {reading ? '' : Math.ceil(left / 1000)}
         </p>
       </div>
       <div className={`grid flex-1 gap-3 ${trueFalse ? 'grid-cols-1' : 'grid-cols-1'}`}>
@@ -53,11 +54,11 @@ export const PhoneAnswer = ({ game, userId, now, onChange }: PhoneAnswerProps) =
             <button
               key={choice}
               type="button"
-              disabled={picked !== undefined || game.paused}
+              disabled={picked !== undefined || game.paused || reading}
               onClick={() => answer(i)}
               className={`flex min-h-16 cursor-pointer items-center gap-3 rounded-2xl px-4 text-left text-xl font-semibold transition active:scale-95 ${CHOICE_BG[i]} ${CHOICE_TEXT[i]} ${
                 chosen ? 'ring-4 ring-bt-cream' : ''
-              } ${faded ? 'opacity-30' : ''}`}
+              } ${faded ? 'opacity-30' : ''} ${reading ? 'opacity-60' : ''}`}
             >
               {!trueFalse && <span className="font-oswald text-2xl">{BRAIN_TRUST_CHOICE_LABELS[i]}</span>}
               <span>{choice}</span>
@@ -66,7 +67,14 @@ export const PhoneAnswer = ({ game, userId, now, onChange }: PhoneAnswerProps) =
         })}
       </div>
       <p className="text-center text-bt-mist">
-        {failed ?? (picked !== undefined ? 'Locked in! Watch the TV.' : game.paused ? 'Paused' : 'Tap your answer')}
+        {failed ??
+          (picked !== undefined
+            ? 'Locked in! Watch the TV.'
+            : game.paused
+              ? 'Paused'
+              : reading
+                ? 'Listen to the question…'
+                : 'Tap your answer')}
       </p>
     </div>
   );

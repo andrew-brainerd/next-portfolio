@@ -12,6 +12,7 @@ interface HubGamesProps {
 const STATUS_LABEL: Record<BrainTrustGame['status'], string> = {
   lobby: 'In the lobby',
   intro: 'Playing',
+  reading: 'Playing',
   question: 'Playing',
   reveal: 'Playing',
   scoreboard: 'Playing',

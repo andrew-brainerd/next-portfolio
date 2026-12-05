@@ -10,6 +10,7 @@ import { TvIntro } from '@/components/brain-trust/TvIntro';
 import { TvQuestion } from '@/components/brain-trust/TvQuestion';
 import { TvStage } from '@/components/brain-trust/TvStage';
 import { TvStandings } from '@/components/brain-trust/TvStandings';
+import { useBrainTrustAudio } from '@/hooks/useBrainTrustAudio';
 import { useBrainTrustGame, useBrainTrustNow, useBrainTrustTicker } from '@/hooks/useBrainTrustGame';
 import { useFirebaseUser } from '@/hooks/useFirebaseUser';
 import { useWakeLock } from '@/hooks/useWakeLock';
@@ -29,6 +30,7 @@ export const TvScreen = ({ gameId }: TvScreenProps) => {
   const [origin] = useState(() => (typeof window === 'undefined' ? '' : window.location.origin));
   useBrainTrustTicker(game, serverNow, refetch);
   useWakeLock(true);
+  const { soundOn, enableSound } = useBrainTrustAudio(game, serverNow);
 
   const host = game?.settings.host ?? DEFAULT_BRAIN_TRUST_SETTINGS.host;
 
@@ -49,7 +51,7 @@ export const TvScreen = ({ gameId }: TvScreenProps) => {
   }
 
   const isOwner = user?.uid === game.ownerUserId;
-  const live = game.status === 'question' || game.status === 'reveal';
+  const live = game.status === 'reading' || game.status === 'question' || game.status === 'reveal';
 
   return (
     <TvStage host={host}>
@@ -58,6 +60,15 @@ export const TvScreen = ({ gameId }: TvScreenProps) => {
       {live && <TvQuestion game={game} now={now} />}
       {(game.status === 'scoreboard' || game.status === 'completed') && <TvStandings game={game} isOwner={isOwner} />}
       <HostCaption line={game.status === 'lobby' ? LOBBY_LINE : game.hostLine} />
+      {!soundOn && game.status !== 'completed' && (
+        <button
+          type="button"
+          onClick={enableSound}
+          className="absolute top-[1.5%] right-[1.5%] cursor-pointer rounded-full bg-bt-night/80 px-[1.4cqw] py-[0.5cqw] text-[1.2cqw] text-bt-gold backdrop-blur-sm"
+        >
+          Click anywhere to turn on sound
+        </button>
+      )}
 
       {game.paused && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/55">
