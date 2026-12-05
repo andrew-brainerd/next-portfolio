@@ -3,7 +3,9 @@ import { isWeddingAdmin } from '@/api/wedding';
 import { getZillowProperties } from '@/api/zillow';
 import { ZillowHomes } from '@/components/zillow/ZillowHomes';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { TOKEN_COOKIE } from '@/constants/authentication';
+import { ZILLOW_TOUR_ROUTE } from '@/constants/routes';
 import { formatCommuteRange, getCommuteRange } from '@/utils/zillow';
 
 // Questions about the homes wait on Claude or Gemini
@@ -46,12 +48,19 @@ export default async function ZillowPage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-      <header className="mb-6">
-        <h1 className="font-oswald text-4xl text-fg sm:text-5xl">Madison rentals</h1>
-        <p className="mt-1 text-muted">
-          {properties.length} {properties.length === 1 ? 'home' : 'homes'} saved on Zillow
-          {commuteRange && <> · {formatCommuteRange(commuteRange)} drive to work</>}
-        </p>
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-oswald text-4xl text-fg sm:text-5xl">Madison rentals</h1>
+          <p className="mt-1 text-muted">
+            {properties.length} {properties.length === 1 ? 'home' : 'homes'} saved on Zillow
+            {commuteRange && <> · {formatCommuteRange(commuteRange)} drive to work</>}
+          </p>
+        </div>
+        {canAskGoogle && (
+          <Link href={ZILLOW_TOUR_ROUTE} className="text-sm font-medium text-link hover:underline">
+            Plan the tour →
+          </Link>
+        )}
       </header>
 
       <ZillowHomes properties={properties} isLoggedIn={isLoggedIn} canAskGoogle={canAskGoogle} />

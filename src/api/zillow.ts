@@ -2,7 +2,7 @@
 
 import { apiRequest, getRequest } from '@/api/client';
 import type { ApiResult } from '@/types/api';
-import type { GoogleAnswer, ZillowAnswer, ZillowProperty, ZillowResearchMap } from '@/types/zillow';
+import type { GoogleAnswer, TourDrives, ZillowAnswer, ZillowProperty, ZillowResearchMap } from '@/types/zillow';
 
 // Claude and Gemini can take longer than the client's 15-second default
 const ASK_TIMEOUT_MS = 29000;
@@ -24,3 +24,7 @@ export const askGoogleAboutProperty = async (id: string): Promise<ApiResult<Goog
 /** Saved research by home id. Members only; anyone else gets undefined. */
 export const getZillowResearch = async (): Promise<ZillowResearchMap | undefined> =>
   getRequest<ZillowResearchMap>('/zillow/research');
+
+/** Drive times between the homes, and to and from the starting address when one is given. */
+export const getTourDrives = async (start: string): Promise<ApiResult<TourDrives>> =>
+  apiRequest<TourDrives>('post', '/zillow/tour/drives', { start: start.trim() || null });

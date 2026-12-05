@@ -1,8 +1,8 @@
-import type { ZillowCardOption } from '@/types/zillow';
+import type { TourSettings, ZillowCardOption } from '@/types/zillow';
 
 // Turns on the rank column/badges and the ranked-vs-backups split on /zillow. Rankings saved in Firestore are kept
 // while this is off.
-export const ZILLOW_RANKING_ENABLED = false;
+export const ZILLOW_RANKING_ENABLED = true;
 
 export const ZILLOW_COMPARE_MAX = 4;
 
@@ -22,3 +22,15 @@ export const ZILLOW_CARD_OPTIONS: { option: ZillowCardOption; label: string }[] 
 // Must-haves (spec zillow-research ZR-20): favorites meet the basics, so only these are flagged
 export const ZILLOW_RENT_LIMIT = 3200;
 export const ZILLOW_LONG_COMMUTE_MINUTES = 20;
+
+// Tour planner (docs/specs/zillow-tour.md ZT-4)
+export const ZILLOW_TOUR_KEY = 'zillowTour';
+export const ZILLOW_TOUR_DEFAULTS: TourSettings = {
+  start: '',
+  viewMinutes: 30,
+  days: [
+    { date: '2026-12-11', start: '09:00', end: '17:00' },
+    { date: '2026-12-12', start: '09:00', end: '17:00' }
+  ],
+  skipped: []
+};

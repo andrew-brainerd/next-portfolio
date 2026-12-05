@@ -218,3 +218,47 @@ export interface CompareRow {
   // Positions of the best homes, empty when the row has no better or worse
   best: number[];
 }
+
+// Tour planner (docs/specs/zillow-tour.md)
+
+/** Drive seconds between points: home ids, plus "start" when a starting address was given. */
+export interface TourDrives {
+  points: string[];
+  seconds: (number | null)[][];
+}
+
+export interface TourDaySettings {
+  date: string;
+  start: string;
+  end: string;
+}
+
+export interface TourSettings {
+  start: string;
+  viewMinutes: number;
+  days: TourDaySettings[];
+  skipped: string[];
+}
+
+export interface TourStop {
+  property: ZillowProperty;
+  arrive: number;
+  leave: number;
+  driveMinutes: number;
+}
+
+export interface TourDay {
+  date: string;
+  startMinutes: number;
+  endMinutes: number;
+  stops: TourStop[];
+  returnDriveMinutes: number;
+  driveMinutes: number;
+  finishMinutes: number;
+}
+
+export interface TourPlan {
+  days: TourDay[];
+  leftOver: ZillowProperty[];
+  noAddress: ZillowProperty[];
+}
