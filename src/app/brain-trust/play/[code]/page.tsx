@@ -1,6 +1,7 @@
 import type { Viewport } from 'next';
 
 import { PlayScreen } from '@/components/brain-trust/PlayScreen';
+import { ScreenBackground } from '@/components/brain-trust/ScreenBackground';
 import { normalizeJoinCode } from '@/utils/brainTrust';
 
 export const metadata = {
@@ -13,7 +14,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  viewportFit: 'cover'
+  viewportFit: 'cover',
+  themeColor: '#070d22'
 };
 
 interface BrainTrustPlayPageProps {
@@ -24,6 +26,7 @@ export default async function BrainTrustPlayPage({ params }: BrainTrustPlayPageP
   const { code } = await params;
   return (
     <div className="touch-manipulation overscroll-none">
+      <ScreenBackground />
       <PlayScreen code={normalizeJoinCode(code)} />
     </div>
   );
