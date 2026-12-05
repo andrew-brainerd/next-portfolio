@@ -11,6 +11,7 @@ import type {
   BrainTrustPreset,
   BrainTrustProfile,
   BrainTrustRating,
+  BrainTrustResponse,
   BrainTrustSettings
 } from '@/types/brainTrust';
 
@@ -60,9 +61,9 @@ export const answerBrainTrustQuestion = async (
   gameId: string,
   round: number,
   index: number,
-  choice: number
+  response: BrainTrustResponse
 ): Promise<ApiResult<{ accepted: boolean; choice: number; ms: number }>> =>
-  apiRequest('post', `/brain-trust/games/${gameId}/answer`, { round, index, choice });
+  apiRequest('post', `/brain-trust/games/${gameId}/answer`, { round, index, ...response });
 
 export const advanceBrainTrustGame = async (
   gameId: string

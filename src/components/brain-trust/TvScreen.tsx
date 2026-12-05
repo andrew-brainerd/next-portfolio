@@ -17,6 +17,7 @@ import { useWakeLock } from '@/hooks/useWakeLock';
 import { BRAIN_TRUST_ROUTE, LOGIN_ROUTE } from '@/constants/routes';
 import { DEFAULT_BRAIN_TRUST_SETTINGS } from '@/constants/brainTrust';
 import { hostPose } from '@/utils/brainTrust';
+import { stageLayout } from '@/utils/brainTrustFormats';
 
 interface TvScreenProps {
   gameId: string;
@@ -55,7 +56,7 @@ export const TvScreen = ({ gameId }: TvScreenProps) => {
   const live = game.status === 'reading' || game.status === 'question' || game.status === 'reveal';
 
   return (
-    <TvStage host={host} pose={hostPose(game)} speaking={speaking}>
+    <TvStage host={host} pose={hostPose(game)} speaking={speaking} layout={stageLayout(game)}>
       {game.status === 'lobby' && <TvLobby game={game} isOwner={isOwner} origin={origin} onChange={refetch} />}
       {game.status === 'intro' && <TvIntro game={game} now={now} />}
       {live && <TvQuestion game={game} now={now} />}

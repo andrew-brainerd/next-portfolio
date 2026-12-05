@@ -26,7 +26,11 @@ const clamp = (value: number, limits: { min: number; max: number }) => Math.min(
 
 const FORMATS: { value: BrainTrustFormat; label: string }[] = [
   { value: 'multiple_choice', label: 'Multiple choice' },
-  { value: 'true_false', label: 'True or false' }
+  { value: 'true_false', label: 'True or false' },
+  { value: 'select_all', label: 'Pick all that apply' },
+  { value: 'ordering', label: 'Put in order' },
+  { value: 'type_in', label: 'Type the answer' },
+  { value: 'closest_number', label: 'Closest number' }
 ];
 
 export const SettingsForm = ({ presets: initialPresets }: SettingsFormProps) => {
@@ -147,6 +151,7 @@ export const SettingsForm = ({ presets: initialPresets }: SettingsFormProps) => 
             <option value="easy">Easy</option>
             <option value="medium">Medium</option>
             <option value="hard">Hard</option>
+            <option value="adaptive">Adaptive (each player&apos;s questions get harder or easier)</option>
           </select>
         </label>
         <label className={LABEL}>
@@ -166,7 +171,7 @@ export const SettingsForm = ({ presets: initialPresets }: SettingsFormProps) => 
         </label>
         <fieldset className="flex flex-col gap-1.5">
           <legend className="mb-1.5 text-sm font-semibold text-fg">Question types</legend>
-          <div className="flex gap-4">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
             {FORMATS.map(({ value, label }) => (
               <label key={value} className="flex items-center gap-2 text-sm text-fg">
                 <input type="checkbox" checked={settings.formats.includes(value)} onChange={() => toggleFormat(value)} />
@@ -239,6 +244,11 @@ export const SettingsForm = ({ presets: initialPresets }: SettingsFormProps) => 
         <label className="flex items-center gap-2 text-fg">
           <input type="checkbox" checked={settings.familyFriendly} onChange={event => set('familyFriendly', event.target.checked)} />
           Family-friendly
+        </label>
+        <label className="flex items-center gap-2 text-fg">
+          <input type="checkbox" checked={!!settings.homeTurf} onChange={event => set('homeTurf', event.target.checked)} />
+          Home-turf bonus
+          <span className="text-sm text-muted">(×1.5 for getting a question on your own interests right)</span>
         </label>
         <label className="flex items-center gap-2 text-fg">
           <input type="checkbox" checked={ownerPlays} onChange={event => setOwnerPlays(event.target.checked)} />

@@ -16,11 +16,12 @@ export const DEFAULT_BRAIN_TRUST_SETTINGS: BrainTrustSettings = {
   difficulty: 'medium',
   timerSec: 20,
   scoring: 'speed',
-  formats: ['multiple_choice', 'true_false'],
+  formats: ['multiple_choice', 'true_false', 'select_all', 'ordering', 'type_in', 'closest_number'],
   host: 'm',
   hostStyle: 'classic',
   voice: true,
-  familyFriendly: true
+  familyFriendly: true,
+  homeTurf: false
 };
 
 export const BRAIN_TRUST_LIMITS = {
@@ -32,6 +33,7 @@ export const BRAIN_TRUST_LIMITS = {
   guestInterests: 3,
   topicLength: 60,
   hostPrompt: 200,
+  typedAnswer: 60,
   displayName: 30,
   joinCode: 10
 };

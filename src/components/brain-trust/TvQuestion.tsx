@@ -1,8 +1,8 @@
 import { FitText } from '@/components/brain-trust/FitText';
-import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
+import { TvAnswers } from '@/components/brain-trust/TvAnswers';
 import { rectStyle, STAGE } from '@/components/brain-trust/TvStage';
-import { BRAIN_TRUST_CHOICE_LABELS } from '@/constants/brainTrust';
-import { formatPoints, phaseLabel, pickersByChoice, playerName, remainingMs } from '@/utils/brainTrust';
+import { formatPoints, phaseLabel, playerName, remainingMs } from '@/utils/brainTrust';
+import { formatNumber } from '@/utils/brainTrustFormats';
 import type { BrainTrustGame } from '@/types/brainTrust';
 
 interface TvQuestionProps {
@@ -34,8 +34,6 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
   const left = remainingMs(game, now);
   const total = Math.max(1, at.phaseEndsAt - at.phaseStartedAt);
   const target = playerName(game, q.targetUserId);
-  const pickers = revealed ? pickersByChoice(game, q.choices.length) : [];
-  const trueFalse = q.format === 'true_false';
 
   return (
     <>
@@ -80,34 +78,7 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
         )}
       </FitText>
 
-      {q.choices.map((choice, i) => {
-        const slot = STAGE.slots[i];
-        if (!slot) return null;
-        const correct = revealed && i === q.answerIndex;
-        const dim = revealed && !correct;
-        const label = trueFalse ? undefined : BRAIN_TRUST_CHOICE_LABELS[i];
-        return (
-          <div
-            key={choice}
-            style={rectStyle(slot)}
-            className={`flex items-center gap-[0.8cqw] rounded-full px-[1.4cqw] transition-all duration-500 ${
-              correct ? 'bg-bt-right/40' : dim ? 'bg-bt-night/70 opacity-60' : ''
-            }`}
-          >
-            <span
-              className={`flex aspect-square h-[62%] shrink-0 items-center justify-center rounded-full text-[1.3cqw] font-bold ${CHOICE_BG[i]} ${CHOICE_TEXT[i]}`}
-            >
-              {label ?? (i === 0 ? '✓' : '✗')}
-            </span>
-            <FitText fitKey={choice} minScale={0.55} className="flex h-full min-w-0 flex-1 items-center">
-              <span className="text-[1.6cqw] leading-tight font-semibold">{choice}</span>
-            </FitText>
-            {revealed && pickers[i]!.length > 0 && (
-              <span className="shrink-0 rounded-full bg-bt-night/70 px-[0.7cqw] text-[1.2cqw]">{pickers[i]!.length}</span>
-            )}
-          </div>
-        );
-      })}
+      <TvAnswers game={game} q={q} revealed={revealed} />
 
       <div style={rectStyle(STAGE.strip)} className="flex flex-col justify-center gap-[0.8cqw]">
         {!revealed && (
@@ -122,8 +93,17 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
             let tone = answered ? 'bg-bt-teal' : 'bg-bt-night/70 text-bt-mist';
             let extra = '';
             if (revealed) {
-              tone = answer?.correct ? 'bg-bt-right text-bt-night' : answer ? 'bg-bt-wrong text-bt-night' : 'bg-bt-night/70 text-bt-mist';
-              extra = answer?.correct ? ` +${formatPoints(answer.points ?? 0)}` : answer ? ' ✗' : ' —';
+              const points = answer?.points ?? 0;
+              // Partial credit (pick all, order) is neither right nor wrong.
+              tone = answer?.correct
+                ? 'bg-bt-right text-bt-night'
+                : points > 0
+                  ? 'bg-bt-gold text-bt-night'
+                  : answer
+                    ? 'bg-bt-wrong text-bt-night'
+                    : 'bg-bt-night/70 text-bt-mist';
+              const guess = q.format === 'closest_number' && answer?.guess !== undefined ? ` · ${formatNumber(answer.guess)}` : '';
+              extra = `${guess}${points > 0 ? ` +${formatPoints(points)}` : answer ? ' ✗' : ' —'}`;
             }
             return (
               <li key={player.userId} className={`rounded-full px-[1cqw] py-[0.3cqw] text-[1.35cqw] transition-colors ${tone}`}>

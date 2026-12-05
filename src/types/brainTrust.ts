@@ -2,7 +2,13 @@
 
 export type BrainTrustDifficulty = 'easy' | 'medium' | 'hard';
 export type BrainTrustDifficultySetting = BrainTrustDifficulty | 'adaptive';
-export type BrainTrustFormat = 'multiple_choice' | 'true_false';
+export type BrainTrustFormat =
+  | 'multiple_choice'
+  | 'true_false'
+  | 'select_all'
+  | 'ordering'
+  | 'type_in'
+  | 'closest_number';
 export type BrainTrustScoring = 'flat' | 'speed';
 export type BrainTrustTopicMix = 'players' | 'party' | 'blend';
 export type BrainTrustHost = 'm' | 'f';
@@ -40,6 +46,8 @@ export interface BrainTrustSettings {
   hostPrompt?: string;
   voice: boolean;
   familyFriendly: boolean;
+  // The targeted player scores more on their own question.
+  homeTurf: boolean;
 }
 
 export interface BrainTrustPreset {
@@ -58,8 +66,21 @@ export interface BrainTrustPlayer {
   joinedAt: number;
 }
 
+// What a player sends: the field matching the question's format.
+export interface BrainTrustResponse {
+  choice?: number;
+  picks?: number[];
+  text?: string;
+  guess?: number;
+}
+
 export interface BrainTrustAnswer {
+  // -1 for formats answered with picks, text or a guess.
   choice: number;
+  // Pick all: the ticked choices. Put in order: the choices in the order given.
+  picks?: number[];
+  text?: string;
+  guess?: number;
   ms: number;
   correct?: boolean;
   points?: number;
@@ -87,6 +108,13 @@ export interface BrainTrustQuestion {
   sourceUrl?: string;
   // The host reading the question; sent during the intro and the reading.
   audioUrl?: string;
+  // Sent once revealed, by format.
+  answerIndices?: number[];
+  answerOrder?: number[];
+  orderValues?: string[];
+  answerText?: string;
+  answerNumber?: number;
+  unit?: string;
 }
 
 export interface BrainTrustPrep {

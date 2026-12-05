@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { rateBrainTrustQuestion } from '@/api/brainTrust';
 import { formatPoints } from '@/utils/brainTrust';
+import { answerLabel, givenLabel } from '@/utils/brainTrustFormats';
 import type { BrainTrustGame, BrainTrustRating } from '@/types/brainTrust';
 
 interface PhoneRevealProps {
@@ -35,8 +36,11 @@ export const PhoneReveal = ({ game, userId, isPlayer, onChange }: PhoneRevealPro
   let headline = 'No answer';
   let tone = 'text-bt-mist';
   if (answer?.correct) {
-    headline = `Correct! +${formatPoints(answer.points ?? 0)}`;
+    headline = `${q.format === 'closest_number' ? 'Closest!' : 'Correct!'} +${formatPoints(answer.points ?? 0)}`;
     tone = 'text-bt-right';
+  } else if (answer?.points) {
+    headline = `Partly right +${formatPoints(answer.points)}`;
+    tone = 'text-bt-gold';
   } else if (answer) {
     headline = 'Not this time';
     tone = 'text-bt-wrong';
@@ -47,8 +51,14 @@ export const PhoneReveal = ({ game, userId, isPlayer, onChange }: PhoneRevealPro
       {isPlayer && <p className={`font-oswald text-4xl font-bold ${tone}`}>{headline}</p>}
       <div>
         <p className="text-sm tracking-widest text-bt-mist uppercase">The answer</p>
-        <p className="text-2xl font-semibold text-bt-gold">{q.choices[q.answerIndex ?? 0]}</p>
+        <p className="text-2xl font-semibold text-bt-gold">{answerLabel(q)}</p>
       </div>
+      {isPlayer && givenLabel(q, answer) && (
+        <div>
+          <p className="text-sm tracking-widest text-bt-mist uppercase">You said</p>
+          <p className="text-lg">{givenLabel(q, answer)}</p>
+        </div>
+      )}
       <p className="text-bt-mist">{q.explanation}</p>
       {isPlayer && (
         <div className="flex flex-col items-center gap-2">

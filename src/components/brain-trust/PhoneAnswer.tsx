@@ -3,10 +3,9 @@
 import { useState } from 'react';
 
 import { answerNow } from '@/api/brainTrustClient';
-import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
-import { BRAIN_TRUST_CHOICE_LABELS } from '@/constants/brainTrust';
+import { PhoneInput } from '@/components/brain-trust/PhoneInputs';
 import { remainingMs } from '@/utils/brainTrust';
-import type { BrainTrustGame } from '@/types/brainTrust';
+import type { BrainTrustGame, BrainTrustResponse } from '@/types/brainTrust';
 
 interface PhoneAnswerProps {
   game: BrainTrustGame;
@@ -17,20 +16,19 @@ interface PhoneAnswerProps {
 
 export const PhoneAnswer = ({ game, userId, now, onChange }: PhoneAnswerProps) => {
   const q = game.question!;
-  const [pending, setPending] = useState<{ key: string; choice: number }>();
+  const [pending, setPending] = useState<{ key: string; response: BrainTrustResponse }>();
   const [failed, setFailed] = useState<string>();
-  const saved = game.answers[userId]?.choice;
-  const picked = saved ?? (pending?.key === q.key ? pending.choice : undefined);
+  const saved = game.answers[userId];
+  const given: BrainTrustResponse | undefined = saved ?? (pending?.key === q.key ? pending.response : undefined);
   const left = remainingMs(game, now);
-  const trueFalse = q.format === 'true_false';
   const reading = game.status === 'reading';
 
-  const answer = async (choice: number) => {
-    if (picked !== undefined || game.paused || reading) return;
+  const submit = async (response: BrainTrustResponse) => {
+    if (given || game.paused || reading) return;
     navigator.vibrate?.(30);
-    setPending({ key: q.key, choice });
+    setPending({ key: q.key, response });
     setFailed(undefined);
-    const ok = await answerNow(game.id, q.round, q.index, choice);
+    const ok = await answerNow(game.id, q.round, q.index, response);
     if (!ok) {
       setPending(undefined);
       setFailed('Too late, answers are closed.');
@@ -46,35 +44,19 @@ export const PhoneAnswer = ({ game, userId, now, onChange }: PhoneAnswerProps) =
           {reading ? '' : Math.ceil(left / 1000)}
         </p>
       </div>
-      <div className={`grid flex-1 gap-3 ${trueFalse ? 'grid-cols-1' : 'grid-cols-1'}`}>
-        {q.choices.map((choice, i) => {
-          const chosen = picked === i;
-          const faded = picked !== undefined && !chosen;
-          return (
-            <button
-              key={choice}
-              type="button"
-              disabled={picked !== undefined || game.paused || reading}
-              onClick={() => answer(i)}
-              className={`flex min-h-16 cursor-pointer items-center gap-3 rounded-2xl px-4 text-left text-xl font-semibold transition active:scale-95 ${CHOICE_BG[i]} ${CHOICE_TEXT[i]} ${
-                chosen ? 'ring-4 ring-bt-cream' : ''
-              } ${faded ? 'opacity-30' : ''} ${reading ? 'opacity-60' : ''}`}
-            >
-              {!trueFalse && <span className="font-oswald text-2xl">{BRAIN_TRUST_CHOICE_LABELS[i]}</span>}
-              <span>{choice}</span>
-            </button>
-          );
-        })}
-      </div>
+      {/* Keyed by question so a half-made pick never carries over. */}
+      <PhoneInput key={q.key} q={q} given={given} locked={!!given || game.paused || reading} dim={reading} onSubmit={submit} />
       <p className="text-center text-bt-mist">
         {failed ??
-          (picked !== undefined
+          (given
             ? 'Locked in! Watch the TV.'
             : game.paused
               ? 'Paused'
               : reading
                 ? 'Listen to the question…'
-                : 'Tap your answer')}
+                : q.format === 'multiple_choice' || q.format === 'true_false'
+                  ? 'Tap your answer'
+                  : '')}
       </p>
     </div>
   );

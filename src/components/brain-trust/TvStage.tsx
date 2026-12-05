@@ -2,6 +2,7 @@
 
 import { BRAIN_TRUST_HOST_FRAMES, brainTrustHostArt } from '@/constants/brainTrust';
 import { useBrainTrustHostFrame } from '@/hooks/useBrainTrustHostFrame';
+import type { BrainTrustStageLayout } from '@/utils/brainTrustFormats';
 import type { BrainTrustHost, BrainTrustHostPose } from '@/types/brainTrust';
 
 // Regions are percentages of the 1280×720 host art, so overlays land on its screen.
@@ -22,6 +23,15 @@ export const STAGE = {
     { left: 41.4, top: 47.9, width: 24.1, height: 7.3 },
     { left: 66.4, top: 47.9, width: 26.6, height: 7.3 }
   ],
+  // Pick all: 4 columns by 2 rows in the same band as the choice slots.
+  grid: Array.from({ length: 8 }, (_, i) => ({
+    left: 41.4 + (i % 4) * 13.05,
+    top: i < 4 ? 39.9 : 47.9,
+    width: 12.45,
+    height: 7.3
+  })),
+  // Type-in and closest number: one panel across the slot band.
+  open: { left: 41.4, top: 39.9, width: 51.6, height: 15.3 },
   strip: { left: 41.4, top: 57.5, width: 51.6, height: 20 },
   panel: { left: 40, top: 9, width: 54, height: 69 },
   caption: { left: 3, top: 81, width: 94, height: 15 }
@@ -41,10 +51,13 @@ interface TvStageProps {
   host: BrainTrustHost;
   pose?: BrainTrustHostPose;
   speaking?: boolean;
+  layout?: BrainTrustStageLayout;
   children: React.ReactNode;
 }
 
-export const TvStage = ({ host, pose = 'idle', speaking = false, children }: TvStageProps) => {
+const PANELS: Record<BrainTrustStageLayout, StageRect[]> = { choices: STAGE.slots, grid: STAGE.grid, open: [STAGE.open] };
+
+export const TvStage = ({ host, pose = 'idle', speaking = false, layout = 'choices', children }: TvStageProps) => {
   const frame = useBrainTrustHostFrame(pose, speaking);
   return (
     <div className="flex min-h-dvh items-center justify-center bg-bt-night">
@@ -61,8 +74,12 @@ export const TvStage = ({ host, pose = 'idle', speaking = false, children }: TvS
           />
         ))}
         <div style={rectStyle(STAGE.boardPanel)} className={`rounded-[2cqw] bg-bt-night/45 ${PANEL_EDGE}`} />
-        {STAGE.slots.map((slot, i) => (
-          <div key={i} style={rectStyle(slot)} className={`rounded-full bg-bt-night/45 ${PANEL_EDGE}`} />
+        {PANELS[layout].map((slot, i) => (
+          <div
+            key={`${layout}-${i}`}
+            style={rectStyle(slot)}
+            className={`${layout === 'open' ? 'rounded-[2cqw]' : 'rounded-full'} bg-bt-night/45 ${PANEL_EDGE}`}
+          />
         ))}
         {children}
       </div>
