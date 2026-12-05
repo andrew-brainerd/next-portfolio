@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 
 import { isWeddingAdmin } from '@/api/wedding';
 import { getZillowProperties, getZillowResearch } from '@/api/zillow';
+import { BriefView } from '@/components/zillow/BriefView';
 import { DescriptionView } from '@/components/zillow/DescriptionView';
 import { FactList } from '@/components/zillow/FactList';
 import { ListingTags } from '@/components/zillow/ListingTags';
@@ -49,6 +50,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
   if (!property) notFound();
 
   const research = isMember ? (await getZillowResearch().catch(() => undefined))?.[id] : undefined;
+  const brief = research?.brief ?? null;
   const stats = [
     { value: parseListingNumber(property.beds), unit: 'bd' },
     { value: parseListingNumber(property.baths), unit: 'ba' },
@@ -80,37 +82,61 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[3fr_2fr]">
-        <div className="min-w-0 space-y-8">
+        {/* Stays in view beside the longer brief */}
+        <div className="min-w-0 self-start lg:sticky lg:top-6">
           <PropertyGallery photos={getListingPhotos(property, Infinity)} address={property.address} />
-          <DescriptionView property={property} />
         </div>
-        <div className="min-w-0 space-y-8">
-          <FactList title="Listing" facts={listingFacts(property)} />
-          {property.amenities?.length > 0 && (
-            <section>
-              <h2 className="mb-3 font-oswald text-2xl text-fg">Amenities</h2>
-              <ul className="flex flex-wrap gap-2">
-                {property.amenities.map(amenity => (
-                  <li key={amenity} className="rounded-full border border-line px-3 py-1 text-sm text-fg">
-                    {amenity}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {research && <FactList title="Public records" facts={recordFacts(research.records)} />}
-        </div>
+        {brief && (
+          <div className="min-w-0">
+            <BriefView property={property} brief={brief} />
+          </div>
+        )}
       </div>
 
-      {isMember && (
-        <div className="mt-8">
-          {research ? (
-            <ResearchView research={research} />
-          ) : (
-            <p className="text-muted">No research for this home yet.</p>
-          )}
+      <details open={!brief} className="group mt-8 rounded-xl border border-line">
+        <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 font-oswald text-2xl text-fg [&::-webkit-details-marker]:hidden">
+          All the details
+          <svg
+            className="h-5 w-5 text-muted transition-transform group-open:rotate-180"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.5}
+            aria-hidden
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+          </svg>
+        </summary>
+        <div className="space-y-8 border-t border-line p-5">
+          <div className="grid gap-8 lg:grid-cols-[3fr_2fr]">
+            <div className="min-w-0">
+              <DescriptionView property={property} />
+            </div>
+            <div className="min-w-0 space-y-8">
+              <FactList title="Listing" facts={listingFacts(property)} />
+              {property.amenities?.length > 0 && (
+                <section>
+                  <h2 className="mb-3 font-oswald text-2xl text-fg">Amenities</h2>
+                  <ul className="flex flex-wrap gap-2">
+                    {property.amenities.map(amenity => (
+                      <li key={amenity} className="rounded-full border border-line px-3 py-1 text-sm text-fg">
+                        {amenity}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              {research && <FactList title="Public records" facts={recordFacts(research.records)} />}
+            </div>
+          </div>
+          {isMember &&
+            (research ? (
+              <ResearchView research={research} />
+            ) : (
+              <p className="text-muted">No research for this home yet.</p>
+            ))}
         </div>
-      )}
+      </details>
     </div>
   );
 }

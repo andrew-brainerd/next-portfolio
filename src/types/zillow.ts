@@ -144,17 +144,50 @@ export interface ResearchReport {
   notFound: string[];
 }
 
-export interface ResearchHighlight {
+export type BriefTier = 'great' | 'good' | 'no' | 'unclear';
+
+export interface BriefRow {
+  tier: BriefTier;
   text: string;
-  tone: 'good' | 'watch' | 'concern';
   // "listing", "public-records" or the URLs behind it
   sources: string[];
 }
 
-export interface ResearchHighlights {
+export interface BriefPoint {
+  text: string;
+  sources: string[];
+}
+
+// Square feet are worked out by brainerd-api from the listed size, never by the model
+export interface BriefSpace {
+  listedSqft: number | null;
+  basementSqft: number | null;
+  finishedBasementSqft: number | null;
+  recordsAboveGroundSqft: number | null;
+  basementFinish: 'finished' | 'partly' | 'unfinished' | null;
+  listingIncludesBasement: boolean | null;
+  aboveGroundSqft: number | null;
+  totalSqft: number | null;
+  text: string | null;
+  sources: string[];
+}
+
+export type BriefRowKey = 'dogs' | 'garage' | 'yard' | 'lawnCare' | 'utilities' | 'basement';
+
+// Claude's brief from the listing and the research (spec zillow-research ZR-19)
+export type ZillowBrief = Record<BriefRowKey, BriefRow> & {
   verdict: string;
-  points: ResearchHighlight[];
+  space: BriefSpace;
+  pros: BriefPoint[];
+  cons: BriefPoint[];
   questions: string[];
+};
+
+// A must-have check: met, flagged, or not known
+export interface MustHave {
+  label: string;
+  status: 'ok' | 'flag' | 'unknown';
+  detail: string;
 }
 
 export interface ResearchRecords {
@@ -165,7 +198,7 @@ export interface ResearchRecords {
 
 export interface ZillowResearch {
   report: ResearchReport;
-  highlights: ResearchHighlights | null;
+  brief: ZillowBrief | null;
   records: ResearchRecords;
   sources: string[];
   researchedAt: number;

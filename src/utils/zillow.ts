@@ -1,5 +1,10 @@
+import { ZILLOW_LONG_COMMUTE_MINUTES, ZILLOW_RENT_LIMIT } from '@/constants/zillow';
 import type {
+  BriefRowKey,
+  BriefSpace,
   CompareRow,
+  MustHave,
+  ZillowBrief,
   ResearchRecords,
   ZillowCommute,
   ZillowDescriptionGroup,
@@ -287,8 +292,19 @@ export const compareRows = (properties: ZillowProperty[], research: ZillowResear
     ...factRows(properties.map(({ id }) => (research[id] ? recordFacts(research[id].records) : []))),
     ...factRows(
       properties.map(({ id }) =>
-        toFacts([['Research', research[id] && (research[id].highlights?.verdict ?? research[id].report.summary)]])
+        toFacts([['Research', research[id] && (research[id].brief?.verdict ?? research[id].report.summary)]])
       )
+    ),
+    ...factRows(
+      properties.map(({ id }) => {
+        const brief = research[id]?.brief;
+        if (!brief) return [];
+        return toFacts([
+          ['Two dogs', brief.dogs.text],
+          ...BRIEF_NICE_TO_HAVES.map(({ key, label }): [string, string] => [label, brief[key].text]),
+          ['Size with basement', brief.space.totalSqft ? sqft(brief.space.totalSqft) : null]
+        ]);
+      })
     )
   ];
   return rows.filter(row => row.values.some(value => value !== null));
@@ -393,6 +409,93 @@ const AMENITY_TAGS: { pattern: RegExp; tag: ZillowTag }[] = [
 ];
 
 /** Quick tags for a home's best-known features, drawn from its listing fields. */
+const listingRent = (property: ZillowProperty): number | null =>
+  parseListingNumber(property.monthlyRent || property.price);
+
+// By the rounded minutes shown, so "20 min" is never flagged
+const isLongCommute = (property: ZillowProperty): boolean =>
+  !!property.commute && Math.round(property.commute.durationSeconds / 60) > ZILLOW_LONG_COMMUTE_MINUTES;
+
+/** Flags for the listing-side must-haves: rent over the limit and a long commute. */
+export const mustHaveTags = (property: ZillowProperty): ZillowTag[] => {
+  const rent = listingRent(property);
+  const tags: ZillowTag[] = [];
+  if (rent !== null && rent > ZILLOW_RENT_LIMIT) {
+    tags.push({ label: `Over $${ZILLOW_RENT_LIMIT.toLocaleString('en-US')}`, icon: 'ban', color: 'danger' });
+  }
+  if (isLongCommute(property)) tags.push({ label: 'Long commute', icon: 'car', color: 'amber' });
+  return tags;
+};
+
+/** Rent, two dogs and the commute, each met, flagged or unknown; dogs come from the brief. */
+export const mustHaves = (property: ZillowProperty, brief: ZillowBrief | null | undefined): MustHave[] => {
+  const rent = listingRent(property);
+  const limit = `$${ZILLOW_RENT_LIMIT.toLocaleString('en-US')}`;
+  const dogs = brief?.dogs;
+  return [
+    {
+      label: 'Rent',
+      status: rent === null ? 'unknown' : rent > ZILLOW_RENT_LIMIT ? 'flag' : 'ok',
+      detail:
+        rent === null
+          ? 'Not listed'
+          : `${formatRent(String(rent))}/mo${rent > ZILLOW_RENT_LIMIT ? `, over ${limit}` : ''}`
+    },
+    {
+      label: 'Two dogs',
+      status: !dogs || dogs.tier === 'unclear' ? 'unknown' : dogs.tier === 'no' ? 'flag' : 'ok',
+      detail: dogs?.text ?? 'No brief yet'
+    },
+    {
+      label: 'Commute',
+      status: !property.commute ? 'unknown' : isLongCommute(property) ? 'flag' : 'ok',
+      detail: property.commute ? `${formatDriveTime(property.commute.durationSeconds)} to work` : 'Not worked out'
+    }
+  ];
+};
+
+// The brief's nice-to-haves, in the order they're shown
+export const BRIEF_NICE_TO_HAVES: { key: BriefRowKey; label: string }[] = [
+  { key: 'garage', label: 'Garage' },
+  { key: 'yard', label: 'Yard' },
+  { key: 'basement', label: 'Basement' },
+  { key: 'lawnCare', label: 'Lawn care' },
+  { key: 'utilities', label: 'Utilities' }
+];
+
+const sqft = (value: number) => `${value.toLocaleString('en-US')} sq ft`;
+
+/** The size with the basement worked in: a headline and the parts behind it. */
+export const describeSpace = (space: BriefSpace): { headline: string | null; parts: string[] } => {
+  const finish =
+    space.finishedBasementSqft && space.finishedBasementSqft !== space.basementSqft
+      ? ` (${space.finishedBasementSqft.toLocaleString('en-US')} finished)`
+      : space.finishedBasementSqft
+        ? ' (finished)'
+        : space.basementFinish
+          ? ` (${space.basementFinish === 'partly' ? 'partly finished' : space.basementFinish})`
+          : '';
+  const basement = space.basementSqft && `${sqft(space.basementSqft)} basement${finish}`;
+  const parts: string[] = [];
+  let headline: string | null = null;
+  if (space.totalSqft && space.aboveGroundSqft && basement) {
+    headline = `${sqft(space.totalSqft)} with the basement`;
+    parts.push(`${sqft(space.aboveGroundSqft)} above ground + ${basement}`);
+    if (space.listedSqft) {
+      parts.push(
+        `Zillow lists ${sqft(space.listedSqft)}${space.listingIncludesBasement === null ? '' : space.listingIncludesBasement ? ', counting the basement' : ', not counting the basement'}`
+      );
+    }
+  } else {
+    if (space.listedSqft) headline = `${sqft(space.listedSqft)} listed`;
+    if (basement) parts.push(`${basement[0].toUpperCase()}${basement.slice(1)}; unclear if Zillow counts it`);
+  }
+  if (space.recordsAboveGroundSqft && space.recordsAboveGroundSqft !== space.aboveGroundSqft) {
+    parts.push(`Public records: ${sqft(space.recordsAboveGroundSqft)} above ground`);
+  }
+  return { headline, parts };
+};
+
 export const listingTags = (property: ZillowProperty, now = new Date()): ZillowTag[] => {
   const availability = formatAvailability(property.availableDate, now);
   const year = typeof property.yearBuilt === 'number' ? property.yearBuilt : Number(property.yearBuilt);
@@ -403,6 +506,7 @@ export const listingTags = (property: ZillowProperty, now = new Date()): ZillowT
   ).map(({ tag }) => tag);
 
   return [
+    ...mustHaveTags(property),
     availability && { label: availability, icon: 'calendar', color: 'emerald' },
     petTag(property.petsAllowed),
     laundryTag(property.laundry),

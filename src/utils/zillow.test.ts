@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import type { ResearchRecords, ZillowProperty, ZillowResearch } from '@/types/zillow';
+import type { BriefSpace, ResearchRecords, ZillowBrief, ZillowProperty, ZillowResearch } from '@/types/zillow';
 import {
+  describeSpace,
+  mustHaves,
+  mustHaveTags,
   buildingLabel,
   compareRows,
   formatAvailability,
@@ -32,6 +35,38 @@ const listing = (overrides: Partial<ZillowProperty>): ZillowProperty =>
     image: '',
     ...overrides
   }) as ZillowProperty;
+
+const space = (overrides: Partial<BriefSpace> = {}): BriefSpace => ({
+  listedSqft: 2122,
+  basementSqft: 1178,
+  finishedBasementSqft: 700,
+  recordsAboveGroundSqft: null,
+  basementFinish: 'partly',
+  listingIncludesBasement: true,
+  aboveGroundSqft: 1422,
+  totalSqft: 2600,
+  text: null,
+  sources: [],
+  ...overrides
+});
+
+const brief = (overrides: Partial<ZillowBrief> = {}): ZillowBrief => {
+  const row = (text: string) => ({ tier: 'good' as const, text, sources: ['listing'] });
+  return {
+    verdict: 'Short verdict',
+    dogs: row('Two dogs OK'),
+    garage: { ...row('2-car attached'), tier: 'great' },
+    yard: row('Yard'),
+    lawnCare: row('Landlord mows'),
+    utilities: row('Water included'),
+    basement: row('Partly finished'),
+    space: space(),
+    pros: [],
+    cons: [],
+    questions: [],
+    ...overrides
+  };
+};
 
 describe('parseListingNumber', () => {
   it('parses display strings', () => {
@@ -286,17 +321,21 @@ describe('compareRows', () => {
     expect(row('Municipality', rows)?.values).toEqual([null, 'City Of Monona']);
   });
 
-  it('prefers the highlights verdict for the research row', () => {
+  it('uses the brief for the research row and adds its rows', () => {
     const research = {
       a: {
         report: { summary: 'Long summary' },
-        highlights: { verdict: 'Short verdict', points: [], questions: [] },
+        brief: brief(),
         records: records(),
         sources: [],
         researchedAt: 1
       } as unknown as ZillowResearch
     };
-    expect(row('Research', compareRows(homes, research))?.values).toEqual(['Short verdict', null]);
+    const rows = compareRows(homes, research);
+    expect(row('Research', rows)?.values).toEqual(['Short verdict', null]);
+    expect(row('Two dogs', rows)?.values).toEqual(['Two dogs OK', null]);
+    expect(row('Garage', rows)?.values).toEqual(['2-car attached', null]);
+    expect(row('Size with basement', rows)?.values).toEqual(['2,600 sq ft', null]);
   });
 });
 
@@ -413,5 +452,81 @@ describe('buildingLabel', () => {
   it('is empty for houses', () => {
     expect(buildingLabel(undefined)).toBeNull();
     expect(buildingLabel({ name: 'X', floorPlan: null })).toBeNull();
+  });
+});
+
+describe('mustHaveTags', () => {
+  it('flags rent over the limit and a commute over 20 minutes', () => {
+    const labels = (overrides: Partial<ZillowProperty>) => mustHaveTags(listing(overrides)).map(tag => tag.label);
+    expect(labels({ monthlyRent: '$3,250/mo', commute: { durationSeconds: 21 * 60, distanceMeters: 1 } })).toEqual([
+      'Over $3,200',
+      'Long commute'
+    ]);
+    expect(labels({ monthlyRent: '$3,200/mo', commute: { durationSeconds: 20 * 60 + 25, distanceMeters: 1 } })).toEqual([]);
+  });
+});
+
+describe('mustHaves', () => {
+  it('marks each must-have met, flagged or unknown', () => {
+    const statuses = (property: ZillowProperty, withBrief: ZillowBrief | null) =>
+      mustHaves(property, withBrief).map(check => `${check.label}:${check.status}`);
+    expect(statuses(listing({ commute: { durationSeconds: 600, distanceMeters: 1 } }), brief())).toEqual([
+      'Rent:ok',
+      'Two dogs:ok',
+      'Commute:ok'
+    ]);
+    expect(
+      statuses(
+        listing({ monthlyRent: '$3,400/mo', commute: { durationSeconds: 1500, distanceMeters: 1 } }),
+        brief({ dogs: { tier: 'no', text: 'One pet max', sources: ['listing'] } })
+      )
+    ).toEqual(['Rent:flag', 'Two dogs:flag', 'Commute:flag']);
+    expect(statuses(listing({ monthlyRent: '', price: '' }), null)).toEqual([
+      'Rent:unknown',
+      'Two dogs:unknown',
+      'Commute:unknown'
+    ]);
+  });
+});
+
+describe('describeSpace', () => {
+  it('leaves out whether Zillow counts the basement when that is unknown', () => {
+    expect(describeSpace(space({ listingIncludesBasement: null })).parts[1]).toBe('Zillow lists 2,122 sq ft');
+  });
+
+  it('says finished once when the whole basement is finished', () => {
+    expect(describeSpace(space({ basementSqft: 456, finishedBasementSqft: 456 })).parts[0]).toContain(
+      '456 sq ft basement (finished)'
+    );
+  });
+
+  it('works the basement into the size', () => {
+    expect(describeSpace(space())).toEqual({
+      headline: '2,600 sq ft with the basement',
+      parts: [
+        '1,422 sq ft above ground + 1,178 sq ft basement (700 finished)',
+        'Zillow lists 2,122 sq ft, counting the basement'
+      ]
+    });
+  });
+
+  it('falls back to the listed size when it is unclear whether Zillow counts the basement', () => {
+    expect(
+      describeSpace(
+        space({
+          listedSqft: 1437,
+          basementSqft: 456,
+          finishedBasementSqft: null,
+          basementFinish: 'finished',
+          listingIncludesBasement: null,
+          aboveGroundSqft: null,
+          totalSqft: null,
+          recordsAboveGroundSqft: 894
+        })
+      )
+    ).toEqual({
+      headline: '1,437 sq ft listed',
+      parts: ['456 sq ft basement (finished); unclear if Zillow counts it', 'Public records: 894 sq ft above ground']
+    });
   });
 });

@@ -18,3 +18,7 @@ export const ZILLOW_CARD_OPTIONS: { option: ZillowCardOption; label: string }[] 
   { option: 'compare', label: 'Compare' },
   { option: 'distance', label: 'Distance' }
 ];
+
+// Must-haves (spec zillow-research ZR-20): favorites meet the basics, so only these are flagged
+export const ZILLOW_RENT_LIMIT = 3200;
+export const ZILLOW_LONG_COMMUTE_MINUTES = 20;
