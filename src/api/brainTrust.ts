@@ -41,7 +41,6 @@ export const listBrainTrustGames = async (): Promise<ApiResult<{ games: BrainTru
 
 export const createBrainTrustGame = async (input: {
   settings: BrainTrustSettings;
-  ownerPlays: boolean;
   displayName?: string;
 }): Promise<ApiResult<BrainTrustGame>> => apiRequest<BrainTrustGame>('post', '/brain-trust/games', input);
 

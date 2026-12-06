@@ -38,7 +38,6 @@ export const SettingsForm = ({ presets: initialPresets }: SettingsFormProps) => 
   const router = useRouter();
   const [settings, setSettings] = useState<BrainTrustSettings>(DEFAULT_BRAIN_TRUST_SETTINGS);
   const [topicsText, setTopicsText] = useState('');
-  const [ownerPlays, setOwnerPlays] = useState(true);
   const [presets, setPresets] = useState(initialPresets);
   const [presetName, setPresetName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -87,7 +86,7 @@ export const SettingsForm = ({ presets: initialPresets }: SettingsFormProps) => 
     event.preventDefault();
     setBusy(true);
     setError(undefined);
-    const result = await createBrainTrustGame({ settings: current(), ownerPlays });
+    const result = await createBrainTrustGame({ settings: current() });
     if (result.ok) {
       router.push(brainTrustTvRoute(result.data.id));
       return;
@@ -250,10 +249,6 @@ export const SettingsForm = ({ presets: initialPresets }: SettingsFormProps) => 
           <input type="checkbox" checked={!!settings.homeTurf} onChange={event => set('homeTurf', event.target.checked)} />
           Home-turf bonus
           <span className="text-sm text-muted">(×1.5 for getting a question on your own interests right)</span>
-        </label>
-        <label className="flex items-center gap-2 text-fg">
-          <input type="checkbox" checked={ownerPlays} onChange={event => setOwnerPlays(event.target.checked)} />
-          I&apos;m playing too
         </label>
       </section>
 
