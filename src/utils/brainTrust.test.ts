@@ -4,6 +4,8 @@ import { DEFAULT_BRAIN_TRUST_SETTINGS } from '@/constants/brainTrust';
 import type { BrainTrustGame, BrainTrustPlayer } from '@/types/brainTrust';
 import {
   advanceDue,
+  brainTrustCues,
+  brainTrustMusic,
   hostPose,
   normalizeJoinCode,
   parseTopics,
@@ -92,6 +94,64 @@ describe('hostPose', () => {
   it('stays idle outside the reveal and cheers at the end', () => {
     expect(hostPose(makeGame({ status: 'question', answers: { a: right, b: right } }))).toBe('idle');
     expect(hostPose(makeGame({ status: 'completed' }))).toBe('cheer');
+  });
+});
+
+describe('brainTrustCues', () => {
+  const at = (index: number) => ({ round: 0, index, phaseStartedAt: 0, phaseEndsAt: 1 });
+  const right = { choice: 0, ms: 100, correct: true };
+  const wrong = { choice: 1, ms: 100, correct: false };
+  const sfx = (prev: Partial<BrainTrustGame> | undefined, next: Partial<BrainTrustGame>) =>
+    brainTrustCues(prev && makeGame(prev), makeGame(next));
+
+  it('stays quiet on a first view or a different game', () => {
+    expect(sfx(undefined, { status: 'completed' })).toEqual([]);
+    expect(brainTrustCues(makeGame({ status: 'scoreboard' }), makeGame({ id: 'g2', status: 'completed' }))).toEqual([]);
+  });
+
+  it('chimes when a player joins and clicks when an answer locks in', () => {
+    expect(sfx({ status: 'lobby', players: [player('a')] }, { status: 'lobby' })).toEqual([{ sfx: 'join', delayMs: 0 }]);
+    expect(sfx({ answeredUserIds: [] }, { answeredUserIds: ['a'] })).toEqual([{ sfx: 'lock', delayMs: 0 }]);
+    expect(sfx({ answeredUserIds: ['a'], current: at(1) }, { answeredUserIds: ['a', 'b'], current: at(2) })).toEqual([]);
+  });
+
+  it('stings each new round and marks the question appearing', () => {
+    expect(sfx({ status: 'reveal', current: at(2) }, { status: 'intro', current: at(0) })).toEqual([
+      { sfx: 'round', delayMs: 0 }
+    ]);
+    expect(sfx({ status: 'reveal' }, { status: 'intro', current: at(1) })).toEqual([]);
+    expect(sfx({ status: 'intro' }, { status: 'reading' })).toEqual([{ sfx: 'question', delayMs: 0 }]);
+    expect(sfx({ status: 'intro' }, { status: 'question' })).toEqual([{ sfx: 'question', delayMs: 0 }]);
+    expect(sfx({ status: 'reading' }, { status: 'question' })).toEqual([]);
+  });
+
+  it("plays time's up before the result when someone didn't answer", () => {
+    expect(sfx({ status: 'question' }, { status: 'reveal', answeredUserIds: ['a', 'b'], answers: { a: right, b: wrong } })).toEqual([
+      { sfx: 'correct', delayMs: 0 }
+    ]);
+    expect(sfx({ status: 'question' }, { status: 'reveal', answeredUserIds: ['a'], answers: { a: right } })).toEqual([
+      { sfx: 'timesup', delayMs: 0 },
+      { sfx: 'correct', delayMs: 700 }
+    ]);
+    expect(sfx({ status: 'question' }, { status: 'reveal', answeredUserIds: ['a'], answers: { a: wrong } })).toEqual([
+      { sfx: 'timesup', delayMs: 0 }
+    ]);
+    expect(sfx({ status: 'question' }, { status: 'reveal', answeredUserIds: ['a', 'b'], answers: { a: wrong, b: wrong } })).toEqual([]);
+  });
+
+  it('rolls the drums for the scoreboard and plays the fanfare at the end', () => {
+    expect(sfx({ status: 'reveal' }, { status: 'scoreboard' })).toEqual([{ sfx: 'drumroll', delayMs: 0 }]);
+    expect(sfx({ status: 'reveal' }, { status: 'completed' })).toEqual([{ sfx: 'winner', delayMs: 0 }]);
+  });
+});
+
+describe('brainTrustMusic', () => {
+  it('loops in the lobby and during the timer, plays the outro at the end, and stops when paused', () => {
+    expect(brainTrustMusic({ status: 'lobby', paused: false })).toBe('lobby');
+    expect(brainTrustMusic({ status: 'question', paused: false })).toBe('thinking');
+    expect(brainTrustMusic({ status: 'question', paused: true })).toBeNull();
+    expect(brainTrustMusic({ status: 'reading', paused: false })).toBeNull();
+    expect(brainTrustMusic({ status: 'completed', paused: false })).toBe('outro');
   });
 });
 

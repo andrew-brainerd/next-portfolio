@@ -1,5 +1,12 @@
-import { BRAIN_TRUST_LIMITS } from '@/constants/brainTrust';
-import type { BrainTrustGame, BrainTrustHostPose, BrainTrustPlayer, BrainTrustStanding } from '@/types/brainTrust';
+import { BRAIN_TRUST_LIMITS, BRAIN_TRUST_RESULT_AFTER_TIMESUP_MS } from '@/constants/brainTrust';
+import type {
+  BrainTrustCue,
+  BrainTrustGame,
+  BrainTrustHostPose,
+  BrainTrustMusic,
+  BrainTrustPlayer,
+  BrainTrustStanding
+} from '@/types/brainTrust';
 
 const TIMED: BrainTrustGame['status'][] = ['intro', 'reading', 'question', 'reveal', 'scoreboard'];
 
@@ -86,6 +93,52 @@ export const hostPose = (game: Pick<BrainTrustGame, 'status' | 'players' | 'answ
   const right = game.players.filter(p => game.answers[p.userId]?.correct).length;
   if (right === game.players.length) return 'cheer';
   return right === 0 ? 'wince' : 'idle';
+};
+
+type CueGame = Pick<BrainTrustGame, 'id' | 'status' | 'current' | 'players' | 'answeredUserIds' | 'answers'>;
+
+// Effects for what changed between two views of the same game. A first view, or a different game, plays
+// nothing, so a reload mid-game stays quiet.
+export const brainTrustCues = (prev: CueGame | undefined, next: CueGame): BrainTrustCue[] => {
+  if (!prev || prev.id !== next.id) return [];
+  const cue = (sfx: BrainTrustCue['sfx'], delayMs = 0): BrainTrustCue => ({ sfx, delayMs });
+  if (prev.status === next.status) {
+    if (next.status === 'lobby' && next.players.length > prev.players.length) return [cue('join')];
+    const sameQuestion = prev.current?.round === next.current?.round && prev.current?.index === next.current?.index;
+    if (next.status === 'question' && sameQuestion && next.answeredUserIds.length > prev.answeredUserIds.length) {
+      return [cue('lock')];
+    }
+    return [];
+  }
+  switch (next.status) {
+    case 'intro':
+      return next.current?.index === 0 ? [cue('round')] : [];
+    case 'reading':
+      return [cue('question')];
+    case 'question':
+      // A question with no reading goes straight from the intro to the timer.
+      return prev.status === 'intro' ? [cue('question')] : [];
+    case 'reveal': {
+      const missed = next.answeredUserIds.length < next.players.length;
+      const right = next.players.some(p => next.answers[p.userId]?.correct);
+      const times = missed ? [cue('timesup')] : [];
+      return right ? [...times, cue('correct', missed ? BRAIN_TRUST_RESULT_AFTER_TIMESUP_MS : 0)] : times;
+    }
+    case 'scoreboard':
+      return [cue('drumroll')];
+    case 'completed':
+      return [cue('winner')];
+    default:
+      return [];
+  }
+};
+
+export const brainTrustMusic = (game: Pick<BrainTrustGame, 'status' | 'paused'>): BrainTrustMusic | null => {
+  if (game.paused) return null;
+  if (game.status === 'lobby') return 'lobby';
+  if (game.status === 'question') return 'thinking';
+  if (game.status === 'completed') return 'outro';
+  return null;
 };
 
 export const brainTrustJoinUrl = (origin: string, code: string): string => `${origin}/brain-trust/play/${code}`;

@@ -1,4 +1,10 @@
-import type { BrainTrustHostStyle, BrainTrustSettings } from '@/types/brainTrust';
+import type {
+  BrainTrustHostStyle,
+  BrainTrustMusic,
+  BrainTrustMusicTrack,
+  BrainTrustSettings,
+  BrainTrustSfx
+} from '@/types/brainTrust';
 
 export const brainTrustChannelName = (gameId: string) => `brain-trust-game-${gameId}`;
 
@@ -47,6 +53,39 @@ export const BRAIN_TRUST_HOST_STYLES: { value: BrainTrustHostStyle; label: strin
 ];
 
 // Every frame shares one stage; only the host differs, so frames swap without the stage moving.
+// Effects and music on the TV. Levels are per-file gains that even out the picked takes, capped so no
+// take peaks above -1 dBFS (join and correct come out a little under the others).
+export const BRAIN_TRUST_SFX_LEVELS: Record<BrainTrustSfx, number> = {
+  join: 11.75,
+  round: 0.89,
+  question: 0.89,
+  lock: 5.12,
+  timesup: 0.92,
+  correct: 2.29,
+  drumroll: 0.44,
+  winner: 0.67
+};
+export const BRAIN_TRUST_MUSIC_LEVELS: Record<BrainTrustMusic, number> = { lobby: 0.35, thinking: 0.3, outro: 0.5 };
+// Each track's own gain evens out the takes; tailS is the fade-out skipped so a loop crossfades into the
+// next pass. The lobby alternates between its two takes, one pass each.
+export const BRAIN_TRUST_MUSIC_TRACKS: Record<BrainTrustMusic, BrainTrustMusicTrack[]> = {
+  lobby: [
+    { file: 'music-lobby-1', gain: 0.8, tailS: 1.5 },
+    { file: 'music-lobby-2', gain: 0.96, tailS: 2 }
+  ],
+  thinking: [{ file: 'music-thinking', gain: 1.13, tailS: 0 }],
+  outro: [{ file: 'music-outro', gain: 0.98, tailS: 0 }]
+};
+export const BRAIN_TRUST_MUSIC_CROSSFADE_S = 1.5;
+// Music level while the host is talking, relative to its normal level.
+export const BRAIN_TRUST_MUSIC_DUCK = 0.3;
+// The outro starts once the winner fanfare has had its moment.
+export const BRAIN_TRUST_OUTRO_DELAY_MS = 3500;
+// Time's up plays first, then the result.
+export const BRAIN_TRUST_RESULT_AFTER_TIMESUP_MS = 700;
+export const brainTrustSfxUrl = (sfx: BrainTrustSfx) => `/brain-trust/audio/${sfx}.mp3`;
+export const brainTrustMusicUrl = (file: string) => `/brain-trust/audio/${file}.mp3`;
+
 export const BRAIN_TRUST_HOST_FRAMES = ['idle', 'talk', 'blink', 'cheer', 'wince'] as const;
 export const brainTrustHostArt = (host: 'm' | 'f', frame: (typeof BRAIN_TRUST_HOST_FRAMES)[number]) =>
   `/brain-trust/host-${host}-${frame}.webp`;

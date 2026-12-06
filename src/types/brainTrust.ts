@@ -127,6 +127,29 @@ export interface BrainTrustPrep {
   updatedAt: number;
 }
 
+export type BrainTrustSfx =
+  | 'join'
+  | 'round'
+  | 'question'
+  | 'lock'
+  | 'timesup'
+  | 'correct'
+  | 'drumroll'
+  | 'winner';
+
+export type BrainTrustMusic = 'lobby' | 'thinking' | 'outro';
+
+export interface BrainTrustMusicTrack {
+  file: string;
+  gain: number;
+  tailS: number;
+}
+
+export interface BrainTrustCue {
+  sfx: BrainTrustSfx;
+  delayMs: number;
+}
+
 export interface BrainTrustPlayerSummary {
   userId: string;
   score: number;

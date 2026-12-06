@@ -11,6 +11,7 @@ import { TvQuestion } from '@/components/brain-trust/TvQuestion';
 import { TvStage } from '@/components/brain-trust/TvStage';
 import { TvStandings } from '@/components/brain-trust/TvStandings';
 import { useBrainTrustAudio } from '@/hooks/useBrainTrustAudio';
+import { useBrainTrustSound } from '@/hooks/useBrainTrustSound';
 import { useBrainTrustGame, useBrainTrustNow, useBrainTrustTicker } from '@/hooks/useBrainTrustGame';
 import { useFirebaseUser } from '@/hooks/useFirebaseUser';
 import { useWakeLock } from '@/hooks/useWakeLock';
@@ -33,6 +34,7 @@ export const TvScreen = ({ gameId }: TvScreenProps) => {
   useBrainTrustTicker(game, serverNow, refetch);
   useWakeLock(true);
   const { soundOn, enableSound, speaking } = useBrainTrustAudio(game, serverNow);
+  useBrainTrustSound(game, speaking);
 
   const host = game?.settings.host ?? DEFAULT_BRAIN_TRUST_SETTINGS.host;
 
