@@ -122,6 +122,7 @@ export const ZillowHomes = ({ properties, isLoggedIn, canAskGoogle }: ZillowHome
               reason={match.reason}
               eager={index < 3}
               onAskGoogle={onAskGoogle}
+              canRank={isLoggedIn}
             />
           ))}
         </div>
@@ -131,7 +132,7 @@ export const ZillowHomes = ({ properties, isLoggedIn, canAskGoogle }: ZillowHome
             <PropertyViewsWrapper properties={properties} isLoggedIn={isLoggedIn} onAskGoogle={onAskGoogle} />
           </div>
           <div className="md:hidden">
-            <PropertyGrid properties={properties} onAskGoogle={onAskGoogle} />
+            <PropertyGrid properties={properties} onAskGoogle={onAskGoogle} canRank={isLoggedIn} />
           </div>
         </>
       )}

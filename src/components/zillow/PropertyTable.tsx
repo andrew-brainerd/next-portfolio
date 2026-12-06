@@ -6,6 +6,7 @@ import Link from 'next/link';
 import type { ZillowProperty } from '@/types/zillow';
 import { setPropertyRank } from '@/api/propertyRankings';
 import { CompareToggle } from '@/components/zillow/CompareToggle';
+import { RankControl } from '@/components/zillow/RankControl';
 import { zillowPropertyRoute } from '@/constants/routes';
 import { ZILLOW_RANKING_ENABLED } from '@/constants/zillow';
 import { formatCommute } from '@/utils/zillow';
@@ -323,6 +324,11 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
             <table className="min-w-full text-sm">
               <thead className="border-b border-line">
                 <tr>
+                  {canEditRank && (
+                    <th scope="col" className="px-2 py-2 text-center text-sm font-medium text-muted">
+                      Rank
+                    </th>
+                  )}
                   <th className="px-2 py-2">
                     <span className="sr-only">Photo</span>
                   </th>
@@ -349,6 +355,19 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                     key={`backup-${property.address}-${index}`}
                     className="hover:bg-surface-raised transition-colors text-fg"
                   >
+                    {canEditRank && (
+                      <td className="px-2 py-3 text-center">
+                        <RankControl
+                          address={property.address}
+                          rank={null}
+                          onSaved={rank =>
+                            setPropertiesWithRanks(prev =>
+                              prev.map(p => (p.address === property.address ? { ...p, rank } : p))
+                            )
+                          }
+                        />
+                      </td>
+                    )}
                     <td className="px-2 py-3 text-center">
                       {property.image ? (
                         <div className="inline-block">

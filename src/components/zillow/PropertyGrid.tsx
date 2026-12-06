@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ZILLOW_CARD_OPTIONS } from '@/constants/zillow';
+import { ZILLOW_CARD_OPTIONS, ZILLOW_RANKING_ENABLED } from '@/constants/zillow';
 import { useZillowCardOption } from '@/hooks/useZillowCardOption';
 import type { ZillowCardOption, ZillowProperty, ZillowSortKey } from '@/types/zillow';
 import { sortListings } from '@/utils/zillow';
@@ -10,9 +10,11 @@ import { PropertyCard } from './PropertyCard';
 interface PropertyGridProps {
   properties: ZillowProperty[];
   onAskGoogle?: (property: ZillowProperty) => void;
+  canRank?: boolean;
 }
 
 const SORT_OPTIONS: { value: ZillowSortKey; label: string }[] = [
+  ...(ZILLOW_RANKING_ENABLED ? [{ value: 'rank' as const, label: 'Our ranking' }] : []),
   { value: 'commute', label: 'Shortest commute' },
   { value: 'rentAsc', label: 'Rent (low to high)' },
   { value: 'rentDesc', label: 'Rent (high to low)' },
@@ -40,7 +42,7 @@ const CardOptionToggle = ({ option, label }: CardOptionToggleProps) => {
   );
 };
 
-export const PropertyGrid = ({ properties, onAskGoogle }: PropertyGridProps) => {
+export const PropertyGrid = ({ properties, onAskGoogle, canRank = false }: PropertyGridProps) => {
   const [sortKey, setSortKey] = useState<ZillowSortKey>('commute');
   const sorted = useMemo(() => sortListings(properties, sortKey), [properties, sortKey]);
 
@@ -76,6 +78,7 @@ export const PropertyGrid = ({ properties, onAskGoogle }: PropertyGridProps) => 
             property={property}
             eager={index < 3}
             onAskGoogle={onAskGoogle}
+            canRank={canRank}
           />
         ))}
       </div>

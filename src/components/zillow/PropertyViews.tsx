@@ -64,7 +64,7 @@ export const PropertyViews = ({ properties, isLoggedIn, onAskGoogle }: PropertyV
         ))}
       </div>
 
-      {viewMode === 'grid' && <PropertyGrid properties={properties} onAskGoogle={onAskGoogle} />}
+      {viewMode === 'grid' && <PropertyGrid properties={properties} onAskGoogle={onAskGoogle} canRank={isLoggedIn} />}
       {viewMode === 'table' && <PropertyTable properties={properties} isLoggedIn={isLoggedIn} />}
       {viewMode === 'map' && <PropertyMap properties={properties} />}
     </>

@@ -9,7 +9,7 @@ export interface ZillowImage {
   hash: string;
 }
 
-export type ZillowSortKey = 'commute' | 'rentAsc' | 'rentDesc' | 'sqft' | 'beds';
+export type ZillowSortKey = 'rank' | 'commute' | 'rentAsc' | 'rentDesc' | 'sqft' | 'beds';
 
 export interface ZillowPick {
   id: string;

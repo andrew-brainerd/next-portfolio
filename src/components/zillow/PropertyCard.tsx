@@ -7,6 +7,7 @@ import type { ZillowProperty } from '@/types/zillow';
 import { Button } from '@/components/Button';
 import { CompareToggle } from '@/components/zillow/CompareToggle';
 import { ListingTags } from '@/components/zillow/ListingTags';
+import { RankControl } from '@/components/zillow/RankControl';
 import { zillowPropertyRoute } from '@/constants/routes';
 import { ZILLOW_RANKING_ENABLED } from '@/constants/zillow';
 import { useZillowCardOption } from '@/hooks/useZillowCardOption';
@@ -30,6 +31,8 @@ interface PropertyCardProps {
   place?: number;
   reason?: string;
   onAskGoogle?: (property: ZillowProperty) => void;
+  // Signed in: the rank chip can be set from the card
+  canRank?: boolean;
 }
 
 const CarIcon = () => (
@@ -52,7 +55,14 @@ const ChevronIcon = ({ direction }: ChevronIconProps) => (
   </svg>
 );
 
-export const PropertyCard = ({ property, eager = false, place, reason, onAskGoogle }: PropertyCardProps) => {
+export const PropertyCard = ({
+  property,
+  eager = false,
+  place,
+  reason,
+  onAskGoogle,
+  canRank = false
+}: PropertyCardProps) => {
   const photos = getListingPhotos(property);
   const [photoIndex, setPhotoIndex] = useState(0);
 
@@ -93,7 +103,8 @@ export const PropertyCard = ({ property, eager = false, place, reason, onAskGoog
           {place !== undefined && (
             <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-on-accent shadow">#{place}</span>
           )}
-          {ZILLOW_RANKING_ENABLED && property.rank != null && (
+          {ZILLOW_RANKING_ENABLED && canRank && <RankControl address={property.address} rank={property.rank} />}
+          {ZILLOW_RANKING_ENABLED && !canRank && property.rank != null && (
             <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-on-accent shadow">
               #{property.rank}
             </span>

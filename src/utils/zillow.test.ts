@@ -226,6 +226,13 @@ describe('sortListings', () => {
     expect(addresses(sortListings([near, unknown, far], 'sqft'))).toEqual(['far', 'near', 'unknown']);
   });
 
+  it('sorts by our ranking with unranked homes last', () => {
+    const first = listing({ address: 'first', rank: 1 });
+    const second = listing({ address: 'second', rank: 2 });
+    const unranked = listing({ address: 'unranked', rank: null });
+    expect(addresses(sortListings([unranked, second, first], 'rank'))).toEqual(['first', 'second', 'unranked']);
+  });
+
   it('does not mutate the input', () => {
     const input = [far, near];
     sortListings(input, 'commute');

@@ -89,6 +89,8 @@ export const hasListingValue = (value: string | null | undefined): value is stri
 
 const sortValue = (property: ZillowProperty, key: ZillowSortKey): number | null => {
   switch (key) {
+    case 'rank':
+      return property.rank ?? null;
     case 'commute':
       return property.commute?.durationSeconds ?? null;
     case 'rentAsc':
