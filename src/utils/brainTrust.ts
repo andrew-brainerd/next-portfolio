@@ -133,6 +133,15 @@ export const brainTrustCues = (prev: CueGame | undefined, next: CueGame): BrainT
   }
 };
 
+// Which take of a multi-take track a game plays: fixed by the game id, so it never changes mid-game or on a
+// reload, while different games get different takes.
+export const brainTrustTrackIndex = (gameId: string, takes: number): number => {
+  if (takes <= 1) return 0;
+  let hash = 0;
+  for (const ch of gameId) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return hash % takes;
+};
+
 export const brainTrustMusic = (game: Pick<BrainTrustGame, 'status' | 'paused'>): BrainTrustMusic | null => {
   if (game.paused) return null;
   if (game.status === 'lobby') return 'lobby';

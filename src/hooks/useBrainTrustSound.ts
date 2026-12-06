@@ -38,6 +38,7 @@ export const useBrainTrustSound = (game: BrainTrustGame | undefined, speaking: b
   }, [game]);
 
   const music = game ? brainTrustMusic(game) : null;
-  useEffect(() => engineRef.current?.setMusic(music), [music]);
+  const gameId = game?.id ?? '';
+  useEffect(() => engineRef.current?.setMusic(music, gameId), [music, gameId]);
   useEffect(() => engineRef.current?.duck(speaking), [speaking]);
 };

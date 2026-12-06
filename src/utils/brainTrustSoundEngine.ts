@@ -8,6 +8,7 @@ import {
   brainTrustMusicUrl,
   brainTrustSfxUrl
 } from '@/constants/brainTrust';
+import { brainTrustTrackIndex } from '@/utils/brainTrust';
 import type { BrainTrustMusic, BrainTrustSfx } from '@/types/brainTrust';
 
 const FADE_OUT_S = 0.8;
@@ -33,6 +34,7 @@ export class BrainTrustSoundEngine {
   private loopTimer: ReturnType<typeof setTimeout> | undefined;
   // Bumped on every music change so a late-loading track never starts after it was replaced.
   private musicToken = 0;
+  private gameId = '';
 
   constructor() {
     this.sfxBus.connect(this.ctx.destination);
@@ -77,7 +79,8 @@ export class BrainTrustSoundEngine {
     source.start(this.ctx.currentTime + delayMs / 1000);
   }
 
-  setMusic(name: BrainTrustMusic | null) {
+  setMusic(name: BrainTrustMusic | null, gameId: string) {
+    this.gameId = gameId;
     this.wanted = name;
     this.applyMusic();
   }
@@ -132,28 +135,23 @@ export class BrainTrustSoundEngine {
 
   private async startMusic(name: BrainTrustMusic, token: number) {
     const tracks = BRAIN_TRUST_MUSIC_TRACKS[name];
-    const buffers = await Promise.all(tracks.map(track => this.load(brainTrustMusicUrl(track.file))));
-    if (token !== this.musicToken) return;
-    const takes = tracks.flatMap((track, i) => (buffers[i] ? [{ track, buffer: buffers[i]! }] : []));
-    if (!takes.length) return;
-    const mix = BRAIN_TRUST_MUSIC_LEVELS[name];
+    const track = tracks[brainTrustTrackIndex(this.gameId, tracks.length)]!;
+    const buffer = await this.load(brainTrustMusicUrl(track.file));
+    if (!buffer || token !== this.musicToken) return;
+    const level = BRAIN_TRUST_MUSIC_LEVELS[name] * track.gain;
 
     if (name === 'outro') {
-      const { track, buffer } = takes[0]!;
-      this.voice(buffer, mix * track.gain, this.ctx.currentTime + BRAIN_TRUST_OUTRO_DELAY_MS / 1000, buffer.duration, 0, 0);
+      this.voice(buffer, level, this.ctx.currentTime + BRAIN_TRUST_OUTRO_DELAY_MS / 1000, buffer.duration, 0, 0);
       return;
     }
 
-    // Each pass skips its track's fade-out tail and crossfades into the next pass, cycling through the takes.
+    // Each pass skips the track's fade-out tail and crossfades into the next pass.
     const fade = BRAIN_TRUST_MUSIC_CROSSFADE_S;
+    const length = Math.max(fade * 4, buffer.duration - track.tailS);
     let at = this.ctx.currentTime + 0.05;
-    let next = 0;
     const pass = () => {
       if (token !== this.musicToken) return;
-      const { track, buffer } = takes[next % takes.length]!;
-      next += 1;
-      const length = Math.max(fade * 4, buffer.duration - track.tailS);
-      this.voice(buffer, mix * track.gain, at, length, fade, fade);
+      this.voice(buffer, level, at, length, fade, fade);
       at += length - fade;
       this.loopTimer = setTimeout(pass, Math.max(0, (at - this.ctx.currentTime - SCHEDULE_AHEAD_S) * 1000));
     };

@@ -67,7 +67,7 @@ export const BRAIN_TRUST_SFX_LEVELS: Record<BrainTrustSfx, number> = {
 };
 export const BRAIN_TRUST_MUSIC_LEVELS: Record<BrainTrustMusic, number> = { lobby: 0.35, thinking: 0.3, outro: 0.5 };
 // Each track's own gain evens out the takes; tailS is the fade-out skipped so a loop crossfades into the
-// next pass. The lobby alternates between its two takes, one pass each.
+// next pass. A track with several takes plays one of them for the whole game (brainTrustTrackIndex).
 export const BRAIN_TRUST_MUSIC_TRACKS: Record<BrainTrustMusic, BrainTrustMusicTrack[]> = {
   lobby: [
     { file: 'music-lobby-1', gain: 0.8, tailS: 1.5 },

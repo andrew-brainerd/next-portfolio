@@ -6,6 +6,7 @@ import {
   advanceDue,
   brainTrustCues,
   brainTrustMusic,
+  brainTrustTrackIndex,
   hostPose,
   normalizeJoinCode,
   parseTopics,
@@ -189,5 +190,14 @@ describe('text helpers', () => {
     expect(prepLabel(makeGame({ prep: { running: false, needed: 15, ready: 15, updatedAt: 0 } }))).toBe(
       'Your questions are ready'
     );
+  });
+});
+
+describe('brainTrustTrackIndex', () => {
+  it('keeps one take per game and spreads games across the takes', () => {
+    expect(brainTrustTrackIndex('game-1', 2)).toBe(brainTrustTrackIndex('game-1', 2));
+    expect(brainTrustTrackIndex('anything', 1)).toBe(0);
+    const picks = new Set(['6752a1f0c3e4b2a19d8e7f01', '6752a1f0c3e4b2a19d8e7f02', '6752a1f0c3e4b2a19d8e7f03', '6752a1f0c3e4b2a19d8e7f04'].map(id => brainTrustTrackIndex(id, 2)));
+    expect(picks).toEqual(new Set([0, 1]));
   });
 });
