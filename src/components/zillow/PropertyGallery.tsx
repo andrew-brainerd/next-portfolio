@@ -21,13 +21,13 @@ export const PropertyGallery = ({ photos, address }: PropertyGalleryProps) => {
 
   return (
     <div>
-      <div className="relative aspect-[3/2] overflow-hidden rounded-xl bg-surface-raised">
+      <div className="relative aspect-[3/2] overflow-hidden rounded-xl bg-surface-raised lg:aspect-[2/1]">
         <Image
           src={photos[index]}
           alt={`${address} photo ${index + 1}`}
           fill
           loading="eager"
-          sizes="(min-width: 1024px) 60vw, 100vw"
+          sizes="(min-width: 1280px) 1232px, 100vw"
           className="object-contain"
         />
         <span className="absolute right-3 bottom-3 rounded-full bg-surface px-2 py-0.5 text-xs font-medium text-fg">

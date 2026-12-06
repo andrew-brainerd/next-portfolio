@@ -81,17 +81,12 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
         <PropertyActions property={property} canAskGoogle={isMember} />
       </header>
 
-      <div className="grid gap-8 lg:grid-cols-[3fr_2fr]">
-        {/* Stays in view beside the longer brief */}
-        <div className="min-w-0 self-start lg:sticky lg:top-6">
-          <PropertyGallery photos={getListingPhotos(property, Infinity)} address={property.address} />
+      <PropertyGallery photos={getListingPhotos(property, Infinity)} address={property.address} />
+      {brief && (
+        <div className="mt-8">
+          <BriefView property={property} brief={brief} />
         </div>
-        {brief && (
-          <div className="min-w-0">
-            <BriefView property={property} brief={brief} />
-          </div>
-        )}
-      </div>
+      )}
 
       <details open={!brief} className="group mt-8 rounded-xl border border-line">
         <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 font-oswald text-2xl text-fg [&::-webkit-details-marker]:hidden">
