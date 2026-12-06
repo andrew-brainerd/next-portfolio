@@ -72,5 +72,6 @@ export const COMPLETED_GAMES: string[] = [
   '2163330', // Yet Another Zombie Survivors
   '4078430', // STAR WARS Galactic Racer
   '225540', // Just Cause 3
-  '3483510' // The Adventures of Elliot: The Millennium Tales
+  '3483510', // The Adventures of Elliot: The Millennium Tales
+  '2215430' // Ghost of Tsushima DIRECTOR'S CUT
 ];
