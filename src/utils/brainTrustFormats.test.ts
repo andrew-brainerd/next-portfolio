@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { answerLabel, givenLabel, gridPickers, parseGuess, stageLayout } from '@/utils/brainTrustFormats';
+import { answerLabel, givenLabel, gridPickers, isChoiceFormat, parseGuess, stageLayout } from '@/utils/brainTrustFormats';
 import type { BrainTrustGame, BrainTrustQuestion } from '@/types/brainTrust';
 
 const question = (overrides: Partial<BrainTrustQuestion>): BrainTrustQuestion => ({
@@ -23,8 +23,17 @@ describe('stageLayout', () => {
     expect(stageLayout(game('type_in', 'intro'))).toBe('open');
     expect(stageLayout(game('closest_number', 'reveal'))).toBe('open');
     expect(stageLayout(game('ordering'))).toBe('choices');
+    expect(stageLayout(game('odd_one_out'))).toBe('choices');
     expect(stageLayout(game('select_all', 'scoreboard'))).toBe('choices');
     expect(stageLayout(undefined)).toBe('choices');
+  });
+});
+
+describe('isChoiceFormat', () => {
+  it('counts odd one out as a tap-one-answer format', () => {
+    expect(isChoiceFormat('odd_one_out')).toBe(true);
+    expect(isChoiceFormat('multiple_choice')).toBe(true);
+    expect(isChoiceFormat('select_all')).toBe(false);
   });
 });
 

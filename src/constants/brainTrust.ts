@@ -16,7 +16,7 @@ export const DEFAULT_BRAIN_TRUST_SETTINGS: BrainTrustSettings = {
   difficulty: 'medium',
   timerSec: 20,
   scoring: 'speed',
-  formats: ['multiple_choice', 'true_false', 'select_all', 'ordering', 'type_in', 'closest_number'],
+  formats: ['multiple_choice', 'true_false', 'select_all', 'ordering', 'type_in', 'closest_number', 'odd_one_out'],
   host: 'm',
   hostStyle: 'classic',
   voice: true,

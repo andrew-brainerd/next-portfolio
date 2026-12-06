@@ -12,7 +12,8 @@ export const stageLayout = (game: Pick<BrainTrustGame, 'status' | 'question'> | 
   return 'choices';
 };
 
-export const isChoiceFormat = (format: BrainTrustFormat) => format === 'multiple_choice' || format === 'true_false';
+export const isChoiceFormat = (format: BrainTrustFormat) =>
+  format === 'multiple_choice' || format === 'true_false' || format === 'odd_one_out';
 
 // Players who ticked this tile on a pick-all question.
 export const gridPickers = (game: Pick<BrainTrustGame, 'players' | 'answers'>, choice: number): BrainTrustPlayer[] =>

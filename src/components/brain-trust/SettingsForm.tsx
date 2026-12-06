@@ -30,7 +30,8 @@ const FORMATS: { value: BrainTrustFormat; label: string }[] = [
   { value: 'select_all', label: 'Pick all that apply' },
   { value: 'ordering', label: 'Put in order' },
   { value: 'type_in', label: 'Type the answer' },
-  { value: 'closest_number', label: 'Closest number' }
+  { value: 'closest_number', label: 'Closest number' },
+  { value: 'odd_one_out', label: 'Odd one out' }
 ];
 
 export const SettingsForm = ({ presets: initialPresets }: SettingsFormProps) => {

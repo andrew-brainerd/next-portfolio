@@ -72,6 +72,7 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
         </p>
         {revealed && (
           <>
+            {q.link && <p className="text-[1.6cqw] font-semibold text-bt-gold">The others: {q.link}</p>}
             <p className="text-[1.6cqw] leading-snug">{q.explanation}</p>
             {sourceHost(q.sourceUrl) && <p className="text-[1.1cqw] text-bt-mist">Source: {sourceHost(q.sourceUrl)}</p>}
           </>

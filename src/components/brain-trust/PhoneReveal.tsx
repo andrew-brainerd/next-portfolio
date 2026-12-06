@@ -52,6 +52,7 @@ export const PhoneReveal = ({ game, userId, isPlayer, onChange }: PhoneRevealPro
       <div>
         <p className="text-sm tracking-widest text-bt-mist uppercase">The answer</p>
         <p className="text-2xl font-semibold text-bt-gold">{answerLabel(q)}</p>
+        {q.link && <p className="mt-1 text-bt-mist">The others: {q.link}</p>}
       </div>
       {isPlayer && givenLabel(q, answer) && (
         <div>

@@ -8,7 +8,8 @@ export type BrainTrustFormat =
   | 'select_all'
   | 'ordering'
   | 'type_in'
-  | 'closest_number';
+  | 'closest_number'
+  | 'odd_one_out';
 export type BrainTrustScoring = 'flat' | 'speed';
 export type BrainTrustTopicMix = 'players' | 'party' | 'blend';
 export type BrainTrustHost = 'm' | 'f';
@@ -115,6 +116,8 @@ export interface BrainTrustQuestion {
   answerText?: string;
   answerNumber?: number;
   unit?: string;
+  // Odd one out: what the other three share.
+  link?: string;
 }
 
 export interface BrainTrustPrep {

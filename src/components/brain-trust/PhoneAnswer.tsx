@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { answerNow } from '@/api/brainTrustClient';
 import { PhoneInput } from '@/components/brain-trust/PhoneInputs';
 import { remainingMs } from '@/utils/brainTrust';
+import { isChoiceFormat } from '@/utils/brainTrustFormats';
 import type { BrainTrustGame, BrainTrustResponse } from '@/types/brainTrust';
 
 interface PhoneAnswerProps {
@@ -54,9 +55,11 @@ export const PhoneAnswer = ({ game, userId, now, onChange }: PhoneAnswerProps) =
               ? 'Paused'
               : reading
                 ? 'Listen to the question…'
-                : q.format === 'multiple_choice' || q.format === 'true_false'
-                  ? 'Tap your answer'
-                  : '')}
+                : q.format === 'odd_one_out'
+                  ? 'Tap the one that doesn’t belong'
+                  : isChoiceFormat(q.format)
+                    ? 'Tap your answer'
+                    : '')}
       </p>
     </div>
   );
