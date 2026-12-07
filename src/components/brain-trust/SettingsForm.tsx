@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { createBrainTrustGame, createBrainTrustPreset, deleteBrainTrustPreset } from '@/api/brainTrust';
-import { Button } from '@/components/Button';
+import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
+import { SETUP_PANEL, SETUP_TITLE, Stepper, Tiles, Toggle, tileClass } from '@/components/brain-trust/SetupControls';
 import {
   BRAIN_TRUST_HOST_STYLES,
   BRAIN_TRUST_LIMITS,
@@ -19,44 +20,54 @@ interface SettingsFormProps {
   presets: BrainTrustPreset[];
 }
 
-const FIELD = 'rounded-lg border border-line bg-surface-raised px-3 py-2 text-fg';
-const LABEL = 'flex flex-col gap-1.5 text-sm font-semibold text-fg';
+const INPUT =
+  'rounded-2xl border-2 border-bt-line/30 bg-bt-night/60 px-4 py-2 text-bt-cream placeholder:text-bt-mist/60 focus:border-bt-gold focus:outline-none';
 
 const clamp = (value: number, limits: { min: number; max: number }) => Math.min(limits.max, Math.max(limits.min, value));
 
-const FORMATS: { value: BrainTrustFormat; label: string }[] = [
-  { value: 'multiple_choice', label: 'Multiple choice' },
-  { value: 'true_false', label: 'True or false' },
-  { value: 'select_all', label: 'Pick all that apply' },
-  { value: 'ordering', label: 'Put in order' },
-  { value: 'type_in', label: 'Type the answer' },
-  { value: 'closest_number', label: 'Closest number' },
-  { value: 'odd_one_out', label: 'Odd one out' }
+const FORMATS: { value: BrainTrustFormat; label: string; glyph: string }[] = [
+  { value: 'multiple_choice', label: 'Multiple choice', glyph: 'A B C D' },
+  { value: 'true_false', label: 'True or false', glyph: 'T / F' },
+  { value: 'select_all', label: 'Pick all that apply', glyph: '✓ ✓ ✓' },
+  { value: 'ordering', label: 'Put in order', glyph: '1 2 3' },
+  { value: 'type_in', label: 'Type the answer', glyph: 'Abc_' },
+  { value: 'closest_number', label: 'Closest number', glyph: '≈ 42' },
+  { value: 'odd_one_out', label: 'Odd one out', glyph: '● ● ○' }
 ];
+
+const STYLES = BRAIN_TRUST_HOST_STYLES.filter(style => style.value !== 'custom');
 
 export const SettingsForm = ({ presets: initialPresets }: SettingsFormProps) => {
   const router = useRouter();
   const [settings, setSettings] = useState<BrainTrustSettings>(DEFAULT_BRAIN_TRUST_SETTINGS);
-  const [topicsText, setTopicsText] = useState('');
+  const [topicDraft, setTopicDraft] = useState('');
   const [presets, setPresets] = useState(initialPresets);
   const [presetName, setPresetName] = useState('');
+  const [cheer, setCheer] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
   const set = <K extends keyof BrainTrustSettings>(key: K, value: BrainTrustSettings[K]) =>
     setSettings(current => ({ ...current, [key]: value }));
 
+  const withDraft = (topics: string[]) => parseTopics([...topics, topicDraft].join(','), BRAIN_TRUST_LIMITS.partyTopics);
+
   const current = (): BrainTrustSettings => ({
     ...settings,
     rounds: clamp(settings.rounds, BRAIN_TRUST_LIMITS.rounds),
     questionsPerRound: clamp(settings.questionsPerRound, BRAIN_TRUST_LIMITS.questionsPerRound),
     timerSec: clamp(settings.timerSec, BRAIN_TRUST_LIMITS.timerSec),
-    partyTopics: parseTopics(topicsText, BRAIN_TRUST_LIMITS.partyTopics)
+    partyTopics: withDraft(settings.partyTopics)
   });
+
+  const addTopics = () => {
+    set('partyTopics', withDraft(settings.partyTopics));
+    setTopicDraft('');
+  };
 
   const loadPreset = (preset: BrainTrustPreset) => {
     setSettings({ ...DEFAULT_BRAIN_TRUST_SETTINGS, ...preset.settings });
-    setTopicsText(preset.settings.partyTopics.join(', '));
+    setTopicDraft('');
   };
 
   const savePreset = async () => {
@@ -64,7 +75,8 @@ export const SettingsForm = ({ presets: initialPresets }: SettingsFormProps) => 
     if (result.ok) {
       setPresets(list => [result.data, ...list]);
       setPresetName('');
-      setTopicsText(result.data.settings.partyTopics.join(', '));
+      set('partyTopics', result.data.settings.partyTopics);
+      setTopicDraft('');
     } else {
       setError(result.message);
     }
@@ -95,181 +107,263 @@ export const SettingsForm = ({ presets: initialPresets }: SettingsFormProps) => 
     setError(result.message);
   };
 
-  const number = (key: 'rounds' | 'questionsPerRound' | 'timerSec', label: string) => {
-    const limits = BRAIN_TRUST_LIMITS[key];
-    return (
-      <label className={LABEL}>
-        {label}
-        <input
-          type="number"
-          className={FIELD}
-          min={limits.min}
-          max={limits.max}
-          value={settings[key] || ''}
-          onChange={event => set(key, Math.floor(Number(event.target.value)) || 0)}
-          onBlur={() => set(key, clamp(settings[key], limits))}
-        />
-      </label>
-    );
-  };
+  const { host, rounds, questionsPerRound, timerSec } = settings;
 
   return (
-    <form onSubmit={create} className="flex flex-col gap-8">
-      {presets.length > 0 && (
-        <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold text-fg">Presets</h2>
-          <ul className="flex flex-wrap gap-2">
-            {presets.map(preset => (
-              <li key={preset.id} className="flex items-center overflow-hidden rounded-full border border-line bg-surface">
-                <button type="button" className="cursor-pointer px-3 py-1.5 text-sm text-fg hover:bg-surface-raised" onClick={() => loadPreset(preset)}>
-                  {preset.name}
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Delete preset ${preset.name}`}
-                  className="cursor-pointer border-l border-line px-2 py-1.5 text-sm text-muted hover:text-danger"
-                  onClick={() => removePreset(preset.id)}
-                >
-                  ×
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section className="grid gap-4 sm:grid-cols-3">
-        {number('rounds', 'Rounds')}
-        {number('questionsPerRound', 'Questions per round')}
-        {number('timerSec', 'Seconds to answer')}
-      </section>
-
-      <section className="grid gap-4 sm:grid-cols-2">
-        <label className={LABEL}>
-          Difficulty
-          <select className={FIELD} value={settings.difficulty} onChange={event => set('difficulty', event.target.value as BrainTrustSettings['difficulty'])}>
-            <option value="easy">Easy</option>
-            <option value="medium">Medium</option>
-            <option value="hard">Hard</option>
-            <option value="adaptive">Adaptive (each player&apos;s questions get harder or easier)</option>
-          </select>
-        </label>
-        <label className={LABEL}>
-          Scoring
-          <select className={FIELD} value={settings.scoring} onChange={event => set('scoring', event.target.value as BrainTrustSettings['scoring'])}>
-            <option value="speed">Faster answers score more</option>
-            <option value="flat">Every right answer scores the same</option>
-          </select>
-        </label>
-        <label className={LABEL}>
-          Topics
-          <select className={FIELD} value={settings.topicMix} onChange={event => set('topicMix', event.target.value as BrainTrustSettings['topicMix'])}>
-            <option value="blend">Players&apos; interests and party topics</option>
-            <option value="players">Players&apos; interests only</option>
-            <option value="party">Party topics only</option>
-          </select>
-        </label>
-        <fieldset className="flex flex-col gap-1.5">
-          <legend className="mb-1.5 text-sm font-semibold text-fg">Question types</legend>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
-            {FORMATS.map(({ value, label }) => (
-              <label key={value} className="flex items-center gap-2 text-sm text-fg">
-                <input type="checkbox" checked={settings.formats.includes(value)} onChange={() => toggleFormat(value)} />
-                {label}
-              </label>
-            ))}
+    <form onSubmit={create} className="relative min-h-dvh overflow-hidden bg-bt-night font-sans text-bt-cream">
+      {/* eslint-disable-next-line @next/next/no-img-element -- blurred stage art behind the page */}
+      <img src={brainTrustHostArt(host, 'idle')} alt="" className="pointer-events-none absolute inset-0 size-full scale-110 object-cover opacity-25 blur-xl" />
+      <div className="relative mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-8 pb-44 sm:px-6 sm:pb-36">
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className={SETUP_TITLE}>Brain Trust</p>
+            <h1 className="font-oswald text-5xl font-bold text-bt-cream drop-shadow-[0_0_18px_rgb(255_210_122/0.35)]">New game</h1>
           </div>
-        </fieldset>
-      </section>
+          {presets.length > 0 && (
+            <ul aria-label="Presets" className="flex flex-wrap items-center gap-2">
+              <li className="text-sm text-bt-mist">Presets</li>
+              {presets.map(preset => (
+                <li key={preset.id} className="flex items-center overflow-hidden rounded-full border-2 border-bt-gold/70">
+                  <button type="button" onClick={() => loadPreset(preset)} className="cursor-pointer py-1.5 pr-2 pl-4 font-oswald font-bold text-bt-gold hover:text-bt-cream">
+                    {preset.name}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Delete preset ${preset.name}`}
+                    onClick={() => removePreset(preset.id)}
+                    className="cursor-pointer py-1.5 pr-3 pl-1 text-bt-gold/60 hover:text-bt-wrong"
+                  >
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </header>
 
-      {settings.topicMix !== 'players' && (
-        <label className={LABEL}>
-          Party topics
-          <textarea
-            className={`${FIELD} min-h-20`}
-            value={topicsText}
-            placeholder="Comma-separated, e.g. 80s movies, Space, Cheese"
-            onChange={event => setTopicsText(event.target.value)}
-          />
-          <span className="font-normal text-muted">Up to {BRAIN_TRUST_LIMITS.partyTopics}. Leave blank for a general mix.</span>
-        </label>
-      )}
-
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold text-fg">Host</h2>
-        <div className="flex flex-wrap gap-3">
-          {(['m', 'f'] as const).map(host => (
-            <button
-              key={host}
-              type="button"
-              aria-pressed={settings.host === host}
-              onClick={() => set('host', host)}
-              className={`cursor-pointer overflow-hidden rounded-xl border-2 ${settings.host === host ? 'border-accent' : 'border-line'}`}
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+          <section className={SETUP_PANEL}>
+            <h2 className={SETUP_TITLE}>Your host</h2>
+            <div
+              className="mt-3 aspect-video overflow-hidden rounded-2xl border-2 border-bt-line/60"
+              onMouseEnter={() => setCheer(true)}
+              onMouseLeave={() => setCheer(false)}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- small preview of the stage art */}
-              <img src={brainTrustHostArt(host, 'idle')} alt={host === 'm' ? 'Host M' : 'Host F'} className="h-24 w-[170px] object-cover object-left" />
-            </button>
-          ))}
+              {/* eslint-disable-next-line @next/next/no-img-element -- full stage art, sized by its frame */}
+              <img src={brainTrustHostArt(host, cheer ? 'cheer' : 'idle')} alt="" className="size-full object-cover" />
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              {(['m', 'f'] as const).map(option => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={host === option}
+                  onClick={() => set('host', option)}
+                  className={`cursor-pointer overflow-hidden rounded-2xl border-4 transition active:scale-95 ${host === option ? 'border-bt-gold' : 'border-transparent opacity-60 hover:opacity-100'}`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- small preview of the stage art */}
+                  <img src={brainTrustHostArt(option, 'idle')} alt={option === 'm' ? 'Host M' : 'Host F'} className="h-24 w-full object-cover object-left" />
+                </button>
+              ))}
+            </div>
+            <div role="group" aria-label="Personality" className="mt-4 grid grid-cols-2 gap-2">
+              {STYLES.map((style, i) => (
+                <button
+                  key={style.value}
+                  type="button"
+                  aria-pressed={settings.hostStyle === style.value}
+                  onClick={() => set('hostStyle', style.value)}
+                  className={`min-h-12 cursor-pointer rounded-2xl px-3 font-oswald text-base font-bold transition active:scale-95 ${tileClass(settings.hostStyle === style.value, i)}`}
+                >
+                  {style.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                aria-pressed={settings.hostStyle === 'custom'}
+                onClick={() => set('hostStyle', 'custom')}
+                className={`col-span-2 min-h-12 cursor-pointer rounded-2xl border-2 border-dashed px-3 font-oswald text-base font-bold ${settings.hostStyle === 'custom' ? 'border-bt-cream text-bt-cream' : 'border-bt-mist/40 text-bt-mist hover:text-bt-cream'}`}
+              >
+                Custom…
+              </button>
+            </div>
+            {settings.hostStyle === 'custom' && (
+              <input
+                aria-label="Describe your host"
+                className={`${INPUT} mt-3 w-full`}
+                value={settings.hostPrompt ?? ''}
+                maxLength={BRAIN_TRUST_LIMITS.hostPrompt}
+                placeholder="Describe your host, e.g. a pirate captain who loves terrible puns"
+                onChange={event => set('hostPrompt', event.target.value)}
+              />
+            )}
+            <div className="mt-4">
+              <Toggle label="Host speaks out loud" hint="Off: captions only, no voice credits used" on={settings.voice} onChange={on => set('voice', on)} />
+            </div>
+          </section>
+
+          <div className="flex flex-col gap-6">
+            <section className={SETUP_PANEL}>
+              <h2 className={SETUP_TITLE}>Length</h2>
+              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                <Stepper label="Rounds" value={rounds} {...BRAIN_TRUST_LIMITS.rounds} onChange={n => set('rounds', n)} />
+                <Stepper label="Questions per round" value={questionsPerRound} {...BRAIN_TRUST_LIMITS.questionsPerRound} onChange={n => set('questionsPerRound', n)} />
+                <Stepper label="Seconds to answer" value={timerSec} {...BRAIN_TRUST_LIMITS.timerSec} step={5} unit="s" onChange={n => set('timerSec', n)} />
+              </div>
+            </section>
+
+            <section className={SETUP_PANEL}>
+              <h2 className={SETUP_TITLE}>Difficulty</h2>
+              <div className="mt-3">
+                <Tiles
+                  label="Difficulty"
+                  value={settings.difficulty}
+                  onChange={value => set('difficulty', value)}
+                  options={[
+                    { value: 'easy', label: 'Easy' },
+                    { value: 'medium', label: 'Medium' },
+                    { value: 'hard', label: 'Hard' },
+                    { value: 'adaptive', label: 'Adaptive', hint: 'per player' }
+                  ]}
+                />
+              </div>
+              <h2 className={`${SETUP_TITLE} mt-5`}>Scoring</h2>
+              <div className="mt-3">
+                <Tiles
+                  label="Scoring"
+                  value={settings.scoring}
+                  onChange={value => set('scoring', value)}
+                  options={[
+                    { value: 'speed', label: 'Faster answers score more' },
+                    { value: 'flat', label: 'Every right answer scores the same' }
+                  ]}
+                />
+              </div>
+            </section>
+
+            <section className={SETUP_PANEL}>
+              <h2 className={SETUP_TITLE}>Question types</h2>
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {FORMATS.map(format => {
+                  const on = settings.formats.includes(format.value);
+                  return (
+                    <button
+                      key={format.value}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => toggleFormat(format.value)}
+                      className={`flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 text-center transition active:scale-95 ${
+                        on ? 'border-bt-cream bg-bt-teal text-bt-cream' : 'border-bt-line/20 bg-bt-night/60 text-bt-mist/60 hover:text-bt-mist'
+                      }`}
+                    >
+                      <span aria-hidden className="font-oswald text-2xl font-bold">
+                        {format.glyph}
+                      </span>
+                      <span className="text-sm leading-tight font-semibold">{format.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          </div>
         </div>
-        <label className={`${LABEL} sm:max-w-xs`}>
-          Personality
-          <select className={FIELD} value={settings.hostStyle} onChange={event => set('hostStyle', event.target.value as BrainTrustSettings['hostStyle'])}>
-            {BRAIN_TRUST_HOST_STYLES.map(style => (
-              <option key={style.value} value={style.value}>
-                {style.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        {settings.hostStyle === 'custom' && (
-          <label className={LABEL}>
-            Describe your host
-            <input
-              className={FIELD}
-              value={settings.hostPrompt ?? ''}
-              maxLength={BRAIN_TRUST_LIMITS.hostPrompt}
-              placeholder="e.g. a pirate captain who loves terrible puns"
-              onChange={event => set('hostPrompt', event.target.value)}
-            />
-          </label>
-        )}
-        <label className="flex items-center gap-2 text-fg">
-          <input type="checkbox" checked={settings.voice} onChange={event => set('voice', event.target.checked)} />
-          Host speaks out loud
-          <span className="text-sm text-muted">(off: captions only, no voice credits used)</span>
-        </label>
-      </section>
 
-      <section className="flex flex-col gap-2">
-        <label className="flex items-center gap-2 text-fg">
-          <input type="checkbox" checked={settings.familyFriendly} onChange={event => set('familyFriendly', event.target.checked)} />
-          Family-friendly
-        </label>
-        <label className="flex items-center gap-2 text-fg">
-          <input type="checkbox" checked={!!settings.homeTurf} onChange={event => set('homeTurf', event.target.checked)} />
-          Home-turf bonus
-          <span className="text-sm text-muted">(×1.5 for getting a question on your own interests right)</span>
-        </label>
-      </section>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+          <section className={SETUP_PANEL}>
+            <h2 className={SETUP_TITLE}>Topics</h2>
+            <div className="mt-3">
+              <Tiles
+                label="Topics"
+                value={settings.topicMix}
+                onChange={value => set('topicMix', value)}
+                options={[
+                  { value: 'blend', label: 'Interests + party topics' },
+                  { value: 'players', label: "Players' interests" },
+                  { value: 'party', label: 'Party topics' }
+                ]}
+              />
+            </div>
+            {settings.topicMix !== 'players' && (
+              <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl bg-bt-night/60 p-3">
+                {settings.partyTopics.map((topic, i) => (
+                  <span key={topic} className={`flex items-center gap-2 rounded-full py-1 pr-2 pl-3 font-oswald font-bold ${CHOICE_BG[i % 4]} ${CHOICE_TEXT[i % 4]}`}>
+                    {topic}
+                    <button
+                      type="button"
+                      aria-label={`Remove ${topic}`}
+                      onClick={() => set('partyTopics', settings.partyTopics.filter(t => t !== topic))}
+                      className="cursor-pointer px-1 opacity-70 hover:opacity-100"
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+                {settings.partyTopics.length < BRAIN_TRUST_LIMITS.partyTopics && (
+                  <input
+                    aria-label="Add a party topic"
+                    value={topicDraft}
+                    maxLength={BRAIN_TRUST_LIMITS.topicLength}
+                    onChange={event => setTopicDraft(event.target.value)}
+                    onBlur={addTopics}
+                    onKeyDown={event => {
+                      if (event.key === 'Enter' || event.key === ',') {
+                        event.preventDefault();
+                        addTopics();
+                      }
+                    }}
+                    placeholder={settings.partyTopics.length ? 'Add a topic' : 'Add a topic, or leave blank for a general mix'}
+                    className="min-w-40 flex-1 bg-transparent px-2 py-1 text-bt-cream placeholder:text-bt-mist/60 focus:outline-none"
+                  />
+                )}
+              </div>
+            )}
+          </section>
 
-      <div className="flex flex-wrap items-end gap-3 border-t border-line pt-6">
-        <Button type="submit" size="lg" disabled={busy}>
-          {busy ? 'Setting the stage…' : 'Create game'}
-        </Button>
-        <div className="flex items-end gap-2">
-          <input
-            aria-label="Preset name"
-            className={FIELD}
-            value={presetName}
-            placeholder="Preset name"
-            onChange={event => setPresetName(event.target.value)}
-          />
-          <Button variant="secondary" disabled={!presetName.trim()} onClick={savePreset}>
+          <section className={SETUP_PANEL}>
+            <h2 className={SETUP_TITLE}>House rules</h2>
+            <div className="mt-3 flex flex-col gap-3">
+              <Toggle label="Family-friendly" hint="Keeps questions and host lines clean" on={settings.familyFriendly} onChange={on => set('familyFriendly', on)} />
+              <Toggle
+                label="Home-turf bonus"
+                hint="×1.5 for getting a question on your own interests right"
+                on={!!settings.homeTurf}
+                onChange={on => set('homeTurf', on)}
+              />
+            </div>
+          </section>
+        </div>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <input aria-label="Preset name" className={`${INPUT} w-44`} value={presetName} placeholder="Preset name" onChange={event => setPresetName(event.target.value)} />
+          <button
+            type="button"
+            disabled={!presetName.trim()}
+            onClick={savePreset}
+            className="cursor-pointer rounded-full border-2 border-bt-gold/70 px-4 py-2 font-oswald font-bold text-bt-gold hover:bg-bt-gold hover:text-bt-night disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-bt-gold"
+          >
             Save as preset
-          </Button>
+          </button>
         </div>
       </div>
-      {error && <p className="text-danger">{error}</p>}
+
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t-2 border-bt-line/40 bg-bt-night/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3 sm:px-6 sm:py-4">
+          <p className="font-oswald text-base text-bt-mist sm:text-xl">
+            <span className="text-bt-cream">{rounds * questionsPerRound} questions</span> · {rounds} {rounds === 1 ? 'round' : 'rounds'} · {timerSec}s each
+          </p>
+          <button
+            type="submit"
+            disabled={busy}
+            className="cursor-pointer rounded-full bg-bt-gold px-6 py-3 font-oswald text-xl font-bold sm:px-10 sm:py-4 sm:text-2xl text-bt-night shadow-[0_0_28px_rgb(255_210_122/0.55)] transition hover:scale-105 active:scale-95 disabled:cursor-wait disabled:opacity-70 disabled:hover:scale-100"
+          >
+            {busy ? 'Setting the stage…' : 'Create game'}
+          </button>
+          {error && (
+            <p role="alert" className="w-full text-bt-wrong">
+              {error}
+            </p>
+          )}
+        </div>
+      </div>
     </form>
   );
 };
