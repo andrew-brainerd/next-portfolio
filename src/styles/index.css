@@ -127,6 +127,7 @@ html[data-color-mode='light']:not([data-mode='win95']) select:not([multiple], [s
   --color-tag-violet: #c4b5fd;
   --color-tag-amber: #fcd34d;
   --color-tag-rose: #fda4af;
+
   /* Our favorites on a Zillow home, a color no listing tag uses */
   --color-tag-favorite: #f0abfc;
 
