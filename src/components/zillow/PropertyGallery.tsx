@@ -80,6 +80,20 @@ export const PropertyGallery = ({ photos, address }: PropertyGalleryProps) => {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [fullScreen, photos.length]);
 
+  // F opens full screen and closes it again, unless someone is typing or using a shortcut like Cmd-F
+  useEffect(() => {
+    if (photos.length === 0) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== 'f' || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      event.preventDefault();
+      setFullScreen(open => !open);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [photos.length]);
+
   const swipe = {
     onTouchStart: (event: React.TouchEvent) => {
       touchStart.current = event.touches[0].clientX;
@@ -130,7 +144,7 @@ export const PropertyGallery = ({ photos, address }: PropertyGalleryProps) => {
           type="button"
           onClick={() => setFullScreen(true)}
           aria-label="Full screen"
-          title="Full screen"
+          title="Full screen (F)"
           className={`${OVERLAY_BUTTON} right-3 top-3`}
         >
           <Icon d={EXPAND} />
