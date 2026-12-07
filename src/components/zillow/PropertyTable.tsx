@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { ZillowProperty } from '@/types/zillow';
 import { CompareToggle } from '@/components/zillow/CompareToggle';
+import { FavoriteTags } from '@/components/zillow/FavoriteTags';
 import { HideButton } from '@/components/zillow/HideButton';
 import { RankControl } from '@/components/zillow/RankControl';
 import { zillowPropertyRoute } from '@/constants/routes';
@@ -230,6 +231,11 @@ export const PropertyTable = ({ properties, isLoggedIn, canHide = false }: Prope
                   <Link href={zillowPropertyRoute(property.id)} className="font-semibold text-link hover:underline">
                     {property.address}
                   </Link>
+                  {property.favorites?.length ? (
+                    <div className="mt-1.5">
+                      <FavoriteTags tags={property.favorites} size="sm" />
+                    </div>
+                  ) : null}
                 </td>
                 <td className="px-4 py-3 font-semibold tabular-nums">{formatCurrency(property.price)}</td>
                 <td className="px-4 py-3">{property.beds}</td>
@@ -327,6 +333,11 @@ export const PropertyTable = ({ properties, isLoggedIn, canHide = false }: Prope
                       <Link href={zillowPropertyRoute(property.id)} className="font-semibold text-link hover:underline">
                         {property.address}
                       </Link>
+                      {property.favorites?.length ? (
+                        <div className="mt-1.5">
+                          <FavoriteTags tags={property.favorites} size="sm" />
+                        </div>
+                      ) : null}
                     </td>
                     <td className="px-4 py-3 font-semibold tabular-nums">{formatCurrency(property.price)}</td>
                     <td className="px-4 py-3">{property.beds}</td>
