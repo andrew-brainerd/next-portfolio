@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import './win95.css';
 
+/* Short viewports: an iPhone SE, or any phone with the toolbars showing. */
+@custom-variant short (@media (max-height: 700px));
+
 /* Keeps the scroll, drops the scrollbar chrome. */
 .no-scrollbar {
   scrollbar-width: none;

@@ -9,9 +9,11 @@ import { JoinForm } from '@/components/brain-trust/JoinForm';
 import { OwnerControls } from '@/components/brain-trust/OwnerControls';
 import { PhoneAnswer } from '@/components/brain-trust/PhoneAnswer';
 import { PhoneReveal } from '@/components/brain-trust/PhoneReveal';
+import { GOLD_BUTTON, PHONE_LABEL, PHONE_PANEL, PROMPT_TEXT, SMALL_BUTTON } from '@/components/brain-trust/phoneStyles';
+import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
 import { useBrainTrustGame, useBrainTrustNow, useBrainTrustTicker } from '@/hooks/useBrainTrustGame';
 import { useWakeLock } from '@/hooks/useWakeLock';
-import { BRAIN_TRUST_PHONE_ADVANCE_DELAY_MS } from '@/constants/brainTrust';
+import { BRAIN_TRUST_PHONE_ADVANCE_DELAY_MS, brainTrustHostArt } from '@/constants/brainTrust';
 import { BRAIN_TRUST_ROUTE, brainTrustPlayRoute, brainTrustTvRoute } from '@/constants/routes';
 import { currentBrainTrustSession, startGuestSession, type BrainTrustSession } from '@/utils/brainTrustGuest';
 import { firebaseAuth } from '@/utils/firebase';
@@ -24,7 +26,9 @@ interface PlayScreenProps {
 
 const GUEST_NAME_KEY = 'brainTrustGuestName';
 
-const SMALL_BUTTON = 'cursor-pointer rounded-lg border-2 border-bt-line/30 px-3 py-1.5 text-sm text-bt-cream disabled:opacity-40';
+// Fills the phone, keeps clear of the notch and home bar, and stays phone-width on a tablet.
+const SHELL =
+  'relative mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] text-bt-cream landscape:max-w-3xl short:gap-2 short:pt-[max(0.5rem,env(safe-area-inset-top))] short:pb-[max(0.5rem,env(safe-area-inset-bottom))]';
 
 export const PlayScreen = ({ code }: PlayScreenProps) => {
   const router = useRouter();
@@ -92,9 +96,9 @@ export const PlayScreen = ({ code }: PlayScreenProps) => {
 
   if (!gameId) {
     return (
-      <main className="flex min-h-dvh flex-col items-center justify-center bg-bt-night p-6 text-bt-cream">
+      <main className={`${SHELL} items-center justify-center`}>
         {!session || !needsForm ? (
-          <p className="text-bt-mist">Finding your game…</p>
+          <p className="font-oswald text-xl text-bt-mist">Finding your game…</p>
         ) : (
           <JoinForm code={code} session={session} initialName={initialName} busy={busy} error={error} onJoin={submit} />
         )}
@@ -115,17 +119,42 @@ const PlayGame = ({ gameId, initial, onRematch }: PlayGameProps) => {
   const router = useRouter();
   const { game, refetch, serverNow } = useBrainTrustGame(gameId, initial);
   const now = useBrainTrustNow(serverNow);
-  const [rematchError, setRematchError] = useState<string>();
   useBrainTrustTicker(game, serverNow, refetch, BRAIN_TRUST_PHONE_ADVANCE_DELAY_MS);
   useWakeLock(true);
 
   if (!game) return null;
-  const userId = firebaseAuth.currentUser?.uid ?? '';
+  return (
+    <PhoneGameView
+      game={game}
+      userId={firebaseAuth.currentUser?.uid ?? ''}
+      now={now}
+      onChange={refetch}
+      onRematch={onRematch}
+      onLeave={async () => {
+        await leaveBrainTrustGame(game.id);
+        router.push(BRAIN_TRUST_ROUTE);
+      }}
+    />
+  );
+};
+
+interface PhoneGameViewProps {
+  game: BrainTrustGame;
+  userId: string;
+  now: number;
+  onChange: () => void;
+  onRematch: (joinCode: string) => void;
+  onLeave: () => void;
+}
+
+export const PhoneGameView = ({ game, userId, now, onChange, onRematch, onLeave }: PhoneGameViewProps) => {
+  const [rematchError, setRematchError] = useState<string>();
   const me = game.players.find(p => p.userId === userId);
   const isOwner = game.ownerUserId === userId;
   const rows = standings(game);
   const mine = rows.find(r => r.player.userId === userId);
   const recap = game.summary?.find(s => s.userId === userId);
+  const asking = (game.status === 'reading' || game.status === 'question') && game.question;
 
   const startRematch = async () => {
     const result = await rematchBrainTrustGame(game.id);
@@ -134,123 +163,139 @@ const PlayGame = ({ gameId, initial, onRematch }: PlayGameProps) => {
   };
 
   return (
-    <main className="flex min-h-dvh flex-col gap-4 bg-bt-night p-5 text-bt-cream">
-      <header className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate font-oswald text-xl font-bold text-bt-gold">{me?.displayName ?? 'Watching'}</p>
-          <p className="truncate text-xs text-bt-mist">{game.status === 'lobby' ? `Game ${game.joinCode}` : phaseLabel(game)}</p>
-        </div>
-        {mine && game.status !== 'lobby' && (
-          <p className="font-oswald text-2xl font-bold tabular-nums">{formatPoints(mine.score)}</p>
-        )}
-      </header>
-
-      {game.status === 'lobby' && (
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-          <p className="font-oswald text-4xl font-bold">{me ? "You're in!" : 'Watching this game'}</p>
-          <p className="text-bt-mist">Watch the TV. The game starts when the host is ready.</p>
-          {prepLabel(game) && <p className="text-sm text-bt-mist">{prepLabel(game)}</p>}
-          <ul className="flex flex-wrap justify-center gap-2">
-            {game.players.map(p => (
-              <li key={p.userId} className={`rounded-full px-3 py-1 ${p.userId === userId ? 'bg-bt-coral text-bt-night' : 'bg-bt-teal'}`}>
-                {p.displayName}
-              </li>
-            ))}
-          </ul>
-          {isOwner && (
-            <Link href={brainTrustTvRoute(game.id)} className="text-bt-gold underline">
-              Open the TV screen
-            </Link>
+    <div className="relative min-h-dvh overflow-hidden bg-bt-night">
+      {/* eslint-disable-next-line @next/next/no-img-element -- blurred stage art behind the controller */}
+      <img src={brainTrustHostArt(game.settings.host, 'idle')} alt="" className="pointer-events-none fixed inset-0 size-full scale-110 object-cover opacity-20 blur-xl" />
+      <main className={SHELL}>
+        <header className="flex items-center justify-between gap-3 rounded-full border-2 border-bt-line/40 bg-bt-night/70 py-1.5 pr-1.5 pl-4 backdrop-blur short:py-1">
+          <div className="min-w-0">
+            <p className="truncate font-oswald text-lg leading-tight font-bold text-bt-gold">{me?.displayName ?? 'Watching'}</p>
+            <p className="truncate text-xs text-bt-mist">{game.status === 'lobby' ? `Game ${game.joinCode}` : phaseLabel(game)}</p>
+          </div>
+          {mine && game.status !== 'lobby' ? (
+            <p className="rounded-full bg-bt-gold px-4 py-1 font-oswald text-xl font-bold text-bt-night tabular-nums short:py-0.5 short:text-lg">{formatPoints(mine.score)}</p>
+          ) : (
+            <span className="h-9" />
           )}
-          {me && !isOwner && (
-            <button
-              type="button"
-              className={SMALL_BUTTON}
-              onClick={async () => {
-                await leaveBrainTrustGame(game.id);
-                router.push(BRAIN_TRUST_ROUTE);
-              }}
-            >
-              Leave game
-            </button>
-          )}
-        </div>
-      )}
+        </header>
 
-      {game.status === 'intro' && game.question && (
-        <div key={game.question.key} className="flex flex-1 animate-fade-in-up flex-col items-center justify-center gap-3 text-center">
-          <p className="text-sm tracking-widest text-bt-mist uppercase">Get ready</p>
-          <p className="font-oswald text-5xl leading-tight font-bold text-bt-gold">{game.question.topic}</p>
-          {game.question.targetUserId === userId && <p className="text-lg">This one&apos;s for you!</p>}
-        </div>
-      )}
-
-      {(game.status === 'reading' || game.status === 'question') && game.question && me && (
-        <PhoneAnswer key={game.question.key} game={game} userId={userId} now={now} onChange={refetch} />
-      )}
-      {(game.status === 'reading' || game.status === 'question') && game.question && !me && (
-        <div className="flex flex-1 items-center justify-center text-center text-lg">{game.question.prompt}</div>
-      )}
-
-      {game.status === 'reveal' && game.question && (
-        <PhoneReveal key={game.question.key} game={game} userId={userId} isPlayer={!!me} onChange={refetch} />
-      )}
-
-      {(game.status === 'scoreboard' || game.status === 'completed') && (
-        <div className="flex flex-1 flex-col gap-4">
-          {mine && (
-            <div className="text-center">
-              <p className="text-sm tracking-widest text-bt-mist uppercase">{game.status === 'completed' ? 'You finished' : 'You are'}</p>
-              <p className="font-oswald text-5xl font-bold text-bt-gold">#{mine.rank}</p>
-              {recap && (
-                <p className="mt-1 text-sm text-bt-mist">
-                  {recap.correct} of {recap.answered} right
-                  {recap.bestTopic && ` · best at ${recap.bestTopic}`}
-                  {recap.fastestMs !== null && ` · fastest ${formatSeconds(recap.fastestMs)}`}
-                </p>
-              )}
+        {game.status === 'lobby' && (
+          <div className="flex flex-1 animate-fade-in-up flex-col items-center justify-center gap-4 text-center">
+            <p className="font-oswald text-[clamp(2.5rem,13vw,4rem)] leading-none font-bold text-bt-cream drop-shadow-[0_0_18px_rgb(255_210_122/0.35)]">
+              {me ? "You're in!" : 'Watching'}
+            </p>
+            <p className="text-bt-mist">Watch the TV. The game starts when the host is ready.</p>
+            {prepLabel(game) && <p className="text-sm text-bt-mist">{prepLabel(game)}</p>}
+            <div className={`w-full ${PHONE_PANEL}`}>
+              <p className={PHONE_LABEL}>Players · {game.players.length}</p>
+              <ul className="mt-3 flex flex-wrap justify-center gap-2">
+                {game.players.map((p, i) => (
+                  <li
+                    key={p.userId}
+                    className={`max-w-full truncate rounded-full px-3 py-1 font-oswald font-bold ${CHOICE_BG[i % 4]} ${CHOICE_TEXT[i % 4]} ${p.userId === userId ? 'ring-2 ring-bt-cream' : ''}`}
+                  >
+                    {p.displayName}
+                  </li>
+                ))}
+              </ul>
             </div>
-          )}
-          <ol className="flex flex-col gap-2">
-            {rows.map(({ player, score, rank }) => (
-              <li
-                key={player.userId}
-                className={`flex items-center justify-between rounded-xl px-4 py-2 ${player.userId === userId ? 'bg-bt-panel ring-2 ring-bt-gold' : 'bg-bt-navy'}`}
-              >
-                <span>
-                  {rank}. {player.displayName}
-                </span>
-                <span className="font-oswald font-bold tabular-nums">{formatPoints(score)}</span>
-              </li>
-            ))}
-          </ol>
-          {game.status === 'completed' && game.rematch && (
-            <button
-              type="button"
-              onClick={() => onRematch(game.rematch!.joinCode)}
-              className="cursor-pointer rounded-xl bg-bt-coral py-4 font-oswald text-2xl font-bold text-bt-night uppercase"
-            >
-              Join the rematch
-            </button>
-          )}
-          {game.status === 'completed' && !game.rematch && isOwner && (
-            <button
-              type="button"
-              onClick={startRematch}
-              className="cursor-pointer rounded-xl bg-bt-coral py-4 font-oswald text-2xl font-bold text-bt-night uppercase"
-            >
-              Play again
-            </button>
-          )}
-          {rematchError && <p className="text-center text-bt-wrong">{rematchError}</p>}
-        </div>
-      )}
+            {isOwner && (
+              <Link href={brainTrustTvRoute(game.id)} className="font-oswald text-bt-gold underline">
+                Open the TV screen
+              </Link>
+            )}
+            {me && !isOwner && (
+              <button type="button" className={SMALL_BUTTON} onClick={onLeave}>
+                Leave game
+              </button>
+            )}
+          </div>
+        )}
 
-      {game.hostLine && game.status !== 'lobby' && (
-        <p className="rounded-xl bg-bt-navy px-4 py-3 text-center text-sm text-bt-mist italic">{game.hostLine}</p>
-      )}
-      {game.paused && <p className="text-center font-oswald text-2xl text-bt-gold uppercase">Paused</p>}
-      {isOwner && <OwnerControls game={game} onChange={refetch} className="justify-center" buttonClassName={SMALL_BUTTON} />}
-    </main>
+        {game.status === 'intro' && game.question && (
+          <div key={game.question.key} className="flex flex-1 animate-fade-in-up flex-col items-center justify-center gap-3 text-center">
+            <p className={PHONE_LABEL}>Get ready</p>
+            <p className="font-oswald text-[clamp(2.5rem,12vw,4rem)] leading-tight font-bold break-words text-bt-gold drop-shadow-[0_0_18px_rgb(255_210_122/0.4)]">
+              {game.question.topic}
+            </p>
+            {game.question.targetUserId === userId && (
+              <p className="rounded-full bg-bt-coral px-4 py-1 font-oswald text-lg font-bold text-bt-night">This one&apos;s for you!</p>
+            )}
+          </div>
+        )}
+
+        {asking && me && <PhoneAnswer key={game.question!.key} game={game} userId={userId} now={now} onChange={onChange} />}
+        {asking && !me && (
+          <div className="flex flex-1 items-center">
+            <p className={`w-full text-center ${PHONE_PANEL} ${PROMPT_TEXT}`}>{game.question!.prompt}</p>
+          </div>
+        )}
+
+        {game.status === 'reveal' && game.question && (
+          <PhoneReveal key={game.question.key} game={game} userId={userId} isPlayer={!!me} onChange={onChange} />
+        )}
+
+        {(game.status === 'scoreboard' || game.status === 'completed') && (
+          <div className="flex flex-1 animate-fade-in-up flex-col gap-4 short:gap-2">
+            {mine && (
+              <div className="flex flex-col items-center text-center">
+                <p className={PHONE_LABEL}>{game.status === 'completed' ? 'You finished' : 'You are'}</p>
+                <p className="font-oswald text-[clamp(3rem,16vw,5rem)] leading-none font-bold text-bt-gold drop-shadow-[0_0_18px_rgb(255_210_122/0.4)]">
+                  #{mine.rank}
+                </p>
+                {recap && (
+                  <p className="mt-1 text-sm text-bt-mist">
+                    {recap.correct} of {recap.answered} right
+                    {recap.bestTopic && ` · best at ${recap.bestTopic}`}
+                    {recap.fastestMs !== null && ` · fastest ${formatSeconds(recap.fastestMs)}`}
+                  </p>
+                )}
+              </div>
+            )}
+            <ol className={`flex flex-col gap-2 ${PHONE_PANEL}`}>
+              {rows.map(({ player, score, rank }) => {
+                const isMe = player.userId === userId;
+                return (
+                  <li
+                    key={player.userId}
+                    className={`flex items-center gap-3 rounded-2xl px-3 py-2 ${isMe ? 'bg-bt-panel ring-2 ring-bt-gold' : 'bg-bt-night/60'}`}
+                  >
+                    <span
+                      className={`flex size-8 shrink-0 items-center justify-center rounded-full font-oswald font-bold ${rank === 1 ? 'bg-bt-gold text-bt-night' : 'bg-bt-navy text-bt-mist'}`}
+                    >
+                      {rank}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">{player.displayName}</span>
+                    <span className="font-oswald text-lg font-bold tabular-nums">{formatPoints(score)}</span>
+                  </li>
+                );
+              })}
+            </ol>
+            {game.status === 'completed' && game.rematch && (
+              <button type="button" onClick={() => onRematch(game.rematch!.joinCode)} className={`${GOLD_BUTTON} mt-auto`}>
+                Join the rematch
+              </button>
+            )}
+            {game.status === 'completed' && !game.rematch && isOwner && (
+              <button type="button" onClick={startRematch} className={`${GOLD_BUTTON} mt-auto`}>
+                Play again
+              </button>
+            )}
+            {rematchError && <p className="text-center text-bt-wrong">{rematchError}</p>}
+          </div>
+        )}
+
+        {game.hostLine && game.status !== 'lobby' && (
+          // On a short screen the open question needs the room; the TV shows the same line.
+          <p
+            className={`rounded-2xl border border-bt-line/30 bg-bt-night/70 px-4 py-2 text-center text-sm text-bt-mist italic backdrop-blur short:py-1.5 ${asking ? 'short:hidden' : ''}`}
+          >
+            {game.hostLine}
+          </p>
+        )}
+        {game.paused && <p className="text-center font-oswald text-2xl text-bt-gold uppercase">Paused</p>}
+        {isOwner && <OwnerControls game={game} onChange={onChange} className="justify-center" buttonClassName={SMALL_BUTTON} />}
+      </main>
+    </div>
   );
 };

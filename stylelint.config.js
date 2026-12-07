@@ -14,6 +14,7 @@ const config = {
           'apply',
           'layer',
           'config',
+          'custom-variant',
           'theme',
           'variants',
           'responsive',

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { rateBrainTrustQuestion } from '@/api/brainTrust';
+import { PHONE_LABEL, PHONE_PANEL } from '@/components/brain-trust/phoneStyles';
 import { formatPoints } from '@/utils/brainTrust';
 import { answerLabel, givenLabel } from '@/utils/brainTrustFormats';
 import type { BrainTrustGame, BrainTrustRating } from '@/types/brainTrust';
@@ -47,32 +48,36 @@ export const PhoneReveal = ({ game, userId, isPlayer, onChange }: PhoneRevealPro
   }
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
-      {isPlayer && <p className={`font-oswald text-4xl font-bold ${tone}`}>{headline}</p>}
-      <div>
-        <p className="text-sm tracking-widest text-bt-mist uppercase">The answer</p>
-        <p className="text-2xl font-semibold text-bt-gold">{answerLabel(q)}</p>
-        {q.link && <p className="mt-1 text-bt-mist">The others: {q.link}</p>}
-      </div>
-      {isPlayer && givenLabel(q, answer) && (
-        <div>
-          <p className="text-sm tracking-widest text-bt-mist uppercase">You said</p>
-          <p className="text-lg">{givenLabel(q, answer)}</p>
-        </div>
+    <div className="flex flex-1 animate-fade-in-up flex-col justify-center gap-3 text-center">
+      {isPlayer && (
+        <p className={`font-oswald text-[clamp(2rem,11vw,3.5rem)] leading-none font-bold drop-shadow-[0_0_18px_currentColor] ${tone}`}>{headline}</p>
       )}
-      <p className="text-bt-mist">{q.explanation}</p>
+      <div className={`flex flex-col gap-3 ${PHONE_PANEL}`}>
+        <div>
+          <p className={PHONE_LABEL}>The answer</p>
+          <p className="text-[clamp(1.25rem,6vw,1.75rem)] leading-tight font-semibold text-bt-cream">{answerLabel(q)}</p>
+          {q.link && <p className="mt-1 text-bt-mist">The others: {q.link}</p>}
+        </div>
+        {isPlayer && givenLabel(q, answer) && (
+          <div>
+            <p className={PHONE_LABEL}>You said</p>
+            <p className="text-lg break-words">{givenLabel(q, answer)}</p>
+          </div>
+        )}
+        <p className="border-t border-bt-line/20 pt-3 text-left text-bt-mist">{q.explanation}</p>
+      </div>
       {isPlayer && (
         <div className="flex flex-col items-center gap-2">
-          <p className="text-sm text-bt-mist">Rate this question</p>
-          <div className="flex gap-2">
+          <p className={PHONE_LABEL}>Rate this question</p>
+          <div className="flex flex-wrap justify-center gap-2">
             {RATINGS.map(({ value, label }) => (
               <button
                 key={value}
                 type="button"
                 disabled={!!current}
                 onClick={() => rate(value)}
-                className={`cursor-pointer rounded-full border-2 px-4 py-2 transition ${
-                  current === value ? 'border-bt-gold bg-bt-gold text-bt-night' : 'border-bt-line/30 disabled:opacity-40'
+                className={`min-h-11 cursor-pointer rounded-full border-2 px-4 font-oswald font-bold transition active:scale-95 ${
+                  current === value ? 'border-bt-gold bg-bt-gold text-bt-night' : 'border-bt-line/40 bg-bt-night/60 text-bt-cream disabled:opacity-40'
                 }`}
               >
                 {label}
