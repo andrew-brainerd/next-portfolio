@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 
 import { Modal } from '@/components/peapod/Modal';
+import { isPlainKey, isTypingTarget } from '@/utils/keyboard';
 
 interface PropertyGalleryProps {
   photos: string[];
@@ -73,6 +74,7 @@ export const PropertyGallery = ({ photos, address }: PropertyGalleryProps) => {
     const count = photos.length;
     if (!fullScreen || count < 2) return;
     const onKeyDown = (event: KeyboardEvent) => {
+      if (isTypingTarget(event.target)) return;
       const by = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
       if (by) setIndex(current => (current + by + count) % count);
     };
@@ -84,9 +86,7 @@ export const PropertyGallery = ({ photos, address }: PropertyGalleryProps) => {
   useEffect(() => {
     if (photos.length === 0) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== 'f' || event.metaKey || event.ctrlKey || event.altKey) return;
-      const target = event.target as HTMLElement | null;
-      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (!isPlainKey(event, 'f') || isTypingTarget(event.target)) return;
       event.preventDefault();
       setFullScreen(open => !open);
     };

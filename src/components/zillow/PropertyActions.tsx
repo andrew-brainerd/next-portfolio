@@ -29,7 +29,7 @@ export const PropertyActions = ({ property, canAskGoogle }: PropertyActionsProps
             Ask Google
           </Button>
         )}
-        {canAskGoogle && <FavoritesButton property={property} />}
+        {canAskGoogle && <FavoritesButton property={property} shortcut />}
         {canAskGoogle && <HideButton property={property} />}
       </div>
       <GooglePanel googleAsk={googleAsk} onAsk={askGoogle} onClose={closeGoogle} />

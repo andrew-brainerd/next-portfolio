@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { saveZillowFavorites } from '@/api/zillow';
@@ -11,6 +11,7 @@ import { HeartIcon } from '@/components/zillow/FavoriteTags';
 import { tagColorClass } from '@/components/zillow/ListingTags';
 import { ZILLOW_FAVORITE_COLORS, ZILLOW_FAVORITE_LABEL_MAX, ZILLOW_FAVORITES_MAX } from '@/constants/zillow';
 import type { ZillowFavorite, ZillowFavoriteColor, ZillowProperty } from '@/types/zillow';
+import { isPlainKey, isTypingTarget } from '@/utils/keyboard';
 
 const SWATCH: Record<ZillowFavoriteColor, string> = {
   emerald: 'bg-tag-emerald',
@@ -53,9 +54,11 @@ const ColorPicker = ({ value, onChange, label }: ColorPickerProps) => (
 
 interface FavoritesButtonProps {
   property: ZillowProperty;
+  // D opens the modal; only one button on a page should take it
+  shortcut?: boolean;
 }
 
-export const FavoritesButton = ({ property }: FavoritesButtonProps) => {
+export const FavoritesButton = ({ property, shortcut = false }: FavoritesButtonProps) => {
   const router = useRouter();
   const saved = property.favorites ?? [];
   const [open, setOpen] = useState(false);
@@ -80,6 +83,34 @@ export const FavoritesButton = ({ property }: FavoritesButtonProps) => {
     setOpen(true);
   };
   const close = () => !pending && setOpen(false);
+
+  useEffect(() => {
+    if (!shortcut || open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!isPlainKey(event, 'd') || isTypingTarget(event.target)) return;
+      event.preventDefault();
+      setTags(property.favorites ?? []);
+      setColor('emerald');
+      setLabel('');
+      setEditing(null);
+      setError(null);
+      setOpen(true);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [shortcut, open, property.favorites]);
+
+  // Escape closes only this modal, not the full-screen photos it may sit on top of
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      if (!pending) setOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [open, pending]);
 
   const isTaken = (text: string, except: number | null) =>
     tags.some((tag, index) => index !== except && tag.label.toLowerCase() === text.toLowerCase());
@@ -129,7 +160,14 @@ export const FavoritesButton = ({ property }: FavoritesButtonProps) => {
 
   return (
     <>
-      <Button variant="secondary" size="sm" onClick={start} aria-label={`Favorite things about ${property.address}`}>
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={start}
+        aria-label={`Favorite things about ${property.address}`}
+        aria-keyshortcuts={shortcut ? 'D' : undefined}
+        title={shortcut ? 'Favorites (D)' : undefined}
+      >
         <HeartIcon className="h-3.5 w-3.5 text-tag-rose" />
         {saved.length > 0 ? `Favorites (${saved.length})` : 'Favorites'}
       </Button>
