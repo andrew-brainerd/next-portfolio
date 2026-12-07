@@ -3,10 +3,11 @@ import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 
 import { isWeddingAdmin } from '@/api/wedding';
-import { getZillowProperties, getZillowResearch, getZillowWorkAddress } from '@/api/zillow';
+import { getZillowFavorites, getZillowProperties, getZillowResearch, getZillowWorkAddress } from '@/api/zillow';
 import { BackToHomes } from '@/components/zillow/BackToHomes';
 import { BriefView } from '@/components/zillow/BriefView';
 import { DescriptionView } from '@/components/zillow/DescriptionView';
+import { FavoriteTags } from '@/components/zillow/FavoriteTags';
 import { FactList } from '@/components/zillow/FactList';
 import { ListingTags } from '@/components/zillow/ListingTags';
 import { PropertyActions } from '@/components/zillow/PropertyActions';
@@ -14,6 +15,7 @@ import { PropertyGallery } from '@/components/zillow/PropertyGallery';
 import { RankControl } from '@/components/zillow/RankControl';
 import { ResearchView } from '@/components/zillow/ResearchView';
 import { TOKEN_COOKIE } from '@/constants/authentication';
+import type { ZillowFavorites } from '@/types/zillow';
 import { ZILLOW_RANKING_ENABLED } from '@/constants/zillow';
 import {
   buildingLabel,
@@ -46,15 +48,16 @@ export const generateMetadata = async ({ params }: PropertyPageProps): Promise<M
 export default async function PropertyPage({ params }: PropertyPageProps) {
   const { id } = await params;
   const isLoggedIn = !!(await cookies()).get(TOKEN_COOKIE)?.value;
-  const [property, isMember] = await Promise.all([
+  const [found, isMember] = await Promise.all([
     findProperty(id),
     isLoggedIn ? isWeddingAdmin().catch(() => false) : false
   ]);
-  if (!property) notFound();
+  if (!found) notFound();
 
-  const [researchMap, workAddress] = isMember
-    ? await Promise.all([getZillowResearch().catch(() => undefined), getZillowWorkAddress()])
-    : [undefined, null];
+  const [researchMap, workAddress, favorites] = isMember
+    ? await Promise.all([getZillowResearch().catch(() => undefined), getZillowWorkAddress(), getZillowFavorites()])
+    : [undefined, null, {} as ZillowFavorites];
+  const property = { ...found, favorites: favorites[found.address] ?? [] };
   const research = researchMap?.[id];
   const brief = research?.brief ?? null;
   const stats = [
@@ -118,7 +121,8 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
             )}
           </p>
         )}
-        <div className="mt-4 mb-5">
+        <div className="mt-4 mb-5 flex flex-col gap-2">
+          <FavoriteTags tags={property.favorites} />
           <ListingTags tags={listingTags(property)} />
         </div>
         <PropertyActions property={property} canAskGoogle={isMember} />

@@ -111,6 +111,8 @@ export interface ZillowProperty {
   rank: number | null;
   // On our hidden list: kept out of every view until unhidden
   hidden?: boolean;
+  // Our favorite things about the home; members only
+  favorites?: ZillowFavorite[];
 }
 
 export interface GoogleSource {
@@ -245,6 +247,16 @@ export interface TourSettings {
 }
 
 /** A viewing we've booked: a date (YYYY-MM-DD), a 24-hour time (HH:MM) and an optional note. */
+export type ZillowFavoriteColor = Exclude<ZillowTagColor, 'danger'>;
+
+export interface ZillowFavorite {
+  label: string;
+  color: ZillowFavoriteColor;
+}
+
+/** Favorites by address */
+export type ZillowFavorites = Record<string, ZillowFavorite[]>;
+
 export interface TourBooking {
   date: string;
   time: string;

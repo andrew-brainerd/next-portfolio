@@ -6,6 +6,8 @@ import Link from 'next/link';
 import type { ZillowProperty } from '@/types/zillow';
 import { Button } from '@/components/Button';
 import { CompareToggle } from '@/components/zillow/CompareToggle';
+import { FavoriteTags } from '@/components/zillow/FavoriteTags';
+import { FavoritesButton } from '@/components/zillow/FavoritesButton';
 import { HideButton } from '@/components/zillow/HideButton';
 import { ListingTags } from '@/components/zillow/ListingTags';
 import { RankControl } from '@/components/zillow/RankControl';
@@ -190,6 +192,7 @@ export const PropertyCard = ({
             </div>
           ))}
 
+        <FavoriteTags tags={property.favorites ?? []} size="sm" />
         <ListingTags tags={tags} size="sm" />
 
         {(showCompare || canAskGoogle || canHide) && (
@@ -200,6 +203,7 @@ export const PropertyCard = ({
                 Ask Google
               </Button>
             )}
+            {canHide && <FavoritesButton property={property} />}
             {canHide && <HideButton property={property} />}
           </div>
         )}

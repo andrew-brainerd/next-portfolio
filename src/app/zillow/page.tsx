@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { isWeddingAdmin } from '@/api/wedding';
-import { getZillowProperties } from '@/api/zillow';
+import { getZillowFavorites, getZillowProperties } from '@/api/zillow';
 import { ZillowHomes } from '@/components/zillow/ZillowHomes';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -33,7 +33,10 @@ export default async function ZillowPage() {
     getZillowProperties(),
     isLoggedIn ? isWeddingAdmin().catch(() => false) : false
   ]);
-  const properties = allProperties?.filter(property => property.monthlyRent);
+  const favorites = canAskGoogle ? await getZillowFavorites() : {};
+  const properties = allProperties
+    ?.filter(property => property.monthlyRent)
+    .map(property => ({ ...property, favorites: favorites[property.address] ?? [] }));
 
   if (!properties || properties.length === 0) {
     return (

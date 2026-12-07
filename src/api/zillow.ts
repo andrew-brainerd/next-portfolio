@@ -8,6 +8,8 @@ import type {
   TourBookings,
   TourDrives,
   ZillowAnswer,
+  ZillowFavorite,
+  ZillowFavorites,
   ZillowProperty,
   ZillowResearchMap
 } from '@/types/zillow';
@@ -56,3 +58,11 @@ export const getZillowWorkAddress = async (): Promise<string | null> =>
 /** Put a home on our hidden list, or take it off. Members only. */
 export const setHomeHidden = async (address: string, hidden: boolean): Promise<ApiResult<unknown>> =>
   apiRequest(hidden ? 'put' : 'delete', `/zillow/hidden/${encodeURIComponent(address)}`);
+
+/** Our favorite things about each home, by address. Members only; anyone else gets an empty map. */
+export const getZillowFavorites = async (): Promise<ZillowFavorites> =>
+  (await getRequest<ZillowFavorites>('/zillow/favorites').catch(() => undefined)) ?? {};
+
+/** Replace one home's favorites; an empty list clears them. Members only. */
+export const saveZillowFavorites = async (address: string, tags: ZillowFavorite[]): Promise<ApiResult<ZillowFavorite[]>> =>
+  apiRequest<ZillowFavorite[]>('put', `/zillow/favorites/${encodeURIComponent(address)}`, { tags });
