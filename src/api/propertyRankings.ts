@@ -1,4 +1,4 @@
-import { getRequest, patchRequest, postRequest } from '@/api/client';
+import { apiRequest, getRequest, postRequest } from '@/api/client';
 
 export interface PropertyRanking {
   address: string;
@@ -38,18 +38,18 @@ export const getPropertyRanksBatch = async (addresses: string[]): Promise<Record
  * Set property rank
  */
 export const setPropertyRank = async (address: string, rank: number): Promise<{ success: boolean; error?: string }> => {
-  try {
-    if (!address || rank < 1 || !Number.isInteger(rank)) {
-      return { success: false, error: 'Invalid input' };
-    }
-
-    await patchRequest<{ rank: number }, { success: boolean }>(`/zillow/rankings/${encodeURIComponent(address)}`, {
-      rank
-    });
-
-    return { success: true };
-  } catch (error) {
-    console.error('Error setting property rank:', error);
-    return { success: false, error: 'Failed to save rank' };
+  if (!address || rank < 1 || !Number.isInteger(rank)) {
+    return { success: false, error: 'Invalid input' };
   }
+  const result = await apiRequest('patch', `/zillow/rankings/${encodeURIComponent(address)}`, { rank });
+  return result.ok ? { success: true } : { success: false, error: 'Failed to save rank' };
+};
+
+/**
+ * Clear property rank
+ */
+export const clearPropertyRank = async (address: string): Promise<{ success: boolean; error?: string }> => {
+  if (!address) return { success: false, error: 'Invalid input' };
+  const result = await apiRequest('delete', `/zillow/rankings/${encodeURIComponent(address)}`);
+  return result.ok ? { success: true } : { success: false, error: 'Failed to clear rank' };
 };

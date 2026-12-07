@@ -3,12 +3,12 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import { setPropertyRank } from '@/api/propertyRankings';
+import { clearPropertyRank, setPropertyRank } from '@/api/propertyRankings';
 
 interface RankControlProps {
   address: string;
   rank: number | null;
-  onSaved?: (rank: number) => void;
+  onSaved?: (rank: number | null) => void;
 }
 
 export const RankControl = ({ address, rank, onSaved }: RankControlProps) => {
@@ -25,18 +25,24 @@ export const RankControl = ({ address, rank, onSaved }: RankControlProps) => {
     setEditing(true);
   };
 
-  const save = async () => {
-    const next = Number(value);
-    if (!Number.isInteger(next) || next < 1) return;
+  // null clears the rank
+  const commit = async (next: number | null) => {
     if (next === current) return setEditing(false);
     setSaving(true);
-    const result = await setPropertyRank(address, next).catch(() => ({ success: false }));
+    const result = await (next === null ? clearPropertyRank(address) : setPropertyRank(address, next)).catch(() => ({
+      success: false
+    }));
     setSaving(false);
     if (!result.success) return setFailed(true);
     setCurrent(next);
     setEditing(false);
     onSaved?.(next);
     router.refresh();
+  };
+
+  const save = () => {
+    const next = value.trim() === '' ? null : Number(value);
+    if (next === null || (Number.isInteger(next) && next >= 1)) commit(next);
   };
 
   if (!editing) {
@@ -87,6 +93,20 @@ export const RankControl = ({ address, rank, onSaved }: RankControlProps) => {
       >
         ✓
       </button>
+      {current != null && (
+        <button
+          type="button"
+          onClick={() => commit(null)}
+          disabled={saving}
+          aria-label="Clear rank"
+          title="Clear rank"
+          className="cursor-pointer rounded-full px-1.5 py-0.5 text-muted hover:text-danger disabled:opacity-60"
+        >
+          <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+          </svg>
+        </button>
+      )}
       <button
         type="button"
         onClick={() => setEditing(false)}

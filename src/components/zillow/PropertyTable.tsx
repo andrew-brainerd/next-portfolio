@@ -4,7 +4,7 @@ import { useState, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ZillowProperty } from '@/types/zillow';
-import { setPropertyRank } from '@/api/propertyRankings';
+import { clearPropertyRank, setPropertyRank } from '@/api/propertyRankings';
 import { CompareToggle } from '@/components/zillow/CompareToggle';
 import { RankControl } from '@/components/zillow/RankControl';
 import { zillowPropertyRoute } from '@/constants/routes';
@@ -116,6 +116,17 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
     setRankInputValue('');
   };
 
+  const handleRankClear = async (address: string) => {
+    const result = await clearPropertyRank(address);
+    if (result.success) {
+      setPropertiesWithRanks(prev => prev.map(p => (p.address === address ? { ...p, rank: null } : p)));
+    } else {
+      console.error('Failed to clear rank:', result.error);
+    }
+    setEditingRank(null);
+    setRankInputValue('');
+  };
+
   const handleRankCancel = () => {
     setEditingRank(null);
     setRankInputValue('');
@@ -193,7 +204,7 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                   activeField={sortField}
                   direction={sortDirection}
                   onSort={handleSort}
-                  className="w-36 px-2"
+                  className="w-44 px-2"
                 />
               )}
               <th className="px-2 py-2">
@@ -253,6 +264,27 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                           className="px-1.5 py-1 bg-accent text-on-accent rounded text-xs hover:bg-accent-hover select-none cursor-pointer"
                         >
                           ✓
+                        </button>
+                        <button
+                          onClick={() => handleRankClear(property.address)}
+                          aria-label="Clear rank"
+                          title="Clear rank"
+                          className="px-1.5 py-1 text-muted hover:text-danger rounded select-none cursor-pointer"
+                        >
+                          <svg
+                            className="h-3.5 w-3.5"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                            aria-hidden
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"
+                            />
+                          </svg>
                         </button>
                         <button
                           onClick={handleRankCancel}
@@ -325,7 +357,7 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
               <thead className="border-b border-line">
                 <tr>
                   {canEditRank && (
-                    <th scope="col" className="w-36 px-2 py-2 text-center text-sm font-medium text-muted">
+                    <th scope="col" className="w-44 px-2 py-2 text-center text-sm font-medium text-muted">
                       Rank
                     </th>
                   )}
