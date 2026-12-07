@@ -91,6 +91,9 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
         {property.commute && (
           <p className="mt-1 text-muted">
             {formatCommute(property.commute)} to work
+            {property.commute.rushSeconds != null && (
+              <span className="text-subtle"> (no traffic to 8 AM rush hour)</span>
+            )}
             {workAddress && hasStreetAddress(property.address) && (
               <>
                 {' · '}

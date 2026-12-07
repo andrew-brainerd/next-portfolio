@@ -1,6 +1,9 @@
 export interface ZillowCommute {
+  // With no traffic
   durationSeconds: number;
   distanceMeters: number;
+  // Leaving at 8 AM on a weekday
+  rushSeconds?: number | null;
 }
 
 export interface ZillowImage {

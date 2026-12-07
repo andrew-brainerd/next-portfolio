@@ -9,6 +9,7 @@ import {
   formatAvailability,
   formatCommute,
   formatCommuteRange,
+  formatCommuteTime,
   formatDriveTime,
   formatMiles,
   formatRent,
@@ -116,6 +117,13 @@ describe('formatMiles / formatCommute', () => {
 
   it('joins time and distance', () => {
     expect(formatCommute({ durationSeconds: 1379, distanceMeters: 18912 })).toBe('23 min · 11.8 mi');
+    expect(formatCommute({ durationSeconds: 1379, distanceMeters: 18912, rushSeconds: 1860 })).toBe('23–31 min · 11.8 mi');
+  });
+
+  it('shows one time when rush hour rounds the same or is missing', () => {
+    expect(formatCommuteTime({ durationSeconds: 900, distanceMeters: 1, rushSeconds: 910 })).toBe('15 min');
+    expect(formatCommuteTime({ durationSeconds: 900, distanceMeters: 1, rushSeconds: null })).toBe('15 min');
+    expect(formatCommuteTime({ durationSeconds: 900, distanceMeters: 1, rushSeconds: 1440 })).toBe('15–24 min');
   });
 });
 
@@ -128,6 +136,14 @@ describe('getCommuteRange / formatCommuteRange', () => {
     ]);
     expect(range).toEqual({ min: 660, max: 1380 });
     expect(formatCommuteRange(range!)).toBe('11–23 min');
+  });
+
+  it('runs from the shortest drive with no traffic to the longest at rush hour', () => {
+    const range = getCommuteRange([
+      listing({ commute: { durationSeconds: 660, distanceMeters: 1, rushSeconds: 720 } }),
+      listing({ commute: { durationSeconds: 1380, distanceMeters: 1, rushSeconds: 1920 } })
+    ]);
+    expect(range).toEqual({ min: 660, max: 1920 });
   });
 
   it('returns null when nothing has a commute', () => {

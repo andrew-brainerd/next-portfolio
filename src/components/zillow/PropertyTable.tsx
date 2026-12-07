@@ -9,7 +9,7 @@ import { HideButton } from '@/components/zillow/HideButton';
 import { RankControl } from '@/components/zillow/RankControl';
 import { zillowPropertyRoute } from '@/constants/routes';
 import { ZILLOW_RANKING_ENABLED } from '@/constants/zillow';
-import { formatCommute } from '@/utils/zillow';
+import { COMMUTE_RANGE_HINT, formatCommute } from '@/utils/zillow';
 
 type SortField = keyof ZillowProperty;
 type SortDirection = 'asc' | 'desc';
@@ -224,7 +224,7 @@ export const PropertyTable = ({ properties, isLoggedIn, canHide = false }: Prope
                 <td className="px-4 py-3">{property.baths}</td>
                 <td className="px-4 py-3">{property.sqft?.toLocaleString()}</td>
                 <td className="px-4 py-3 whitespace-nowrap">
-                  {property.commute ? formatCommute(property.commute) : '—'}
+                  {property.commute ? <span title={COMMUTE_RANGE_HINT}>{formatCommute(property.commute)}</span> : '—'}
                 </td>
                 <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
                   <a
@@ -321,7 +321,7 @@ export const PropertyTable = ({ properties, isLoggedIn, canHide = false }: Prope
                     <td className="px-4 py-3">{property.baths}</td>
                     <td className="px-4 py-3">{property.sqft?.toLocaleString()}</td>
                     <td className="px-4 py-3 whitespace-nowrap">
-                      {property.commute ? formatCommute(property.commute) : '—'}
+                      {property.commute ? <span title={COMMUTE_RANGE_HINT}>{formatCommute(property.commute)}</span> : '—'}
                     </td>
                     <td className="px-4 py-3">
                       <a

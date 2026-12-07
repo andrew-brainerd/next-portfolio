@@ -15,7 +15,8 @@ import { useZillowCardOption } from '@/hooks/useZillowCardOption';
 import {
   buildingLabel,
   formatAvailability,
-  formatDriveTime,
+  COMMUTE_RANGE_HINT,
+  formatCommuteTime,
   formatMiles,
   formatRent,
   getListingPhotos,
@@ -177,8 +178,8 @@ export const PropertyCard = ({
           (property.commute ? (
             <div className="flex items-center gap-2 rounded-lg bg-accent-soft px-3 py-2 text-sm text-link">
               <CarIcon />
-              <span>
-                <span className="font-semibold">{formatDriveTime(property.commute.durationSeconds)}</span> ·{' '}
+              <span title={COMMUTE_RANGE_HINT}>
+                <span className="font-semibold">{formatCommuteTime(property.commute)}</span> ·{' '}
                 {formatMiles(property.commute.distanceMeters)} to work
               </span>
             </div>

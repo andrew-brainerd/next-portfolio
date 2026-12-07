@@ -46,13 +46,26 @@ export const formatDriveTime = (seconds: number): string => {
 
 export const formatMiles = (meters: number): string => `${(meters / METERS_PER_MILE).toFixed(1)} mi`;
 
-export const formatCommute = (commute: ZillowCommute): string =>
-  `${formatDriveTime(commute.durationSeconds)} · ${formatMiles(commute.distanceMeters)}`;
+/** The drive with no traffic to the drive at rush hour, e.g. "16–24 min"; one time when they round the same. */
+export const formatCommuteTime = (commute: ZillowCommute): string =>
+  formatCommuteRange({
+    min: commute.durationSeconds,
+    max: Math.max(commute.durationSeconds, commute.rushSeconds ?? 0)
+  });
 
+export const COMMUTE_RANGE_HINT = 'No traffic to rush hour (leaving at 8 AM on a weekday)';
+
+export const formatCommute = (commute: ZillowCommute): string =>
+  `${formatCommuteTime(commute)} · ${formatMiles(commute.distanceMeters)}`;
+
+/** The shortest drive with no traffic and the longest at rush hour. */
 export const getCommuteRange = (properties: ZillowProperty[]): { min: number; max: number } | null => {
-  const durations = properties.flatMap(p => (p.commute ? [p.commute.durationSeconds] : []));
-  if (durations.length === 0) return null;
-  return { min: Math.min(...durations), max: Math.max(...durations) };
+  const commutes = properties.flatMap(p => (p.commute ? [p.commute] : []));
+  if (commutes.length === 0) return null;
+  return {
+    min: Math.min(...commutes.map(commute => commute.durationSeconds)),
+    max: Math.max(...commutes.map(commute => Math.max(commute.durationSeconds, commute.rushSeconds ?? 0)))
+  };
 };
 
 export const formatCommuteRange = (range: { min: number; max: number }): string => {
