@@ -246,103 +246,126 @@ export const TourPlanner = ({ properties, bookings }: TourPlannerProps) => {
   const skipped = new Set(settings.skipped);
   const checklist = tourChecklist(properties, settings.skipped);
   const inTop = topHomes(properties, settings.skipped).length;
+  const settingsSummary = [
+    ZILLOW_TOUR_HOTEL.name,
+    `${settings.viewMinutes} min per home`,
+    ...settings.days.map(
+      day =>
+        `${formatTourDate(day.date).split(',')[0].slice(0, 3)} ${formatClock(timeToMinutes(day.start) ?? 540)}–${formatClock(timeToMinutes(day.end) ?? 1020)}`
+    ),
+    `top ${ZILLOW_TOUR_TOP} (${inTop})`
+  ].join(' · ');
   const dayLabels = [`top ${ZILLOW_TOUR_FIRST_DAY}`, `${ZILLOW_TOUR_FIRST_DAY + 1} to ${ZILLOW_TOUR_TOP}`];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[22rem_1fr] lg:items-start">
-      <aside className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-4 lg:sticky lg:top-4">
-        <div>
-          <p className="text-sm font-medium text-fg">Start and end at {ZILLOW_TOUR_HOTEL.name}</p>
-          <p className="text-sm text-muted">{ZILLOW_TOUR_HOTEL.address}</p>
-        </div>
-
-        <label className="flex items-center justify-between gap-3 text-sm font-medium text-fg">
-          Minutes at each home
-          <input
-            type="number"
-            min={10}
-            max={120}
-            step={5}
-            value={settings.viewMinutes}
-            onChange={event => {
-              const minutes = Number(event.target.value);
-              if (minutes >= 10 && minutes <= 120) update({ viewMinutes: minutes });
-            }}
-            className={`w-20 ${INPUT}`}
-          />
-        </label>
-
-        {settings.days.map((day, index) => (
-          <fieldset key={day.date} className="flex flex-col gap-1">
-            <legend className="text-sm font-medium text-fg">{formatTourDate(day.date)}</legend>
-            <div className="flex items-center gap-2 text-sm text-muted">
-              <input
-                type="time"
-                aria-label={`${formatTourDate(day.date)} start`}
-                value={day.start}
-                onChange={event => event.target.value && updateDay(index, { start: event.target.value })}
-                className={`min-w-0 flex-1 ${INPUT}`}
-              />
-              to
-              <input
-                type="time"
-                aria-label={`${formatTourDate(day.date)} end`}
-                value={day.end}
-                onChange={event => event.target.value && updateDay(index, { end: event.target.value })}
-                className={`min-w-0 flex-1 ${INPUT}`}
-              />
-            </div>
-          </fieldset>
-        ))}
-
-        <div className="border-t border-line pt-4">
-          <button
-            type="button"
-            aria-expanded={showHomes}
-            onClick={() => setShowHomes(show => !show)}
-            className="flex w-full cursor-pointer items-center justify-between text-sm font-medium text-fg"
+    <div className="flex flex-col gap-5">
+      <details className="group rounded-xl border border-line bg-surface">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0">
+            <span className="text-sm font-medium text-fg">Settings</span>
+            <span className="ml-2 text-sm text-muted">{settingsSummary}</span>
+          </span>
+          <svg
+            className="h-5 w-5 shrink-0 text-muted transition-transform group-open:rotate-180"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.5}
+            aria-hidden
           >
-            Our top {ZILLOW_TOUR_TOP} ({inTop})
-            <span aria-hidden className="text-subtle">
-              {showHomes ? '−' : '+'}
-            </span>
-          </button>
-          {showHomes && (
-            <ul className="mt-3 flex flex-col gap-1.5">
-              {checklist.map(property => (
-                <li key={property.id}>
-                  <label className="flex cursor-pointer items-center gap-2 text-sm text-fg">
-                    <input
-                      type="checkbox"
-                      checked={!skipped.has(property.id)}
-                      onChange={event =>
-                        update({
-                          skipped: event.target.checked
-                            ? settings.skipped.filter(id => id !== property.id)
-                            : [...settings.skipped, property.id]
-                        })
-                      }
-                      className="h-4 w-4 shrink-0 accent-accent"
-                    />
-                    <span className="min-w-0 flex-1 truncate">{property.address}</span>
-                    <RankChip rank={property.rank} />
-                  </label>
-                </li>
-              ))}
-            </ul>
-          )}
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+          </svg>
+        </summary>
+        <div className="grid gap-4 border-t border-line p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <p className="text-sm font-medium text-fg">Start and end at {ZILLOW_TOUR_HOTEL.name}</p>
+            <p className="text-sm text-muted">{ZILLOW_TOUR_HOTEL.address}</p>
+          </div>
+          <label className="flex items-center justify-between gap-3 text-sm font-medium text-fg">
+            Minutes at each home
+            <input
+              type="number"
+              min={10}
+              max={120}
+              step={5}
+              value={settings.viewMinutes}
+              onChange={event => {
+                const minutes = Number(event.target.value);
+                if (minutes >= 10 && minutes <= 120) update({ viewMinutes: minutes });
+              }}
+              className={`w-20 ${INPUT}`}
+            />
+          </label>
+          {settings.days.map((day, index) => (
+            <fieldset key={day.date} className="flex flex-col gap-1">
+              <legend className="text-sm font-medium text-fg">{formatTourDate(day.date)}</legend>
+              <div className="flex items-center gap-2 text-sm text-muted">
+                <input
+                  type="time"
+                  aria-label={`${formatTourDate(day.date)} start`}
+                  value={day.start}
+                  onChange={event => event.target.value && updateDay(index, { start: event.target.value })}
+                  className={`min-w-0 flex-1 ${INPUT}`}
+                />
+                to
+                <input
+                  type="time"
+                  aria-label={`${formatTourDate(day.date)} end`}
+                  value={day.end}
+                  onChange={event => event.target.value && updateDay(index, { end: event.target.value })}
+                  className={`min-w-0 flex-1 ${INPUT}`}
+                />
+              </div>
+            </fieldset>
+          ))}
+          <div className="border-t border-line pt-4 sm:col-span-2 lg:col-span-4">
+            <button
+              type="button"
+              aria-expanded={showHomes}
+              onClick={() => setShowHomes(show => !show)}
+              className="flex w-full cursor-pointer items-center justify-between text-sm font-medium text-fg"
+            >
+              Our top {ZILLOW_TOUR_TOP} ({inTop})
+              <span aria-hidden className="text-subtle">
+                {showHomes ? '−' : '+'}
+              </span>
+            </button>
+            {showHomes && (
+              <ul className="mt-3 flex flex-col gap-1.5">
+                {checklist.map(property => (
+                  <li key={property.id}>
+                    <label className="flex cursor-pointer items-center gap-2 text-sm text-fg">
+                      <input
+                        type="checkbox"
+                        checked={!skipped.has(property.id)}
+                        onChange={event =>
+                          update({
+                            skipped: event.target.checked
+                              ? settings.skipped.filter(id => id !== property.id)
+                              : [...settings.skipped, property.id]
+                          })
+                        }
+                        className="h-4 w-4 shrink-0 accent-accent"
+                      />
+                      <span className="min-w-0 flex-1 truncate">{property.address}</span>
+                      <RankChip rank={property.rank} />
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <p className="text-xs text-subtle sm:col-span-2 lg:col-span-4">
+            {inTop < ZILLOW_TOUR_TOP && <>Only {inTop} ranked homes with a street address are in. </>}
+            The top {ZILLOW_TOUR_FIRST_DAY} go on the first day and the next {ZILLOW_TOUR_TOP - ZILLOW_TOUR_FIRST_DAY} on
+            the second; a booked home goes on its booked day. Leaving a home out, or one with no street address, brings in the next one. Set ranks on the{' '}
+            <Link href="/zillow" className="text-link hover:underline">
+              home cards
+            </Link>
+            .
+          </p>
         </div>
-
-        <p className="text-xs text-subtle">
-          {inTop < ZILLOW_TOUR_TOP && <>Only {inTop} ranked homes with a street address are in. </>}
-          The top {ZILLOW_TOUR_FIRST_DAY} go on the first day and the next {ZILLOW_TOUR_TOP - ZILLOW_TOUR_FIRST_DAY} on
-          the second; a booked home goes on its booked day. Leaving a home out, or one with no street address, brings in the next one. Set ranks on the{' '}
-          <Link href="/zillow" className="text-link hover:underline">
-            home cards
-          </Link>
-          .
-        </p>
-      </aside>
+      </details>
 
       <div className="flex min-w-0 flex-col gap-5">
         {error && (
