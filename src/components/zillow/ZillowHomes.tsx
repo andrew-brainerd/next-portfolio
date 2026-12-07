@@ -6,12 +6,14 @@ import { askAboutProperties } from '@/api/zillow';
 import { Button } from '@/components/Button';
 import { CompareBar } from '@/components/zillow/CompareBar';
 import { GooglePanel } from '@/components/zillow/GooglePanel';
+import { HiddenHomes } from '@/components/zillow/HiddenHomes';
 import { PropertyCard } from '@/components/zillow/PropertyCard';
 import { PropertyGrid } from '@/components/zillow/PropertyGrid';
 import { PropertyViewsWrapper } from '@/components/zillow/PropertyViewsWrapper';
 import { useGoogleAsk } from '@/hooks/useGoogleAsk';
+import { useZillowHidden } from '@/hooks/useZillowHidden';
 import type { ZillowAnswer, ZillowProperty } from '@/types/zillow';
-import { matchPicks } from '@/utils/zillow';
+import { isHiddenHome, matchPicks } from '@/utils/zillow';
 
 const QUESTION_MAX = 300;
 const EXAMPLES = [
@@ -53,7 +55,10 @@ export const ZillowHomes = ({ properties, isLoggedIn, canAskGoogle }: ZillowHome
     setQuestion('');
   };
 
-  const matches = answer ? matchPicks(answer.picks, properties) : [];
+  const overrides = useZillowHidden(state => state.overrides);
+  const visible = properties.filter(property => !isHiddenHome(property, overrides));
+  const hidden = properties.filter(property => isHiddenHome(property, overrides));
+  const matches = answer ? matchPicks(answer.picks, visible) : [];
 
   return (
     <>
@@ -105,7 +110,7 @@ export const ZillowHomes = ({ properties, isLoggedIn, canAskGoogle }: ZillowHome
                 {answer.summary}
               </p>
               <Button variant="secondary" size="sm" onClick={showAll}>
-                Show all {properties.length}
+                Show all {visible.length}
               </Button>
             </div>
           )}
@@ -123,19 +128,27 @@ export const ZillowHomes = ({ properties, isLoggedIn, canAskGoogle }: ZillowHome
               eager={index < 3}
               onAskGoogle={onAskGoogle}
               canRank={isLoggedIn}
+              canHide={canAskGoogle}
             />
           ))}
         </div>
       ) : (
         <>
           <div className="hidden md:block">
-            <PropertyViewsWrapper properties={properties} isLoggedIn={isLoggedIn} onAskGoogle={onAskGoogle} />
+            <PropertyViewsWrapper
+              properties={visible}
+              isLoggedIn={isLoggedIn}
+              onAskGoogle={onAskGoogle}
+              canHide={canAskGoogle}
+            />
           </div>
           <div className="md:hidden">
-            <PropertyGrid properties={properties} onAskGoogle={onAskGoogle} canRank={isLoggedIn} />
+            <PropertyGrid properties={visible} onAskGoogle={onAskGoogle} canRank={isLoggedIn} canHide={canAskGoogle} />
           </div>
         </>
       )}
+
+      {canAskGoogle && <HiddenHomes properties={hidden} />}
 
       <GooglePanel googleAsk={googleAsk} onAsk={askGoogle} onClose={closeGoogle} />
       <CompareBar />

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import type { ZillowProperty } from '@/types/zillow';
 import { clearPropertyRank, setPropertyRank } from '@/api/propertyRankings';
 import { CompareToggle } from '@/components/zillow/CompareToggle';
+import { HideButton } from '@/components/zillow/HideButton';
 import { RankControl } from '@/components/zillow/RankControl';
 import { zillowPropertyRoute } from '@/constants/routes';
 import { ZILLOW_RANKING_ENABLED } from '@/constants/zillow';
@@ -17,6 +18,7 @@ type SortDirection = 'asc' | 'desc';
 interface PropertyTableProps {
   properties: ZillowProperty[];
   isLoggedIn: boolean;
+  canHide?: boolean;
 }
 
 interface SortHeaderProps {
@@ -61,12 +63,18 @@ const SORT_COLUMNS: { field: SortField; label: string }[] = [
   { field: 'commute', label: 'Commute' }
 ];
 
-export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) => {
+export const PropertyTable = ({ properties, isLoggedIn, canHide = false }: PropertyTableProps) => {
   const [sortField, setSortField] = useState<SortField>('rank');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   const [backupSortField, setBackupSortField] = useState<SortField>('price');
   const [backupSortDirection, setBackupSortDirection] = useState<SortDirection>('desc');
-  const [propertiesWithRanks, setPropertiesWithRanks] = useState<ZillowProperty[]>(properties);
+  // Ranks saved here, ahead of the next fetch; the homes themselves follow the props (hiding takes one out)
+  const [savedRanks, setSavedRanks] = useState<Record<string, number | null>>({});
+  const propertiesWithRanks = useMemo(
+    () => properties.map(p => (p.address in savedRanks ? { ...p, rank: savedRanks[p.address] } : p)),
+    [properties, savedRanks]
+  );
+  const saveRank = (address: string, rank: number | null) => setSavedRanks(prev => ({ ...prev, [address]: rank }));
   const [editingRank, setEditingRank] = useState<string | null>(null);
   const [rankInputValue, setRankInputValue] = useState<string>('');
   const [hoveredImage, setHoveredImage] = useState<string | null>(null);
@@ -103,7 +111,7 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
         const result = await setPropertyRank(address, rank);
 
         if (result.success) {
-          setPropertiesWithRanks(prev => prev.map(p => (p.address === address ? { ...p, rank } : p)));
+          saveRank(address, rank);
         } else {
           console.error('Failed to save rank:', result.error);
         }
@@ -119,7 +127,7 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
   const handleRankClear = async (address: string) => {
     const result = await clearPropertyRank(address);
     if (result.success) {
-      setPropertiesWithRanks(prev => prev.map(p => (p.address === address ? { ...p, rank: null } : p)));
+      saveRank(address, null);
     } else {
       console.error('Failed to clear rank:', result.error);
     }
@@ -340,7 +348,10 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                   </a>
                 </td>
                 <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
-                  <CompareToggle id={property.id} address={property.address} />
+                  <div className="flex gap-2">
+                    <CompareToggle id={property.id} address={property.address} />
+                    {canHide && <HideButton property={property} />}
+                  </div>
                 </td>
               </tr>
             ))}
@@ -392,11 +403,7 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                         <RankControl
                           address={property.address}
                           rank={null}
-                          onSaved={rank =>
-                            setPropertiesWithRanks(prev =>
-                              prev.map(p => (p.address === property.address ? { ...p, rank } : p))
-                            )
-                          }
+                          onSaved={rank => saveRank(property.address, rank)}
                         />
                       </td>
                     )}
@@ -442,7 +449,10 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                       </a>
                     </td>
                     <td className="px-4 py-3">
-                      <CompareToggle id={property.id} address={property.address} />
+                      <div className="flex gap-2">
+                    <CompareToggle id={property.id} address={property.address} />
+                    {canHide && <HideButton property={property} />}
+                  </div>
                     </td>
                   </tr>
                 ))}

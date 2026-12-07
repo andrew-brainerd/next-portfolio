@@ -13,8 +13,9 @@ interface PropertyViewsWrapperProps {
   properties: ZillowProperty[];
   isLoggedIn: boolean;
   onAskGoogle?: (property: ZillowProperty) => void;
+  canHide?: boolean;
 }
 
-export const PropertyViewsWrapper = ({ properties, isLoggedIn, onAskGoogle }: PropertyViewsWrapperProps) => {
-  return <PropertyViews properties={properties} isLoggedIn={isLoggedIn} onAskGoogle={onAskGoogle} />;
+export const PropertyViewsWrapper = ({ properties, isLoggedIn, onAskGoogle, canHide }: PropertyViewsWrapperProps) => {
+  return <PropertyViews properties={properties} isLoggedIn={isLoggedIn} onAskGoogle={onAskGoogle} canHide={canHide} />;
 };

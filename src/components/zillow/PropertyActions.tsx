@@ -4,6 +4,7 @@ import { Button, buttonClass } from '@/components/Button';
 import { CompareBar } from '@/components/zillow/CompareBar';
 import { CompareToggle } from '@/components/zillow/CompareToggle';
 import { GooglePanel } from '@/components/zillow/GooglePanel';
+import { HideButton } from '@/components/zillow/HideButton';
 import { useGoogleAsk } from '@/hooks/useGoogleAsk';
 import type { ZillowProperty } from '@/types/zillow';
 import { hasStreetAddress } from '@/utils/zillow';
@@ -27,6 +28,7 @@ export const PropertyActions = ({ property, canAskGoogle }: PropertyActionsProps
             Ask Google
           </Button>
         )}
+        {canAskGoogle && <HideButton property={property} />}
       </div>
       <GooglePanel googleAsk={googleAsk} onAsk={askGoogle} onClose={closeGoogle} />
       <CompareBar />

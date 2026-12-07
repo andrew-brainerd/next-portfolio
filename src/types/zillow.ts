@@ -106,6 +106,8 @@ export interface ZillowProperty {
   descriptionSummary?: ZillowDescriptionSummary;
   building?: ZillowBuilding | null;
   rank: number | null;
+  // On our hidden list: kept out of every view until unhidden
+  hidden?: boolean;
 }
 
 export interface GoogleSource {

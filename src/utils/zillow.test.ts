@@ -21,6 +21,7 @@ import {
   parseListingNumber,
   pickCompared,
   recordFacts,
+  isHiddenHome,
   sortListings,
   sourceLabel
 } from './zillow';
@@ -237,6 +238,15 @@ describe('sortListings', () => {
     const input = [far, near];
     sortListings(input, 'commute');
     expect(addresses(input)).toEqual(['far', 'near']);
+  });
+});
+
+describe('isHiddenHome', () => {
+  it('uses a change made on the page before the saved list', () => {
+    const hidden = listing({ address: 'a', hidden: true });
+    const shown = listing({ address: 'b' });
+    expect([isHiddenHome(hidden, {}), isHiddenHome(shown, {})]).toEqual([true, false]);
+    expect([isHiddenHome(hidden, { a: false }), isHiddenHome(shown, { b: true })]).toEqual([false, true]);
   });
 });
 

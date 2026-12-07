@@ -118,6 +118,9 @@ export const sortListings = (properties: ZillowProperty[], key: ZillowSortKey): 
   });
 };
 
+export const isHiddenHome = (property: ZillowProperty, overrides: Record<string, boolean>): boolean =>
+  overrides[property.address] ?? !!property.hidden;
+
 // Picks keep their order; one whose home isn't on the page is skipped
 export const matchPicks = (picks: ZillowPick[], properties: ZillowProperty[]): ZillowMatch[] =>
   picks.flatMap(pick => {

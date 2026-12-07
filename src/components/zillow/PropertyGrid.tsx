@@ -11,6 +11,7 @@ interface PropertyGridProps {
   properties: ZillowProperty[];
   onAskGoogle?: (property: ZillowProperty) => void;
   canRank?: boolean;
+  canHide?: boolean;
 }
 
 const SORT_OPTIONS: { value: ZillowSortKey; label: string }[] = [
@@ -42,7 +43,7 @@ const CardOptionToggle = ({ option, label }: CardOptionToggleProps) => {
   );
 };
 
-export const PropertyGrid = ({ properties, onAskGoogle, canRank = false }: PropertyGridProps) => {
+export const PropertyGrid = ({ properties, onAskGoogle, canRank = false, canHide = false }: PropertyGridProps) => {
   const [sortKey, setSortKey] = useState<ZillowSortKey>('commute');
   const sorted = useMemo(() => sortListings(properties, sortKey), [properties, sortKey]);
 
@@ -79,6 +80,7 @@ export const PropertyGrid = ({ properties, onAskGoogle, canRank = false }: Prope
             eager={index < 3}
             onAskGoogle={onAskGoogle}
             canRank={canRank}
+            canHide={canHide}
           />
         ))}
       </div>

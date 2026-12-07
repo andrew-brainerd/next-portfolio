@@ -44,7 +44,8 @@ export default async function ZillowPage() {
     );
   }
 
-  const commuteRange = getCommuteRange(properties);
+  const shown = properties.filter(property => !property.hidden);
+  const commuteRange = getCommuteRange(shown);
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
@@ -52,7 +53,7 @@ export default async function ZillowPage() {
         <div>
           <h1 className="font-oswald text-4xl text-fg sm:text-5xl">Madison rentals</h1>
           <p className="mt-1 text-muted">
-            {properties.length} {properties.length === 1 ? 'home' : 'homes'} saved on Zillow
+            {shown.length} {shown.length === 1 ? 'home' : 'homes'} saved on Zillow
             {commuteRange && <> · {formatCommuteRange(commuteRange)} drive to work</>}
           </p>
         </div>

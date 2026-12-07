@@ -11,6 +11,7 @@ interface PropertyViewsProps {
   properties: ZillowProperty[];
   isLoggedIn: boolean;
   onAskGoogle?: (property: ZillowProperty) => void;
+  canHide?: boolean;
 }
 
 type ViewMode = 'grid' | 'table' | 'map';
@@ -21,7 +22,7 @@ const VIEW_MODES: { value: ViewMode; label: string }[] = [
   { value: 'map', label: 'Map' }
 ];
 
-export const PropertyViews = ({ properties, isLoggedIn, onAskGoogle }: PropertyViewsProps) => {
+export const PropertyViews = ({ properties, isLoggedIn, onAskGoogle, canHide = false }: PropertyViewsProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const viewParam = searchParams.get('view');
@@ -64,8 +65,8 @@ export const PropertyViews = ({ properties, isLoggedIn, onAskGoogle }: PropertyV
         ))}
       </div>
 
-      {viewMode === 'grid' && <PropertyGrid properties={properties} onAskGoogle={onAskGoogle} canRank={isLoggedIn} />}
-      {viewMode === 'table' && <PropertyTable properties={properties} isLoggedIn={isLoggedIn} />}
+      {viewMode === 'grid' && <PropertyGrid properties={properties} onAskGoogle={onAskGoogle} canRank={isLoggedIn} canHide={canHide} />}
+      {viewMode === 'table' && <PropertyTable properties={properties} isLoggedIn={isLoggedIn} canHide={canHide} />}
       {viewMode === 'map' && <PropertyMap properties={properties} />}
     </>
   );

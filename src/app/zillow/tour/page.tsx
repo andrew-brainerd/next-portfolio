@@ -16,7 +16,7 @@ export default async function ZillowTourPage() {
     getZillowProperties(),
     isLoggedIn ? isWeddingAdmin().catch(() => false) : false
   ]);
-  const properties = (all ?? []).filter(property => property.monthlyRent);
+  const properties = (all ?? []).filter(property => property.monthlyRent && !property.hidden);
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">

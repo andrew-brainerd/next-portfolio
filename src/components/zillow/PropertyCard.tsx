@@ -6,6 +6,7 @@ import Link from 'next/link';
 import type { ZillowProperty } from '@/types/zillow';
 import { Button } from '@/components/Button';
 import { CompareToggle } from '@/components/zillow/CompareToggle';
+import { HideButton } from '@/components/zillow/HideButton';
 import { ListingTags } from '@/components/zillow/ListingTags';
 import { RankControl } from '@/components/zillow/RankControl';
 import { zillowPropertyRoute } from '@/constants/routes';
@@ -33,6 +34,8 @@ interface PropertyCardProps {
   onAskGoogle?: (property: ZillowProperty) => void;
   // Signed in: the rank chip can be set from the card
   canRank?: boolean;
+  // A member: the card can put the home on the hidden list
+  canHide?: boolean;
 }
 
 const CarIcon = () => (
@@ -61,7 +64,8 @@ export const PropertyCard = ({
   place,
   reason,
   onAskGoogle,
-  canRank = false
+  canRank = false,
+  canHide = false
 }: PropertyCardProps) => {
   const photos = getListingPhotos(property);
   const [photoIndex, setPhotoIndex] = useState(0);
@@ -187,7 +191,7 @@ export const PropertyCard = ({
 
         <ListingTags tags={tags} size="sm" />
 
-        {(showCompare || canAskGoogle) && (
+        {(showCompare || canAskGoogle || canHide) && (
           <div className="relative z-10 flex flex-wrap gap-2 self-start">
             {showCompare && <CompareToggle id={property.id} address={property.address} />}
             {canAskGoogle && (
@@ -195,6 +199,7 @@ export const PropertyCard = ({
                 Ask Google
               </Button>
             )}
+            {canHide && <HideButton property={property} />}
           </div>
         )}
 
