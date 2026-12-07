@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 
 import { isWeddingAdmin } from '@/api/wedding';
 import { getZillowProperties, getZillowResearch } from '@/api/zillow';
+import { BackToHomes } from '@/components/zillow/BackToHomes';
 import { BriefView } from '@/components/zillow/BriefView';
 import { DescriptionView } from '@/components/zillow/DescriptionView';
 import { FactList } from '@/components/zillow/FactList';
@@ -14,7 +14,6 @@ import { PropertyGallery } from '@/components/zillow/PropertyGallery';
 import { RankControl } from '@/components/zillow/RankControl';
 import { ResearchView } from '@/components/zillow/ResearchView';
 import { TOKEN_COOKIE } from '@/constants/authentication';
-import { ZILLOW_ROUTE } from '@/constants/routes';
 import { ZILLOW_RANKING_ENABLED } from '@/constants/zillow';
 import {
   buildingLabel,
@@ -61,9 +60,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 pt-6 pb-24 sm:px-6 sm:pt-8">
-      <Link href={ZILLOW_ROUTE} className="text-sm text-link hover:underline">
-        ← All homes
-      </Link>
+      <BackToHomes />
       <header className="mt-3 mb-6">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <h1 className="font-oswald text-3xl text-fg sm:text-4xl">{property.address}</h1>

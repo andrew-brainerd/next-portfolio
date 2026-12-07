@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { PropertyTable } from './PropertyTable';
 import { PropertyMap } from './PropertyMap';
 import { PropertyGrid } from './PropertyGrid';
+import { ZILLOW_VIEW_KEY } from '@/constants/zillow';
 import type { ZillowProperty } from '@/types/zillow';
 
 interface PropertyViewsProps {
@@ -31,6 +32,15 @@ export const PropertyViews = ({ properties, isLoggedIn, onAskGoogle, canHide = f
   const [viewMode, setViewMode] = useState<ViewMode>(() => {
     return VIEW_MODES.some(mode => mode.value === viewParam) ? (viewParam as ViewMode) : 'grid';
   });
+
+  // So "All homes" on a home's page comes back to this view
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(ZILLOW_VIEW_KEY, viewMode);
+    } catch {
+      // Storage blocked: the link falls back to the grid
+    }
+  }, [viewMode]);
 
   useEffect(() => {
     // Skip updating URL on initial mount

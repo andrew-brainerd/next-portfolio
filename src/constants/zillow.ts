@@ -25,6 +25,8 @@ export const ZILLOW_LONG_COMMUTE_MINUTES = 20;
 
 // Tour planner (docs/specs/zillow-tour.md ZT-4)
 export const ZILLOW_TOUR_KEY = 'zillowTour';
+// sessionStorage: the /zillow view (grid, table or map) this tab last showed
+export const ZILLOW_VIEW_KEY = 'zillowView';
 // Where we're staying; every day starts and ends here
 export const ZILLOW_TOUR_HOTEL = { name: 'Hotel Indigo', address: '901 E Washington Ave, Madison, WI 53703' };
 export const ZILLOW_TOUR_DEFAULTS: TourSettings = {
