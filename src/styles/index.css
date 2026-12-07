@@ -50,6 +50,7 @@ html[data-color-mode='light'] {
   --color-tag-violet: #6d28d9;
   --color-tag-amber: #b45309;
   --color-tag-rose: #be123c;
+  --color-tag-favorite: #a21caf;
   --hero-glow: 14%;
 
   color-scheme: light;
@@ -126,6 +127,8 @@ html[data-color-mode='light']:not([data-mode='win95']) select:not([multiple], [s
   --color-tag-violet: #c4b5fd;
   --color-tag-amber: #fcd34d;
   --color-tag-rose: #fda4af;
+  /* Our favorites on a Zillow home, a color no listing tag uses */
+  --color-tag-favorite: #f0abfc;
 
   /* Brain Trust quiz-show palette (brain-trust spec D-7): the TV and phone screens ignore light/dark */
   --color-bt-night: #070d22;

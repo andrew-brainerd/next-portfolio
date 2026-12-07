@@ -1,4 +1,4 @@
-import type { TourSettings, ZillowCardOption, ZillowFavoriteColor } from '@/types/zillow';
+import type { TourSettings, ZillowCardOption } from '@/types/zillow';
 
 // Turns on the rank column/badges and the ranked-vs-backups split on /zillow. Rankings saved in Firestore are kept
 // while this is off.
@@ -44,4 +44,3 @@ export const ZILLOW_TOUR_DEFAULTS: TourSettings = {
 // Matches brainerd-api's favorites limits
 export const ZILLOW_FAVORITES_MAX = 12;
 export const ZILLOW_FAVORITE_LABEL_MAX = 40;
-export const ZILLOW_FAVORITE_COLORS: ZillowFavoriteColor[] = ['emerald', 'sky', 'violet', 'amber', 'rose'];

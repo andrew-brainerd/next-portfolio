@@ -1,10 +1,12 @@
-import { tagColorClass } from '@/components/zillow/ListingTags';
 import type { ZillowFavorite } from '@/types/zillow';
 
 interface FavoriteTagsProps {
   tags: ZillowFavorite[];
   size?: 'md' | 'sm';
 }
+
+// One color for every favorite, unlike any listing tag
+export const FAVORITE_TAG_COLOR = 'bg-tag-favorite/15 text-tag-favorite';
 
 const SIZES = {
   md: { list: 'gap-2', tag: 'gap-1.5 px-3 py-1 text-sm' },
@@ -28,7 +30,7 @@ interface FavoriteTagProps {
 
 export const FavoriteTag = ({ tag, size = 'md' }: FavoriteTagProps) => (
   <span
-    className={`inline-flex items-center rounded-full font-semibold ${SIZES[size].tag} ${tagColorClass(tag.color)}`}
+    className={`inline-flex items-center rounded-full font-semibold ${SIZES[size].tag} ${FAVORITE_TAG_COLOR}`}
   >
     <HeartIcon className={size === 'sm' ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
     {tag.label}

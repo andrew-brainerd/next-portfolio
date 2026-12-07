@@ -1,56 +1,16 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { saveZillowFavorites } from '@/api/zillow';
 import { Button } from '@/components/Button';
 import { Modal } from '@/components/peapod/Modal';
-import { HeartIcon } from '@/components/zillow/FavoriteTags';
-import { tagColorClass } from '@/components/zillow/ListingTags';
-import { ZILLOW_FAVORITE_COLORS, ZILLOW_FAVORITE_LABEL_MAX, ZILLOW_FAVORITES_MAX } from '@/constants/zillow';
-import type { ZillowFavorite, ZillowFavoriteColor, ZillowProperty } from '@/types/zillow';
+import { FAVORITE_TAG_COLOR, HeartIcon } from '@/components/zillow/FavoriteTags';
+import { ZILLOW_FAVORITE_LABEL_MAX, ZILLOW_FAVORITES_MAX } from '@/constants/zillow';
+import type { ZillowFavorite, ZillowProperty } from '@/types/zillow';
 import { isPlainKey, isTypingTarget } from '@/utils/keyboard';
-
-const SWATCH: Record<ZillowFavoriteColor, string> = {
-  emerald: 'bg-tag-emerald',
-  sky: 'bg-tag-sky',
-  violet: 'bg-tag-violet',
-  amber: 'bg-tag-amber',
-  rose: 'bg-tag-rose'
-};
-
-interface ColorPickerProps {
-  value: ZillowFavoriteColor;
-  onChange: (color: ZillowFavoriteColor) => void;
-  label: string;
-}
-
-const ColorPicker = ({ value, onChange, label }: ColorPickerProps) => (
-  <div role="radiogroup" aria-label={label} className="flex gap-2.5">
-    {ZILLOW_FAVORITE_COLORS.map(color => (
-      <button
-        key={color}
-        type="button"
-        role="radio"
-        aria-checked={value === color}
-        aria-label={color}
-        title={color}
-        onClick={() => onChange(color)}
-        className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full ${SWATCH[color]} text-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
-          value === color ? 'ring-2 ring-fg ring-offset-2 ring-offset-surface' : 'opacity-70 hover:opacity-100'
-        }`}
-      >
-        {value === color && (
-          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} aria-hidden>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M5 12l5 5 9-10" />
-          </svg>
-        )}
-      </button>
-    ))}
-  </div>
-);
 
 interface FavoritesButtonProps {
   property: ZillowProperty;
@@ -64,7 +24,7 @@ export const FavoritesButton = ({ property, shortcut = false }: FavoritesButtonP
   const [open, setOpen] = useState(false);
   const [tags, setTags] = useState<ZillowFavorite[]>(saved);
   const [label, setLabel] = useState('');
-  const [color, setColor] = useState<ZillowFavoriteColor>('emerald');
+  const inputId = useId();
   // The tag being changed, by its place in the list; null while adding a new one
   const [editing, setEditing] = useState<number | null>(null);
   const [pending, setPending] = useState(false);
@@ -78,7 +38,6 @@ export const FavoritesButton = ({ property, shortcut = false }: FavoritesButtonP
 
   const start = () => {
     setTags(saved);
-    setColor('emerald');
     resetForm();
     setOpen(true);
   };
@@ -90,7 +49,6 @@ export const FavoritesButton = ({ property, shortcut = false }: FavoritesButtonP
       if (!isPlainKey(event, 'd') || isTypingTarget(event.target)) return;
       event.preventDefault();
       setTags(property.favorites ?? []);
-      setColor('emerald');
       setLabel('');
       setEditing(null);
       setError(null);
@@ -119,7 +77,6 @@ export const FavoritesButton = ({ property, shortcut = false }: FavoritesButtonP
     if (editing === index) return resetForm();
     setEditing(index);
     setLabel(tags[index].label);
-    setColor(tags[index].color);
     setError(null);
   };
 
@@ -128,11 +85,11 @@ export const FavoritesButton = ({ property, shortcut = false }: FavoritesButtonP
     if (!text) return;
     if (isTaken(text, editing)) return setError('That one’s already on the list.');
     if (editing !== null) {
-      setTags(tags.map((tag, index) => (index === editing ? { label: text, color } : tag)));
+      setTags(tags.map((tag, index) => (index === editing ? { label: text } : tag)));
       return resetForm();
     }
     if (tags.length >= ZILLOW_FAVORITES_MAX) return setError(`Keep it to ${ZILLOW_FAVORITES_MAX} favorites.`);
-    setTags([...tags, { label: text, color }]);
+    setTags([...tags, { label: text }]);
     resetForm();
   };
 
@@ -146,8 +103,8 @@ export const FavoritesButton = ({ property, shortcut = false }: FavoritesButtonP
     const text = label.trim();
     let next = tags;
     if (text && !isTaken(text, editing)) {
-      if (editing !== null) next = tags.map((tag, index) => (index === editing ? { label: text, color } : tag));
-      else if (tags.length < ZILLOW_FAVORITES_MAX) next = [...tags, { label: text, color }];
+      if (editing !== null) next = tags.map((tag, index) => (index === editing ? { label: text } : tag));
+      else if (tags.length < ZILLOW_FAVORITES_MAX) next = [...tags, { label: text }];
     }
     setPending(true);
     setError(null);
@@ -168,7 +125,7 @@ export const FavoritesButton = ({ property, shortcut = false }: FavoritesButtonP
         aria-keyshortcuts={shortcut ? 'D' : undefined}
         title={shortcut ? 'Favorites (D)' : undefined}
       >
-        <HeartIcon className="h-3.5 w-3.5 text-tag-rose" />
+        <HeartIcon className="h-3.5 w-3.5 text-tag-favorite" />
         {saved.length > 0 ? `Favorites (${saved.length})` : 'Favorites'}
       </Button>
       {typeof document !== 'undefined' &&
@@ -203,7 +160,7 @@ export const FavoritesButton = ({ property, shortcut = false }: FavoritesButtonP
                     {tags.map((tag, index) => (
                       <li
                         key={tag.label}
-                        className={`inline-flex items-center rounded-full text-sm font-semibold ${tagColorClass(tag.color)} ${
+                        className={`inline-flex items-center rounded-full text-sm font-semibold ${FAVORITE_TAG_COLOR} ${
                           editing === index ? 'ring-2 ring-focus ring-offset-2 ring-offset-surface' : ''
                         }`}
                       >
@@ -237,27 +194,24 @@ export const FavoritesButton = ({ property, shortcut = false }: FavoritesButtonP
                     event.preventDefault();
                     commitForm();
                   }}
-                  className="flex flex-col gap-4"
+                  className="flex flex-col gap-1.5"
                 >
-                  <label className="flex flex-col gap-1.5 text-sm font-medium text-fg">
+                  <label htmlFor={inputId} className="text-sm font-medium text-fg">
                     {editing !== null ? 'Change favorite' : 'New favorite'}
+                  </label>
+                  <div className="flex gap-2">
                     <input
+                      id={inputId}
                       value={label}
                       onChange={event => setLabel(event.target.value)}
                       maxLength={ZILLOW_FAVORITE_LABEL_MAX}
                       placeholder="Big kitchen, fenced yard…"
                       autoFocus
-                      className="rounded-lg border border-line bg-surface-raised px-3 py-2 text-base font-normal text-fg placeholder:text-subtle focus:border-focus focus:outline-none"
+                      className="min-w-0 flex-1 rounded-lg border border-line bg-surface-raised px-3 py-2 text-base text-fg placeholder:text-subtle focus:border-focus focus:outline-none"
                     />
-                  </label>
-                  <div className="flex flex-col gap-1.5">
-                    <span className="text-sm font-medium text-fg">Color</span>
-                    <div className="flex items-center justify-between gap-3">
-                      <ColorPicker value={color} onChange={setColor} label="Color" />
-                      <Button type="submit" variant="secondary" size="sm" disabled={!label.trim()}>
-                        {editing !== null ? 'Update' : 'Add'}
-                      </Button>
-                    </div>
+                    <Button type="submit" variant="secondary" size="sm" disabled={!label.trim()}>
+                      {editing !== null ? 'Update' : 'Add'}
+                    </Button>
                   </div>
                 </form>
 

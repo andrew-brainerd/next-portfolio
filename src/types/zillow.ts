@@ -247,11 +247,8 @@ export interface TourSettings {
 }
 
 /** A viewing we've booked: a date (YYYY-MM-DD), a 24-hour time (HH:MM) and an optional note. */
-export type ZillowFavoriteColor = Exclude<ZillowTagColor, 'danger'>;
-
 export interface ZillowFavorite {
   label: string;
-  color: ZillowFavoriteColor;
 }
 
 /** Favorites by address */
