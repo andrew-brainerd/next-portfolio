@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ZillowProperty } from '@/types/zillow';
@@ -13,6 +13,9 @@ import { COMMUTE_RANGE_HINT, formatCommute } from '@/utils/zillow';
 
 type SortField = keyof ZillowProperty;
 type SortDirection = 'asc' | 'desc';
+
+// Passing over a photo on the way somewhere else shouldn't open its preview
+const PREVIEW_DELAY_MS = 500;
 
 interface PropertyTableProps {
   properties: ZillowProperty[];
@@ -88,11 +91,20 @@ export const PropertyTable = ({ properties, isLoggedIn, canHide = false }: Prope
     }
   };
 
+  const previewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelPreview = () => {
+    if (previewTimer.current) clearTimeout(previewTimer.current);
+    previewTimer.current = null;
+  };
+  useEffect(() => cancelPreview, []);
+
   const handleImageMouseEnter = (image: string) => {
-    setHoveredImage(image);
+    cancelPreview();
+    previewTimer.current = setTimeout(() => setHoveredImage(image), PREVIEW_DELAY_MS);
   };
 
   const handleImageMouseLeave = () => {
+    cancelPreview();
     setHoveredImage(null);
   };
 
