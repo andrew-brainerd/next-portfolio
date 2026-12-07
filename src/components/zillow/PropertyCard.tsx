@@ -192,7 +192,7 @@ export const PropertyCard = ({
             </div>
           ))}
 
-        <FavoriteTags tags={property.favorites ?? []} size="sm" />
+        <FavoriteTags tags={showTags ? (property.favorites ?? []) : []} size="sm" />
         <ListingTags tags={tags} size="sm" />
 
         {(showCompare || canAskGoogle || canHide) && (

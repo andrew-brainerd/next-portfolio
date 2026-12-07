@@ -44,7 +44,7 @@ const CardOptionToggle = ({ option, label }: CardOptionToggleProps) => {
 };
 
 export const PropertyGrid = ({ properties, onAskGoogle, canRank = false, canHide = false }: PropertyGridProps) => {
-  const [sortKey, setSortKey] = useState<ZillowSortKey>('commute');
+  const [sortKey, setSortKey] = useState<ZillowSortKey>(ZILLOW_RANKING_ENABLED ? 'rank' : 'commute');
   const sorted = useMemo(() => sortListings(properties, sortKey), [properties, sortKey]);
 
   return (
