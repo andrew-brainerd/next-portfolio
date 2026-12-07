@@ -7,7 +7,7 @@ import Link from 'next/link';
 import type { ZillowProperty } from '@/types/zillow';
 import { zillowPropertyRoute } from '@/constants/routes';
 import { geocodeAddress } from '@/utils/geocoding';
-import { formatCommute } from '@/utils/zillow';
+import { formatCommute, shortAddress } from '@/utils/zillow';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
@@ -176,7 +176,7 @@ export const PropertyMap = ({ properties }: PropertyMapProps) => {
               <Popup className="custom-popup">
                 <div className="p-2 min-w-[250px]">
                   <h3 className="font-bold text-fg mb-2">
-                    <Link href={zillowPropertyRoute(property.id)}>{property.address}</Link>
+                    <Link href={zillowPropertyRoute(property.id)}>{shortAddress(property.address)}</Link>
                   </h3>
                   <div className="space-y-1 text-sm">
                     <div>

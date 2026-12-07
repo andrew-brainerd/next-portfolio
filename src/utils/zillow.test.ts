@@ -23,6 +23,7 @@ import {
   pickCompared,
   recordFacts,
   isHiddenHome,
+  shortAddress,
   sortListings,
   sourceLabel
 } from './zillow';
@@ -561,5 +562,20 @@ describe('describeSpace', () => {
       headline: '1,437 sq ft listed',
       parts: ['456 sq ft basement (finished); unclear if Zillow counts it', 'Public records: 894 sq ft above ground']
     });
+  });
+});
+
+describe('shortAddress', () => {
+  it('drops Madison, the state and the ZIP', () => {
+    expect(shortAddress('1115 E Wilson St, Madison, WI 53703')).toBe('1115 E Wilson St');
+    expect(shortAddress('6038 Driscoll Dr #6038, Madison, WI 53718')).toBe('6038 Driscoll Dr #6038');
+  });
+
+  it('keeps any other city', () => {
+    expect(shortAddress('122 North St, Sun Prairie, WI 53590')).toBe('122 North St, Sun Prairie');
+  });
+
+  it('leaves an address without a state alone', () => {
+    expect(shortAddress('Madison Ave Lofts')).toBe('Madison Ave Lofts');
   });
 });

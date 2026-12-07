@@ -25,7 +25,8 @@ import {
   hasListingValue,
   hasStreetAddress,
   listingTags,
-  parseListingNumber
+  parseListingNumber,
+  shortAddress
 } from '@/utils/zillow';
 
 interface PropertyCardProps {
@@ -171,7 +172,7 @@ export const PropertyCard = ({
             href={zillowPropertyRoute(property.id)}
             className="after:absolute after:inset-0 after:rounded-xl focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-focus"
           >
-            {property.address}
+            {shortAddress(property.address)}
           </Link>
         </p>
         {building && <p className="-mt-1 truncate text-xs text-subtle">{building}</p>}

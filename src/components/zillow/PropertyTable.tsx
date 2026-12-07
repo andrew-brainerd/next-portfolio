@@ -9,7 +9,7 @@ import { HideButton } from '@/components/zillow/HideButton';
 import { RankControl } from '@/components/zillow/RankControl';
 import { zillowPropertyRoute } from '@/constants/routes';
 import { ZILLOW_RANKING_ENABLED } from '@/constants/zillow';
-import { COMMUTE_RANGE_HINT, formatCommute } from '@/utils/zillow';
+import { COMMUTE_RANGE_HINT, formatCommute, shortAddress } from '@/utils/zillow';
 
 type SortField = keyof ZillowProperty;
 type SortDirection = 'asc' | 'desc';
@@ -228,7 +228,7 @@ export const PropertyTable = ({ properties, isLoggedIn, canHide = false }: Prope
                 </td>
                 <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
                   <Link href={zillowPropertyRoute(property.id)} className="font-semibold text-link hover:underline">
-                    {property.address}
+                    {shortAddress(property.address)}
                   </Link>
                 </td>
                 <td className="px-4 py-3 font-semibold tabular-nums">{formatCurrency(property.price)}</td>
@@ -325,7 +325,7 @@ export const PropertyTable = ({ properties, isLoggedIn, canHide = false }: Prope
                     </td>
                     <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
                       <Link href={zillowPropertyRoute(property.id)} className="font-semibold text-link hover:underline">
-                        {property.address}
+                        {shortAddress(property.address)}
                       </Link>
                     </td>
                     <td className="px-4 py-3 font-semibold tabular-nums">{formatCurrency(property.price)}</td>

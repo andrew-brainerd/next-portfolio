@@ -144,6 +144,10 @@ export const matchPicks = (picks: ZillowPick[], properties: ZillowProperty[]): Z
 // The scraper saves "--" when a listing hides its street address
 export const hasStreetAddress = (address: string): boolean => /^\d/.test(address.trim());
 
+// Every home is in Wisconsin and most are in Madison, so links drop the state, ZIP and Madison
+export const shortAddress = (address: string): string =>
+  address.replace(/,\s*WI\s*\d{5}(-\d{4})?\s*$/, '').replace(/,\s*Madison\s*$/, '');
+
 const toFacts = (entries: [string, string | null | undefined][]): ZillowFact[] =>
   entries.flatMap(([label, value]) => (hasListingValue(value) ? [{ label, value }] : []));
 
