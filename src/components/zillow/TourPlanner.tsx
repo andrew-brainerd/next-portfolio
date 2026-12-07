@@ -276,12 +276,13 @@ export const TourPlanner = ({ properties, bookings }: TourPlannerProps) => {
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
           </svg>
         </summary>
-        <div className="grid gap-4 border-t border-line p-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <p className="text-sm font-medium text-fg">Start and end at {ZILLOW_TOUR_HOTEL.name}</p>
+        <div className="flex flex-wrap items-start gap-x-8 gap-y-5 border-t border-line p-4">
+          <div className="flex flex-col gap-1">
+            <p className="text-sm font-medium text-fg">Start and end</p>
+            <p className="text-sm text-fg">{ZILLOW_TOUR_HOTEL.name}</p>
             <p className="text-sm text-muted">{ZILLOW_TOUR_HOTEL.address}</p>
           </div>
-          <label className="flex items-center justify-between gap-3 text-sm font-medium text-fg">
+          <label className="flex flex-col gap-1 text-sm font-medium text-fg">
             Minutes at each home
             <input
               type="number"
@@ -293,19 +294,19 @@ export const TourPlanner = ({ properties, bookings }: TourPlannerProps) => {
                 const minutes = Number(event.target.value);
                 if (minutes >= 10 && minutes <= 120) update({ viewMinutes: minutes });
               }}
-              className={`w-20 ${INPUT}`}
+              className={`w-24 ${INPUT}`}
             />
           </label>
           {settings.days.map((day, index) => (
-            <fieldset key={day.date} className="flex flex-col gap-1">
-              <legend className="text-sm font-medium text-fg">{formatTourDate(day.date)}</legend>
+            <fieldset key={day.date}>
+              <legend className="mb-1 text-sm font-medium text-fg">{formatTourDate(day.date)}</legend>
               <div className="flex items-center gap-2 text-sm text-muted">
                 <input
                   type="time"
                   aria-label={`${formatTourDate(day.date)} start`}
                   value={day.start}
                   onChange={event => event.target.value && updateDay(index, { start: event.target.value })}
-                  className={`min-w-0 flex-1 ${INPUT}`}
+                  className={`w-32 sm:w-36 ${INPUT}`}
                 />
                 to
                 <input
@@ -313,12 +314,12 @@ export const TourPlanner = ({ properties, bookings }: TourPlannerProps) => {
                   aria-label={`${formatTourDate(day.date)} end`}
                   value={day.end}
                   onChange={event => event.target.value && updateDay(index, { end: event.target.value })}
-                  className={`min-w-0 flex-1 ${INPUT}`}
+                  className={`w-32 sm:w-36 ${INPUT}`}
                 />
               </div>
             </fieldset>
           ))}
-          <div className="border-t border-line pt-4 sm:col-span-2 lg:col-span-4">
+          <div className="basis-full border-t border-line pt-4">
             <button
               type="button"
               aria-expanded={showHomes}
@@ -355,7 +356,7 @@ export const TourPlanner = ({ properties, bookings }: TourPlannerProps) => {
               </ul>
             )}
           </div>
-          <p className="text-xs text-subtle sm:col-span-2 lg:col-span-4">
+          <p className="basis-full text-xs text-subtle">
             {inTop < ZILLOW_TOUR_TOP && <>Only {inTop} ranked homes with a street address are in. </>}
             The top {ZILLOW_TOUR_FIRST_DAY} go on the first day and the next {ZILLOW_TOUR_TOP - ZILLOW_TOUR_FIRST_DAY} on
             the second; a booked home goes on its booked day. Leaving a home out, or one with no street address, brings in the next one. Set ranks on the{' '}
