@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 
 import { isWeddingAdmin } from '@/api/wedding';
-import { getZillowProperties, getZillowResearch } from '@/api/zillow';
+import { getZillowProperties, getZillowResearch, getZillowWorkAddress } from '@/api/zillow';
 import { BackToHomes } from '@/components/zillow/BackToHomes';
 import { BriefView } from '@/components/zillow/BriefView';
 import { DescriptionView } from '@/components/zillow/DescriptionView';
@@ -20,11 +20,13 @@ import {
   formatCommute,
   formatRent,
   getListingPhotos,
+  hasStreetAddress,
   listingFacts,
   listingTags,
   parseListingNumber,
   recordFacts
 } from '@/utils/zillow';
+import { appleMapsLink, directionsLinks } from '@/utils/zillowTour';
 
 // Ask Google waits on Gemini
 export const maxDuration = 30;
@@ -50,7 +52,10 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
   ]);
   if (!property) notFound();
 
-  const research = isMember ? (await getZillowResearch().catch(() => undefined))?.[id] : undefined;
+  const [researchMap, workAddress] = isMember
+    ? await Promise.all([getZillowResearch().catch(() => undefined), getZillowWorkAddress()])
+    : [undefined, null];
+  const research = researchMap?.[id];
   const brief = research?.brief ?? null;
   const stats = [
     { value: parseListingNumber(property.beds), unit: 'bd' },
@@ -83,7 +88,33 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
             </span>
           ))}
         </p>
-        {property.commute && <p className="mt-1 text-muted">{formatCommute(property.commute)} to work</p>}
+        {property.commute && (
+          <p className="mt-1 text-muted">
+            {formatCommute(property.commute)} to work
+            {workAddress && hasStreetAddress(property.address) && (
+              <>
+                {' · '}
+                <a
+                  href={appleMapsLink(property.address, workAddress)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-link hover:underline"
+                >
+                  Apple Maps ↗
+                </a>
+                {' · '}
+                <a
+                  href={directionsLinks([property.address, workAddress])[0]}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-link hover:underline"
+                >
+                  Google Maps ↗
+                </a>
+              </>
+            )}
+          </p>
+        )}
         <div className="mt-4 mb-5">
           <ListingTags tags={listingTags(property)} />
         </div>

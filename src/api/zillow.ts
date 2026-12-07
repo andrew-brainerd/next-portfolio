@@ -29,6 +29,10 @@ export const getZillowResearch = async (): Promise<ZillowResearchMap | undefined
 export const getTourDrives = async (start: string): Promise<ApiResult<TourDrives>> =>
   apiRequest<TourDrives>('post', '/zillow/tour/drives', { start: start.trim() || null });
 
+/** The address the commutes are measured to, for map links. Members only; anyone else gets null. */
+export const getZillowWorkAddress = async (): Promise<string | null> =>
+  (await getRequest<{ address: string | null }>('/zillow/work').catch(() => undefined))?.address ?? null;
+
 /** Put a home on our hidden list, or take it off. Members only. */
 export const setHomeHidden = async (address: string, hidden: boolean): Promise<ApiResult<unknown>> =>
   apiRequest(hidden ? 'put' : 'delete', `/zillow/hidden/${encodeURIComponent(address)}`);
