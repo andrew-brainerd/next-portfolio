@@ -11,6 +11,7 @@ import { FAVORITE_TAG_COLOR, HeartIcon } from '@/components/zillow/FavoriteTags'
 import { ZILLOW_FAVORITE_LABEL_MAX, ZILLOW_FAVORITES_MAX } from '@/constants/zillow';
 import type { ZillowFavorite, ZillowProperty } from '@/types/zillow';
 import { isPlainKey, isTypingTarget } from '@/utils/keyboard';
+import { shortAddress } from '@/utils/zillow';
 
 interface FavoritesButtonProps {
   property: ZillowProperty;
@@ -140,7 +141,7 @@ export const FavoritesButton = ({ property, shortcut = false }: FavoritesButtonP
               <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
                 <div className="min-w-0">
                   <h2 className="font-oswald text-2xl text-fg">Our favorite things</h2>
-                  <p className="text-sm text-muted">{property.address}</p>
+                  <p className="text-sm text-muted">{shortAddress(property.address)}</p>
                 </div>
                 <button
                   type="button"

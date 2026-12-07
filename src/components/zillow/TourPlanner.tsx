@@ -24,7 +24,7 @@ import type {
   TourSettings,
   ZillowProperty
 } from '@/types/zillow';
-import { formatRent } from '@/utils/zillow';
+import { formatRent, shortAddress } from '@/utils/zillow';
 import {
   appleMapsLink,
   directionsLinks,
@@ -110,7 +110,7 @@ const DayPlan = ({ day, label, startAddress, days }: DayPlanProps) => {
                   {stop.waitMinutes > 0 && <> · {stop.waitMinutes} min to spare</>} ·{' '}
                   <AppleMapsLink
                     from={index === 0 ? startAddress : day.stops[index - 1].property.address}
-                    to={stop.property.address}
+                    to={shortAddress(stop.property.address)}
                   />
                 </p>
               )}
@@ -134,7 +134,7 @@ const DayPlan = ({ day, label, startAddress, days }: DayPlanProps) => {
                         href={zillowPropertyRoute(stop.property.id)}
                         className="min-w-0 font-medium text-link hover:underline"
                       >
-                        {stop.property.address}
+                        {shortAddress(stop.property.address)}
                       </Link>
                       <RankChip rank={stop.property.rank} />
                     </div>
@@ -173,7 +173,7 @@ const DayPlan = ({ day, label, startAddress, days }: DayPlanProps) => {
                     )}
                     {booking === stop.property.id && (
                       <TourBookingForm
-                        address={stop.property.address}
+                        address={shortAddress(stop.property.address)}
                         booking={stop.booking}
                         days={days}
                         suggested={{ date: day.date, time: minutesToTime(stop.arrive) }}
@@ -348,7 +348,7 @@ export const TourPlanner = ({ properties, bookings }: TourPlannerProps) => {
                         }
                         className="h-4 w-4 shrink-0 accent-accent"
                       />
-                      <span className="min-w-0 flex-1 truncate">{property.address}</span>
+                      <span className="min-w-0 flex-1 truncate">{shortAddress(property.address)}</span>
                       <RankChip rank={property.rank} />
                     </label>
                   </li>
@@ -396,7 +396,7 @@ export const TourPlanner = ({ properties, bookings }: TourPlannerProps) => {
                   {[...plan.leftOver, ...plan.noAddress].map(property => (
                     <li key={property.id} className="flex items-center gap-2 text-sm">
                       <Link href={zillowPropertyRoute(property.id)} className="min-w-0 flex-1 text-link hover:underline">
-                        {property.address}
+                        {shortAddress(property.address)}
                       </Link>
                       <span className="text-subtle">
                         {plan.noAddress.includes(property) ? 'no street address' : 'booked for another day'}

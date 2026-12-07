@@ -26,7 +26,8 @@ import {
   listingFacts,
   listingTags,
   parseListingNumber,
-  recordFacts
+  recordFacts,
+  shortAddress
 } from '@/utils/zillow';
 import { appleMapsLink, directionsLinks } from '@/utils/zillowTour';
 
@@ -42,7 +43,7 @@ const findProperty = async (id: string) =>
 
 export const generateMetadata = async ({ params }: PropertyPageProps): Promise<Metadata> => {
   const property = await findProperty((await params).id);
-  return { title: property?.address ?? 'Home not found' };
+  return { title: property ? shortAddress(property.address) : 'Home not found' };
 };
 
 export default async function PropertyPage({ params }: PropertyPageProps) {
@@ -71,7 +72,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
       <BackToHomes />
       <header className="mt-3 mb-6">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="font-oswald text-3xl text-fg sm:text-4xl">{property.address}</h1>
+          <h1 className="font-oswald text-3xl text-fg sm:text-4xl">{shortAddress(property.address)}</h1>
           {ZILLOW_RANKING_ENABLED &&
             (isLoggedIn ? (
               <RankControl address={property.address} rank={property.rank} />

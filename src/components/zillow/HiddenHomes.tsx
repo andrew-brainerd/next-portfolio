@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { HideButton } from '@/components/zillow/HideButton';
 import { zillowPropertyRoute } from '@/constants/routes';
 import type { ZillowProperty } from '@/types/zillow';
-import { formatRent } from '@/utils/zillow';
+import { formatRent, shortAddress } from '@/utils/zillow';
 
 interface HiddenHomesProps {
   properties: ZillowProperty[];
@@ -48,7 +48,7 @@ export const HiddenHomes = ({ properties }: HiddenHomesProps) => {
             )}
             <div className="min-w-0 flex-1">
               <Link href={zillowPropertyRoute(property.id)} className="block truncate text-link hover:underline">
-                {property.address}
+                {shortAddress(property.address)}
               </Link>
               <p className="text-sm text-muted">{formatRent(property.monthlyRent || property.price)}</p>
             </div>

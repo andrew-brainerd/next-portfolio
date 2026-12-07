@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { zillowCompareRoute, zillowPropertyRoute } from '@/constants/routes';
 import { ZILLOW_COMPARE_MAX } from '@/constants/zillow';
 import type { CompareRow, ZillowProperty } from '@/types/zillow';
+import { shortAddress } from '@/utils/zillow';
 
 interface CompareViewProps {
   compared: ZillowProperty[];
@@ -34,7 +35,7 @@ export const CompareView = ({ compared, others, rows }: CompareViewProps) => {
             </option>
             {others.map(property => (
               <option key={property.id} value={property.id}>
-                {property.address}
+                {shortAddress(property.address)}
               </option>
             ))}
           </select>
@@ -61,7 +62,7 @@ export const CompareView = ({ compared, others, rows }: CompareViewProps) => {
                       />
                     )}
                     <Link href={zillowPropertyRoute(property.id)} className="font-semibold text-link hover:underline">
-                      {property.address}
+                      {shortAddress(property.address)}
                     </Link>
                     <button
                       type="button"

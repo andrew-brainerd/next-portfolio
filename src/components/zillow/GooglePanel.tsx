@@ -2,6 +2,7 @@ import { Button } from '@/components/Button';
 import { SidePanel } from '@/components/SidePanel';
 import { GoogleAnswerView } from '@/components/zillow/GoogleAnswerView';
 import type { GoogleAsk, ZillowProperty } from '@/types/zillow';
+import { shortAddress } from '@/utils/zillow';
 
 interface GooglePanelProps {
   googleAsk: GoogleAsk | null;
@@ -10,7 +11,7 @@ interface GooglePanelProps {
 }
 
 export const GooglePanel = ({ googleAsk, onAsk, onClose }: GooglePanelProps) => (
-  <SidePanel open={googleAsk !== null} title={googleAsk?.property.address ?? ''} onClose={onClose}>
+  <SidePanel open={googleAsk !== null} title={googleAsk ? shortAddress(googleAsk.property.address) : ''} onClose={onClose}>
     {googleAsk?.answer && <GoogleAnswerView answer={googleAsk.answer} />}
     {googleAsk?.error && (
       <div className="space-y-3">
