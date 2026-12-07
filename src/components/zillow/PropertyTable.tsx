@@ -4,7 +4,6 @@ import { useState, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ZillowProperty } from '@/types/zillow';
-import { clearPropertyRank, setPropertyRank } from '@/api/propertyRankings';
 import { CompareToggle } from '@/components/zillow/CompareToggle';
 import { HideButton } from '@/components/zillow/HideButton';
 import { RankControl } from '@/components/zillow/RankControl';
@@ -68,15 +67,6 @@ export const PropertyTable = ({ properties, isLoggedIn, canHide = false }: Prope
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   const [backupSortField, setBackupSortField] = useState<SortField>('price');
   const [backupSortDirection, setBackupSortDirection] = useState<SortDirection>('desc');
-  // Ranks saved here, ahead of the next fetch; the homes themselves follow the props (hiding takes one out)
-  const [savedRanks, setSavedRanks] = useState<Record<string, number | null>>({});
-  const propertiesWithRanks = useMemo(
-    () => properties.map(p => (p.address in savedRanks ? { ...p, rank: savedRanks[p.address] } : p)),
-    [properties, savedRanks]
-  );
-  const saveRank = (address: string, rank: number | null) => setSavedRanks(prev => ({ ...prev, [address]: rank }));
-  const [editingRank, setEditingRank] = useState<string | null>(null);
-  const [rankInputValue, setRankInputValue] = useState<string>('');
   const [hoveredImage, setHoveredImage] = useState<string | null>(null);
   const canEditRank = ZILLOW_RANKING_ENABLED && isLoggedIn;
 
@@ -98,48 +88,6 @@ export const PropertyTable = ({ properties, isLoggedIn, canHide = false }: Prope
     }
   };
 
-  const handleRankEdit = (address: string, currentRank: number | null) => {
-    setEditingRank(address);
-    setRankInputValue(currentRank !== null ? String(currentRank) : '');
-  };
-
-  const handleRankSave = async (address: string) => {
-    const rank = parseInt(rankInputValue, 10);
-
-    if (!isNaN(rank) && rank > 0) {
-      try {
-        const result = await setPropertyRank(address, rank);
-
-        if (result.success) {
-          saveRank(address, rank);
-        } else {
-          console.error('Failed to save rank:', result.error);
-        }
-      } catch (error) {
-        console.error('Failed to save rank:', error);
-      }
-    }
-
-    setEditingRank(null);
-    setRankInputValue('');
-  };
-
-  const handleRankClear = async (address: string) => {
-    const result = await clearPropertyRank(address);
-    if (result.success) {
-      saveRank(address, null);
-    } else {
-      console.error('Failed to clear rank:', result.error);
-    }
-    setEditingRank(null);
-    setRankInputValue('');
-  };
-
-  const handleRankCancel = () => {
-    setEditingRank(null);
-    setRankInputValue('');
-  };
-
   const handleImageMouseEnter = (image: string) => {
     setHoveredImage(image);
   };
@@ -149,8 +97,8 @@ export const PropertyTable = ({ properties, isLoggedIn, canHide = false }: Prope
   };
 
   const { rankedProperties, backupProperties } = useMemo(() => {
-    const ranked = ZILLOW_RANKING_ENABLED ? propertiesWithRanks.filter(p => p.rank != null) : propertiesWithRanks;
-    const backups = ZILLOW_RANKING_ENABLED ? propertiesWithRanks.filter(p => p.rank == null) : [];
+    const ranked = ZILLOW_RANKING_ENABLED ? properties.filter(p => p.rank != null) : properties;
+    const backups = ZILLOW_RANKING_ENABLED ? properties.filter(p => p.rank == null) : [];
 
     const createSortFn = (field: SortField, direction: SortDirection) => {
       return (a: ZillowProperty, b: ZillowProperty) => {
@@ -192,7 +140,7 @@ export const PropertyTable = ({ properties, isLoggedIn, canHide = false }: Prope
       rankedProperties: [...ranked].sort(createSortFn(sortField, sortDirection)),
       backupProperties: [...backups].sort(createSortFn(backupSortField, backupSortDirection))
     };
-  }, [propertiesWithRanks, sortField, sortDirection, backupSortField, backupSortDirection]);
+  }, [properties, sortField, sortDirection, backupSortField, backupSortDirection]);
 
   const formatCurrency = (value: string) => {
     const num = parseFloat(value.replace(/[^0-9.-]+/g, ''));
@@ -237,72 +185,13 @@ export const PropertyTable = ({ properties, isLoggedIn, canHide = false }: Prope
           </thead>
           <tbody className="divide-y divide-line">
             {rankedProperties.map((property, index) => (
-              <tr
-                key={`${property.address}-${index}`}
-                className={`hover:bg-surface-raised transition-colors text-fg ${
-                  canEditRank && editingRank !== property.address ? 'cursor-pointer' : ''
-                }`}
-                onClick={() => {
-                  if (canEditRank && editingRank !== property.address) {
-                    handleRankEdit(property.address, property.rank);
-                  }
-                }}
-              >
+              <tr key={`${property.address}-${index}`} className="hover:bg-surface-raised transition-colors text-fg">
                 {ZILLOW_RANKING_ENABLED && (
-                  <td className="px-2 py-3 text-center" onClick={e => e.stopPropagation()}>
-                    {isLoggedIn && editingRank === property.address ? (
-                      <div className="flex gap-1 justify-center">
-                        <input
-                          type="number"
-                          min="1"
-                          value={rankInputValue}
-                          onChange={e => setRankInputValue(e.target.value)}
-                          onKeyDown={e => {
-                            if (e.key === 'Enter') {
-                              handleRankSave(property.address);
-                            } else if (e.key === 'Escape') {
-                              handleRankCancel();
-                            }
-                          }}
-                          className="w-12 px-1 py-1 border border-line rounded bg-surface text-fg text-center focus:outline-none focus:ring-2 focus:ring-focus"
-                          autoFocus
-                        />
-                        <button
-                          onClick={() => handleRankSave(property.address)}
-                          className="px-1.5 py-1 bg-accent text-on-accent rounded text-xs hover:bg-accent-hover select-none cursor-pointer"
-                        >
-                          ✓
-                        </button>
-                        <button
-                          onClick={() => handleRankClear(property.address)}
-                          aria-label="Clear rank"
-                          title="Clear rank"
-                          className="px-1.5 py-1 text-muted hover:text-danger rounded select-none cursor-pointer"
-                        >
-                          <svg
-                            className="h-3.5 w-3.5"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth={2}
-                            aria-hidden
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"
-                            />
-                          </svg>
-                        </button>
-                        <button
-                          onClick={handleRankCancel}
-                          className="px-1.5 py-1 bg-surface-raised text-fg border border-line rounded text-xs hover:bg-line select-none cursor-pointer"
-                        >
-                          ✕
-                        </button>
-                      </div>
+                  <td className="px-2 py-3 text-center">
+                    {canEditRank ? (
+                      <RankControl address={property.address} rank={property.rank} />
                     ) : (
-                      <span className="font-semibold">{property.rank || '-'}</span>
+                      <span className="font-semibold">{property.rank ?? '-'}</span>
                     )}
                   </td>
                 )}
@@ -400,11 +289,7 @@ export const PropertyTable = ({ properties, isLoggedIn, canHide = false }: Prope
                   >
                     {canEditRank && (
                       <td className="px-2 py-3 text-center">
-                        <RankControl
-                          address={property.address}
-                          rank={null}
-                          onSaved={rank => saveRank(property.address, rank)}
-                        />
+                        <RankControl address={property.address} rank={null} />
                       </td>
                     )}
                     <td className="px-2 py-3 text-center">

@@ -8,12 +8,13 @@ import { clearPropertyRank, setPropertyRank } from '@/api/propertyRankings';
 interface RankControlProps {
   address: string;
   rank: number | null;
-  onSaved?: (rank: number | null) => void;
 }
 
-export const RankControl = ({ address, rank, onSaved }: RankControlProps) => {
+export const RankControl = ({ address, rank }: RankControlProps) => {
   const router = useRouter();
-  const [current, setCurrent] = useState(rank);
+  // A save shows right away; once the page refetches, `rank` moves off `base` and the server's rank wins
+  const [saved, setSaved] = useState<{ value: number | null; base: number | null } | null>(null);
+  const current = saved && saved.base === rank ? saved.value : rank;
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState('');
   const [saving, setSaving] = useState(false);
@@ -34,9 +35,9 @@ export const RankControl = ({ address, rank, onSaved }: RankControlProps) => {
     }));
     setSaving(false);
     if (!result.success) return setFailed(true);
-    setCurrent(next);
+    setSaved({ value: next, base: rank });
     setEditing(false);
-    onSaved?.(next);
+    // Other homes may have moved to make room
     router.refresh();
   };
 
