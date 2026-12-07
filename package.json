@@ -59,12 +59,14 @@
     "react-leaflet": "^5.0.0",
     "recharts": "^3.11.0",
     "tailwindcss": "^4.3.5",
+    "three": "0.170.0",
     "typescript": "^6.0.3",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@types/qrcode": "^1.5.6",
+    "@types/three": "0.170.0",
     "lint-staged": "^17.6.1",
     "postcss-html": "^2.0.1",
     "stylelint": "^18.1.0",

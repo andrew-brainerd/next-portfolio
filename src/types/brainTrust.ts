@@ -15,6 +15,31 @@ export type BrainTrustTopicMix = 'players' | 'party' | 'blend';
 export type BrainTrustHost = 'm' | 'f';
 export type BrainTrustHostPose = 'idle' | 'cheer' | 'wince';
 export type BrainTrustHostStyle = 'classic' | 'dry' | 'cheer' | 'noir' | 'custom';
+export type BrainTrustHostMouth = 'rest' | 'A' | 'E' | 'O' | 'U' | 'grin' | 'frown' | 'smile';
+export type BrainTrustHostEyes = 'open' | 'closed' | 'happy' | 'wince';
+
+export interface BrainTrustHostFace {
+  mouth: BrainTrustHostMouth;
+  eyes: BrainTrustHostEyes;
+}
+
+// Where the 3D host stands on the 1280x720 stage art, and the model heights that line up with it.
+export interface BrainTrustHostFraming {
+  stageWidthPx: number;
+  stageHeightPx: number;
+  hostCentrePx: number;
+  headTopPx: number;
+  podiumTopPx: number;
+  headTopM: number;
+  podiumTopM: number;
+  fovDeg: number;
+}
+
+export interface BrainTrustCameraPlacement {
+  position: [number, number, number];
+  target: [number, number, number];
+  distance: number;
+}
 export type BrainTrustInterestDepth = 'casual' | 'fan' | 'expert';
 export type BrainTrustRating = 'up' | 'down' | 'wrong';
 export type BrainTrustStatus = 'lobby' | 'intro' | 'reading' | 'question' | 'reveal' | 'scoreboard' | 'completed';

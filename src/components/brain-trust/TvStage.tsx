@@ -1,6 +1,11 @@
 'use client';
 
+import { useState } from 'react';
+
+import { TvHost3d } from '@/components/brain-trust/TvHost3d';
 import { BRAIN_TRUST_HOST_FRAMES, brainTrustHostArt } from '@/constants/brainTrust';
+import { BRAIN_TRUST_3D_HOSTS } from '@/constants/brainTrust3d';
+import { useBrainTrustHost3d } from '@/hooks/useBrainTrustHost3d';
 import { useBrainTrustHostFrame } from '@/hooks/useBrainTrustHostFrame';
 import type { BrainTrustStageLayout } from '@/utils/brainTrustFormats';
 import type { BrainTrustHost, BrainTrustHostPose } from '@/types/brainTrust';
@@ -59,6 +64,11 @@ const PANELS: Record<BrainTrustStageLayout, StageRect[]> = { choices: STAGE.slot
 
 export const TvStage = ({ host, pose = 'idle', speaking = false, layout = 'choices', children }: TvStageProps) => {
   const frame = useBrainTrustHostFrame(pose, speaking);
+  const host3dOn = useBrainTrustHost3d();
+  const [status3d, setStatus3d] = useState<Record<string, 'ready' | 'failed'>>({});
+  const art3d = host3dOn ? BRAIN_TRUST_3D_HOSTS[host] : undefined;
+  const use3d = art3d && status3d[art3d.model] !== 'failed';
+  const show3d = Boolean(use3d && status3d[art3d.model] === 'ready');
   return (
     <div className="flex min-h-dvh items-center justify-center bg-bt-night">
       <div className="@container relative aspect-video w-[min(100vw,calc(100dvh*16/9))] overflow-hidden font-oswald text-bt-cream">
@@ -69,10 +79,26 @@ export const TvStage = ({ host, pose = 'idle', speaking = false, layout = 'choic
             key={name}
             src={brainTrustHostArt(host, name)}
             alt=""
-            className={`absolute inset-0 size-full select-none ${name === frame ? '' : 'opacity-0'}`}
+            className={`absolute inset-0 size-full select-none ${name === frame && !show3d ? '' : 'opacity-0'}`}
             draggable={false}
           />
         ))}
+        {/* 3D host: the painted frames stay up until it has loaded, and come back if it fails. */}
+        {use3d && art3d && (
+          <div className={show3d ? '' : 'opacity-0'}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- full-bleed stage art, sized by its container */}
+            <img src={art3d.stage} alt="" className="absolute inset-0 size-full select-none" draggable={false} />
+            <TvHost3d
+              model={art3d.model}
+              pose={pose}
+              speaking={speaking}
+              onReady={() => setStatus3d(s => ({ ...s, [art3d.model]: 'ready' }))}
+              onFail={() => setStatus3d(s => ({ ...s, [art3d.model]: 'failed' }))}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element -- podium layer drawn in front of the 3D host */}
+            <img src={art3d.podium} alt="" className="absolute inset-0 size-full select-none" draggable={false} />
+          </div>
+        )}
         <div style={rectStyle(STAGE.boardPanel)} className={`rounded-[2cqw] bg-bt-night/45 ${PANEL_EDGE}`} />
         {PANELS[layout].map((slot, i) => (
           <div
