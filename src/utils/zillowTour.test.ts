@@ -14,7 +14,7 @@ import {
 } from '@/utils/zillowTour';
 
 const home = (id: string, overrides: Partial<ZillowProperty> = {}): ZillowProperty =>
-  ({ id, address: `${id} Main St`, monthlyRent: '$2,000/mo', rank: null, ...overrides }) as ZillowProperty;
+  ({ id, address: `1 ${id} Main St`, monthlyRent: '$2,000/mo', rank: null, ...overrides }) as ZillowProperty;
 
 // Homes on a line, 10 minutes apart; the start sits next to "a"
 const line = (ids: string[], start = false): TourDrives => {
@@ -63,12 +63,23 @@ describe('topHomes', () => {
     expect(topHomes(homes).map(h => h.id)).toEqual(['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r9', 'r10']);
     expect(topHomes(homes, ['r2']).at(-1)?.id).toBe('r11');
   });
+
+  it('lets a home with no street address make room for the next one', () => {
+    const homes = Array.from({ length: 11 }, (_, i) =>
+      home(`r${i + 1}`, { rank: i + 1, ...(i === 6 ? { address: '--, Madison, WI 53718' } : {}) })
+    );
+    const top = topHomes(homes).map(h => h.id);
+    expect(top).not.toContain('r7');
+    expect(top.at(-1)).toBe('r11');
+  });
 });
 
 describe('tourChecklist', () => {
   it('lists the ranked homes down to the tenth one still in', () => {
     const homes = [...Array.from({ length: 13 }, (_, i) => home(`r${i + 1}`, { rank: i + 1 })), home('unranked')];
     expect(tourChecklist(homes)).toHaveLength(10);
+    const unaddressed = homes.map(h => (h.id === 'r3' ? { ...h, address: '--, Madison' } : h));
+    expect(tourChecklist(unaddressed)).toHaveLength(11);
     expect(tourChecklist(homes, ['r1', 'r4']).map(h => h.id)).toEqual(
       ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r9', 'r10', 'r11', 'r12']
     );
@@ -119,7 +130,7 @@ describe('planTour', () => {
 
   it('sees a booked home on its day at its time, even outside the top, and routes the rest around it', () => {
     const homes = [...ranked(['a', 'b', 'c']), home('d')];
-    const bookings = { 'd Main St': { date: '2026-12-11', time: '11:00', note: 'Ask for Pat' } };
+    const bookings = { '1 d Main St': { date: '2026-12-11', time: '11:00', note: 'Ask for Pat' } };
     const plan = planTour(homes, line(['a', 'b', 'c', 'd']), allDay(), bookings);
     const day = plan.days[0];
     const booked = day.stops.find(s => s.property.id === 'd')!;
@@ -133,8 +144,8 @@ describe('planTour', () => {
   it('moves a booked home to its booked day and flags a booking it can’t make', () => {
     const homes = ranked(['a', 'b', 'c']);
     const bookings = {
-      'a Main St': { date: '2026-12-12', time: '09:00', note: '' },
-      'b Main St': { date: '2026-12-12', time: '09:05', note: '' }
+      '1 a Main St': { date: '2026-12-12', time: '09:00', note: '' },
+      '1 b Main St': { date: '2026-12-12', time: '09:05', note: '' }
     };
     const plan = planTour(homes, line(['a', 'b', 'c']), allDay(), bookings);
     expect(ids(plan)).toEqual([['c'], ['a', 'b']]);
@@ -144,7 +155,7 @@ describe('planTour', () => {
 
   it('starts and ends at the hotel and waits there instead of at the first booked home', () => {
     const homes = ranked(['a', 'b']);
-    const bookings = { 'a Main St': { date: '2026-12-11', time: '09:30', note: '' } };
+    const bookings = { '1 a Main St': { date: '2026-12-11', time: '09:30', note: '' } };
     const plan = planTour(homes, line(['a', 'b'], true), allDay(), bookings);
     const [day] = plan.days;
     expect(day.stops[0]).toMatchObject({ arrive: 570, waitMinutes: 0, driveMinutes: 10 });
@@ -154,7 +165,7 @@ describe('planTour', () => {
 
   it('fits a free home in before a booking when there’s time', () => {
     const homes = ranked(['a', 'b']);
-    const bookings = { 'a Main St': { date: '2026-12-11', time: '10:00', note: '' } };
+    const bookings = { '1 a Main St': { date: '2026-12-11', time: '10:00', note: '' } };
     const plan = planTour(homes, line(['a', 'b'], true), allDay(), bookings);
     expect(plan.days[0].stops.map(s => [s.property.id, s.arrive, s.lateMinutes])).toEqual([
       ['b', 560, 0],
@@ -162,13 +173,21 @@ describe('planTour', () => {
     ]);
   });
 
-  it('lists homes booked for another day, and homes with no address', () => {
-    const homes = [...ranked(['a', 'b']), home('x', { rank: 3 })];
-    const bookings = { 'b Main St': { date: '2026-12-25', time: '10:00', note: '' } };
+  it('lists homes booked for another day, and top homes with no street address', () => {
+    const homes = [...ranked(['a', 'b']), home('x', { rank: 3, address: '--, Madison, WI 53718' })];
+    const bookings = { '1 b Main St': { date: '2026-12-25', time: '10:00', note: '' } };
     const plan = planTour(homes, line(['a', 'b']), allDay(), bookings);
     expect(plan.leftOver.map(h => h.id)).toEqual(['b']);
     expect(plan.noAddress.map(h => h.id)).toEqual(['x']);
     expect(ids(plan)).toEqual([['a'], []]);
+  });
+
+  it('fills the second day past a top home with no street address', () => {
+    const letters = 'abcdefghijk'.split('');
+    const homes = letters.map((id, i) => home(id, { rank: i + 1, ...(id === 'g' ? { address: '--, Madison' } : {}) }));
+    const plan = planTour(homes, line(letters.filter(id => id !== 'g')), allDay());
+    expect(ids(plan)[1]).toEqual(['f', 'h', 'i', 'j', 'k']);
+    expect(plan.noAddress.map(h => h.id)).toEqual(['g']);
   });
 
   it('never routes through a pair Google found no route for when it can avoid it', () => {

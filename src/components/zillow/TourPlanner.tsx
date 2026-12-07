@@ -34,6 +34,7 @@ import {
   minutesToTime,
   planTour,
   timeToMinutes,
+  topHomes,
   tourChecklist
 } from '@/utils/zillowTour';
 
@@ -244,7 +245,7 @@ export const TourPlanner = ({ properties, bookings }: TourPlannerProps) => {
 
   const skipped = new Set(settings.skipped);
   const checklist = tourChecklist(properties, settings.skipped);
-  const inTop = checklist.filter(property => !skipped.has(property.id)).length;
+  const inTop = topHomes(properties, settings.skipped).length;
   const dayLabels = [`top ${ZILLOW_TOUR_FIRST_DAY}`, `${ZILLOW_TOUR_FIRST_DAY + 1} to ${ZILLOW_TOUR_TOP}`];
 
   return (
@@ -333,9 +334,9 @@ export const TourPlanner = ({ properties, bookings }: TourPlannerProps) => {
         </div>
 
         <p className="text-xs text-subtle">
-          {inTop < ZILLOW_TOUR_TOP && <>Only {inTop} ranked homes are in. </>}
+          {inTop < ZILLOW_TOUR_TOP && <>Only {inTop} ranked homes with a street address are in. </>}
           The top {ZILLOW_TOUR_FIRST_DAY} go on the first day and the next {ZILLOW_TOUR_TOP - ZILLOW_TOUR_FIRST_DAY} on
-          the second; a booked home goes on its booked day. Leaving a home out brings in the next one. Set ranks on the{' '}
+          the second; a booked home goes on its booked day. Leaving a home out, or one with no street address, brings in the next one. Set ranks on the{' '}
           <Link href="/zillow" className="text-link hover:underline">
             home cards
           </Link>

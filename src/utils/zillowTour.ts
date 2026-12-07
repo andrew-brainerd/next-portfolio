@@ -8,6 +8,7 @@ import type {
   TourStop,
   ZillowProperty
 } from '@/types/zillow';
+import { hasStreetAddress } from '@/utils/zillow';
 
 // Tour planner (docs/specs/zillow-tour.md ZT-3)
 
@@ -50,10 +51,19 @@ export const formatTourDate = (date: string): string =>
     timeZone: 'UTC'
   });
 
-/** Our best-ranked homes that are still in, best first: the ones the tour covers. A skipped home makes room. */
+/**
+ * Our best-ranked homes that are still in, best first: the ones the tour covers. A skipped home, or one with no street
+ * address to drive to, makes room for the next.
+ */
 export const topHomes = (properties: ZillowProperty[], skipped: string[] = []): ZillowProperty[] =>
   properties
-    .filter(property => property.rank != null && !property.hidden && !skipped.includes(property.id))
+    .filter(
+      property =>
+        property.rank != null &&
+        !property.hidden &&
+        !skipped.includes(property.id) &&
+        hasStreetAddress(property.address)
+    )
     .sort((a, b) => a.rank! - b.rank! || a.address.localeCompare(b.address))
     .slice(0, ZILLOW_TOUR_TOP);
 
@@ -67,7 +77,7 @@ export const tourChecklist = (properties: ZillowProperty[], skipped: string[] = 
   for (const property of ranked) {
     if (kept >= ZILLOW_TOUR_TOP) break;
     list.push(property);
-    if (!skipped.includes(property.id)) kept++;
+    if (!skipped.includes(property.id) && hasStreetAddress(property.address)) kept++;
   }
   return list;
 };
@@ -98,7 +108,17 @@ export const planTour = (
     property => bookings[property.address] && !topIds.has(property.id) && !skipped.has(property.id) && !property.hidden
   );
   const wanted = [...top, ...bookedOutside];
-  const noAddress = wanted.filter(property => !indexOf.has(property.id));
+  // Ranked within the top but with no street address: listed so they aren't forgotten
+  const cutoff = top.length === ZILLOW_TOUR_TOP ? top[top.length - 1].rank! : Infinity;
+  const unaddressed = properties.filter(
+    property =>
+      property.rank != null &&
+      property.rank <= cutoff &&
+      !property.hidden &&
+      !skipped.has(property.id) &&
+      !hasStreetAddress(property.address)
+  );
+  const noAddress = [...unaddressed, ...wanted.filter(property => !indexOf.has(property.id))];
 
   const leftOver: ZillowProperty[] = [];
   const byDay: ZillowProperty[][] = settings.days.map(() => []);
