@@ -11,9 +11,11 @@ import { FactList } from '@/components/zillow/FactList';
 import { ListingTags } from '@/components/zillow/ListingTags';
 import { PropertyActions } from '@/components/zillow/PropertyActions';
 import { PropertyGallery } from '@/components/zillow/PropertyGallery';
+import { RankControl } from '@/components/zillow/RankControl';
 import { ResearchView } from '@/components/zillow/ResearchView';
 import { TOKEN_COOKIE } from '@/constants/authentication';
 import { ZILLOW_ROUTE } from '@/constants/routes';
+import { ZILLOW_RANKING_ENABLED } from '@/constants/zillow';
 import {
   buildingLabel,
   formatCommute,
@@ -63,7 +65,17 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
         ← All homes
       </Link>
       <header className="mt-3 mb-6">
-        <h1 className="font-oswald text-3xl text-fg sm:text-4xl">{property.address}</h1>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h1 className="font-oswald text-3xl text-fg sm:text-4xl">{property.address}</h1>
+          {ZILLOW_RANKING_ENABLED &&
+            (isLoggedIn ? (
+              <RankControl address={property.address} rank={property.rank} />
+            ) : (
+              property.rank != null && (
+                <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-on-accent">#{property.rank}</span>
+              )
+            ))}
+        </div>
         {property.building?.floorPlan && <p className="mt-1 text-muted">{buildingLabel(property.building, true)}</p>}
         <p className="mt-2 text-fg">
           <strong className="text-2xl">{formatRent(property.monthlyRent || property.price)}</strong>
