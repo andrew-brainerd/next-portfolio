@@ -215,7 +215,7 @@ export const PropertyTable = ({ properties, isLoggedIn, canHide = false }: Prope
                         alt={property.address}
                         width={100}
                         height={75}
-                        className="rounded object-cover cursor-pointer"
+                        className="h-[75px] w-[100px] rounded object-cover cursor-pointer"
                         onMouseEnter={() => handleImageMouseEnter(property.image)}
                         onMouseLeave={handleImageMouseLeave}
                       />
@@ -312,7 +312,7 @@ export const PropertyTable = ({ properties, isLoggedIn, canHide = false }: Prope
                             alt={property.address}
                             width={100}
                             height={75}
-                            className="rounded object-cover cursor-pointer"
+                            className="h-[75px] w-[100px] rounded object-cover cursor-pointer"
                             onMouseEnter={() => handleImageMouseEnter(property.image)}
                             onMouseLeave={handleImageMouseLeave}
                           />
