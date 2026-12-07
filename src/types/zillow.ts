@@ -241,11 +241,26 @@ export interface TourSettings {
   skipped: string[];
 }
 
+/** A viewing we've booked: a date (YYYY-MM-DD), a 24-hour time (HH:MM) and an optional note. */
+export interface TourBooking {
+  date: string;
+  time: string;
+  note: string;
+}
+
+export type TourBookings = Record<string, TourBooking>;
+
 export interface TourStop {
   property: ZillowProperty;
+  // When the viewing starts (after any wait for a booked time) and ends, in minutes after midnight
   arrive: number;
   leave: number;
   driveMinutes: number;
+  booking: TourBooking | null;
+  // Early for a booked time
+  waitMinutes: number;
+  // Past a booked time
+  lateMinutes: number;
 }
 
 export interface TourDay {
@@ -260,6 +275,7 @@ export interface TourDay {
 
 export interface TourPlan {
   days: TourDay[];
+  // Booked for a day the trip doesn't include
   leftOver: ZillowProperty[];
   noAddress: ZillowProperty[];
 }

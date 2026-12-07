@@ -7,9 +7,23 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getTourDrives } from '@/api/zillow';
 import { Button } from '@/components/Button';
 import { zillowPropertyRoute } from '@/constants/routes';
-import { ZILLOW_TOUR_DEFAULTS, ZILLOW_TOUR_HOTEL, ZILLOW_TOUR_KEY } from '@/constants/zillow';
+import { TourBookingForm } from '@/components/zillow/TourBookingForm';
+import {
+  ZILLOW_TOUR_DEFAULTS,
+  ZILLOW_TOUR_FIRST_DAY,
+  ZILLOW_TOUR_HOTEL,
+  ZILLOW_TOUR_KEY,
+  ZILLOW_TOUR_TOP
+} from '@/constants/zillow';
 import { useLocalJson } from '@/hooks/useLocalJson';
-import type { TourDay, TourDaySettings, TourDrives, TourSettings, ZillowProperty } from '@/types/zillow';
+import type {
+  TourBookings,
+  TourDay,
+  TourDaySettings,
+  TourDrives,
+  TourSettings,
+  ZillowProperty
+} from '@/types/zillow';
 import { formatRent } from '@/utils/zillow';
 import {
   appleMapsLink,
@@ -17,8 +31,10 @@ import {
   formatClock,
   formatDuration,
   formatTourDate,
+  minutesToTime,
   planTour,
-  tourOrder
+  timeToMinutes,
+  tourChecklist
 } from '@/utils/zillowTour';
 
 const INPUT =
@@ -26,6 +42,7 @@ const INPUT =
 
 interface TourPlannerProps {
   properties: ZillowProperty[];
+  bookings: TourBookings;
 }
 
 interface AppleMapsLinkProps {
@@ -48,10 +65,13 @@ const RankChip = ({ rank }: { rank: number | null }) =>
 
 interface DayPlanProps {
   day: TourDay;
+  label: string;
   startAddress: string;
+  days: TourDaySettings[];
 }
 
-const DayPlan = ({ day, startAddress }: DayPlanProps) => {
+const DayPlan = ({ day, label, startAddress, days }: DayPlanProps) => {
+  const [booking, setBooking] = useState<string | null>(null);
   const addresses = [
     ...(startAddress ? [startAddress] : []),
     ...day.stops.map(stop => stop.property.address),
@@ -63,7 +83,9 @@ const DayPlan = ({ day, startAddress }: DayPlanProps) => {
   return (
     <section className="rounded-xl border border-line bg-surface p-4 sm:p-5">
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="font-oswald text-2xl text-fg">{formatTourDate(day.date)}</h2>
+        <h2 className="font-oswald text-2xl text-fg">
+          {formatTourDate(day.date)} <span className="text-base text-muted">· {label}</span>
+        </h2>
         <p className={`text-sm ${late ? 'text-danger' : 'text-muted'}`}>
           {day.stops.length} {day.stops.length === 1 ? 'home' : 'homes'}
           {day.stops.length > 0 && (
@@ -76,14 +98,15 @@ const DayPlan = ({ day, startAddress }: DayPlanProps) => {
       </header>
 
       {day.stops.length === 0 ? (
-        <p className="mt-3 text-muted">Nothing left for this day.</p>
+        <p className="mt-3 text-muted">Nothing planned for this day.</p>
       ) : (
         <ol className="mt-4">
           {day.stops.map((stop, index) => (
             <li key={stop.property.id}>
               {(index > 0 || startAddress) && (
                 <p className="py-1.5 pl-[5.25rem] text-xs text-subtle">
-                  {stop.driveMinutes} min drive{index === 0 ? ' from the hotel' : ''} ·{' '}
+                  {stop.driveMinutes} min drive{index === 0 ? ' from the hotel' : ''}
+                  {stop.waitMinutes > 0 && <> · {stop.waitMinutes} min to spare</>} ·{' '}
                   <AppleMapsLink
                     from={index === 0 ? startAddress : day.stops[index - 1].property.address}
                     to={stop.property.address}
@@ -117,6 +140,45 @@ const DayPlan = ({ day, startAddress }: DayPlanProps) => {
                     <p className="mt-0.5 text-sm text-muted">
                       {formatRent(stop.property.monthlyRent || stop.property.price)} · until {formatClock(stop.leave)}
                     </p>
+                    {stop.booking ? (
+                      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                        <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">
+                          Booked {formatClock(timeToMinutes(stop.booking.time) ?? stop.arrive)}
+                        </span>
+                        {stop.lateMinutes > 0 && (
+                          <span className="text-xs font-semibold text-danger">
+                            {stop.lateMinutes} min late from the stop before
+                          </span>
+                        )}
+                        {stop.booking.note && <span className="text-muted">{stop.booking.note}</span>}
+                        <button
+                          type="button"
+                          onClick={() => setBooking(booking === stop.property.id ? null : stop.property.id)}
+                          className="cursor-pointer text-xs text-link hover:underline"
+                        >
+                          Change
+                        </button>
+                      </p>
+                    ) : (
+                      booking !== stop.property.id && (
+                        <button
+                          type="button"
+                          onClick={() => setBooking(stop.property.id)}
+                          className="mt-1 cursor-pointer text-sm font-medium text-link hover:underline"
+                        >
+                          + We booked this
+                        </button>
+                      )
+                    )}
+                    {booking === stop.property.id && (
+                      <TourBookingForm
+                        address={stop.property.address}
+                        booking={stop.booking}
+                        days={days}
+                        suggested={{ date: day.date, time: minutesToTime(stop.arrive) }}
+                        onDone={() => setBooking(null)}
+                      />
+                    )}
                   </div>
                 </div>
               </div>
@@ -150,7 +212,7 @@ const DayPlan = ({ day, startAddress }: DayPlanProps) => {
   );
 };
 
-export const TourPlanner = ({ properties }: TourPlannerProps) => {
+export const TourPlanner = ({ properties, bookings }: TourPlannerProps) => {
   const [stored, setStored] = useLocalJson<TourSettings>(ZILLOW_TOUR_KEY);
   const settings = useMemo(() => ({ ...ZILLOW_TOUR_DEFAULTS, ...stored }), [stored]);
   const [drives, setDrives] = useState<TourDrives | null>(null);
@@ -175,11 +237,15 @@ export const TourPlanner = ({ properties }: TourPlannerProps) => {
     loadDrives();
   }, [loadDrives]);
 
-  const ordered = useMemo(() => tourOrder(properties), [properties]);
-  const plan = useMemo(() => (drives ? planTour(ordered, drives, settings) : null), [drives, ordered, settings]);
+  const plan = useMemo(
+    () => (drives ? planTour(properties, drives, settings, bookings) : null),
+    [drives, properties, settings, bookings]
+  );
 
   const skipped = new Set(settings.skipped);
-  const rankedCount = properties.filter(property => property.rank != null).length;
+  const checklist = tourChecklist(properties, settings.skipped);
+  const inTop = checklist.filter(property => !skipped.has(property.id)).length;
+  const dayLabels = [`top ${ZILLOW_TOUR_FIRST_DAY}`, `${ZILLOW_TOUR_FIRST_DAY + 1} to ${ZILLOW_TOUR_TOP}`];
 
   return (
     <div className="grid gap-6 lg:grid-cols-[22rem_1fr] lg:items-start">
@@ -235,14 +301,14 @@ export const TourPlanner = ({ properties }: TourPlannerProps) => {
             onClick={() => setShowHomes(show => !show)}
             className="flex w-full cursor-pointer items-center justify-between text-sm font-medium text-fg"
           >
-            Homes to see ({properties.length - skipped.size} of {properties.length})
+            Our top {ZILLOW_TOUR_TOP} ({inTop})
             <span aria-hidden className="text-subtle">
               {showHomes ? '−' : '+'}
             </span>
           </button>
           {showHomes && (
             <ul className="mt-3 flex flex-col gap-1.5">
-              {ordered.map(property => (
+              {checklist.map(property => (
                 <li key={property.id}>
                   <label className="flex cursor-pointer items-center gap-2 text-sm text-fg">
                     <input
@@ -267,12 +333,13 @@ export const TourPlanner = ({ properties }: TourPlannerProps) => {
         </div>
 
         <p className="text-xs text-subtle">
-          {rankedCount === 0 ? 'No homes are ranked yet, so they go in listing order.' : `${rankedCount} ranked.`}{' '}
-          The best-ranked homes go on the first day. Set ranks in the{' '}
-          <Link href="/zillow?view=table" className="text-link hover:underline">
-            table view
-          </Link>{' '}
-          on a computer.
+          {inTop < ZILLOW_TOUR_TOP && <>Only {inTop} ranked homes are in. </>}
+          The top {ZILLOW_TOUR_FIRST_DAY} go on the first day and the next {ZILLOW_TOUR_TOP - ZILLOW_TOUR_FIRST_DAY} on
+          the second; a booked home goes on its booked day. Leaving a home out brings in the next one. Set ranks on the{' '}
+          <Link href="/zillow" className="text-link hover:underline">
+            home cards
+          </Link>
+          .
         </p>
       </aside>
 
@@ -288,19 +355,27 @@ export const TourPlanner = ({ properties }: TourPlannerProps) => {
         {!plan && !error && <p className="text-muted">Getting drive times…</p>}
         {plan && (
           <>
-            {plan.days.map(day => (
-              <DayPlan key={day.date} day={day} startAddress={ZILLOW_TOUR_HOTEL.address} />
+            {plan.days.map((day, index) => (
+              <DayPlan
+                key={day.date}
+                day={day}
+                label={dayLabels[index] ?? `day ${index + 1}`}
+                startAddress={ZILLOW_TOUR_HOTEL.address}
+                days={settings.days}
+              />
             ))}
             {(plan.leftOver.length > 0 || plan.noAddress.length > 0) && (
               <section className="rounded-xl border border-line bg-surface p-4 sm:p-5">
-                <h2 className="font-oswald text-xl text-fg">Didn’t fit</h2>
+                <h2 className="font-oswald text-xl text-fg">Not on the plan</h2>
                 <ul className="mt-2 flex flex-col gap-1.5">
                   {[...plan.leftOver, ...plan.noAddress].map(property => (
                     <li key={property.id} className="flex items-center gap-2 text-sm">
                       <Link href={zillowPropertyRoute(property.id)} className="min-w-0 flex-1 text-link hover:underline">
                         {property.address}
                       </Link>
-                      {plan.noAddress.includes(property) && <span className="text-subtle">no street address</span>}
+                      <span className="text-subtle">
+                        {plan.noAddress.includes(property) ? 'no street address' : 'booked for another day'}
+                      </span>
                       <RankChip rank={property.rank} />
                     </li>
                   ))}
@@ -308,7 +383,7 @@ export const TourPlanner = ({ properties }: TourPlannerProps) => {
               </section>
             )}
             <p className="text-xs text-subtle">
-              Drive times are without traffic. Times are suggestions to ask each landlord for.
+              Drive times are without traffic. Unbooked times are suggestions to ask each landlord for.
             </p>
           </>
         )}

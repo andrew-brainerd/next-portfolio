@@ -25,6 +25,9 @@ export const ZILLOW_LONG_COMMUTE_MINUTES = 20;
 
 // Tour planner (docs/specs/zillow-tour.md ZT-4)
 export const ZILLOW_TOUR_KEY = 'zillowTour';
+// The tour covers our best-ranked homes, the first few on day one
+export const ZILLOW_TOUR_TOP = 10;
+export const ZILLOW_TOUR_FIRST_DAY = 5;
 // sessionStorage: the /zillow view (grid, table or map) this tab last showed
 export const ZILLOW_VIEW_KEY = 'zillowView';
 // Where we're staying; every day starts and ends here

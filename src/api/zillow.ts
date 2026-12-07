@@ -2,7 +2,15 @@
 
 import { apiRequest, getRequest } from '@/api/client';
 import type { ApiResult } from '@/types/api';
-import type { GoogleAnswer, TourDrives, ZillowAnswer, ZillowProperty, ZillowResearchMap } from '@/types/zillow';
+import type {
+  GoogleAnswer,
+  TourBooking,
+  TourBookings,
+  TourDrives,
+  ZillowAnswer,
+  ZillowProperty,
+  ZillowResearchMap
+} from '@/types/zillow';
 
 // Claude and Gemini can take longer than the client's 15-second default
 const ASK_TIMEOUT_MS = 29000;
@@ -28,6 +36,18 @@ export const getZillowResearch = async (): Promise<ZillowResearchMap | undefined
 /** Drive times between the homes, and to and from the starting address when one is given. */
 export const getTourDrives = async (start: string): Promise<ApiResult<TourDrives>> =>
   apiRequest<TourDrives>('post', '/zillow/tour/drives', { start: start.trim() || null });
+
+/** Viewings we've booked, by address. Members only; anyone else gets an empty map. */
+export const getTourBookings = async (): Promise<TourBookings> =>
+  (await getRequest<TourBookings>('/zillow/tour/bookings').catch(() => undefined)) ?? {};
+
+/** Save a booked viewing for one home. Members only. */
+export const saveTourBooking = async (address: string, booking: TourBooking): Promise<ApiResult<TourBooking>> =>
+  apiRequest<TourBooking>('put', `/zillow/tour/bookings/${encodeURIComponent(address)}`, booking);
+
+/** Remove a booked viewing. Members only. */
+export const removeTourBooking = async (address: string): Promise<ApiResult<unknown>> =>
+  apiRequest('delete', `/zillow/tour/bookings/${encodeURIComponent(address)}`);
 
 /** The address the commutes are measured to, for map links. Members only; anyone else gets null. */
 export const getZillowWorkAddress = async (): Promise<string | null> =>
