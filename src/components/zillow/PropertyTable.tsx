@@ -193,7 +193,7 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
                   activeField={sortField}
                   direction={sortDirection}
                   onSort={handleSort}
-                  className="w-20 px-2"
+                  className="w-36 px-2"
                 />
               )}
               <th className="px-2 py-2">
@@ -325,7 +325,7 @@ export const PropertyTable = ({ properties, isLoggedIn }: PropertyTableProps) =>
               <thead className="border-b border-line">
                 <tr>
                   {canEditRank && (
-                    <th scope="col" className="px-2 py-2 text-center text-sm font-medium text-muted">
+                    <th scope="col" className="w-36 px-2 py-2 text-center text-sm font-medium text-muted">
                       Rank
                     </th>
                   )}
