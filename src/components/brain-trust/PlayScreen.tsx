@@ -18,7 +18,7 @@ import { BRAIN_TRUST_PHONE_ADVANCE_DELAY_MS, brainTrustHostArt } from '@/constan
 import { BRAIN_TRUST_ROUTE, brainTrustPlayRoute, brainTrustRematchSettingsRoute, brainTrustTvRoute } from '@/constants/routes';
 import { currentBrainTrustSession, startGuestSession, type BrainTrustSession } from '@/utils/brainTrustGuest';
 import { firebaseAuth } from '@/utils/firebase';
-import { formatPoints, formatSeconds, phaseLabel, prepLabel, standings } from '@/utils/brainTrust';
+import { canAnswer, formatPoints, formatSeconds, phaseLabel, playerName, prepLabel, standings } from '@/utils/brainTrust';
 import type { BrainTrustGame } from '@/types/brainTrust';
 
 interface PlayScreenProps {
@@ -226,7 +226,18 @@ export const PhoneGameView = ({ game, userId, now, onChange, onRematch, onLeave 
           </div>
         )}
 
-        {asking && me && <PhoneAnswer key={game.question!.key} game={game} userId={userId} now={now} onChange={onChange} />}
+        {asking && me && canAnswer(game, userId) && (
+          <PhoneAnswer key={game.question!.key} game={game} userId={userId} now={now} onChange={onChange} />
+        )}
+        {asking && me && !canAnswer(game, userId) && (
+          <div className="flex flex-1 flex-col justify-center gap-3 text-center">
+            <p className={`w-full ${PHONE_PANEL} ${PROMPT_TEXT}`}>{game.question!.prompt}</p>
+            <p className="text-bt-mist">
+              Tie-breaker: only {game.question!.tiebreakUserIds!.map(id => playerName(game, id) ?? 'a player').join(' and ')}{' '}
+              answer this one.
+            </p>
+          </div>
+        )}
         {asking && !me && (
           <div className="flex flex-1 items-center">
             <p className={`w-full text-center ${PHONE_PANEL} ${PROMPT_TEXT}`}>{game.question!.prompt}</p>

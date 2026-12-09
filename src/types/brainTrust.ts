@@ -127,6 +127,8 @@ export interface BrainTrustQuestion {
   difficulty: BrainTrustDifficulty;
   format: BrainTrustFormat;
   targetUserId?: string;
+  // A tie-breaker: only these tied players answer it.
+  tiebreakUserIds?: string[];
   prompt: string;
   choices: string[];
   answerIndex?: number;
@@ -207,6 +209,8 @@ export interface BrainTrustGame {
   myRating?: BrainTrustRating;
   summary?: BrainTrustPlayerSummary[];
   rematch?: { gameId: string; joinCode: string };
+  // A tie no tie-breaker settled, decided on right answers then speed.
+  winnerUserId?: string;
   seq: number;
   serverNow: number;
 }

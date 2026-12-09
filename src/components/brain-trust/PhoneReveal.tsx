@@ -26,7 +26,7 @@ export const PhoneReveal = ({ game, userId, isPlayer, onChange }: PhoneRevealPro
   const answer = game.answers[userId];
   const [rated, setRated] = useState<BrainTrustRating | undefined>(game.myRating);
   const current = game.myRating ?? rated;
-  // The answer beat shows the answer first; the verdict and rating wait for the reveal (spec TK-01).
+  // The host gives the answer on the TV first; the phone shows it, the verdict and rating at the reveal (TK-01, TK-13).
   const results = resultsShown(game);
   const given = givenLabel(q, answer) ?? (answer?.choice !== undefined && answer.choice >= 0 ? q.choices[answer.choice] : undefined);
 
@@ -56,18 +56,22 @@ export const PhoneReveal = ({ game, userId, isPlayer, onChange }: PhoneRevealPro
         <p className={`font-oswald text-[clamp(2rem,11vw,3.5rem)] leading-none font-bold drop-shadow-[0_0_18px_currentColor] ${tone}`}>{headline}</p>
       )}
       <div className={`flex flex-col gap-3 ${PHONE_PANEL}`}>
-        <div>
-          <p className={PHONE_LABEL}>The answer</p>
-          <p className="text-[clamp(1.25rem,6vw,1.75rem)] leading-tight font-semibold text-bt-cream">{answerLabel(q)}</p>
-          {q.link && <p className="mt-1 text-bt-mist">The others: {q.link}</p>}
-        </div>
+        {results ? (
+          <div>
+            <p className={PHONE_LABEL}>The answer</p>
+            <p className="text-[clamp(1.25rem,6vw,1.75rem)] leading-tight font-semibold text-bt-cream">{answerLabel(q)}</p>
+            {q.link && <p className="mt-1 text-bt-mist">The others: {q.link}</p>}
+          </div>
+        ) : (
+          <p className="font-oswald text-[clamp(1.25rem,6vw,1.75rem)] leading-tight font-semibold text-bt-gold">Eyes on the TV…</p>
+        )}
         {isPlayer && given && (
           <div>
             <p className={PHONE_LABEL}>You said</p>
             <p className="text-lg break-words">{given}</p>
           </div>
         )}
-        <p className="border-t border-bt-line/20 pt-3 text-left text-bt-mist">{q.explanation}</p>
+        {results && <p className="border-t border-bt-line/20 pt-3 text-left text-bt-mist">{q.explanation}</p>}
       </div>
       {isPlayer && results && (
         <div className="flex flex-col items-center gap-2">

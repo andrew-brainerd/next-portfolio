@@ -31,15 +31,26 @@ export const remainingMs = (game: BrainTrustGame, now: number): number => {
   return Math.max(0, game.current.phaseEndsAt - now);
 };
 
-export const standings = (game: Pick<BrainTrustGame, 'players' | 'scores'>): BrainTrustStanding[] => {
+// A winner settled on right answers and speed ranks above anyone they tied with.
+export const standings = (game: Pick<BrainTrustGame, 'players' | 'scores' | 'winnerUserId'>): BrainTrustStanding[] => {
+  const winner = (userId: string) => Number(userId === game.winnerUserId);
   const ranked = [...game.players]
     .map(player => ({ player, score: game.scores[player.userId] ?? 0, rank: 0 }))
-    .sort((a, b) => b.score - a.score || a.player.joinedAt - b.player.joinedAt);
+    .sort(
+      (a, b) =>
+        b.score - a.score || winner(b.player.userId) - winner(a.player.userId) || a.player.joinedAt - b.player.joinedAt
+    );
   ranked.forEach((row, i) => {
-    row.rank = i > 0 && ranked[i - 1]!.score === row.score ? ranked[i - 1]!.rank : i + 1;
+    const prev = ranked[i - 1];
+    row.rank = prev && prev.score === row.score && !winner(prev.player.userId) ? prev.rank : i + 1;
   });
   return ranked;
 };
+
+// Players answer every question except a tie-breaker they aren't tied in.
+export const canAnswer = (game: Pick<BrainTrustGame, 'players' | 'question'>, userId: string): boolean =>
+  game.players.some(p => p.userId === userId) &&
+  (!game.question?.tiebreakUserIds || game.question.tiebreakUserIds.includes(userId));
 
 export const playerName = (game: Pick<BrainTrustGame, 'players'>, userId?: string): string | undefined =>
   game.players.find(p => p.userId === userId)?.displayName;
@@ -77,8 +88,10 @@ export const formatPoints = (points: number): string => points.toLocaleString('e
 export const questionNumber = (game: Pick<BrainTrustGame, 'current' | 'settings'>): number =>
   game.current ? game.current.round * game.settings.questionsPerRound + game.current.index + 1 : 0;
 
-export const phaseLabel = (game: Pick<BrainTrustGame, 'current' | 'settings'>): string =>
-  game.current
+export const phaseLabel = (game: Pick<BrainTrustGame, 'current' | 'settings' | 'question'>): string =>
+  game.question?.tiebreakUserIds
+    ? 'Tie-breaker'
+    : game.current
     ? `Round ${game.current.round + 1} of ${game.settings.rounds} · Question ${game.current.index + 1} of ${game.settings.questionsPerRound}`
     : '';
 

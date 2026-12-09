@@ -7,6 +7,7 @@ import {
   brainTrustCues,
   brainTrustMusic,
   brainTrustTrackIndex,
+  canAnswer,
   hostPose,
   normalizeJoinCode,
   parseTopics,
@@ -205,5 +206,33 @@ describe('brainTrustTrackIndex', () => {
     expect(brainTrustTrackIndex('anything', 1)).toBe(0);
     const picks = new Set(['6752a1f0c3e4b2a19d8e7f01', '6752a1f0c3e4b2a19d8e7f02', '6752a1f0c3e4b2a19d8e7f03', '6752a1f0c3e4b2a19d8e7f04'].map(id => brainTrustTrackIndex(id, 2)));
     expect(picks).toEqual(new Set([0, 1]));
+  });
+});
+
+describe('tie-breakers', () => {
+  const tiebreak = (userIds: string[]) =>
+    makeGame({
+      players: [player('a', 1), player('b', 2), player('c', 3)],
+      question: { tiebreakUserIds: userIds } as BrainTrustGame['question']
+    });
+
+  it('ranks a winner settled on right answers above the player they tied with', () => {
+    const rows = standings({ players: [player('a', 1), player('b', 2)], scores: { a: 10, b: 10 }, winnerUserId: 'b' });
+    expect(rows.map(r => [r.player.userId, r.rank])).toEqual([
+      ['b', 1],
+      ['a', 2]
+    ]);
+  });
+
+  it('lets only the tied players answer a tie-breaker', () => {
+    const game = tiebreak(['a', 'b']);
+    expect(canAnswer(game, 'a')).toBe(true);
+    expect(canAnswer(game, 'c')).toBe(false);
+    expect(canAnswer(game, 'stranger')).toBe(false);
+    expect(canAnswer(makeGame(), 'b')).toBe(true);
+  });
+
+  it('labels the tie-breaker instead of a round and question number', () => {
+    expect(phaseLabel(tiebreak(['a', 'b']))).toBe('Tie-breaker');
   });
 });
