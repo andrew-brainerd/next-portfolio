@@ -211,6 +211,8 @@ export interface BrainTrustGame {
   rematch?: { gameId: string; joinCode: string };
   // A tie no tie-breaker settled, decided on right answers then speed.
   winnerUserId?: string;
+  // The lobby's either/or card while there is a wait (spec TK-16).
+  debate?: BrainTrustDebate;
   seq: number;
   serverNow: number;
 }
@@ -228,3 +230,15 @@ export interface BrainTrustStanding {
 }
 
 export type BrainTrustControlAction = 'pause' | 'resume' | 'skip' | 'kick' | 'end';
+
+export interface BrainTrustDebate {
+  id: string;
+  a: string;
+  b: string;
+  // When the next card replaces this one.
+  endsAt: number;
+  // Votes for a, then b.
+  counts: [number, number];
+  // The viewer's side, once picked.
+  mine?: 0 | 1;
+}

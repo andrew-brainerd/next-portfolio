@@ -8,11 +8,12 @@ import { joinBrainTrustGame, leaveBrainTrustGame, rematchBrainTrustGame } from '
 import { JoinForm } from '@/components/brain-trust/JoinForm';
 import { OwnerControls } from '@/components/brain-trust/OwnerControls';
 import { PhoneAnswer } from '@/components/brain-trust/PhoneAnswer';
+import { PhoneDebate } from '@/components/brain-trust/PhoneDebate';
 import { PhoneReveal } from '@/components/brain-trust/PhoneReveal';
 import { PhoneTopics } from '@/components/brain-trust/PhoneTopics';
 import { GOLD_BUTTON, PHONE_LABEL, PHONE_PANEL, PROMPT_TEXT, SMALL_BUTTON } from '@/components/brain-trust/phoneStyles';
 import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
-import { useBrainTrustGame, useBrainTrustNow, useBrainTrustTicker } from '@/hooks/useBrainTrustGame';
+import { useBrainTrustDebateRefresh, useBrainTrustGame, useBrainTrustNow, useBrainTrustTicker } from '@/hooks/useBrainTrustGame';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import { BRAIN_TRUST_PHONE_ADVANCE_DELAY_MS, brainTrustHostArt } from '@/constants/brainTrust';
 import { BRAIN_TRUST_ROUTE, brainTrustPlayRoute, brainTrustRematchSettingsRoute, brainTrustTvRoute } from '@/constants/routes';
@@ -156,6 +157,7 @@ export const PhoneGameView = ({ game, userId, now, onChange, onRematch, onLeave 
   const mine = rows.find(r => r.player.userId === userId);
   const recap = game.summary?.find(s => s.userId === userId);
   const asking = (game.status === 'reading' || game.status === 'question') && game.question;
+  useBrainTrustDebateRefresh(game, onChange);
 
   const startRematch = async () => {
     const result = await rematchBrainTrustGame(game.id);
@@ -200,6 +202,7 @@ export const PhoneGameView = ({ game, userId, now, onChange, onRematch, onLeave 
                 ))}
               </ul>
             </div>
+            {me && game.debate && <PhoneDebate gameId={game.id} debate={game.debate} onChange={onChange} />}
             {me && <PhoneTopics gameId={game.id} player={me} onChange={onChange} />}
             {isOwner && (
               <Link href={brainTrustTvRoute(game.id)} className="font-oswald text-bt-gold underline">

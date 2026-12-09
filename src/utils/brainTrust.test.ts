@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_BRAIN_TRUST_SETTINGS } from '@/constants/brainTrust';
 import type { BrainTrustGame, BrainTrustPlayer } from '@/types/brainTrust';
 import {
+  debateSplit,
   advanceDue,
   brainTrustCues,
   brainTrustMusic,
@@ -234,5 +235,16 @@ describe('tie-breakers', () => {
 
   it('labels the tie-breaker instead of a round and question number', () => {
     expect(phaseLabel(tiebreak(['a', 'b']))).toBe('Tie-breaker');
+  });
+});
+
+describe('debateSplit', () => {
+  it('splits evenly before anyone picks', () => {
+    expect(debateSplit([0, 0])).toEqual([50, 50]);
+  });
+
+  it('gives whole percents that always add up to 100', () => {
+    expect(debateSplit([1, 2])).toEqual([33, 67]);
+    expect(debateSplit([3, 0])).toEqual([100, 0]);
   });
 });

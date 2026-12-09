@@ -4,7 +4,9 @@ import { useEffect, useState } from 'react';
 
 import { controlBrainTrustGame, startBrainTrustGame } from '@/api/brainTrust';
 import { QrCode } from '@/components/brain-trust/QrCode';
+import { TvDebate } from '@/components/brain-trust/TvDebate';
 import { rectStyle, STAGE } from '@/components/brain-trust/TvStage';
+import { useBrainTrustDebateRefresh } from '@/hooks/useBrainTrustGame';
 import { brainTrustJoinUrl, prepLabel } from '@/utils/brainTrust';
 import type { BrainTrustGame } from '@/types/brainTrust';
 
@@ -27,6 +29,7 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
   const prep = prepLabel(game);
   const writing = !!game.prep?.running && game.prep.ready < game.prep.needed;
   const [waiting, setWaiting] = useState(false);
+  useBrainTrustDebateRefresh(game, onChange);
 
   const autoStarting = waiting && !writing;
   const launching = starting || autoStarting;
@@ -100,6 +103,7 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
             </li>
           ))}
         </ul>
+        {game.debate && <TvDebate debate={game.debate} />}
         {isOwner ? (
           <div className="flex items-center gap-[1.2cqw]">
             {launching ? (

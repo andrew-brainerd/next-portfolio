@@ -84,6 +84,9 @@ export const rateBrainTrustQuestion = async (
 ): Promise<ApiResult<{ rated: boolean }>> =>
   apiRequest('post', `/brain-trust/games/${gameId}/rate`, { round, index, rating });
 
+export const voteBrainTrustDebate = async (gameId: string, card: string, side: 0 | 1): Promise<ApiResult<{ voted: boolean }>> =>
+  apiRequest('post', `/brain-trust/games/${gameId}/debate`, { card, side });
+
 export const rematchBrainTrustGame = async (
   gameId: string,
   settings?: BrainTrustSettings

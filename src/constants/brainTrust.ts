@@ -12,6 +12,7 @@ export const BRAIN_TRUST_UPDATED = 'brainTrustUpdated';
 export const BRAIN_TRUST_ANSWER_COUNT = 'brainTrustAnswerCount';
 export const BRAIN_TRUST_PREP = 'brainTrustPrep';
 export const BRAIN_TRUST_HOST = 'brainTrustHost';
+export const BRAIN_TRUST_DEBATE = 'brainTrustDebate';
 
 // Matches brainerd-api DEFAULT_BRAIN_TRUST_SETTINGS.
 export const DEFAULT_BRAIN_TRUST_SETTINGS: BrainTrustSettings = {

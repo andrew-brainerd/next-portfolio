@@ -8,6 +8,7 @@ import { getChannel, leaveChannel, onPusherReconnect } from '@/utils/pusher';
 import { advanceDue } from '@/utils/brainTrust';
 import {
   BRAIN_TRUST_ANSWER_COUNT,
+  BRAIN_TRUST_DEBATE,
   BRAIN_TRUST_HOST,
   BRAIN_TRUST_PREP,
   BRAIN_TRUST_UPDATED,
@@ -15,7 +16,7 @@ import {
 } from '@/constants/brainTrust';
 import type { BrainTrustGame } from '@/types/brainTrust';
 
-const EVENTS = [BRAIN_TRUST_UPDATED, BRAIN_TRUST_ANSWER_COUNT, BRAIN_TRUST_PREP, BRAIN_TRUST_HOST];
+const EVENTS = [BRAIN_TRUST_UPDATED, BRAIN_TRUST_ANSWER_COUNT, BRAIN_TRUST_PREP, BRAIN_TRUST_HOST, BRAIN_TRUST_DEBATE];
 
 // Pusher misses are silent, so a reconnect, a re-focus and a slow poll each reconcile on their own.
 const RECONCILE_MS = 8_000;
@@ -119,4 +120,14 @@ export const useBrainTrustTicker = (
     }, 250);
     return () => clearInterval(id);
   }, [game, serverNow, refetch, delayMs]);
+};
+
+// Lobby debate cards rotate on the server's clock with no event, so fetch the next one when this one ends.
+export const useBrainTrustDebateRefresh = (game: BrainTrustGame, refetch: () => void) => {
+  const delay = game.debate ? game.debate.endsAt - game.serverNow + 250 : undefined;
+  useEffect(() => {
+    if (delay === undefined) return undefined;
+    const id = setTimeout(refetch, Math.max(250, delay));
+    return () => clearTimeout(id);
+  }, [delay, refetch, game.debate?.id]);
 };

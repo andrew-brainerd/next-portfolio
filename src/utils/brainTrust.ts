@@ -167,3 +167,11 @@ export const brainTrustMusic = (game: Pick<BrainTrustGame, 'status' | 'paused'>)
 };
 
 export const brainTrustJoinUrl = (origin: string, code: string): string => `${origin}/brain-trust/play/${code}`;
+
+// Each side's share of a lobby debate, in whole percent; an even split before anyone picks.
+export const debateSplit = (counts: [number, number]): [number, number] => {
+  const total = counts[0] + counts[1];
+  if (!total) return [50, 50];
+  const a = Math.round((counts[0] / total) * 100);
+  return [a, 100 - a];
+};
