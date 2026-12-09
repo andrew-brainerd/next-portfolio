@@ -3,7 +3,7 @@ import type { BrainTrustFormat, BrainTrustGame, BrainTrustPlayer, BrainTrustQues
 // How the TV lays out the answer area: four choice slots, the pick-all grid, or one open panel.
 export type BrainTrustStageLayout = 'choices' | 'grid' | 'open';
 
-const LIVE = ['intro', 'reading', 'question', 'reveal'];
+const LIVE = ['intro', 'reading', 'question', 'answer', 'reveal'];
 
 export const stageLayout = (game: Pick<BrainTrustGame, 'status' | 'question'> | undefined): BrainTrustStageLayout => {
   const format = game?.question && LIVE.includes(game.status) ? game.question.format : undefined;

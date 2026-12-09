@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { rateBrainTrustQuestion } from '@/api/brainTrust';
 import { PHONE_LABEL, PHONE_PANEL } from '@/components/brain-trust/phoneStyles';
-import { formatPoints } from '@/utils/brainTrust';
+import { formatPoints, resultsShown } from '@/utils/brainTrust';
 import { answerLabel, givenLabel } from '@/utils/brainTrustFormats';
 import type { BrainTrustGame, BrainTrustRating } from '@/types/brainTrust';
 
@@ -26,6 +26,9 @@ export const PhoneReveal = ({ game, userId, isPlayer, onChange }: PhoneRevealPro
   const answer = game.answers[userId];
   const [rated, setRated] = useState<BrainTrustRating | undefined>(game.myRating);
   const current = game.myRating ?? rated;
+  // The answer beat shows the answer first; the verdict and rating wait for the reveal (spec TK-01).
+  const results = resultsShown(game);
+  const given = givenLabel(q, answer) ?? (answer?.choice !== undefined && answer.choice >= 0 ? q.choices[answer.choice] : undefined);
 
   const rate = async (rating: BrainTrustRating) => {
     if (current) return;
@@ -49,7 +52,7 @@ export const PhoneReveal = ({ game, userId, isPlayer, onChange }: PhoneRevealPro
 
   return (
     <div className="flex flex-1 animate-fade-in-up flex-col justify-center gap-3 text-center">
-      {isPlayer && (
+      {isPlayer && results && (
         <p className={`font-oswald text-[clamp(2rem,11vw,3.5rem)] leading-none font-bold drop-shadow-[0_0_18px_currentColor] ${tone}`}>{headline}</p>
       )}
       <div className={`flex flex-col gap-3 ${PHONE_PANEL}`}>
@@ -58,15 +61,15 @@ export const PhoneReveal = ({ game, userId, isPlayer, onChange }: PhoneRevealPro
           <p className="text-[clamp(1.25rem,6vw,1.75rem)] leading-tight font-semibold text-bt-cream">{answerLabel(q)}</p>
           {q.link && <p className="mt-1 text-bt-mist">The others: {q.link}</p>}
         </div>
-        {isPlayer && givenLabel(q, answer) && (
+        {isPlayer && given && (
           <div>
             <p className={PHONE_LABEL}>You said</p>
-            <p className="text-lg break-words">{givenLabel(q, answer)}</p>
+            <p className="text-lg break-words">{given}</p>
           </div>
         )}
         <p className="border-t border-bt-line/20 pt-3 text-left text-bt-mist">{q.explanation}</p>
       </div>
-      {isPlayer && (
+      {isPlayer && results && (
         <div className="flex flex-col items-center gap-2">
           <p className={PHONE_LABEL}>Rate this question</p>
           <div className="flex flex-wrap justify-center gap-2">

@@ -14,6 +14,7 @@ const STATUS_LABEL: Record<BrainTrustGame['status'], string> = {
   intro: 'Playing',
   reading: 'Playing',
   question: 'Playing',
+  answer: 'Playing',
   reveal: 'Playing',
   scoreboard: 'Playing',
   completed: 'Finished'

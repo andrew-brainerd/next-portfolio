@@ -84,8 +84,17 @@ export const rateBrainTrustQuestion = async (
 ): Promise<ApiResult<{ rated: boolean }>> =>
   apiRequest('post', `/brain-trust/games/${gameId}/rate`, { round, index, rating });
 
-export const rematchBrainTrustGame = async (gameId: string): Promise<ApiResult<BrainTrustGame>> =>
-  apiRequest<BrainTrustGame>('post', `/brain-trust/games/${gameId}/rematch`);
+export const rematchBrainTrustGame = async (
+  gameId: string,
+  settings?: BrainTrustSettings
+): Promise<ApiResult<BrainTrustGame>> =>
+  apiRequest<BrainTrustGame>('post', `/brain-trust/games/${gameId}/rematch`, settings ? { settings } : undefined);
+
+export const updateBrainTrustInterests = async (
+  gameId: string,
+  interests: string[]
+): Promise<ApiResult<BrainTrustGame>> =>
+  apiRequest<BrainTrustGame>('put', `/brain-trust/games/${gameId}/interests`, { interests });
 
 export const brainTrustQrSvg = async (url: string): Promise<string> =>
   QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });

@@ -9,12 +9,13 @@ import { JoinForm } from '@/components/brain-trust/JoinForm';
 import { OwnerControls } from '@/components/brain-trust/OwnerControls';
 import { PhoneAnswer } from '@/components/brain-trust/PhoneAnswer';
 import { PhoneReveal } from '@/components/brain-trust/PhoneReveal';
+import { PhoneTopics } from '@/components/brain-trust/PhoneTopics';
 import { GOLD_BUTTON, PHONE_LABEL, PHONE_PANEL, PROMPT_TEXT, SMALL_BUTTON } from '@/components/brain-trust/phoneStyles';
 import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
 import { useBrainTrustGame, useBrainTrustNow, useBrainTrustTicker } from '@/hooks/useBrainTrustGame';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import { BRAIN_TRUST_PHONE_ADVANCE_DELAY_MS, brainTrustHostArt } from '@/constants/brainTrust';
-import { BRAIN_TRUST_ROUTE, brainTrustPlayRoute, brainTrustTvRoute } from '@/constants/routes';
+import { BRAIN_TRUST_ROUTE, brainTrustPlayRoute, brainTrustRematchSettingsRoute, brainTrustTvRoute } from '@/constants/routes';
 import { currentBrainTrustSession, startGuestSession, type BrainTrustSession } from '@/utils/brainTrustGuest';
 import { firebaseAuth } from '@/utils/firebase';
 import { formatPoints, formatSeconds, phaseLabel, prepLabel, standings } from '@/utils/brainTrust';
@@ -199,6 +200,7 @@ export const PhoneGameView = ({ game, userId, now, onChange, onRematch, onLeave 
                 ))}
               </ul>
             </div>
+            {me && <PhoneTopics gameId={game.id} player={me} onChange={onChange} />}
             {isOwner && (
               <Link href={brainTrustTvRoute(game.id)} className="font-oswald text-bt-gold underline">
                 Open the TV screen
@@ -231,7 +233,7 @@ export const PhoneGameView = ({ game, userId, now, onChange, onRematch, onLeave 
           </div>
         )}
 
-        {game.status === 'reveal' && game.question && (
+        {(game.status === 'answer' || game.status === 'reveal') && game.question && (
           <PhoneReveal key={game.question.key} game={game} userId={userId} isPlayer={!!me} onChange={onChange} />
         )}
 
@@ -277,9 +279,14 @@ export const PhoneGameView = ({ game, userId, now, onChange, onRematch, onLeave 
               </button>
             )}
             {game.status === 'completed' && !game.rematch && isOwner && (
-              <button type="button" onClick={startRematch} className={`${GOLD_BUTTON} mt-auto`}>
-                Play again
-              </button>
+              <div className="mt-auto flex flex-col items-center gap-3">
+                <button type="button" onClick={startRematch} className={GOLD_BUTTON}>
+                  Play again
+                </button>
+                <Link href={brainTrustRematchSettingsRoute(game.id)} className="font-oswald text-bt-gold underline">
+                  Change settings
+                </Link>
+              </div>
             )}
             {rematchError && <p className="text-center text-bt-wrong">{rematchError}</p>}
           </div>

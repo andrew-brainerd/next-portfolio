@@ -1,7 +1,7 @@
 import { FitText } from '@/components/brain-trust/FitText';
 import { TvAnswers } from '@/components/brain-trust/TvAnswers';
 import { rectStyle, STAGE } from '@/components/brain-trust/TvStage';
-import { formatPoints, phaseLabel, playerName, remainingMs } from '@/utils/brainTrust';
+import { formatPoints, phaseLabel, playerName, remainingMs, resultsShown } from '@/utils/brainTrust';
 import { formatNumber } from '@/utils/brainTrustFormats';
 import type { BrainTrustGame } from '@/types/brainTrust';
 
@@ -30,6 +30,7 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
   const at = game.current;
   if (!q || !at) return null;
   const revealed = q.answerIndex !== undefined;
+  const results = resultsShown(game);
   const reading = game.status === 'reading';
   const left = remainingMs(game, now);
   const total = Math.max(1, at.phaseEndsAt - at.phaseStartedAt);
@@ -93,7 +94,7 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
             const answer = game.answers[player.userId];
             let tone = answered ? 'bg-bt-teal' : 'bg-bt-night/70 text-bt-mist';
             let extra = '';
-            if (revealed) {
+            if (results) {
               const points = answer?.points ?? 0;
               // Partial credit (pick all, order) is neither right nor wrong.
               tone = answer?.correct

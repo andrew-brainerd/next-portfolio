@@ -39,6 +39,8 @@ export const BRAIN_TRUST_ROUTE = '/brain-trust';
 export const BRAIN_TRUST_NEW_ROUTE = '/brain-trust/new';
 export const BRAIN_TRUST_PROFILE_ROUTE = '/brain-trust/profile';
 export const brainTrustTvRoute = (gameId: string) => `/brain-trust/tv/${gameId}`;
+// The setup form, filled in from a finished game, making its rematch (spec TK-06).
+export const brainTrustRematchSettingsRoute = (gameId: string) => `${BRAIN_TRUST_NEW_ROUTE}?rematch=${gameId}`;
 export const brainTrustPlayRoute = (code: string) => `/brain-trust/play/${code}`;
 export const SCOREBOOK_ROUTE = '/scorebook';
 export const SCOREBOOK_FRISBEE_GOLF_ROUTE = '/scorebook/frisbee-golf';

@@ -2,7 +2,7 @@ import { FitText } from '@/components/brain-trust/FitText';
 import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
 import { rectStyle, STAGE } from '@/components/brain-trust/TvStage';
 import { BRAIN_TRUST_CHOICE_LABELS } from '@/constants/brainTrust';
-import { pickersByChoice } from '@/utils/brainTrust';
+import { pickersByChoice, resultsShown } from '@/utils/brainTrust';
 import { answerLabel, gridPickers } from '@/utils/brainTrustFormats';
 import type { BrainTrustGame, BrainTrustQuestion } from '@/types/brainTrust';
 
@@ -16,7 +16,7 @@ const Count = ({ n }: { n: number }) =>
   n > 0 ? <span className="shrink-0 rounded-full bg-bt-night/70 px-[0.7cqw] text-[1.2cqw]">{n}</span> : null;
 
 const ChoiceSlots = ({ game, q, revealed }: TvAnswersProps) => {
-  const pickers = revealed ? pickersByChoice(game, q.choices.length) : [];
+  const pickers = resultsShown(game) ? pickersByChoice(game, q.choices.length) : [];
   const trueFalse = q.format === 'true_false';
   return q.choices.map((choice, i) => {
     const slot = STAGE.slots[i];
@@ -40,7 +40,7 @@ const ChoiceSlots = ({ game, q, revealed }: TvAnswersProps) => {
         <FitText fitKey={choice} minScale={0.55} className="flex h-full min-w-0 flex-1 items-center">
           <span className="text-[1.6cqw] leading-tight font-semibold">{choice}</span>
         </FitText>
-        {revealed && <Count n={pickers[i]!.length} />}
+        {pickers[i] && <Count n={pickers[i].length} />}
       </div>
     );
   });
@@ -64,7 +64,7 @@ const GridTiles = ({ game, q, revealed }: TvAnswersProps) => {
         <FitText fitKey={choice} minScale={0.5} className="flex h-full min-w-0 flex-1 items-center justify-center">
           <span className="text-center text-[1.3cqw] leading-tight font-semibold">{choice}</span>
         </FitText>
-        {revealed && <Count n={gridPickers(game, i).length} />}
+        {revealed && resultsShown(game) && <Count n={gridPickers(game, i).length} />}
       </div>
     );
   });
@@ -106,7 +106,8 @@ const OpenAnswer = ({ game, q, revealed }: TvAnswersProps) => {
   const number = q.format === 'closest_number';
   const right = Object.values(game.answers).filter(a => a.correct).length;
   let note = '';
-  if (revealed && number) note = right ? 'Closest guess wins' : 'Nobody got close enough';
+  if (!resultsShown(game)) note = '';
+  else if (revealed && number) note = right ? 'Closest guess wins' : 'Nobody got close enough';
   else if (revealed) note = `${right} of ${game.players.length} got it`;
   return (
     <div style={rectStyle(STAGE.open)} className="flex flex-col items-center justify-center gap-[0.4cqw] px-[2cqw] text-center">

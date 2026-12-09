@@ -15,6 +15,7 @@ import {
   prepLabel,
   questionNumber,
   remainingMs,
+  resultsShown,
   standings
 } from '@/utils/brainTrust';
 
@@ -126,18 +127,23 @@ describe('brainTrustCues', () => {
     expect(sfx({ status: 'reading' }, { status: 'question' })).toEqual([]);
   });
 
-  it("plays time's up before the result when someone didn't answer", () => {
-    expect(sfx({ status: 'question' }, { status: 'reveal', answeredUserIds: ['a', 'b'], answers: { a: right, b: wrong } })).toEqual([
+  it("plays time's up as the answer beat starts when someone didn't answer", () => {
+    expect(sfx({ status: 'question' }, { status: 'answer', answeredUserIds: ['a'] })).toEqual([{ sfx: 'timesup', delayMs: 0 }]);
+    expect(sfx({ status: 'question' }, { status: 'answer', answeredUserIds: ['a', 'b'] })).toEqual([]);
+  });
+
+  it('plays the result at the reveal, after the answer beat', () => {
+    expect(sfx({ status: 'answer' }, { status: 'reveal', answeredUserIds: ['a'], answers: { a: right } })).toEqual([
       { sfx: 'correct', delayMs: 0 }
     ]);
-    expect(sfx({ status: 'question' }, { status: 'reveal', answeredUserIds: ['a'], answers: { a: right } })).toEqual([
-      { sfx: 'timesup', delayMs: 0 },
-      { sfx: 'correct', delayMs: 700 }
-    ]);
-    expect(sfx({ status: 'question' }, { status: 'reveal', answeredUserIds: ['a'], answers: { a: wrong } })).toEqual([
-      { sfx: 'timesup', delayMs: 0 }
-    ]);
-    expect(sfx({ status: 'question' }, { status: 'reveal', answeredUserIds: ['a', 'b'], answers: { a: wrong, b: wrong } })).toEqual([]);
+    expect(sfx({ status: 'answer' }, { status: 'reveal', answeredUserIds: ['a', 'b'], answers: { a: wrong, b: wrong } })).toEqual([]);
+  });
+
+  it('shows results from the reveal on, not during the answer beat', () => {
+    expect(resultsShown({ status: 'answer' })).toBe(false);
+    expect(resultsShown({ status: 'question' })).toBe(false);
+    expect(resultsShown({ status: 'reveal' })).toBe(true);
+    expect(resultsShown({ status: 'completed' })).toBe(true);
   });
 
   it('rolls the drums for the scoreboard and plays the fanfare at the end', () => {

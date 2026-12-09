@@ -1,4 +1,4 @@
-import { BRAIN_TRUST_LIMITS, BRAIN_TRUST_RESULT_AFTER_TIMESUP_MS } from '@/constants/brainTrust';
+import { BRAIN_TRUST_LIMITS } from '@/constants/brainTrust';
 import type {
   BrainTrustCue,
   BrainTrustGame,
@@ -8,7 +8,7 @@ import type {
   BrainTrustStanding
 } from '@/types/brainTrust';
 
-const TIMED: BrainTrustGame['status'][] = ['intro', 'reading', 'question', 'reveal', 'scoreboard'];
+const TIMED: BrainTrustGame['status'][] = ['intro', 'reading', 'question', 'answer', 'reveal', 'scoreboard'];
 
 // During a question everyone having answered also ends the phase early.
 export const advanceDue = (game: BrainTrustGame, now: number, delayMs = 0): boolean => {
@@ -19,6 +19,11 @@ export const advanceDue = (game: BrainTrustGame, now: number, delayMs = 0): bool
   }
   return now >= at.phaseEndsAt + delayMs;
 };
+
+// Players' results and the question's points show from the reveal on; the answer beat before it shows only
+// the right answer (spec TK-01).
+export const resultsShown = (game: Pick<BrainTrustGame, 'status'>): boolean =>
+  game.status === 'reveal' || game.status === 'scoreboard' || game.status === 'completed';
 
 export const remainingMs = (game: BrainTrustGame, now: number): number => {
   if (!game.current) return 0;
@@ -118,12 +123,10 @@ export const brainTrustCues = (prev: CueGame | undefined, next: CueGame): BrainT
     case 'question':
       // A question with no reading goes straight from the intro to the timer.
       return prev.status === 'intro' ? [cue('question')] : [];
-    case 'reveal': {
-      const missed = next.answeredUserIds.length < next.players.length;
-      const right = next.players.some(p => next.answers[p.userId]?.correct);
-      const times = missed ? [cue('timesup')] : [];
-      return right ? [...times, cue('correct', missed ? BRAIN_TRUST_RESULT_AFTER_TIMESUP_MS : 0)] : times;
-    }
+    case 'answer':
+      return next.answeredUserIds.length < next.players.length ? [cue('timesup')] : [];
+    case 'reveal':
+      return next.players.some(p => next.answers[p.userId]?.correct) ? [cue('correct')] : [];
     case 'scoreboard':
       return [cue('drumroll')];
     case 'completed':

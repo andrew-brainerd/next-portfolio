@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { rematchBrainTrustGame } from '@/api/brainTrust';
 import { rectStyle, STAGE } from '@/components/brain-trust/TvStage';
-import { brainTrustTvRoute } from '@/constants/routes';
+import { brainTrustRematchSettingsRoute, brainTrustTvRoute } from '@/constants/routes';
 import { formatPoints, formatSeconds, standings } from '@/utils/brainTrust';
 import type { BrainTrustGame } from '@/types/brainTrust';
 
@@ -86,6 +87,14 @@ export const TvStandings = ({ game, isOwner }: TvStandingsProps) => {
           >
             {game.rematch ? 'Go to the rematch' : 'Play again'}
           </button>
+          {isOwner && !game.rematch && (
+            <Link
+              href={brainTrustRematchSettingsRoute(game.id)}
+              className="rounded-[0.8cqw] border-[0.15cqw] border-bt-line px-[2cqw] py-[0.5cqw] text-[1.5cqw] font-semibold text-bt-cream uppercase transition hover:bg-bt-line/30"
+            >
+              Change settings
+            </Link>
+          )}
           {error && <p className="text-[1.2cqw] text-bt-wrong">{error}</p>}
         </div>
       )}

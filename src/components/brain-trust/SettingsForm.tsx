@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { createBrainTrustGame, createBrainTrustPreset, deleteBrainTrustPreset } from '@/api/brainTrust';
+import { createBrainTrustGame, createBrainTrustPreset, deleteBrainTrustPreset, rematchBrainTrustGame } from '@/api/brainTrust';
 import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
 import { SETUP_PANEL, SETUP_TITLE, Stepper, Tiles, Toggle, tileClass } from '@/components/brain-trust/SetupControls';
 import {
@@ -18,6 +18,8 @@ import type { BrainTrustFormat, BrainTrustPreset, BrainTrustSettings } from '@/t
 
 interface SettingsFormProps {
   presets: BrainTrustPreset[];
+  // A finished game whose rematch this form sets up, starting from its settings (spec TK-06).
+  rematchOf?: { gameId: string; settings: BrainTrustSettings };
 }
 
 const INPUT =
@@ -37,9 +39,11 @@ const FORMATS: { value: BrainTrustFormat; label: string; glyph: string }[] = [
 
 const STYLES = BRAIN_TRUST_HOST_STYLES.filter(style => style.value !== 'custom');
 
-export const SettingsForm = ({ presets: initialPresets }: SettingsFormProps) => {
+export const SettingsForm = ({ presets: initialPresets, rematchOf }: SettingsFormProps) => {
   const router = useRouter();
-  const [settings, setSettings] = useState<BrainTrustSettings>(DEFAULT_BRAIN_TRUST_SETTINGS);
+  const [settings, setSettings] = useState<BrainTrustSettings>(
+    rematchOf ? { ...DEFAULT_BRAIN_TRUST_SETTINGS, ...rematchOf.settings } : DEFAULT_BRAIN_TRUST_SETTINGS
+  );
   const [topicDraft, setTopicDraft] = useState('');
   const [presets, setPresets] = useState(initialPresets);
   const [presetName, setPresetName] = useState('');
@@ -98,7 +102,9 @@ export const SettingsForm = ({ presets: initialPresets }: SettingsFormProps) => 
     event.preventDefault();
     setBusy(true);
     setError(undefined);
-    const result = await createBrainTrustGame({ settings: current() });
+    const result = rematchOf
+      ? await rematchBrainTrustGame(rematchOf.gameId, current())
+      : await createBrainTrustGame({ settings: current() });
     if (result.ok) {
       router.push(brainTrustTvRoute(result.data.id));
       return;
@@ -117,7 +123,7 @@ export const SettingsForm = ({ presets: initialPresets }: SettingsFormProps) => 
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className={SETUP_TITLE}>Brain Trust</p>
-            <h1 className="font-oswald text-5xl font-bold text-bt-cream drop-shadow-[0_0_18px_rgb(255_210_122/0.35)]">New game</h1>
+            <h1 className="font-oswald text-5xl font-bold text-bt-cream drop-shadow-[0_0_18px_rgb(255_210_122/0.35)]">{rematchOf ? 'Rematch' : 'New game'}</h1>
           </div>
           {presets.length > 0 && (
             <ul aria-label="Presets" className="flex flex-wrap items-center gap-2">
@@ -355,7 +361,7 @@ export const SettingsForm = ({ presets: initialPresets }: SettingsFormProps) => 
             disabled={busy}
             className="cursor-pointer rounded-full bg-bt-gold px-6 py-3 font-oswald text-xl font-bold sm:px-10 sm:py-4 sm:text-2xl text-bt-night shadow-[0_0_28px_rgb(255_210_122/0.55)] transition hover:scale-105 active:scale-95 disabled:cursor-wait disabled:opacity-70 disabled:hover:scale-100"
           >
-            {busy ? 'Setting the stage…' : 'Create game'}
+            {busy ? 'Setting the stage…' : rematchOf ? 'Start the rematch' : 'Create game'}
           </button>
           {error && (
             <p role="alert" className="w-full text-bt-wrong">

@@ -9,9 +9,9 @@ import { brainTrustJoinUrl, prepLabel } from '@/utils/brainTrust';
 import type { BrainTrustGame } from '@/types/brainTrust';
 
 const PRIMARY =
-  'cursor-pointer rounded-[0.8cqw] bg-bt-coral px-[2.4cqw] py-[0.7cqw] text-[1.8cqw] font-bold text-bt-night uppercase transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50';
+  'shrink-0 cursor-pointer rounded-[0.8cqw] bg-bt-gold px-[2cqw] py-[0.6cqw] text-[1.5cqw] font-bold whitespace-nowrap text-bt-night uppercase shadow-[0_0_1.5cqw_rgb(255_210_122/0.45)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50';
 const SECONDARY =
-  'cursor-pointer shrink-0 rounded-[0.8cqw] border-[0.15cqw] border-bt-line px-[1.8cqw] py-[0.6cqw] text-[1.5cqw] font-semibold text-bt-cream uppercase transition hover:bg-bt-line/30';
+  'cursor-pointer shrink-0 whitespace-nowrap rounded-[0.8cqw] border-[0.15cqw] border-bt-line px-[1.8cqw] py-[0.6cqw] text-[1.5cqw] font-semibold text-bt-cream uppercase transition hover:bg-bt-line/30';
 
 interface TvLobbyProps {
   game: BrainTrustGame;
@@ -112,24 +112,24 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
                 </button>
               </>
             ) : writing ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setError(undefined);
-                    setWaiting(true);
-                  }}
-                  className={PRIMARY}
-                >
-                  Start when ready
-                </button>
-                <button type="button" onClick={start} className={SECONDARY}>
-                  Start now
-                </button>
-                <p className="text-[1.2cqw] leading-snug text-bt-mist">
-                  Start now fills the gaps with questions from past games.
-                </p>
-              </>
+              <div className="flex flex-col gap-[0.5cqw]">
+                <div className="flex items-center gap-[1cqw]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError(undefined);
+                      setWaiting(true);
+                    }}
+                    className={PRIMARY}
+                  >
+                    Start when ready
+                  </button>
+                  <button type="button" onClick={start} className={SECONDARY}>
+                    Start now
+                  </button>
+                </div>
+                <p className="text-[1.1cqw] leading-snug text-bt-mist">Start now fills the gaps with questions from past games.</p>
+              </div>
             ) : (
               <button type="button" disabled={game.players.length === 0} onClick={start} className={PRIMARY}>
                 Start the game

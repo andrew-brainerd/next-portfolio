@@ -55,7 +55,7 @@ export const TvScreen = ({ gameId }: TvScreenProps) => {
   }
 
   const isOwner = user?.uid === game.ownerUserId;
-  const live = game.status === 'reading' || game.status === 'question' || game.status === 'reveal';
+  const live = game.status === 'reading' || game.status === 'question' || game.status === 'answer' || game.status === 'reveal';
 
   return (
     <TvStage host={host} pose={hostPose(game)} speaking={speaking} layout={stageLayout(game)}>

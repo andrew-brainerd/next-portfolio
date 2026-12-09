@@ -81,8 +81,6 @@ export const BRAIN_TRUST_MUSIC_CROSSFADE_S = 1.5;
 export const BRAIN_TRUST_MUSIC_DUCK = 0.3;
 // The outro starts once the winner fanfare has had its moment.
 export const BRAIN_TRUST_OUTRO_DELAY_MS = 3500;
-// Time's up plays first, then the result.
-export const BRAIN_TRUST_RESULT_AFTER_TIMESUP_MS = 700;
 export const brainTrustSfxUrl = (sfx: BrainTrustSfx) => `/brain-trust/audio/${sfx}.mp3`;
 export const brainTrustMusicUrl = (file: string) => `/brain-trust/audio/${file}.mp3`;
 

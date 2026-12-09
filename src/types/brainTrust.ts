@@ -42,7 +42,7 @@ export interface BrainTrustCameraPlacement {
 }
 export type BrainTrustInterestDepth = 'casual' | 'fan' | 'expert';
 export type BrainTrustRating = 'up' | 'down' | 'wrong';
-export type BrainTrustStatus = 'lobby' | 'intro' | 'reading' | 'question' | 'reveal' | 'scoreboard' | 'completed';
+export type BrainTrustStatus = 'lobby' | 'intro' | 'reading' | 'question' | 'answer' | 'reveal' | 'scoreboard' | 'completed';
 
 export interface BrainTrustInterest {
   label: string;
@@ -223,4 +223,4 @@ export interface BrainTrustStanding {
   rank: number;
 }
 
-export type BrainTrustControlAction = 'pause' | 'resume' | 'skip' | 'kick';
+export type BrainTrustControlAction = 'pause' | 'resume' | 'skip' | 'kick' | 'end';
