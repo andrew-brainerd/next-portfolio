@@ -110,7 +110,7 @@ const DayPlan = ({ day, label, startAddress, days }: DayPlanProps) => {
                   {stop.waitMinutes > 0 && <> · {stop.waitMinutes} min to spare</>} ·{' '}
                   <AppleMapsLink
                     from={index === 0 ? startAddress : day.stops[index - 1].property.address}
-                    to={shortAddress(stop.property.address)}
+                    to={stop.property.address}
                   />
                 </p>
               )}
@@ -173,7 +173,7 @@ const DayPlan = ({ day, label, startAddress, days }: DayPlanProps) => {
                     )}
                     {booking === stop.property.id && (
                       <TourBookingForm
-                        address={shortAddress(stop.property.address)}
+                        address={stop.property.address}
                         booking={stop.booking}
                         days={days}
                         suggested={{ date: day.date, time: minutesToTime(stop.arrive) }}
