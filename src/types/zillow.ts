@@ -271,8 +271,6 @@ export interface TourStop {
   booking: TourBooking | null;
   // Early for a booked time
   waitMinutes: number;
-  // Past a booked time
-  lateMinutes: number;
 }
 
 export interface TourDay {

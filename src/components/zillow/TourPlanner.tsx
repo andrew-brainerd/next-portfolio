@@ -146,11 +146,6 @@ const DayPlan = ({ day, label, startAddress, days }: DayPlanProps) => {
                         <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">
                           Booked {formatClock(timeToMinutes(stop.booking.time) ?? stop.arrive)}
                         </span>
-                        {stop.lateMinutes > 0 && (
-                          <span className="text-xs font-semibold text-danger">
-                            {stop.lateMinutes} min late from the stop before
-                          </span>
-                        )}
                         {stop.booking.note && <span className="text-muted">{stop.booking.note}</span>}
                         <button
                           type="button"

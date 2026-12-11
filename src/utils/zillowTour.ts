@@ -151,9 +151,9 @@ export const planTour = (
         const booking = bookings[property.address] ?? null;
         const bookedAt = booking ? timeToMinutes(booking.time) : null;
         const early = bookedAt !== null && clock < bookedAt ? bookedAt - clock : 0;
-        const late = bookedAt !== null && clock > bookedAt ? clock - bookedAt : 0;
-        clock += early;
-        lateMinutes += late;
+        // A booked time wins over the plan, even when the stop before runs over
+        lateMinutes += bookedAt !== null && clock > bookedAt ? clock - bookedAt : 0;
+        if (bookedAt !== null) clock = bookedAt;
         // Early for the first stop just means leaving later
         const waitMinutes = stops.length === 0 ? 0 : early;
         stops.push({
@@ -162,8 +162,7 @@ export const planTour = (
           leave: clock + settings.viewMinutes,
           driveMinutes: before,
           booking,
-          waitMinutes,
-          lateMinutes: late
+          waitMinutes
         });
         clock += settings.viewMinutes;
         previous = point;

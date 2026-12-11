@@ -136,12 +136,11 @@ describe('planTour', () => {
     const booked = day.stops.find(s => s.property.id === 'd')!;
     expect(booked.arrive).toBe(660);
     expect(booked.booking?.note).toBe('Ask for Pat');
-    expect(booked.lateMinutes).toBe(0);
     expect(day.stops.map(s => s.property.id)).toEqual(['a', 'b', 'c', 'd']);
     expect(booked.waitMinutes).toBe(0);
   });
 
-  it('moves a booked home to its booked day and flags a booking it can’t make', () => {
+  it('moves a booked home to its booked day and keeps its booked time even when the stop before runs over', () => {
     const homes = ranked(['a', 'b', 'c']);
     const bookings = {
       '1 a Main St': { date: '2026-12-12', time: '09:00', note: '' },
@@ -149,8 +148,11 @@ describe('planTour', () => {
     };
     const plan = planTour(homes, line(['a', 'b', 'c']), allDay(), bookings);
     expect(ids(plan)).toEqual([['c'], ['a', 'b']]);
-    // a ends at 9:30, then 10 minutes to b, booked for 9:05
-    expect(plan.days[1].stops[1].lateMinutes).toBe(35);
+    // a ends at 9:30, 25 minutes past b's booked 9:05, but b still shows at its booked time
+    expect(plan.days[1].stops.map(s => [s.property.id, s.arrive])).toEqual([
+      ['a', 540],
+      ['b', 545]
+    ]);
   });
 
   it('starts and ends at the hotel and waits there instead of at the first booked home', () => {
@@ -167,9 +169,9 @@ describe('planTour', () => {
     const homes = ranked(['a', 'b']);
     const bookings = { '1 a Main St': { date: '2026-12-11', time: '10:00', note: '' } };
     const plan = planTour(homes, line(['a', 'b'], true), allDay(), bookings);
-    expect(plan.days[0].stops.map(s => [s.property.id, s.arrive, s.lateMinutes])).toEqual([
-      ['b', 560, 0],
-      ['a', 600, 0]
+    expect(plan.days[0].stops.map(s => [s.property.id, s.arrive])).toEqual([
+      ['b', 560],
+      ['a', 600]
     ]);
   });
 
