@@ -1,3 +1,9 @@
+/** A drive with no traffic */
+export interface ZillowDrive {
+  durationSeconds: number;
+  distanceMeters: number;
+}
+
 export interface ZillowCommute {
   // With no traffic
   durationSeconds: number;
@@ -50,7 +56,7 @@ export type ZillowTagIcon =
   'calendar' | 'paw' | 'washer' | 'car' | 'snowflake' | 'flame' | 'lease' | 'sparkle' | 'home' | 'tree' | 'bus' | 'ban';
 
 // Parts of a home card that can be shown or hidden
-export type ZillowCardOption = 'tags' | 'compare' | 'distance';
+export type ZillowCardOption = 'tags' | 'compare' | 'distance' | 'wholeFoods';
 
 export type ZillowTagColor = 'emerald' | 'sky' | 'violet' | 'amber' | 'rose' | 'danger';
 
@@ -102,6 +108,8 @@ export interface ZillowProperty {
   image: string;
   images?: ZillowImage[];
   commute?: ZillowCommute | null;
+  // To Madison's Whole Foods
+  wholeFoods?: ZillowDrive | null;
   updatedOn: string;
   filename: string;
   lotSize: string | null;

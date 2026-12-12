@@ -9,7 +9,7 @@ import { HideButton } from '@/components/zillow/HideButton';
 import { RankControl } from '@/components/zillow/RankControl';
 import { zillowPropertyRoute } from '@/constants/routes';
 import { ZILLOW_RANKING_ENABLED } from '@/constants/zillow';
-import { COMMUTE_RANGE_HINT, formatCommute, shortAddress } from '@/utils/zillow';
+import { COMMUTE_RANGE_HINT, formatCommute, formatDrive, shortAddress } from '@/utils/zillow';
 
 type SortField = keyof ZillowProperty;
 type SortDirection = 'asc' | 'desc';
@@ -62,7 +62,8 @@ const SORT_COLUMNS: { field: SortField; label: string }[] = [
   { field: 'beds', label: 'Beds' },
   { field: 'baths', label: 'Baths' },
   { field: 'sqft', label: 'Sqft' },
-  { field: 'commute', label: 'Commute' }
+  { field: 'commute', label: 'Commute' },
+  { field: 'wholeFoods', label: 'Whole Foods' }
 ];
 
 export const PropertyTable = ({ properties, isLoggedIn, canHide = false }: PropertyTableProps) => {
@@ -126,8 +127,14 @@ export const PropertyTable = ({ properties, isLoggedIn, canHide = false }: Prope
           return direction === 'asc' ? aRank - bRank : bRank - aRank;
         }
 
-        const aValue = field === 'commute' ? a.commute?.durationSeconds : a[field];
-        const bValue = field === 'commute' ? b.commute?.durationSeconds : b[field];
+        const drive = (property: ZillowProperty) =>
+          field === 'commute'
+            ? property.commute?.durationSeconds
+            : field === 'wholeFoods'
+              ? property.wholeFoods?.durationSeconds
+              : property[field];
+        const aValue = drive(a);
+        const bValue = drive(b);
 
         // Handle null/undefined values
         if (aValue == null && bValue == null) return 0;
@@ -238,6 +245,9 @@ export const PropertyTable = ({ properties, isLoggedIn, canHide = false }: Prope
                 <td className="px-4 py-3 whitespace-nowrap">
                   {property.commute ? <span title={COMMUTE_RANGE_HINT}>{formatCommute(property.commute)}</span> : '—'}
                 </td>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  {property.wholeFoods ? formatDrive(property.wholeFoods) : '—'}
+                </td>
                 <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
                   <a
                     href={property.link}
@@ -334,6 +344,9 @@ export const PropertyTable = ({ properties, isLoggedIn, canHide = false }: Prope
                     <td className="px-4 py-3">{property.sqft?.toLocaleString()}</td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       {property.commute ? <span title={COMMUTE_RANGE_HINT}>{formatCommute(property.commute)}</span> : '—'}
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      {property.wholeFoods ? formatDrive(property.wholeFoods) : '—'}
                     </td>
                     <td className="px-4 py-3">
                       <a

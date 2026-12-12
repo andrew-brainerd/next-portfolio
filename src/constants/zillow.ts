@@ -10,13 +10,15 @@ export const ZILLOW_COMPARE_MAX = 4;
 export const ZILLOW_CARD_OPTION_KEYS: Record<ZillowCardOption, string> = {
   tags: 'zillowCardTags',
   compare: 'zillowCardCompare',
-  distance: 'zillowCardDistance'
+  distance: 'zillowCardDistance',
+  wholeFoods: 'zillowCardWholeFoods'
 };
 
 export const ZILLOW_CARD_OPTIONS: { option: ZillowCardOption; label: string }[] = [
   { option: 'tags', label: 'Tags' },
   { option: 'compare', label: 'Compare' },
-  { option: 'distance', label: 'Distance' }
+  { option: 'distance', label: 'Distance' },
+  { option: 'wholeFoods', label: 'Whole Foods' }
 ];
 
 // Must-haves (spec zillow-research ZR-20): favorites meet the basics, so only these are flagged

@@ -10,6 +10,7 @@ import {
   formatCommute,
   formatCommuteRange,
   formatCommuteTime,
+  formatDrive,
   formatDriveTime,
   formatMiles,
   formatRent,
@@ -20,6 +21,7 @@ import {
   listingTags,
   matchPicks,
   parseListingNumber,
+  ourTop,
   pickCompared,
   recordFacts,
   isHiddenHome,
@@ -577,5 +579,24 @@ describe('shortAddress', () => {
 
   it('leaves an address without a state alone', () => {
     expect(shortAddress('Madison Ave Lofts')).toBe('Madison Ave Lofts');
+  });
+});
+
+describe('formatDrive', () => {
+  it('shows minutes and miles', () => {
+    expect(formatDrive({ durationSeconds: 480, distanceMeters: 3701 })).toBe('8 min · 2.3 mi');
+  });
+});
+
+describe('ourTop', () => {
+  it('takes the best-ranked homes that are still in', () => {
+    const homes = [
+      { id: 'c', address: 'c', rank: 3 },
+      { id: 'gone', address: 'gone', rank: 1, hidden: true },
+      { id: 'a', address: 'a', rank: 1 },
+      { id: 'none', address: 'none', rank: null },
+      { id: 'b', address: 'b', rank: 2 }
+    ] as ZillowProperty[];
+    expect(ourTop(homes, 2).map(h => h.id)).toEqual(['a', 'b']);
   });
 });

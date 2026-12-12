@@ -5,7 +5,7 @@ import { ZillowHomes } from '@/components/zillow/ZillowHomes';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TOKEN_COOKIE } from '@/constants/authentication';
-import { ZILLOW_TOUR_ROUTE } from '@/constants/routes';
+import { ZILLOW_TOP_ROUTE, ZILLOW_TOUR_ROUTE } from '@/constants/routes';
 import { formatCommuteRange, getCommuteRange } from '@/utils/zillow';
 
 // Questions about the homes wait on Claude or Gemini
@@ -60,11 +60,16 @@ export default async function ZillowPage() {
             {commuteRange && <> · {formatCommuteRange(commuteRange)} drive to work</>}
           </p>
         </div>
-        {canAskGoogle && (
-          <Link href={ZILLOW_TOUR_ROUTE} className="text-sm font-medium text-link hover:underline">
-            Plan the tour →
+        <div className="flex flex-wrap gap-x-5 gap-y-1">
+          <Link href={ZILLOW_TOP_ROUTE} className="text-sm font-medium text-link hover:underline">
+            Our top 2 →
           </Link>
-        )}
+          {canAskGoogle && (
+            <Link href={ZILLOW_TOUR_ROUTE} className="text-sm font-medium text-link hover:underline">
+              Plan the tour →
+            </Link>
+          )}
+        </div>
       </header>
 
       <ZillowHomes properties={properties} isLoggedIn={isLoggedIn} canAskGoogle={canAskGoogle} />

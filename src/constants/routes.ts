@@ -48,6 +48,7 @@ export const SCOREBOOK_FRISBEE_GOLF_NEW_ROUTE = '/scorebook/frisbee-golf/new';
 export const SCOREBOOK_FRISBEE_GOLF_STATS_ROUTE = '/scorebook/frisbee-golf/stats';
 export const ZILLOW_ROUTE = '/zillow';
 export const ZILLOW_TOUR_ROUTE = '/zillow/tour';
+export const ZILLOW_TOP_ROUTE = '/zillow/top';
 export const zillowPropertyRoute = (id: string) => `/zillow/${id}`;
 export const zillowCompareRoute = (ids: string[]) =>
   ids.length > 0 ? `/zillow/compare?ids=${ids.join(',')}` : '/zillow/compare';

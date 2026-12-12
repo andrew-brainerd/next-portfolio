@@ -19,6 +19,7 @@ import {
   formatAvailability,
   COMMUTE_RANGE_HINT,
   formatCommuteTime,
+  formatDrive,
   formatMiles,
   formatRent,
   getListingPhotos,
@@ -41,6 +42,12 @@ interface PropertyCardProps {
   // A member: the card can put the home on the hidden list
   canHide?: boolean;
 }
+
+const BagIcon = () => (
+  <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M6 7h12l-1 13H7L6 7zm3 0V6a3 3 0 0 1 6 0v1" />
+  </svg>
+);
 
 const CarIcon = () => (
   <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
@@ -85,6 +92,7 @@ export const PropertyCard = ({
   const [showTags] = useZillowCardOption('tags');
   const [showCompare] = useZillowCardOption('compare');
   const [showDistance] = useZillowCardOption('distance');
+  const [showWholeFoods] = useZillowCardOption('wholeFoods');
   const canAskGoogle = !!onAskGoogle && hasStreetAddress(property.address);
   // The photo already shows when it's available
   const tags = showTags ? listingTags(property).filter(tag => tag.icon !== 'calendar') : [];
@@ -192,6 +200,14 @@ export const PropertyCard = ({
               <span>Commute unavailable</span>
             </div>
           ))}
+        {showWholeFoods && property.wholeFoods && (
+          <div className="flex items-center gap-2 rounded-lg bg-surface-raised px-3 py-2 text-sm text-fg">
+            <BagIcon />
+            <span>
+              <span className="font-semibold">{formatDrive(property.wholeFoods)}</span> to Whole Foods
+            </span>
+          </div>
+        )}
 
         <FavoriteTags tags={showTags ? (property.favorites ?? []) : []} size="sm" />
         <ListingTags tags={tags} size="sm" />

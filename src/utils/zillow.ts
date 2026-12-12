@@ -7,6 +7,7 @@ import type {
   ZillowBrief,
   ResearchRecords,
   ZillowCommute,
+  ZillowDrive,
   ZillowDescriptionGroup,
   ZillowDescriptionKind,
   ZillowDescriptionPoint,
@@ -52,6 +53,10 @@ export const formatCommuteTime = (commute: ZillowCommute): string =>
     min: commute.durationSeconds,
     max: Math.max(commute.durationSeconds, commute.rushSeconds ?? 0)
   });
+
+/** A drive with no traffic, e.g. "8 min · 2.3 mi" */
+export const formatDrive = (drive: ZillowDrive): string =>
+  `${formatDriveTime(drive.durationSeconds)} · ${formatMiles(drive.distanceMeters)}`;
 
 export const COMMUTE_RANGE_HINT = 'No traffic to rush hour (leaving at 8 AM on a weekday)';
 
@@ -302,6 +307,13 @@ export const compareRows = (properties: ZillowProperty[], research: ZillowResear
       property => (property.commute ? formatCommute(property.commute) : null),
       'low'
     ),
+    measuredRow(
+      'Drive to Whole Foods',
+      properties,
+      property => property.wholeFoods?.durationSeconds ?? null,
+      property => (property.wholeFoods ? formatDrive(property.wholeFoods) : null),
+      'low'
+    ),
     numberRow('Beds', 'beds'),
     numberRow('Baths', 'baths'),
     numberRow('Sqft', 'sqft'),
@@ -331,6 +343,13 @@ export const compareRows = (properties: ZillowProperty[], research: ZillowResear
   ];
   return rows.filter(row => row.values.some(value => value !== null));
 };
+
+/** Our best-ranked homes that are still in, best first. */
+export const ourTop = (properties: ZillowProperty[], count: number): ZillowProperty[] =>
+  properties
+    .filter(property => property.rank != null && !property.hidden)
+    .sort((a, b) => a.rank! - b.rank! || a.address.localeCompare(b.address))
+    .slice(0, count);
 
 /** Homes for a compare link, in its order; unknown and repeated ids are dropped. */
 export const pickCompared = (
