@@ -79,12 +79,16 @@ export const formatCommuteRange = (range: { min: number; max: number }): string 
   return min === max ? min : `${min.replace(/ min$/, '')}–${max}`;
 };
 
-// Cover photo first, then the gallery without repeating it
-export const getListingPhotos = (property: ZillowProperty, max = MAX_LISTING_PHOTOS): string[] => {
+/** The id in a Zillow photo URL (https://photos.zillowstatic.com/fp/<id>-<size>.jpg), or null. */
+export const photoId = (url: string): string | null => url.match(/\/fp\/([0-9a-f]+)-/)?.[1] ?? null;
+
+// Cover photo first, then the gallery without repeating it; photos we've hidden are left out unless asked for
+export const getListingPhotos = (property: ZillowProperty, max = MAX_LISTING_PHOTOS, includeHidden = false): string[] => {
   const cover = property.image ? [property.image] : [];
-  const coverHash = property.image?.match(/\/fp\/([0-9a-f]+)-/)?.[1];
+  const coverHash = property.image ? photoId(property.image) : null;
   const gallery = (property.images ?? []).filter(image => image.hash !== coverHash).map(image => image.url);
-  return [...cover, ...gallery].slice(0, max);
+  const hidden = new Set(includeHidden ? [] : (property.hiddenPhotos ?? []));
+  return [...cover, ...gallery].filter(url => !hidden.has(photoId(url) ?? '')).slice(0, max);
 };
 
 // Scraped dates look like "Fri Jan 1 2027"; dates on or before today read as available now

@@ -129,7 +129,12 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
         <PropertyActions property={property} canAskGoogle={isMember} />
       </header>
 
-      <PropertyGallery photos={getListingPhotos(property, Infinity)} address={property.address} />
+      <PropertyGallery
+        photos={getListingPhotos(property, Infinity, isMember)}
+        hidden={property.hiddenPhotos ?? []}
+        address={property.address}
+        canHide={isMember}
+      />
       {brief && (
         <div className="mt-8">
           <BriefView property={property} brief={brief} />

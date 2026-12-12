@@ -2,13 +2,20 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 
+import { saveHiddenPhotos } from '@/api/zillow';
 import { Modal } from '@/components/peapod/Modal';
 import { isPlainKey, isTypingTarget } from '@/utils/keyboard';
+import { photoId } from '@/utils/zillow';
 
 interface PropertyGalleryProps {
+  // Every photo; the hidden ones show only to members who ask to see them
   photos: string[];
+  hidden?: string[];
   address: string;
+  // Members can hide photos (AI-staged ones, say) and bring them back
+  canHide?: boolean;
 }
 
 // A swipe shorter than this is a tap
@@ -62,13 +69,22 @@ const Arrows = ({ onStep, hoverOnly = false }: ArrowsProps) => {
   );
 };
 
-export const PropertyGallery = ({ photos, address }: PropertyGalleryProps) => {
-  const [index, setIndex] = useState(0);
+export const PropertyGallery = ({ photos: all, hidden = [], address, canHide = false }: PropertyGalleryProps) => {
+  const router = useRouter();
+  const [showHidden, setShowHidden] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const hiddenIds = new Set(hidden);
+  const isHidden = (photo: string) => hiddenIds.has(photoId(photo) ?? '');
+  const hiddenCount = all.filter(isHidden).length;
+  const photos = showHidden ? all : all.filter(photo => !isHidden(photo));
+  const [rawIndex, setIndex] = useState(0);
+  const index = Math.min(rawIndex, Math.max(photos.length - 1, 0));
   const [fullScreen, setFullScreen] = useState(false);
   const touchStart = useRef<number | null>(null);
   const many = photos.length > 1;
 
-  const step = (by: number) => setIndex(current => (current + by + photos.length) % photos.length);
+  const step = (by: number) => setIndex((index + by + photos.length) % photos.length);
 
   useEffect(() => {
     const count = photos.length;
@@ -106,10 +122,55 @@ export const PropertyGallery = ({ photos, address }: PropertyGalleryProps) => {
     }
   };
 
+  const toggleHidden = async (photo: string) => {
+    const id = photoId(photo);
+    if (!id || pending) return;
+    const next = isHidden(photo) ? hidden.filter(other => other !== id) : [...hidden, id];
+    setPending(true);
+    setError(null);
+    const result = await saveHiddenPhotos(address, next).catch(() => null);
+    setPending(false);
+    if (!result?.ok) return setError(result?.message ?? 'Couldn’t save. Try again.');
+    router.refresh();
+  };
+
+  const hiddenControls = canHide && (hiddenCount > 0 || photos.length > 0) && (
+    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+      {photos.length > 0 && photoId(photos[index]) && (
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => toggleHidden(photos[index])}
+          className="cursor-pointer text-link hover:underline disabled:opacity-50"
+        >
+          {isHidden(photos[index]) ? 'Unhide this photo' : 'Hide this photo'}
+        </button>
+      )}
+      {hiddenCount > 0 && (
+        <button
+          type="button"
+          aria-pressed={showHidden}
+          onClick={() => setShowHidden(show => !show)}
+          className="cursor-pointer text-muted hover:text-fg"
+        >
+          {showHidden ? 'Leave out' : 'Show'} {hiddenCount} hidden {hiddenCount === 1 ? 'photo' : 'photos'}
+        </button>
+      )}
+      {error && (
+        <span role="alert" className="text-danger">
+          {error}
+        </span>
+      )}
+    </div>
+  );
+
   if (photos.length === 0) {
     return (
-      <div className="flex aspect-[3/2] items-center justify-center rounded-xl border border-line bg-surface-raised text-muted">
-        No photos
+      <div>
+        <div className="flex aspect-[3/2] items-center justify-center rounded-xl border border-line bg-surface-raised text-muted">
+          No photos
+        </div>
+        {hiddenControls}
       </div>
     );
   }
@@ -149,10 +210,16 @@ export const PropertyGallery = ({ photos, address }: PropertyGalleryProps) => {
         >
           <Icon d={EXPAND} />
         </button>
+        {isHidden(photos[index]) && (
+          <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-surface px-2 py-0.5 text-xs font-medium text-muted">
+            Hidden
+          </span>
+        )}
         <span className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-surface px-2 py-0.5 text-xs font-medium text-fg">
           {index + 1} / {photos.length}
         </span>
       </div>
+      {hiddenControls}
       {many && (
         <div className="mt-3 flex gap-2 overflow-x-auto p-1">
           {photos.map((photo, i) => (
@@ -164,7 +231,7 @@ export const PropertyGallery = ({ photos, address }: PropertyGalleryProps) => {
               aria-pressed={i === index}
               className={`relative h-16 w-24 shrink-0 cursor-pointer overflow-hidden rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
                 i === index ? 'ring-2 ring-focus' : 'opacity-70 hover:opacity-100'
-              }`}
+              } ${isHidden(photo) ? 'grayscale' : ''}`}
             >
               <Image src={photo} alt="" fill loading="lazy" sizes="96px" className="object-cover" />
             </button>

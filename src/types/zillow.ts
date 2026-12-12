@@ -119,6 +119,8 @@ export interface ZillowProperty {
   rank: number | null;
   // On our hidden list: kept out of every view until unhidden
   hidden?: boolean;
+  // Ids of photos we've hidden, such as AI-staged ones
+  hiddenPhotos?: string[];
   // Our favorite things about the home; members only
   favorites?: ZillowFavorite[];
 }

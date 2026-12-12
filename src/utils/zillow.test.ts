@@ -22,6 +22,7 @@ import {
   matchPicks,
   parseListingNumber,
   ourTop,
+  photoId,
   pickCompared,
   recordFacts,
   isHiddenHome,
@@ -598,5 +599,27 @@ describe('ourTop', () => {
       { id: 'b', address: 'b', rank: 2 }
     ] as ZillowProperty[];
     expect(ourTop(homes, 2).map(h => h.id)).toEqual(['a', 'b']);
+  });
+});
+
+describe('hidden photos', () => {
+  const url = (id: string) => `https://photos.zillowstatic.com/fp/${id}-cc_ft_768.jpg`;
+  const a = 'a'.repeat(32);
+  const b = 'b'.repeat(32);
+  const c = 'c'.repeat(32);
+  const property = {
+    image: url(a),
+    images: [a, b, c].map(id => ({ url: url(id), thumbnail: url(id), hash: id })),
+    hiddenPhotos: [b]
+  } as ZillowProperty;
+
+  it('reads the id from a photo URL', () => {
+    expect(photoId(url(a))).toBe(a);
+    expect(photoId('https://example.com/a.jpg')).toBeNull();
+  });
+
+  it('leaves hidden photos out unless asked for', () => {
+    expect(getListingPhotos(property, Infinity)).toEqual([url(a), url(c)]);
+    expect(getListingPhotos(property, Infinity, true)).toEqual([url(a), url(b), url(c)]);
   });
 });

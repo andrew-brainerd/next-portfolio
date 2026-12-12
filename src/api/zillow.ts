@@ -59,6 +59,10 @@ export const getZillowWorkAddress = async (): Promise<string | null> =>
 export const setHomeHidden = async (address: string, hidden: boolean): Promise<ApiResult<unknown>> =>
   apiRequest(hidden ? 'put' : 'delete', `/zillow/hidden/${encodeURIComponent(address)}`);
 
+/** Replace the photos hidden on one home; an empty list shows them all. Members only. */
+export const saveHiddenPhotos = async (address: string, photos: string[]): Promise<ApiResult<string[]>> =>
+  apiRequest<string[]>('put', `/zillow/hidden-photos/${encodeURIComponent(address)}`, { photos });
+
 /** Our favorite things about each home, by address. Members only; anyone else gets an empty map. */
 export const getZillowFavorites = async (): Promise<ZillowFavorites> =>
   (await getRequest<ZillowFavorites>('/zillow/favorites').catch(() => undefined)) ?? {};
