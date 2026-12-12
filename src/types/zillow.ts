@@ -256,6 +256,12 @@ export interface TourSettings {
   skipped: string[];
 }
 
+/** What sets a home apart from the other finalist, for the Our top 2 page. */
+export interface ZillowProsCons {
+  pros: string[];
+  cons: string[];
+}
+
 /** A viewing we've booked: a date (YYYY-MM-DD), a 24-hour time (HH:MM) and an optional note. */
 export interface ZillowFavorite {
   label: string;

@@ -9,7 +9,8 @@ import { CompareTable } from '@/components/zillow/CompareTable';
 import { FavoriteTags } from '@/components/zillow/FavoriteTags';
 import { TOKEN_COOKIE } from '@/constants/authentication';
 import { ZILLOW_ROUTE, zillowPropertyRoute } from '@/constants/routes';
-import type { ZillowFavorites, ZillowProperty } from '@/types/zillow';
+import { ZILLOW_PROS_CONS } from '@/constants/zillowProsCons';
+import type { ZillowFavorites, ZillowProperty, ZillowProsCons } from '@/types/zillow';
 import {
   COMMUTE_RANGE_HINT,
   compareRows,
@@ -25,11 +26,34 @@ export const metadata: Metadata = { title: 'Our top 2' };
 
 const TOP_COUNT = 2;
 
-interface TopHomeProps {
-  property: ZillowProperty;
+interface ProsConsListProps {
+  title: string;
+  points: string[];
+  tone: 'pro' | 'con';
 }
 
-const TopHome = ({ property }: TopHomeProps) => {
+const ProsConsList = ({ title, points, tone }: ProsConsListProps) => (
+  <div>
+    <h3 className={`text-sm font-semibold ${tone === 'pro' ? 'text-success' : 'text-danger'}`}>{title}</h3>
+    <ul className="mt-1 flex flex-col gap-1 text-sm text-fg">
+      {points.map(point => (
+        <li key={point} className="flex gap-2">
+          <span aria-hidden className={`shrink-0 font-bold ${tone === 'pro' ? 'text-success' : 'text-danger'}`}>
+            {tone === 'pro' ? '+' : '−'}
+          </span>
+          {point}
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
+interface TopHomeProps {
+  property: ZillowProperty;
+  prosCons?: ZillowProsCons;
+}
+
+const TopHome = ({ property, prosCons }: TopHomeProps) => {
   const rent = property.monthlyRent || property.price;
   const facts = [
     property.beds != null && `${property.beds} bd`,
@@ -72,6 +96,12 @@ const TopHome = ({ property }: TopHomeProps) => {
           <dd className="text-fg">{property.wholeFoods ? formatDrive(property.wholeFoods) : '—'}</dd>
         </dl>
         <FavoriteTags tags={property.favorites ?? []} size="sm" />
+        {prosCons && (
+          <div className="flex flex-col gap-3 border-t border-line pt-3">
+            <ProsConsList title="Pros" points={prosCons.pros} tone="pro" />
+            <ProsConsList title="Cons" points={prosCons.cons} tone="con" />
+          </div>
+        )}
         {property.link && (
           <a
             href={property.link}
@@ -113,7 +143,11 @@ export default async function TopHomesPage() {
         <div className="flex flex-col gap-6">
           <div className="grid gap-4 md:grid-cols-2">
             {top.map(property => (
-              <TopHome key={property.id} property={property} />
+              <TopHome
+                key={property.id}
+                property={property}
+                prosCons={isMember ? ZILLOW_PROS_CONS[property.address] : undefined}
+              />
             ))}
           </div>
           <CompareTable compared={top} rows={compareRows(top, research)} showPhotos={false} />
