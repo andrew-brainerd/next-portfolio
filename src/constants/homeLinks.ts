@@ -1,6 +1,7 @@
 import { AddonsIcon } from '@/components/icons/AddonsIcon';
 import { CondensateIcon } from '@/components/icons/CondensateIcon';
 import { DownloadAllIcon } from '@/components/icons/DownloadAllIcon';
+import { GamesIcon } from '@/components/icons/GamesIcon';
 import { GitHubIcon } from '@/components/icons/GitHubIcon';
 import { LinkedinIcon } from '@/components/icons/LinkedinIcon';
 import { MailIcon } from '@/components/icons/MailIcon';
@@ -12,6 +13,7 @@ import {
   ADDONS_ROUTE,
   APPS_CONDENSATE_ROUTE,
   APPS_DOWNLOAD_ALL_ROUTE,
+  GAMES_ROUTE,
   PEAPOD_ROUTE,
   ROLL_WITH_ME_ROUTE,
   SCOREBOOK_ROUTE
@@ -62,8 +64,9 @@ export const HOME_SECTIONS: HomeSection[] = [
   {
     id: 'play',
     label: 'Play',
-    description: 'Gaming stats, music pods, WoW addons, and an async multiplayer dice game',
+    description: 'Browser games, gaming stats, music pods, WoW addons, and an async multiplayer dice game',
     links: [
+      { name: 'Browser Games', description: 'Battleshit, Plowed and more', path: GAMES_ROUTE, Icon: GamesIcon },
       { name: 'Steam Stats', description: 'My gaming library and playtime', path: '/steam', Icon: SteamIcon },
       { name: 'Peapod', description: 'Listen to Spotify together', path: PEAPOD_ROUTE, Icon: PeapodIcon },
       {

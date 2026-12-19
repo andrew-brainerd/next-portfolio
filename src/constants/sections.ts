@@ -1,6 +1,7 @@
 import { AddonsIcon } from '@/components/icons/AddonsIcon';
 import { AppsIcon } from '@/components/icons/AppsIcon';
 import { CondensateIcon } from '@/components/icons/CondensateIcon';
+import { GamesIcon } from '@/components/icons/GamesIcon';
 import { KeikenIcon } from '@/components/icons/KeikenIcon';
 import { PeapodIcon } from '@/components/icons/PeapodIcon';
 import { RollWithMeIcon } from '@/components/icons/RollWithMeIcon';
@@ -12,6 +13,7 @@ import {
   BOARD_ROUTE,
   BUZZED_ROUTE,
   GAME_NIGHTS_ROUTE,
+  GAMES_ROUTE,
   KALSHME_ROUTE,
   KEIKEN_ROUTE,
   OISHII_ROUTE,
@@ -37,6 +39,7 @@ export const SECTION_GROUPS: SectionGroup[] = [
 ];
 
 export const SECTIONS: SectionLink[] = [
+  { href: GAMES_ROUTE, label: 'Games', group: 'play', Icon: GamesIcon, requiresLogin: false },
   { href: STEAM_ROUTE, label: 'Steam', group: 'play', Icon: SteamIcon, requiresLogin: false },
   { href: PEAPOD_ROUTE, label: 'Peapod', group: 'play', Icon: PeapodIcon, requiresLogin: false },
   { href: ROLL_WITH_ME_ROUTE, label: 'Roll With Me', group: 'play', Icon: RollWithMeIcon, requiresLogin: false },
