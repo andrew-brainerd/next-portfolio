@@ -61,7 +61,19 @@ export const useBrainTrustGame = (gameId: string | undefined, initial?: BrainTru
       clearTimeout(pending);
       pending = setTimeout(refetch, RECONCILE_DEBOUNCE_MS);
     };
+    // A lock-in shows at once (TM-06); the refetch after it fills in the rest.
+    const markAnswered = (data?: { key?: string; userId?: string }) => {
+      const { key, userId } = data ?? {};
+      if (key && userId) {
+        setGame(current =>
+          current?.question?.key === key && !current.answeredUserIds.includes(userId)
+            ? { ...current, answeredUserIds: [...current.answeredUserIds, userId] }
+            : current
+        );
+      }
+    };
     EVENTS.forEach(event => channel.bind(event, reconcileSoon));
+    channel.bind(BRAIN_TRUST_ANSWER_COUNT, markAnswered);
     const offReconnect = onPusherReconnect(refetch);
     const onVisible = () => {
       if (document.visibilityState === 'visible') void refetch();
@@ -72,6 +84,7 @@ export const useBrainTrustGame = (gameId: string | undefined, initial?: BrainTru
 
     return () => {
       EVENTS.forEach(event => channel.unbind(event, reconcileSoon));
+      channel.unbind(BRAIN_TRUST_ANSWER_COUNT, markAnswered);
       clearTimeout(pending);
       offReconnect();
       document.removeEventListener('visibilitychange', onVisible);

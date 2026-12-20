@@ -90,7 +90,9 @@ export const questionNumber = (game: Pick<BrainTrustGame, 'current' | 'settings'
 
 export const phaseLabel = (game: Pick<BrainTrustGame, 'current' | 'settings' | 'question'>): string =>
   game.question?.tiebreakUserIds
-    ? 'Tie-breaker'
+    ? game.question.tiebreak === 'elimination'
+      ? 'Tie-breaker · Sudden death'
+      : `Tie-breaker · Question ${(game.current?.index ?? 0) + 1} of 3`
     : game.current
     ? `Round ${game.current.round + 1} of ${game.settings.rounds} · Question ${game.current.index + 1} of ${game.settings.questionsPerRound}`
     : '';

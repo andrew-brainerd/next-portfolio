@@ -1,6 +1,6 @@
 import { FitText } from '@/components/brain-trust/FitText';
 import { TvAnswers } from '@/components/brain-trust/TvAnswers';
-import { rectStyle, STAGE } from '@/components/brain-trust/TvStage';
+import { rectStyle, WIDE } from '@/components/brain-trust/TvStage';
 import { formatPoints, phaseLabel, playerName, remainingMs, resultsShown } from '@/utils/brainTrust';
 import { formatNumber } from '@/utils/brainTrustFormats';
 import type { BrainTrustGame } from '@/types/brainTrust';
@@ -11,10 +11,17 @@ interface TvQuestionProps {
 }
 
 const promptSize = (prompt: string, revealed: boolean) => {
-  if (revealed) return 'text-[1.7cqw]';
-  if (prompt.length > 140) return 'text-[2.2cqw]';
-  if (prompt.length > 80) return 'text-[2.6cqw]';
-  return 'text-[3.1cqw]';
+  if (revealed) return 'text-[2.1cqw]';
+  if (prompt.length > 140) return 'text-[2.8cqw]';
+  if (prompt.length > 80) return 'text-[3.3cqw]';
+  return 'text-[3.9cqw]';
+};
+
+// A long topic shrinks rather than running under the timer (TM-02).
+const topicSize = (label: string) => {
+  if (label.length > 60) return 'text-[1.3cqw]';
+  if (label.length > 40) return 'text-[1.6cqw]';
+  return 'text-[1.9cqw]';
 };
 
 const sourceHost = (url?: string) => {
@@ -35,28 +42,31 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
   const left = remainingMs(game, now);
   const total = Math.max(1, at.phaseEndsAt - at.phaseStartedAt);
   const target = playerName(game, q.targetUserId);
+  // Smaller chips for a full room, so two rows stay inside the strip.
+  const chip = game.players.length > 8 ? 'px-[1cqw] py-[0.2cqw] text-[1.3cqw]' : 'px-[1.2cqw] py-[0.35cqw] text-[1.6cqw]';
+  const topicLabel = target ? `${q.topic} · for ${target}` : q.topic;
 
   return (
     <>
       <div
-        style={rectStyle(STAGE.topBar)}
-        className="flex items-center justify-between gap-[1cqw] rounded-[1.4cqw] bg-bt-night/75 px-[1.4cqw] backdrop-blur-sm"
+        style={rectStyle(WIDE.topBar)}
+        className="flex items-center justify-between gap-[1cqw] rounded-[1.4cqw] bg-bt-night/75 px-[1.4cqw] pb-[0.5cqw] backdrop-blur-sm"
       >
         <div className="min-w-0">
-          <p className="truncate text-[1.1cqw] text-bt-mist">{phaseLabel(game)}</p>
-          <p className="truncate text-[1.5cqw] font-semibold text-bt-gold">
+          <p className="truncate text-[1.3cqw] text-bt-mist">{phaseLabel(game)}</p>
+          <p className={`truncate font-semibold text-bt-gold ${topicSize(topicLabel)}`}>
             {q.topic}
             {target && <span className="text-bt-cream"> · for {target}</span>}
           </p>
         </div>
-        {reading && <p className="text-[1.6cqw] font-semibold tracking-widest text-bt-gold uppercase">Listen</p>}
+        {reading && <p className="shrink-0 text-[1.9cqw] font-semibold tracking-widest text-bt-gold uppercase">Listen</p>}
         {!revealed && !reading && (
-          <p className={`w-[2ch] shrink-0 text-right text-[2.8cqw] font-bold tabular-nums ${left <= 5000 ? 'text-bt-coral' : 'text-bt-cream'}`}>
+          <p className={`w-[2ch] shrink-0 text-right text-[3.2cqw] font-bold tabular-nums ${left <= 5000 ? 'text-bt-coral' : 'text-bt-cream'}`}>
             {Math.ceil(left / 1000)}
           </p>
         )}
         {!revealed && !reading && (
-          <div className="absolute inset-x-[1.4cqw] bottom-[0.3cqw] h-[0.3cqw] overflow-hidden rounded-full bg-bt-cream/15">
+          <div className="absolute inset-x-[1.4cqw] bottom-[0.25cqw] h-[0.3cqw] overflow-hidden rounded-full bg-bt-cream/15">
             <div className="h-full bg-bt-gold transition-[width] duration-200 ease-linear" style={{ width: `${(left / total) * 100}%` }} />
           </div>
         )}
@@ -64,7 +74,7 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
 
       <FitText
         fitKey={`${q.key}:${revealed}`}
-        style={rectStyle(STAGE.board)}
+        style={rectStyle(WIDE.board)}
         className="flex items-center justify-center"
         innerClassName="flex flex-col items-center gap-[0.8cqw] text-center"
       >
@@ -73,22 +83,22 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
         </p>
         {revealed && (
           <>
-            {q.link && <p className="text-[1.6cqw] font-semibold text-bt-gold">The others: {q.link}</p>}
-            <p className="text-[1.6cqw] leading-snug">{q.explanation}</p>
-            {sourceHost(q.sourceUrl) && <p className="text-[1.1cqw] text-bt-mist">Source: {sourceHost(q.sourceUrl)}</p>}
+            {q.link && <p className="text-[2cqw] font-semibold text-bt-gold">The others: {q.link}</p>}
+            <p className="text-[2cqw] leading-snug">{q.explanation}</p>
+            {sourceHost(q.sourceUrl) && <p className="text-[1.3cqw] text-bt-mist">Source: {sourceHost(q.sourceUrl)}</p>}
           </>
         )}
       </FitText>
 
       <TvAnswers game={game} q={q} revealed={revealed} />
 
-      <div style={rectStyle(STAGE.strip)} className="flex flex-col justify-center gap-[0.8cqw]">
+      <div style={rectStyle(WIDE.strip)} className="flex flex-col justify-center gap-[0.8cqw]">
         {!revealed && (
-          <p className="text-[1.3cqw] text-bt-mist">
-            {game.answeredUserIds.length} of {game.players.length} answered
+          <p className="text-[1.5cqw] text-bt-mist">
+            {game.answeredUserIds.length} of {q.tiebreakUserIds?.length ?? game.players.length} answered
           </p>
         )}
-        <ul className="flex flex-wrap gap-[0.7cqw]">
+        <ul className="flex flex-wrap gap-[0.6cqw]">
           {game.players.map(player => {
             const answered = game.answeredUserIds.includes(player.userId);
             const answer = game.answers[player.userId];
@@ -108,7 +118,7 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
               extra = `${guess}${points > 0 ? ` +${formatPoints(points)}` : answer ? ' ✗' : ' —'}`;
             }
             return (
-              <li key={player.userId} className={`rounded-full px-[1cqw] py-[0.3cqw] text-[1.35cqw] transition-colors ${tone}`}>
+              <li key={player.userId} className={`rounded-full transition-colors ${chip} ${tone}`}>
                 {player.displayName}
                 {extra}
               </li>

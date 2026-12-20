@@ -58,7 +58,13 @@ export const TvScreen = ({ gameId }: TvScreenProps) => {
   const live = game.status === 'reading' || game.status === 'question' || game.status === 'answer' || game.status === 'reveal';
 
   return (
-    <TvStage host={host} pose={hostPose(game)} speaking={speaking} layout={stageLayout(game)}>
+    <TvStage
+      host={host}
+      pose={hostPose(game)}
+      speaking={speaking}
+      layout={game.status === 'lobby' ? 'none' : stageLayout(game)}
+      wide={live || game.status === 'lobby'}
+    >
       {game.status === 'lobby' && <TvLobby game={game} isOwner={isOwner} origin={origin} onChange={refetch} />}
       {game.status === 'intro' && <TvIntro game={game} now={now} />}
       {live && <TvQuestion game={game} now={now} />}

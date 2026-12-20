@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { controlBrainTrustGame, startBrainTrustGame } from '@/api/brainTrust';
 import { QrCode } from '@/components/brain-trust/QrCode';
 import { TvDebate } from '@/components/brain-trust/TvDebate';
-import { rectStyle, STAGE } from '@/components/brain-trust/TvStage';
+import { rectStyle, WIDE } from '@/components/brain-trust/TvStage';
 import { useBrainTrustDebateRefresh } from '@/hooks/useBrainTrustGame';
 import { brainTrustJoinUrl, prepLabel } from '@/utils/brainTrust';
 import type { BrainTrustGame } from '@/types/brainTrust';
@@ -14,6 +14,13 @@ const PRIMARY =
   'shrink-0 cursor-pointer rounded-[0.8cqw] bg-bt-gold px-[2cqw] py-[0.6cqw] text-[1.5cqw] font-bold whitespace-nowrap text-bt-night uppercase shadow-[0_0_1.5cqw_rgb(255_210_122/0.45)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50';
 const SECONDARY =
   'cursor-pointer shrink-0 whitespace-nowrap rounded-[0.8cqw] border-[0.15cqw] border-bt-line px-[1.8cqw] py-[0.6cqw] text-[1.5cqw] font-semibold text-bt-cream uppercase transition hover:bg-bt-line/30';
+
+// Chips shrink as the room fills, so every name fits (TM-01).
+const chipSize = (count: number) => {
+  if (count <= 6) return 'px-[1.4cqw] py-[0.45cqw] text-[1.8cqw]';
+  if (count <= 9) return 'px-[1.2cqw] py-[0.35cqw] text-[1.45cqw]';
+  return 'px-[0.9cqw] py-[0.2cqw] text-[1.15cqw]';
+};
 
 interface TvLobbyProps {
   game: BrainTrustGame;
@@ -63,31 +70,33 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
 
   return (
     <>
-      <div style={rectStyle(STAGE.board)} className="flex items-center gap-[2cqw]">
+      <div style={rectStyle(WIDE.board)} className="flex items-center gap-[2cqw]">
         <div className="min-w-0 flex-1 text-center">
-          <p className="text-[1.6cqw] tracking-wide text-bt-mist uppercase">Join on your phone</p>
-          <p className="text-[6.5cqw] leading-none font-bold tracking-[0.15em] text-bt-gold">{game.joinCode}</p>
-          <p className="mt-[0.6cqw] truncate text-[1.25cqw] text-bt-mist">{joinUrl.replace(/^https?:\/\//, '')}</p>
+          <p className="text-[1.9cqw] tracking-wide text-bt-mist uppercase">Join on your phone</p>
+          <p className="text-[8cqw] leading-none font-bold tracking-[0.15em] text-bt-gold">{game.joinCode}</p>
+          <p className="mt-[0.6cqw] truncate text-[1.5cqw] text-bt-mist">{joinUrl.replace(/^https?:\/\//, '')}</p>
         </div>
         <QrCode url={joinUrl} className="aspect-square h-full shrink-0 rounded-[0.6cqw] p-[0.4cqw]" />
       </div>
 
       <div
-        style={{ ...rectStyle({ ...STAGE.strip, top: STAGE.slots[0]!.top, height: STAGE.strip.top + STAGE.strip.height - STAGE.slots[0]!.top }) }}
+        style={rectStyle(WIDE.lobby)}
         className="flex flex-col gap-[1cqw] rounded-[2cqw] border-[0.15cqw] border-bt-line/50 bg-bt-navy/85 p-[1.4cqw] backdrop-blur-sm"
       >
-        <div className="flex items-baseline justify-between">
-          <p className="text-[1.8cqw] font-semibold">
+        <div className="flex min-h-0 flex-1 gap-[1.6cqw]">
+        <div className="flex min-w-0 flex-1 flex-col gap-[0.8cqw]">
+        <div className="flex items-baseline justify-between gap-[1cqw]">
+          <p className="text-[2cqw] font-semibold">
             Players <span className="text-bt-mist">({game.players.length})</span>
           </p>
-          {prep && <p className="text-[1.2cqw] text-bt-mist">{prep}</p>}
+          {prep && <p className="truncate text-[1.3cqw] text-bt-mist">{prep}</p>}
         </div>
-        <ul className="flex flex-1 flex-wrap content-start gap-[0.8cqw] overflow-hidden">
-          {game.players.length === 0 && <li className="text-[1.4cqw] text-bt-mist">Waiting for players to join…</li>}
+        <ul className="flex min-h-0 flex-1 flex-wrap content-start gap-[0.7cqw] overflow-hidden">
+          {game.players.length === 0 && <li className="text-[1.6cqw] text-bt-mist">Waiting for players to join…</li>}
           {game.players.map(player => (
             <li
               key={player.userId}
-              className="flex animate-celebrate-pop items-center gap-[0.6cqw] rounded-full bg-bt-teal px-[1.2cqw] py-[0.4cqw] text-[1.5cqw]"
+              className={`flex max-w-full animate-celebrate-pop items-center gap-[0.6cqw] truncate rounded-full bg-bt-teal ${chipSize(game.players.length)}`}
             >
               {player.displayName}
               {isOwner && player.userId !== game.ownerUserId && (
@@ -103,7 +112,13 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
             </li>
           ))}
         </ul>
-        {game.debate && <TvDebate debate={game.debate} />}
+        </div>
+        {game.debate && (
+          <div className="flex w-[38%] shrink-0 flex-col justify-center border-l-[0.15cqw] border-bt-line/40 pl-[1.6cqw]">
+            <TvDebate debate={game.debate} />
+          </div>
+        )}
+        </div>
         {isOwner ? (
           <div className="flex items-center gap-[1.2cqw]">
             {launching ? (

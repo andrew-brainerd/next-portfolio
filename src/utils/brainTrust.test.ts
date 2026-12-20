@@ -234,7 +234,10 @@ describe('tie-breakers', () => {
   });
 
   it('labels the tie-breaker instead of a round and question number', () => {
-    expect(phaseLabel(tiebreak(['a', 'b']))).toBe('Tie-breaker');
+    const game = tiebreak(['a', 'b']);
+    const bestOf = { ...game, current: { ...game.current!, index: 1 }, question: { ...game.question!, tiebreak: 'best_of' as const } };
+    expect(phaseLabel(bestOf)).toBe('Tie-breaker · Question 2 of 3');
+    expect(phaseLabel({ ...game, question: { ...game.question!, tiebreak: 'elimination' } })).toBe('Tie-breaker · Sudden death');
   });
 });
 

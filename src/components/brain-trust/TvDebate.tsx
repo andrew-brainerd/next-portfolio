@@ -11,21 +11,21 @@ export const TvDebate = ({ debate }: TvDebateProps) => {
   const votes = debate.counts[0] + debate.counts[1];
   return (
     <div key={debate.id} className="flex animate-fade-in-up flex-col gap-[0.6cqw]">
-      <div className="flex items-baseline justify-between">
-        <p className="text-[1.2cqw] tracking-wide text-bt-gold uppercase">While you wait · pick a side on your phone</p>
-        <p className="text-[1.1cqw] text-bt-mist">{votes === 1 ? '1 vote' : `${votes} votes`}</p>
+      <div className="flex items-baseline justify-between gap-[1cqw]">
+        <p className="text-[1.3cqw] tracking-wide text-bt-gold uppercase">While you wait · pick a side</p>
+        <p className="shrink-0 text-[1.2cqw] text-bt-mist">{votes === 1 ? '1 vote' : `${votes} votes`}</p>
       </div>
-      <div className="flex items-center gap-[1cqw] text-[2.4cqw] leading-none font-bold">
-        <span className="min-w-0 flex-1 truncate text-right text-bt-teal">{debate.a}</span>
-        <span className="text-[1.4cqw] text-bt-mist uppercase">or</span>
-        <span className="min-w-0 flex-1 truncate text-bt-coral">{debate.b}</span>
+      <div className="flex flex-col gap-[0.3cqw] text-[2.2cqw] leading-tight font-bold">
+        <span className="truncate text-bt-teal">{debate.a}</span>
+        <span className="text-[1.3cqw] text-bt-mist uppercase">or</span>
+        <span className="truncate text-bt-coral">{debate.b}</span>
       </div>
       <div className="flex h-[1cqw] overflow-hidden rounded-full bg-bt-night/70">
         <div className="bg-bt-teal transition-[width] duration-700" style={{ width: `${split[0]}%` }} />
         <div className="bg-bt-coral transition-[width] duration-700" style={{ width: `${split[1]}%` }} />
       </div>
       {votes > 0 && (
-        <div className="flex justify-between text-[1.1cqw] text-bt-mist tabular-nums">
+        <div className="flex justify-between text-[1.2cqw] text-bt-mist tabular-nums">
           <span>{split[0]}%</span>
           <span>{split[1]}%</span>
         </div>

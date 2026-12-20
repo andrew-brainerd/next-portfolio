@@ -127,8 +127,9 @@ export interface BrainTrustQuestion {
   difficulty: BrainTrustDifficulty;
   format: BrainTrustFormat;
   targetUserId?: string;
-  // A tie-breaker: only these tied players answer it.
+  // A tie-breaker: only these tied players answer it, best of 3 first, then elimination (TM-07).
   tiebreakUserIds?: string[];
+  tiebreak?: 'best_of' | 'elimination';
   prompt: string;
   choices: string[];
   answerIndex?: number;
