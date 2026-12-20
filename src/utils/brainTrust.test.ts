@@ -12,6 +12,7 @@ import {
   hostPose,
   normalizeJoinCode,
   parseTopics,
+  isFinalRound,
   phaseLabel,
   pickersByChoice,
   prepLabel,
@@ -249,5 +250,17 @@ describe('debateSplit', () => {
   it('gives whole percents that always add up to 100', () => {
     expect(debateSplit([1, 2])).toEqual([33, 67]);
     expect(debateSplit([3, 0])).toEqual([100, 0]);
+  });
+});
+
+describe('isFinalRound', () => {
+  it('is the last regular round of a game with more than one, never a tie-breaker', () => {
+    const settings = { ...DEFAULT_BRAIN_TRUST_SETTINGS, rounds: 3 };
+    const at = (round: number) => ({ round, index: 0, phaseStartedAt: 0, phaseEndsAt: 1 });
+    expect(isFinalRound(makeGame({ settings, current: at(2) }))).toBe(true);
+    expect(isFinalRound(makeGame({ settings, current: at(1) }))).toBe(false);
+    expect(isFinalRound(makeGame({ settings: { ...settings, rounds: 1 }, current: at(0) }))).toBe(false);
+    const tiebreak = { ...makeGame().question!, tiebreakUserIds: ['a', 'b'] };
+    expect(isFinalRound(makeGame({ settings, current: at(2), question: tiebreak }))).toBe(false);
   });
 });

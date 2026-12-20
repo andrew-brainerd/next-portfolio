@@ -25,6 +25,10 @@ export const advanceDue = (game: BrainTrustGame, now: number, delayMs = 0): bool
 export const resultsShown = (game: Pick<BrainTrustGame, 'status'>): boolean =>
   game.status === 'reveal' || game.status === 'scoreboard' || game.status === 'completed';
 
+// The last regular round of a game with more than one; tie-breakers come after it (TN-01).
+export const isFinalRound = (game: Pick<BrainTrustGame, 'settings' | 'current' | 'question'>): boolean =>
+  game.settings.rounds > 1 && game.current?.round === game.settings.rounds - 1 && !game.question?.tiebreakUserIds;
+
 export const remainingMs = (game: BrainTrustGame, now: number): number => {
   if (!game.current) return 0;
   if (game.paused) return game.pausedRemainingMs ?? 0;

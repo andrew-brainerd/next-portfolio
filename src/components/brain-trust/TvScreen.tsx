@@ -34,7 +34,7 @@ export const TvScreen = ({ gameId }: TvScreenProps) => {
   useBrainTrustTicker(game, serverNow, refetch);
   useWakeLock(true);
   const { soundOn, enableSound, speaking } = useBrainTrustAudio(game, serverNow);
-  useBrainTrustSound(game, speaking);
+  useBrainTrustSound(game, speaking, now);
 
   const host = game?.settings.host ?? DEFAULT_BRAIN_TRUST_SETTINGS.host;
 

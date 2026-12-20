@@ -15,6 +15,8 @@ const FADE_OUT_S = 0.8;
 const DUCK_TIME_CONSTANT_S = 0.12;
 // Each loop pass is scheduled this far ahead of when it starts.
 const SCHEDULE_AHEAD_S = 1;
+const TICK_S = 0.05;
+const TICK_LEVEL = 0.12;
 
 interface Voice {
   source: AudioBufferSourceNode;
@@ -77,6 +79,21 @@ export class BrainTrustSoundEngine {
     gain.gain.value = BRAIN_TRUST_SFX_LEVELS[name];
     source.connect(gain).connect(this.sfxBus);
     source.start(this.ctx.currentTime + delayMs / 1000);
+  }
+
+  // A synthesized clock tick for the final round's countdown (TN-01); higher and louder near the end.
+  tick(urgent: boolean) {
+    if (!this.running) return;
+    const at = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(urgent ? 1600 : 1100, at);
+    gain.gain.setValueAtTime(urgent ? TICK_LEVEL * 1.6 : TICK_LEVEL, at);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + TICK_S);
+    osc.connect(gain).connect(this.sfxBus);
+    osc.start(at);
+    osc.stop(at + TICK_S + 0.01);
   }
 
   setMusic(name: BrainTrustMusic | null, gameId: string) {

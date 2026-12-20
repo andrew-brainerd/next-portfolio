@@ -1,7 +1,7 @@
 import { FitText } from '@/components/brain-trust/FitText';
 import { TvAnswers } from '@/components/brain-trust/TvAnswers';
 import { rectStyle, WIDE } from '@/components/brain-trust/TvStage';
-import { formatPoints, phaseLabel, playerName, remainingMs, resultsShown } from '@/utils/brainTrust';
+import { formatPoints, isFinalRound, phaseLabel, playerName, remainingMs, resultsShown } from '@/utils/brainTrust';
 import { formatNumber } from '@/utils/brainTrustFormats';
 import type { BrainTrustGame } from '@/types/brainTrust';
 
@@ -61,7 +61,7 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
         </div>
         {reading && <p className="shrink-0 text-[1.9cqw] font-semibold tracking-widest text-bt-gold uppercase">Listen</p>}
         {!revealed && !reading && (
-          <p className={`w-[2ch] shrink-0 text-right text-[3.2cqw] font-bold tabular-nums ${left <= 5000 ? 'text-bt-coral' : 'text-bt-cream'}`}>
+          <p className={`w-[2ch] shrink-0 text-right text-[3.2cqw] font-bold tabular-nums ${left <= (isFinalRound(game) ? 10_000 : 5000) ? 'text-bt-coral' : 'text-bt-cream'}`}>
             {Math.ceil(left / 1000)}
           </p>
         )}

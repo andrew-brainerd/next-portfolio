@@ -3,12 +3,14 @@
 import { useEffect, useRef } from 'react';
 
 import { BRAIN_TRUST_MUSIC_LEVELS, BRAIN_TRUST_SFX_LEVELS } from '@/constants/brainTrust';
-import { brainTrustCues, brainTrustMusic } from '@/utils/brainTrust';
+import { brainTrustCues, brainTrustMusic, isFinalRound, remainingMs } from '@/utils/brainTrust';
 import { BrainTrustSoundEngine } from '@/utils/brainTrustSoundEngine';
 import type { BrainTrustGame, BrainTrustMusic, BrainTrustSfx } from '@/types/brainTrust';
 
+const TICK_URGENT_S = 5;
+
 // Effects and music on the TV, driven by how the game changes. The music ducks while the host talks.
-export const useBrainTrustSound = (game: BrainTrustGame | undefined, speaking: boolean) => {
+export const useBrainTrustSound = (game: BrainTrustGame | undefined, speaking: boolean, now: number) => {
   const engineRef = useRef<BrainTrustSoundEngine | null>(null);
   const prevRef = useRef<BrainTrustGame | undefined>(undefined);
 
@@ -41,4 +43,11 @@ export const useBrainTrustSound = (game: BrainTrustGame | undefined, speaking: b
   const gameId = game?.id ?? '';
   useEffect(() => engineRef.current?.setMusic(music, gameId), [music, gameId]);
   useEffect(() => engineRef.current?.duck(speaking), [speaking]);
+
+  // The final round's questions count down with a ticking clock (TN-01).
+  const ticking = !!game && game.status === 'question' && !game.paused && isFinalRound(game);
+  const secondsLeft = ticking ? Math.ceil(remainingMs(game, now) / 1000) : 0;
+  useEffect(() => {
+    if (secondsLeft > 0) engineRef.current?.tick(secondsLeft <= TICK_URGENT_S);
+  }, [secondsLeft]);
 };
