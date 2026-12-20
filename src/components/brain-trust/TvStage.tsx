@@ -69,7 +69,7 @@ export const WIDE = {
 } satisfies Record<string, StageRect | StageRect[]>;
 
 // Scaled from the left edge and shifted so the art still fills the frame.
-const WIDE_ART = 'translateX(-12%) scale(1.12)';
+const WIDE_ART = 'translateX(-6%) scale(1.06)';
 
 export const rectStyle = (rect: StageRect): React.CSSProperties => ({
   position: 'absolute',

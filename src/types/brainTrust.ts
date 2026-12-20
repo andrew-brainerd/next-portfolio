@@ -12,7 +12,7 @@ export type BrainTrustFormat =
   | 'odd_one_out';
 export type BrainTrustScoring = 'flat' | 'speed';
 export type BrainTrustTopicMix = 'players' | 'party' | 'blend';
-export type BrainTrustHost = 'm' | 'f';
+export type BrainTrustHost = 'm' | 'f' | 'b';
 export type BrainTrustHostPose = 'idle' | 'cheer' | 'wince';
 export type BrainTrustHostStyle = 'classic' | 'dry' | 'cheer' | 'noir' | 'custom';
 export type BrainTrustHostMouth = 'rest' | 'A' | 'E' | 'O' | 'U' | 'grin' | 'frown' | 'smile';

@@ -1,4 +1,5 @@
 import type {
+  BrainTrustHost,
   BrainTrustHostStyle,
   BrainTrustMusic,
   BrainTrustMusicTrack,
@@ -86,7 +87,12 @@ export const brainTrustSfxUrl = (sfx: BrainTrustSfx) => `/brain-trust/audio/${sf
 export const brainTrustMusicUrl = (file: string) => `/brain-trust/audio/${file}.mp3`;
 
 export const BRAIN_TRUST_HOST_FRAMES = ['idle', 'talk', 'blink', 'cheer', 'wince'] as const;
-export const brainTrustHostArt = (host: 'm' | 'f', frame: (typeof BRAIN_TRUST_HOST_FRAMES)[number]) =>
+export const BRAIN_TRUST_HOSTS: { value: BrainTrustHost; label: string }[] = [
+  { value: 'm', label: 'Host M' },
+  { value: 'f', label: 'Host F' },
+  { value: 'b', label: 'Host B' }
+];
+export const brainTrustHostArt = (host: BrainTrustHost, frame: (typeof BRAIN_TRUST_HOST_FRAMES)[number]) =>
   `/brain-trust/host-${host}-${frame}.webp`;
 
 export const BRAIN_TRUST_CHOICE_LABELS = ['A', 'B', 'C', 'D'];

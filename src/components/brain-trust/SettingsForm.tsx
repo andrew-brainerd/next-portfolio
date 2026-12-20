@@ -7,6 +7,7 @@ import { createBrainTrustGame, createBrainTrustPreset, deleteBrainTrustPreset, r
 import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
 import { SETUP_PANEL, SETUP_TITLE, Stepper, Tiles, Toggle, tileClass } from '@/components/brain-trust/SetupControls';
 import {
+  BRAIN_TRUST_HOSTS,
   BRAIN_TRUST_HOST_STYLES,
   BRAIN_TRUST_LIMITS,
   DEFAULT_BRAIN_TRUST_SETTINGS,
@@ -158,8 +159,8 @@ export const SettingsForm = ({ presets: initialPresets, rematchOf }: SettingsFor
               {/* eslint-disable-next-line @next/next/no-img-element -- full stage art, sized by its frame */}
               <img src={brainTrustHostArt(host, cheer ? 'cheer' : 'idle')} alt="" className="size-full object-cover" />
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              {(['m', 'f'] as const).map(option => (
+            <div className="mt-3 grid grid-cols-3 gap-3">
+              {BRAIN_TRUST_HOSTS.map(({ value: option, label }) => (
                 <button
                   key={option}
                   type="button"
@@ -168,7 +169,7 @@ export const SettingsForm = ({ presets: initialPresets, rematchOf }: SettingsFor
                   className={`cursor-pointer overflow-hidden rounded-2xl border-4 transition active:scale-95 ${host === option ? 'border-bt-gold' : 'border-transparent opacity-60 hover:opacity-100'}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- small preview of the stage art */}
-                  <img src={brainTrustHostArt(option, 'idle')} alt={option === 'm' ? 'Host M' : 'Host F'} className="h-24 w-full object-cover object-left" />
+                  <img src={brainTrustHostArt(option, 'idle')} alt={label} className="h-24 w-full object-cover object-left" />
                 </button>
               ))}
             </div>
