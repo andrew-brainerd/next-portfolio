@@ -38,7 +38,6 @@ export type BattleshitSoundId =
   | 'hit'
   | 'sink'
   | 'win'
-  | 'lose'
   | 'voiceStart'
   | 'voiceSunk'
   | 'voiceLow'

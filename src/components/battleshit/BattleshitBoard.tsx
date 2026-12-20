@@ -19,23 +19,16 @@ interface ShotMarkProps {
 
 const CELL_PERCENT = 100 / BOARD_SIZE;
 
-const ShotMark = ({ shot }: ShotMarkProps) => {
-  if (BATTLESHIT_ART) {
-    return (
-      <img
-        src={shot === 'hit' ? BATTLESHIT_ART.plunger : BATTLESHIT_ART.splash}
-        alt=""
-        draggable={false}
-        className={`[image-rendering:pixelated] ${shot === 'hit' ? 'h-full w-full motion-safe:animate-fade' : 'h-3/4 w-3/4 opacity-60'}`}
-      />
-    );
-  }
-  return (
-    <span
-      className={`h-1/2 w-1/2 motion-safe:animate-fade ${shot === 'hit' ? 'bg-red-600' : 'border-2 border-sky-100'}`}
-    />
-  );
-};
+const ShotMark = ({ shot }: ShotMarkProps) => (
+  <img
+    src={shot === 'hit' ? BATTLESHIT_ART.plunger : BATTLESHIT_ART.splash}
+    alt=""
+    draggable={false}
+    className={`[image-rendering:pixelated] ${
+      shot === 'hit' ? 'h-full w-full motion-safe:animate-fade' : 'h-3/4 w-3/4 opacity-60'
+    }`}
+  />
+);
 
 // Vertical ships are the same sprite turned a quarter clockwise around their first cell.
 const shipStyle = ({ cells, size, vertical }: BattleshitShip): React.CSSProperties => ({
@@ -69,11 +62,11 @@ export const BattleshitBoard = ({ game, onFire }: BattleshitBoardProps) => {
       aria-label="The bowl"
       inert={game.phase === 'title'}
       className="relative aspect-square w-full touch-manipulation select-none border-4 border-line bg-sky-600"
-      style={
-        BATTLESHIT_ART
-          ? { backgroundImage: `url(${BATTLESHIT_ART.water})`, backgroundSize: '25% 25%', imageRendering: 'pixelated' }
-          : undefined
-      }
+      style={{
+        backgroundImage: `url(${BATTLESHIT_ART.water})`,
+        backgroundSize: '25% 25%',
+        imageRendering: 'pixelated'
+      }}
     >
       {visibleShips.map(ship => (
         <div

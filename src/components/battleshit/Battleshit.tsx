@@ -58,11 +58,7 @@ export const Battleshit = () => {
             {game.phase === 'title' && (
               <div
                 className="absolute inset-0 flex items-end justify-center bg-cover bg-center p-2 sm:p-4"
-                style={
-                  BATTLESHIT_ART
-                    ? { backgroundImage: `url(${BATTLESHIT_ART.title})`, imageRendering: 'pixelated' }
-                    : undefined
-                }
+                style={{ backgroundImage: `url(${BATTLESHIT_ART.title})`, imageRendering: 'pixelated' }}
               >
                 <div className="max-w-sm border border-line bg-surface px-4 py-3 text-center sm:p-5 shadow-xl">
                   <p className="mb-3 text-sm text-fg">
@@ -80,15 +76,13 @@ export const Battleshit = () => {
 
         <div className="flex flex-col gap-6">
           <div className="flex min-h-12 items-center gap-4">
-            {BATTLESHIT_ART && (
-              <img
-                src={BATTLESHIT_ART.captain}
-                alt="The captain, a smiling poop in a navy hat"
-                width={96}
-                height={96}
-                className="[image-rendering:pixelated]"
-              />
-            )}
+            <img
+              src={BATTLESHIT_ART.captain}
+              alt="The captain, a smiling poop in a navy hat"
+              width={96}
+              height={96}
+              className="[image-rendering:pixelated]"
+            />
             {game.phase !== 'title' && (
               <Button variant={game.phase === 'playing' ? 'secondary' : 'primary'} onClick={start}>
                 {game.phase === 'playing' ? 'Restart' : 'Play again'}
