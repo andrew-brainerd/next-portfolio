@@ -3,11 +3,9 @@
 import { useEffect, useRef } from 'react';
 
 import { BRAIN_TRUST_MUSIC_LEVELS, BRAIN_TRUST_SFX_LEVELS } from '@/constants/brainTrust';
-import { brainTrustCues, brainTrustMusic, isFinalRound, remainingMs } from '@/utils/brainTrust';
+import { brainTrustCues, brainTrustMusic, remainingMs } from '@/utils/brainTrust';
 import { BrainTrustSoundEngine } from '@/utils/brainTrustSoundEngine';
 import type { BrainTrustGame, BrainTrustMusic, BrainTrustSfx } from '@/types/brainTrust';
-
-const TICK_URGENT_S = 5;
 
 // Effects and music on the TV, driven by how the game changes. The music ducks while the host talks.
 export const useBrainTrustSound = (game: BrainTrustGame | undefined, speaking: boolean, now: number) => {
@@ -44,10 +42,12 @@ export const useBrainTrustSound = (game: BrainTrustGame | undefined, speaking: b
   useEffect(() => engineRef.current?.setMusic(music, gameId), [music, gameId]);
   useEffect(() => engineRef.current?.duck(speaking), [speaking]);
 
-  // The final round's questions count down with a ticking clock (TN-01).
-  const ticking = !!game && game.status === 'question' && !game.paused && isFinalRound(game);
-  const secondsLeft = ticking ? Math.ceil(remainingMs(game, now) / 1000) : 0;
+  // Tie-breaker questions count down with a pluck that climbs each second (TN-07).
+  const counting = !!game?.current && game.status === 'question' && !game.paused && !!game.question?.tiebreakUserIds;
+  const totalSeconds = counting ? Math.ceil((game.current!.phaseEndsAt - game.current!.phaseStartedAt) / 1000) : 0;
+  const secondsLeft = counting ? Math.ceil(remainingMs(game, now) / 1000) : 0;
+  const open = counting && now >= game.current!.phaseStartedAt;
   useEffect(() => {
-    if (secondsLeft > 0) engineRef.current?.tick(secondsLeft <= TICK_URGENT_S);
-  }, [secondsLeft]);
+    if (open && secondsLeft > 0) engineRef.current?.pluck(Math.max(0, totalSeconds - secondsLeft));
+  }, [open, secondsLeft, totalSeconds]);
 };

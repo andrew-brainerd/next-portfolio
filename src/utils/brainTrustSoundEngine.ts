@@ -15,8 +15,13 @@ const FADE_OUT_S = 0.8;
 const DUCK_TIME_CONSTANT_S = 0.12;
 // Each loop pass is scheduled this far ahead of when it starts.
 const SCHEDULE_AHEAD_S = 1;
-const TICK_S = 0.05;
-const TICK_LEVEL = 0.12;
+// The tie-breaker countdown pluck (TN-07, owner's pick "Pluck A"): starts on G2 and climbs a half step a second.
+const PLUCK_BASE_HZ = 98;
+const PLUCK_LEVEL = 0.45;
+const PLUCK_OVERTONE_LEVEL = 0.12;
+const PLUCK_ATTACK_S = 0.004;
+const PLUCK_RELEASE_S = 0.3;
+const PLUCK_OVERTONE_RELEASE_S = 0.18;
 
 interface Voice {
   source: AudioBufferSourceNode;
@@ -81,19 +86,26 @@ export class BrainTrustSoundEngine {
     source.start(this.ctx.currentTime + delayMs / 1000);
   }
 
-  // A synthesized clock tick for the final round's countdown (TN-01); higher and louder near the end.
-  tick(urgent: boolean) {
+  // One pluck of the tie-breaker countdown, a half step higher for each second gone (TN-07).
+  pluck(step: number) {
     if (!this.running) return;
     const at = this.ctx.currentTime;
+    const freq = PLUCK_BASE_HZ * 2 ** (step / 12);
+    this.pluckTone('triangle', freq, at, PLUCK_LEVEL, PLUCK_RELEASE_S);
+    this.pluckTone('sine', freq * 2, at, PLUCK_OVERTONE_LEVEL, PLUCK_OVERTONE_RELEASE_S);
+  }
+
+  private pluckTone(type: OscillatorType, freq: number, at: number, level: number, release: number) {
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(urgent ? 1600 : 1100, at);
-    gain.gain.setValueAtTime(urgent ? TICK_LEVEL * 1.6 : TICK_LEVEL, at);
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + TICK_S);
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, at);
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(level, at + PLUCK_ATTACK_S);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + PLUCK_ATTACK_S + release);
     osc.connect(gain).connect(this.sfxBus);
     osc.start(at);
-    osc.stop(at + TICK_S + 0.01);
+    osc.stop(at + PLUCK_ATTACK_S + release + 0.05);
   }
 
   setMusic(name: BrainTrustMusic | null, gameId: string) {
