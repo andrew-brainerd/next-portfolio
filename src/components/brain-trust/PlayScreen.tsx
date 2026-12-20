@@ -205,7 +205,7 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
               </ul>
             </div>
             {me && game.debate && <PhoneDebate gameId={game.id} debate={game.debate} onChange={onChange} />}
-            {me && <PhoneTopics gameId={game.id} player={me} onChange={onChange} />}
+            {me && <PhoneTopics gameId={game.id} player={me} familyFriendly={game.settings.familyFriendly} onChange={onChange} />}
             {isOwner && (
               <Link href={brainTrustTvRoute(game.id)} className="font-oswald text-bt-gold underline">
                 Open the TV screen

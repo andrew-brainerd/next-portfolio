@@ -89,6 +89,8 @@ export interface BrainTrustPlayer {
   displayName: string;
   guest: boolean;
   interests: BrainTrustInterest[];
+  // Their topics this family-friendly game won't use (TN-09); their profile keeps them.
+  refusedInterests?: string[];
   joinedAt: number;
 }
 

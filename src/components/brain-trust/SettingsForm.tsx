@@ -329,7 +329,16 @@ export const SettingsForm = ({ presets: initialPresets, rematchOf }: SettingsFor
           <section className={SETUP_PANEL}>
             <h2 className={SETUP_TITLE}>House rules</h2>
             <div className="mt-3 flex flex-col gap-3">
-              <Toggle label="Family-friendly" hint="Keeps questions and host lines clean" on={settings.familyFriendly} onChange={on => set('familyFriendly', on)} />
+              <Toggle
+                label="Adult (18+)"
+                hint={
+                  settings.familyFriendly
+                    ? 'Off: questions and the host stay clean, and players’ adult topics are left out'
+                    : 'On: questions and the host can get adult when a topic calls for it'
+                }
+                on={!settings.familyFriendly}
+                onChange={on => set('familyFriendly', !on)}
+              />
               <Toggle
                 label="Home-turf bonus"
                 hint="×1.5 for getting a question on your own interests right"
