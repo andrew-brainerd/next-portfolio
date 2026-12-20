@@ -60,9 +60,10 @@ export const answerBrainTrustQuestion = async (
   gameId: string,
   round: number,
   index: number,
-  response: BrainTrustResponse
+  response: BrainTrustResponse,
+  elapsedMs: number
 ): Promise<ApiResult<{ accepted: boolean; choice: number; ms: number }>> =>
-  apiRequest('post', `/brain-trust/games/${gameId}/answer`, { round, index, ...response });
+  apiRequest('post', `/brain-trust/games/${gameId}/answer`, { round, index, ...response, elapsedMs });
 
 export const advanceBrainTrustGame = async (
   gameId: string

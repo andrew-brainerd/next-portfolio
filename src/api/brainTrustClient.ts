@@ -11,17 +11,18 @@ export const answerNow = async (
   gameId: string,
   round: number,
   index: number,
-  response: BrainTrustResponse
+  response: BrainTrustResponse,
+  elapsedMs: number
 ): Promise<boolean> => {
   if (canCallBrainerdDirectly()) {
     try {
-      await brainerdDirectPost(`/brain-trust/games/${gameId}/answer`, { round, index, ...response });
+      await brainerdDirectPost(`/brain-trust/games/${gameId}/answer`, { round, index, ...response, elapsedMs });
       return true;
     } catch {
       return false;
     }
   }
-  return (await answerBrainTrustQuestion(gameId, round, index, response)).ok;
+  return (await answerBrainTrustQuestion(gameId, round, index, response, elapsedMs)).ok;
 };
 
 export const advanceNow = async (gameId: string): Promise<void> => {

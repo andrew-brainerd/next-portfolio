@@ -32,7 +32,8 @@ export const isFinalRound = (game: Pick<BrainTrustGame, 'settings' | 'current' |
 export const remainingMs = (game: BrainTrustGame, now: number): number => {
   if (!game.current) return 0;
   if (game.paused) return game.pausedRemainingMs ?? 0;
-  return Math.max(0, game.current.phaseEndsAt - now);
+  // A question opens a moment after the server moves to it (TN-08); its timer stays full until then.
+  return Math.max(0, game.current.phaseEndsAt - Math.max(now, game.current.phaseStartedAt));
 };
 
 // A winner settled on right answers and speed ranks above anyone they tied with.

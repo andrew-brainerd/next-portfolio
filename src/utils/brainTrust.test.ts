@@ -75,6 +75,12 @@ describe('remainingMs', () => {
     expect(remainingMs(makeGame(), 25_000)).toBe(0);
     expect(remainingMs(makeGame({ paused: true, pausedRemainingMs: 7_000 }), 99_999)).toBe(7_000);
   });
+
+  it('stays full until a question opens', () => {
+    const game = makeGame({ current: { round: 0, index: 0, phaseStartedAt: 2_000, phaseEndsAt: 22_000 } });
+    expect(remainingMs(game, 800)).toBe(20_000);
+    expect(remainingMs(game, 7_000)).toBe(15_000);
+  });
 });
 
 describe('standings', () => {

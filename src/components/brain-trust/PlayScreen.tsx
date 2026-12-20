@@ -130,6 +130,7 @@ const PlayGame = ({ gameId, initial, onRematch }: PlayGameProps) => {
       game={game}
       userId={firebaseAuth.currentUser?.uid ?? ''}
       now={now}
+      serverNow={serverNow}
       onChange={refetch}
       onRematch={onRematch}
       onLeave={async () => {
@@ -144,12 +145,13 @@ interface PhoneGameViewProps {
   game: BrainTrustGame;
   userId: string;
   now: number;
+  serverNow: () => number;
   onChange: () => void;
   onRematch: (joinCode: string) => void;
   onLeave: () => void;
 }
 
-export const PhoneGameView = ({ game, userId, now, onChange, onRematch, onLeave }: PhoneGameViewProps) => {
+export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematch, onLeave }: PhoneGameViewProps) => {
   const [rematchError, setRematchError] = useState<string>();
   const me = game.players.find(p => p.userId === userId);
   const isOwner = game.ownerUserId === userId;
@@ -230,7 +232,7 @@ export const PhoneGameView = ({ game, userId, now, onChange, onRematch, onLeave 
         )}
 
         {asking && me && canAnswer(game, userId) && (
-          <PhoneAnswer key={game.question!.key} game={game} userId={userId} now={now} onChange={onChange} />
+          <PhoneAnswer key={game.question!.key} game={game} userId={userId} now={now} serverNow={serverNow} onChange={onChange} />
         )}
         {asking && me && !canAnswer(game, userId) && (
           <div className="flex flex-1 flex-col justify-center gap-3 text-center">

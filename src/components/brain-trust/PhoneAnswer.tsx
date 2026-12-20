@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { answerNow } from '@/api/brainTrustClient';
 import { PhoneInput } from '@/components/brain-trust/PhoneInputs';
@@ -51,24 +51,43 @@ interface PhoneAnswerProps {
   game: BrainTrustGame;
   userId: string;
   now: number;
+  // The server clock, read at the moment of a tap or an unlock rather than at the last tick.
+  serverNow: () => number;
   onChange: () => void;
 }
 
-export const PhoneAnswer = ({ game, userId, now, onChange }: PhoneAnswerProps) => {
+// Every phone unlocks the answers at the same server-clock moment (TN-08), by its own timer, not the 200 ms tick.
+const useOpenAt = (opensAt: number | undefined, serverNow: () => number) => {
+  const [opened, setOpened] = useState<number>();
+  useEffect(() => {
+    if (opensAt === undefined) return;
+    const wait = opensAt - serverNow();
+    if (wait <= 0) return;
+    const id = setTimeout(() => setOpened(opensAt), wait);
+    return () => clearTimeout(id);
+  }, [opensAt, serverNow]);
+  return opensAt !== undefined && (opened === opensAt || serverNow() >= opensAt);
+};
+
+export const PhoneAnswer = ({ game, userId, now, serverNow, onChange }: PhoneAnswerProps) => {
   const q = game.question!;
   const [pending, setPending] = useState<{ key: string; response: BrainTrustResponse }>();
   const [failed, setFailed] = useState<string>();
   const saved = game.answers[userId];
   const given: BrainTrustResponse | undefined = saved ?? (pending?.key === q.key ? pending.response : undefined);
   const left = remainingMs(game, now);
+  const opensAt = game.status === 'question' ? game.current?.phaseStartedAt : undefined;
+  const open = useOpenAt(opensAt, serverNow);
   const reading = game.status === 'reading';
+  const waiting = reading || !open;
 
   const submit = async (response: BrainTrustResponse) => {
-    if (given || game.paused || reading) return;
+    if (given || game.paused || waiting || opensAt === undefined) return;
+    const elapsedMs = Math.max(0, Math.round(serverNow() - opensAt));
     navigator.vibrate?.(30);
     setPending({ key: q.key, response });
     setFailed(undefined);
-    const ok = await answerNow(game.id, q.round, q.index, response);
+    const ok = await answerNow(game.id, q.round, q.index, response, elapsedMs);
     if (!ok) {
       setPending(undefined);
       setFailed('Too late, answers are closed.');
@@ -84,6 +103,8 @@ export const PhoneAnswer = ({ game, userId, now, onChange }: PhoneAnswerProps) =
         ? 'Paused'
         : reading
           ? 'Listen to the question…'
+          : waiting
+            ? 'Get ready…'
           : q.format === 'odd_one_out'
             ? 'Tap the one that doesn’t belong'
             : isChoiceFormat(q.format)
@@ -105,7 +126,7 @@ export const PhoneAnswer = ({ game, userId, now, onChange }: PhoneAnswerProps) =
         )}
       </div>
       {/* Keyed by question so a half-made pick never carries over. */}
-      <PhoneInput key={q.key} q={q} given={given} locked={!!given || game.paused || reading} dim={reading} onSubmit={submit} />
+      <PhoneInput key={q.key} q={q} given={given} locked={!!given || game.paused || waiting} dim={waiting} onSubmit={submit} />
     </div>
   );
 };
