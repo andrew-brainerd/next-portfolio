@@ -44,9 +44,16 @@ export const FitText = ({ fitKey, minScale = 0.5, className = '', innerClassName
     const inner = innerRef.current;
     if (!outer || !inner) return;
     fit(outer, inner, minScale);
-    const observer = new ResizeObserver(() => fit(outer, inner, minScale));
+    const refit = () => fit(outer, inner, minScale);
+    const observer = new ResizeObserver(refit);
     observer.observe(outer);
-    return () => observer.disconnect();
+    // A web font arriving after the first fit changes the text's size without resizing the box.
+    void document.fonts.ready.then(refit);
+    document.fonts.addEventListener('loadingdone', refit);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener('loadingdone', refit);
+    };
   }, [fitKey, minScale]);
 
   return (

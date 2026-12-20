@@ -37,7 +37,7 @@ const ChoiceSlots = ({ game, q, revealed }: TvAnswersProps) => {
         >
           {label ?? (i === 0 ? '✓' : '✗')}
         </span>
-        <FitText fitKey={choice} minScale={0.55} className="flex h-full min-w-0 flex-1 items-center">
+        <FitText fitKey={choice} minScale={0.55} className="flex h-[84%] min-w-0 flex-1 items-center">
           <span className="text-[2.1cqw] leading-tight font-semibold">{choice}</span>
         </FitText>
         {pickers[i] && <Count n={pickers[i].length} />}
@@ -61,7 +61,7 @@ const GridTiles = ({ game, q, revealed }: TvAnswersProps) => {
           correct ? 'bg-bt-right/40' : revealed ? 'bg-bt-night/70 opacity-55' : ''
         }`}
       >
-        <FitText fitKey={choice} minScale={0.5} className="flex h-full min-w-0 flex-1 items-center justify-center">
+        <FitText fitKey={choice} minScale={0.5} className="flex h-[84%] min-w-0 flex-1 items-center justify-center">
           <span className="text-center text-[1.7cqw] leading-tight font-semibold">{choice}</span>
         </FitText>
         {revealed && resultsShown(game) && <Count n={gridPickers(game, i).length} />}
@@ -90,7 +90,7 @@ const OrderSlots = ({ q, revealed }: TvAnswersProps) => {
         >
           {revealed ? position + 1 : BRAIN_TRUST_CHOICE_LABELS[item]}
         </span>
-        <FitText fitKey={`${choice}:${revealed}`} minScale={0.55} className="flex h-full min-w-0 flex-1 items-center">
+        <FitText fitKey={`${choice}:${revealed}`} minScale={0.55} className="flex h-[84%] min-w-0 flex-1 items-center">
           <span className="text-[2cqw] leading-tight font-semibold">{choice}</span>
         </FitText>
         {revealed && q.orderValues?.[item] && (

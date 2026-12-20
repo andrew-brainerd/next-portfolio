@@ -19,7 +19,7 @@ const SECONDARY =
 const chipSize = (count: number) => {
   if (count <= 6) return 'px-[1.4cqw] py-[0.45cqw] text-[1.8cqw]';
   if (count <= 9) return 'px-[1.2cqw] py-[0.35cqw] text-[1.45cqw]';
-  return 'px-[0.9cqw] py-[0.2cqw] text-[1.15cqw]';
+  return 'px-[0.8cqw] py-[0.15cqw] text-[1.05cqw] leading-tight';
 };
 
 interface TvLobbyProps {
@@ -91,7 +91,7 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
           </p>
           {prep && <p className="truncate text-[1.3cqw] text-bt-mist">{prep}</p>}
         </div>
-        <ul className="flex min-h-0 flex-1 flex-wrap content-start gap-[0.7cqw] overflow-hidden">
+        <ul className="flex min-h-0 flex-1 flex-wrap content-start gap-[0.5cqw] overflow-hidden">
           {game.players.length === 0 && <li className="text-[1.6cqw] text-bt-mist">Waiting for players to join…</li>}
           {game.players.map(player => (
             <li
@@ -114,7 +114,7 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
         </ul>
         </div>
         {game.debate && (
-          <div className="flex w-[38%] shrink-0 flex-col justify-center border-l-[0.15cqw] border-bt-line/40 pl-[1.6cqw]">
+          <div className="flex min-h-0 w-[38%] shrink-0 flex-col justify-center-safe overflow-hidden border-l-[0.15cqw] border-bt-line/40 pl-[1.6cqw]">
             <TvDebate debate={game.debate} />
           </div>
         )}
@@ -131,8 +131,8 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
                 </button>
               </>
             ) : writing ? (
-              <div className="flex flex-col gap-[0.5cqw]">
-                <div className="flex items-center gap-[1cqw]">
+              <div className="flex items-center gap-[1.4cqw]">
+                <div className="flex shrink-0 items-center gap-[1cqw]">
                   <button
                     type="button"
                     onClick={() => {
@@ -147,7 +147,7 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
                     Start now
                   </button>
                 </div>
-                <p className="text-[1.1cqw] leading-snug text-bt-mist">Start now fills the gaps with questions from past games.</p>
+                <p className="min-w-0 text-[1.1cqw] leading-snug text-bt-mist">Start now fills the gaps with questions from past games.</p>
               </div>
             ) : (
               <button type="button" disabled={game.players.length === 0} onClick={start} className={PRIMARY}>

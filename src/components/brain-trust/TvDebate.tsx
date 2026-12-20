@@ -12,24 +12,24 @@ export const TvDebate = ({ debate }: TvDebateProps) => {
   return (
     <div key={debate.id} className="flex animate-fade-in-up flex-col gap-[0.6cqw]">
       <div className="flex items-baseline justify-between gap-[1cqw]">
-        <p className="text-[1.3cqw] tracking-wide text-bt-gold uppercase">While you wait · pick a side</p>
+        <p className="min-w-0 truncate text-[1.3cqw] tracking-wide text-bt-gold uppercase">While you wait · pick a side</p>
         <p className="shrink-0 text-[1.2cqw] text-bt-mist">{votes === 1 ? '1 vote' : `${votes} votes`}</p>
       </div>
-      <div className="flex flex-col gap-[0.3cqw] text-[2.2cqw] leading-tight font-bold">
-        <span className="truncate text-bt-teal">{debate.a}</span>
-        <span className="text-[1.3cqw] text-bt-mist uppercase">or</span>
-        <span className="truncate text-bt-coral">{debate.b}</span>
+      <div className="flex flex-col gap-[0.3cqw] text-[1.9cqw] leading-tight font-bold">
+        <p className="flex items-baseline gap-[0.8cqw]">
+          <span className="min-w-0 flex-1 truncate text-bt-teal">{debate.a}</span>
+          {votes > 0 && <span className="shrink-0 text-[1.3cqw] text-bt-mist tabular-nums">{split[0]}%</span>}
+        </p>
+        <p className="flex items-baseline gap-[0.8cqw]">
+          <span className="shrink-0 text-[1.2cqw] text-bt-mist uppercase">or</span>
+          <span className="min-w-0 flex-1 truncate text-bt-coral">{debate.b}</span>
+          {votes > 0 && <span className="shrink-0 text-[1.3cqw] text-bt-mist tabular-nums">{split[1]}%</span>}
+        </p>
       </div>
-      <div className="flex h-[1cqw] overflow-hidden rounded-full bg-bt-night/70">
+      <div className="flex h-[0.8cqw] shrink-0 overflow-hidden rounded-full bg-bt-night/70">
         <div className="bg-bt-teal transition-[width] duration-700" style={{ width: `${split[0]}%` }} />
         <div className="bg-bt-coral transition-[width] duration-700" style={{ width: `${split[1]}%` }} />
       </div>
-      {votes > 0 && (
-        <div className="flex justify-between text-[1.2cqw] text-bt-mist tabular-nums">
-          <span>{split[0]}%</span>
-          <span>{split[1]}%</span>
-        </div>
-      )}
     </div>
   );
 };
