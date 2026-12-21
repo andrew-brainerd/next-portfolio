@@ -37,6 +37,7 @@ export const buzzedResultsRoute = (gameId: string) => `/buzzed/${gameId}/results
 export const PLOWED_ROUTE = '/plowed';
 export const GAMES_ROUTE = '/games';
 export const BATTLESHIT_ROUTE = '/games/battleshit';
+export const BATTLESHIT_3D_ROUTE = '/games/battleshit-3d';
 export const BRAIN_TRUST_ROUTE = '/brain-trust';
 export const BRAIN_TRUST_NEW_ROUTE = '/brain-trust/new';
 export const BRAIN_TRUST_PROFILE_ROUTE = '/brain-trust/profile';

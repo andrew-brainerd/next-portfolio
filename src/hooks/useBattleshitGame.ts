@@ -15,9 +15,10 @@ import {
 
 const MUTED_KEY = 'battleshit:muted';
 
-export const useBattleshitGame = () => {
+// Each version of the game keeps its own stats.
+export const useBattleshitGame = (statsKey = BATTLESHIT_STATS_KEY) => {
   const [game, setGame] = useState(() => createGame());
-  const [stats = EMPTY_STATS, setStats] = useLocalJson<BattleshitStats>(BATTLESHIT_STATS_KEY);
+  const [stats = EMPTY_STATS, setStats] = useLocalJson<BattleshitStats>(statsKey);
   const [muted = false, setMuted] = useLocalJson<boolean>(MUTED_KEY);
 
   useEffect(() => setBattleshitMuted(muted), [muted]);
