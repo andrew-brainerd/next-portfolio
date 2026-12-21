@@ -7,6 +7,8 @@ import { createBrainTrustGame, createBrainTrustPreset, deleteBrainTrustPreset, r
 import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
 import { SETUP_PANEL, SETUP_TITLE, Stepper, Tiles, Toggle, tileClass } from '@/components/brain-trust/SetupControls';
 import {
+  BRAIN_TRUST_CATEGORIES,
+  BRAIN_TRUST_CATEGORY_IDS,
   BRAIN_TRUST_HOSTS,
   BRAIN_TRUST_HOST_STYLES,
   BRAIN_TRUST_LIMITS,
@@ -97,6 +99,12 @@ export const SettingsForm = ({ presets: initialPresets, rematchOf }: SettingsFor
       ? settings.formats.filter(f => f !== format)
       : [...settings.formats, format];
     if (next.length) set('formats', next);
+  };
+
+  const toggleCategory = (id: string) => {
+    const on = settings.categories.includes(id);
+    const next = BRAIN_TRUST_CATEGORY_IDS.filter(c => (c === id ? !on : settings.categories.includes(c)));
+    if (next.length) set('categories', next);
   };
 
   const create = async (event: React.FormEvent) => {
@@ -324,6 +332,39 @@ export const SettingsForm = ({ presets: initialPresets, rematchOf }: SettingsFor
                 )}
               </div>
             )}
+            <div className="mt-5 flex items-baseline justify-between gap-3">
+              <h2 className={SETUP_TITLE}>General mix</h2>
+              {settings.categories.length < BRAIN_TRUST_CATEGORY_IDS.length && (
+                <button
+                  type="button"
+                  onClick={() => set('categories', BRAIN_TRUST_CATEGORY_IDS)}
+                  className="cursor-pointer text-sm font-semibold text-bt-gold hover:underline"
+                >
+                  Turn all on
+                </button>
+              )}
+            </div>
+            <p className="mt-1 text-sm text-bt-mist">
+              Used when there are no interests or party topics, and to fill any gaps.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {BRAIN_TRUST_CATEGORIES.map(category => {
+                const on = settings.categories.includes(category.id);
+                return (
+                  <button
+                    key={category.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => toggleCategory(category.id)}
+                    className={`cursor-pointer rounded-full border-2 px-3 py-1 text-sm font-semibold transition active:scale-95 ${
+                      on ? 'border-bt-cream bg-bt-teal text-bt-cream' : 'border-bt-line/20 bg-bt-night/60 text-bt-mist/60 hover:text-bt-mist'
+                    }`}
+                  >
+                    {category.label}
+                  </button>
+                );
+              })}
+            </div>
           </section>
 
           <section className={SETUP_PANEL}>

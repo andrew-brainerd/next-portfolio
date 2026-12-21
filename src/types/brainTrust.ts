@@ -74,6 +74,8 @@ export interface BrainTrustSettings {
   familyFriendly: boolean;
   // The targeted player scores more on their own question.
   homeTurf: boolean;
+  // Category ids the general mix may use; never empty.
+  categories: string[];
 }
 
 export interface BrainTrustPreset {

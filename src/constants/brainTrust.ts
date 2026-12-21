@@ -15,6 +15,30 @@ export const BRAIN_TRUST_PREP = 'brainTrustPrep';
 export const BRAIN_TRUST_HOST = 'brainTrustHost';
 export const BRAIN_TRUST_DEBATE = 'brainTrustDebate';
 
+// Matches brainerd-api BRAIN_TRUST_CATEGORIES: the general mix and its fallback pool.
+export const BRAIN_TRUST_CATEGORIES = [
+  { id: 'general-knowledge', label: 'General knowledge' },
+  { id: 'science', label: 'Science' },
+  { id: 'geography', label: 'Geography' },
+  { id: 'history', label: 'History' },
+  { id: 'movies', label: 'Movies' },
+  { id: 'television', label: 'Television' },
+  { id: 'music', label: 'Music' },
+  { id: 'books-and-literature', label: 'Books and literature' },
+  { id: 'art', label: 'Art' },
+  { id: 'sports', label: 'Sports' },
+  { id: 'food-and-drink', label: 'Food and drink' },
+  { id: 'animals-and-nature', label: 'Animals and nature' },
+  { id: 'video-games', label: 'Video games' },
+  { id: 'anime', label: 'Anime' },
+  { id: 'cartoons-and-kids-tv', label: "Cartoons and kids' TV" },
+  { id: 'mythology-and-legends', label: 'Mythology and legends' },
+  { id: 'space', label: 'Space' },
+  { id: 'technology-and-the-internet', label: 'Technology and the internet' },
+  { id: 'words-and-language', label: 'Words and language' }
+] as const;
+export const BRAIN_TRUST_CATEGORY_IDS: string[] = BRAIN_TRUST_CATEGORIES.map(c => c.id);
+
 // Matches brainerd-api DEFAULT_BRAIN_TRUST_SETTINGS.
 export const DEFAULT_BRAIN_TRUST_SETTINGS: BrainTrustSettings = {
   rounds: 3,
@@ -29,7 +53,8 @@ export const DEFAULT_BRAIN_TRUST_SETTINGS: BrainTrustSettings = {
   hostStyle: 'classic',
   voice: true,
   familyFriendly: true,
-  homeTurf: false
+  homeTurf: false,
+  categories: BRAIN_TRUST_CATEGORY_IDS
 };
 
 export const BRAIN_TRUST_LIMITS = {
