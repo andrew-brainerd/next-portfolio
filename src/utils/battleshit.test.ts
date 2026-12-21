@@ -11,9 +11,11 @@ import {
   isSunk,
   moveFocus,
   placeFleet,
+  readVolumes,
   recordResult,
   startGame,
-  statusText
+  statusText,
+  volumeGain
 } from './battleshit';
 
 // Small repeatable generator, so a failing layout can be replayed
@@ -151,5 +153,23 @@ describe('statusText', () => {
     expect(statusText(fireAll(playing(), [0]))).toBe('A1: direct hit!');
     expect(statusText(fireAll(playing(), [0, 1]))).toBe('B1: you flushed The Dingleboat!');
     expect(statusText(playing({ phase: 'won', plungers: 1 }))).toContain('1 plunger to spare');
+  });
+});
+
+describe('volumes', () => {
+  it('falls back to full volume for missing or invalid values', () => {
+    expect(readVolumes(undefined)).toEqual({ effects: 100, voice: 100, music: 100 });
+    expect(readVolumes(null)).toEqual({ effects: 100, voice: 100, music: 100 });
+    expect(readVolumes({ effects: 0, music: NaN })).toEqual({ effects: 0, voice: 100, music: 100 });
+  });
+
+  it('keeps values between 0 and 100', () => {
+    expect(readVolumes({ effects: -5, voice: 40, music: 900 })).toEqual({ effects: 0, voice: 40, music: 100 });
+  });
+
+  it('turns a percent into a gain', () => {
+    expect(volumeGain(0)).toBe(0);
+    expect(volumeGain(50)).toBe(0.25);
+    expect(volumeGain(100)).toBe(1);
   });
 });

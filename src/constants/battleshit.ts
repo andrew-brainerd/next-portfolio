@@ -1,4 +1,10 @@
-import type { BattleshitArt, BattleshitShipDef, BattleshitSoundId } from '@/types/battleshit';
+import type {
+  BattleshitArt,
+  BattleshitShipDef,
+  BattleshitSoundId,
+  BattleshitVolumes,
+  BattleshitVolumeType
+} from '@/types/battleshit';
 
 export const BOARD_SIZE = 8;
 
@@ -45,6 +51,14 @@ export const BATTLESHIT_SOUNDS: Record<BattleshitSoundId, string[]> = {
   voiceWin: ['/battleshit/audio/voice-win.mp3'],
   voiceLose: ['/battleshit/audio/voice-lose.mp3']
 };
+
+export const BATTLESHIT_VOLUME_TYPES: { id: BattleshitVolumeType; label: string }[] = [
+  { id: 'effects', label: 'Effects' },
+  { id: 'voice', label: 'Captain' },
+  { id: 'music', label: 'Music' }
+];
+
+export const DEFAULT_VOLUMES: BattleshitVolumes = { effects: 100, voice: 100, music: 100 };
 
 // loopEnd is the last bar line before the track fades out, in seconds (0.6 s per beat).
 export const BATTLESHIT_MUSIC = { src: '/battleshit/audio/music.mp3', loopEnd: 57.6 };

@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 
 import { BattleshitBoard } from '@/components/battleshit/BattleshitBoard';
 import { BattleshitFleet } from '@/components/battleshit/BattleshitFleet';
+import { BattleshitVolume } from '@/components/battleshit/BattleshitVolume';
 import { Button } from '@/components/Button';
 import { BATTLESHIT_ART, LOW_PLUNGERS, START_PLUNGERS } from '@/constants/battleshit';
 import { GAMES_ROUTE } from '@/constants/routes';
@@ -13,7 +14,7 @@ import { useBattleshitGame } from '@/hooks/useBattleshitGame';
 import { statusText } from '@/utils/battleshit';
 
 export const Battleshit = () => {
-  const { game, stats, muted, start, fireAt, toggleMuted } = useBattleshitGame();
+  const { game, stats, muted, volumes, start, fireAt, toggleMuted, setVolume } = useBattleshitGame();
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -102,6 +103,7 @@ export const Battleshit = () => {
               </div>
             ))}
           </dl>
+          <BattleshitVolume volumes={volumes} onChange={setVolume} />
         </div>
       </div>
     </main>

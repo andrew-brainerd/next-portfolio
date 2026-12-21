@@ -1,5 +1,11 @@
-import { BATTLESHIT_MUSIC, BATTLESHIT_SOUNDS } from '@/constants/battleshit';
-import type { BattleshitEvent, BattleshitSoundId } from '@/types/battleshit';
+import { BATTLESHIT_MUSIC, BATTLESHIT_SOUNDS, DEFAULT_VOLUMES } from '@/constants/battleshit';
+import type {
+  BattleshitEvent,
+  BattleshitSoundId,
+  BattleshitVolumes,
+  BattleshitVolumeType
+} from '@/types/battleshit';
+import { volumeGain } from '@/utils/battleshit';
 
 // Evens out how loud each file was recorded. Set through Web Audio because iOS ignores HTMLAudioElement.volume.
 const GAINS: Record<BattleshitSoundId, number> = {
@@ -19,6 +25,9 @@ const MASTER_GAIN = 0.75;
 
 const VOICE_DELAY_MS = 700;
 const WIN_VOICE_DELAY_MS = 3000;
+const PREVIEW_DELAY_MS = 250;
+// Smooths volume changes so dragging a slider doesn't crackle
+const VOLUME_RAMP_S = 0.02;
 
 interface EventSounds {
   effect: BattleshitSoundId;
@@ -39,12 +48,15 @@ const EVENT_SOUNDS: Record<BattleshitEvent, EventSounds> = {
 interface Player {
   ctx: AudioContext;
   master: GainNode;
+  volumes: Record<BattleshitVolumeType, GainNode>;
   buffers: Map<string, Promise<AudioBuffer>>;
 }
 
 let muted = false;
+let volumes = DEFAULT_VOLUMES;
 let player: Player | null = null;
 let voiceTimer: ReturnType<typeof setTimeout> | undefined;
+let previewTimer: ReturnType<typeof setTimeout> | undefined;
 let voiceSource: AudioBufferSourceNode | null = null;
 
 const load = ({ ctx, buffers }: Player, src: string) => {
@@ -59,20 +71,20 @@ const load = ({ ctx, buffers }: Player, src: string) => {
 };
 
 // Resolves to null when the file can't load or the player was closed meanwhile; the game then just stays quiet.
-const createSource = async (src: string, gain: number) => {
+const createSource = async (src: string, gain: number, type: BattleshitVolumeType) => {
   const owner = player;
   if (!owner) return null;
   const buffer = await load(owner, src).catch(() => null);
   if (!buffer || player !== owner) return null;
   const source = new AudioBufferSourceNode(owner.ctx, { buffer });
-  source.connect(new GainNode(owner.ctx, { gain })).connect(owner.master);
+  source.connect(new GainNode(owner.ctx, { gain })).connect(owner.volumes[type]);
   return source;
 };
 
-const play = async (id: BattleshitSoundId) => {
+const play = async (id: BattleshitSoundId, type: BattleshitVolumeType) => {
   if (muted) return null;
   const takes = BATTLESHIT_SOUNDS[id];
-  const source = await createSource(takes[Math.floor(Math.random() * takes.length)], GAINS[id]);
+  const source = await createSource(takes[Math.floor(Math.random() * takes.length)], GAINS[id], type);
   source?.start();
   return source;
 };
@@ -87,12 +99,12 @@ const stopVoice = () => {
 const playVoice = (id: BattleshitSoundId, delayMs = VOICE_DELAY_MS) => {
   stopVoice();
   voiceTimer = setTimeout(async () => {
-    voiceSource = await play(id);
+    voiceSource = await play(id, 'voice');
   }, delayMs);
 };
 
 const startMusic = async () => {
-  const source = await createSource(BATTLESHIT_MUSIC.src, MUSIC_GAIN);
+  const source = await createSource(BATTLESHIT_MUSIC.src, MUSIC_GAIN, 'music');
   if (!source) return;
   source.loop = true;
   source.loopEnd = BATTLESHIT_MUSIC.loopEnd;
@@ -110,7 +122,17 @@ export const startBattleshitAudio = () => {
     const ctx = new AudioContext();
     const master = new GainNode(ctx, { gain: muted ? 0 : MASTER_GAIN });
     master.connect(ctx.destination);
-    const created: Player = { ctx, master, buffers: new Map() };
+    const createVolume = (type: BattleshitVolumeType) => {
+      const node = new GainNode(ctx, { gain: volumeGain(volumes[type]) });
+      node.connect(master);
+      return node;
+    };
+    const created: Player = {
+      ctx,
+      master,
+      volumes: { effects: createVolume('effects'), voice: createVolume('voice'), music: createVolume('music') },
+      buffers: new Map()
+    };
     player = created;
     document.addEventListener('visibilitychange', handleVisibility);
     Object.values(BATTLESHIT_SOUNDS)
@@ -125,7 +147,7 @@ export const playBattleshitEvents = (events: BattleshitEvent[]) => {
   const last = events.at(-1);
   if (!last) return;
   const { effect, voice, voiceDelayMs } = EVENT_SOUNDS[last];
-  play(effect);
+  play(effect, 'effects');
   if (voice) playVoice(voice, voiceDelayMs);
 };
 
@@ -135,7 +157,27 @@ export const setBattleshitMuted = (next: boolean) => {
   if (player) player.master.gain.value = muted ? 0 : MASTER_GAIN;
 };
 
+export const setBattleshitVolumes = (next: BattleshitVolumes) => {
+  volumes = next;
+  if (!player) return;
+  const { ctx, volumes: nodes } = player;
+  (Object.keys(nodes) as BattleshitVolumeType[]).forEach(type =>
+    nodes[type].gain.setTargetAtTime(volumeGain(next[type]), ctx.currentTime, VOLUME_RAMP_S)
+  );
+};
+
+// Plays a sample once the slider settles. Music is already playing, so it needs none.
+export const previewBattleshitVolume = (type: BattleshitVolumeType) => {
+  clearTimeout(previewTimer);
+  if (type === 'music') return;
+  previewTimer = setTimeout(() => {
+    if (type === 'voice') playVoice('voiceSunk', 0);
+    else play('hit', 'effects');
+  }, PREVIEW_DELAY_MS);
+};
+
 export const stopBattleshitAudio = () => {
+  clearTimeout(previewTimer);
   stopVoice();
   document.removeEventListener('visibilitychange', handleVisibility);
   player?.ctx.close().catch(() => {});

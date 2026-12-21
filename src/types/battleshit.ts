@@ -44,6 +44,11 @@ export type BattleshitSoundId =
   | 'voiceWin'
   | 'voiceLose';
 
+export type BattleshitVolumeType = 'effects' | 'voice' | 'music';
+
+// Percent, 0 to 100
+export type BattleshitVolumes = Record<BattleshitVolumeType, number>;
+
 export interface BattleshitArt {
   ships: Record<BattleshitShipId, string>;
   water: string;

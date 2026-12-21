@@ -1,10 +1,11 @@
-import { BOARD_SIZE, FLEET, LOW_PLUNGERS, START_PLUNGERS } from '@/constants/battleshit';
+import { BOARD_SIZE, DEFAULT_VOLUMES, FLEET, LOW_PLUNGERS, START_PLUNGERS } from '@/constants/battleshit';
 import type {
   BattleshitEvent,
   BattleshitGame,
   BattleshitShip,
   BattleshitShipDef,
-  BattleshitStats
+  BattleshitStats,
+  BattleshitVolumes
 } from '@/types/battleshit';
 
 const CELL_COUNT = BOARD_SIZE * BOARD_SIZE;
@@ -107,6 +108,20 @@ export const recordResult = (stats: BattleshitStats, game: BattleshitGame): Batt
     best: won ? Math.max(stats.best ?? 0, game.plungers) : stats.best
   };
 };
+
+/** Saved volumes with anything missing or invalid replaced by its default. */
+export const readVolumes = (stored: Partial<BattleshitVolumes> | null | undefined): BattleshitVolumes => {
+  const read = (type: keyof BattleshitVolumes) => {
+    const value = stored?.[type];
+    return typeof value === 'number' && Number.isFinite(value)
+      ? Math.min(100, Math.max(0, value))
+      : DEFAULT_VOLUMES[type];
+  };
+  return { effects: read('effects'), voice: read('voice'), music: read('music') };
+};
+
+/** Squared, because loudness is not heard linearly: half way on the slider should sound about half as loud. */
+export const volumeGain = (percent: number) => (percent / 100) ** 2;
 
 /** What just happened, for the status line and the live region. */
 export const statusText = (game: BattleshitGame): string => {

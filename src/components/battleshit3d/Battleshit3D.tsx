@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 import { BattleshitFleet } from '@/components/battleshit/BattleshitFleet';
+import { BattleshitVolume } from '@/components/battleshit/BattleshitVolume';
 import { Battleshit3DCells } from '@/components/battleshit3d/Battleshit3DCells';
 import { Button } from '@/components/Button';
 import { LOW_PLUNGERS, START_PLUNGERS } from '@/constants/battleshit';
@@ -21,7 +22,7 @@ const BattleshitScene = dynamic(
 );
 
 export const Battleshit3D = () => {
-  const { game, stats, muted, start, fireAt, toggleMuted } = useBattleshitGame(BATTLESHIT_3D_STATS_KEY);
+  const { game, stats, muted, volumes, start, fireAt, toggleMuted, setVolume } = useBattleshitGame(BATTLESHIT_3D_STATS_KEY);
   const webgl = useWebgl2();
   const [hoverCell, setHoverCell] = useState<number | null>(null);
   const [focusCell, setFocusCell] = useState<number | null>(null);
@@ -116,6 +117,7 @@ export const Battleshit3D = () => {
               </div>
             ))}
           </dl>
+          <BattleshitVolume volumes={volumes} onChange={setVolume} />
         </div>
       </div>
     </main>
