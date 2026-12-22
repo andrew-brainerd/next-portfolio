@@ -64,6 +64,15 @@ export const useBrainTrustAudio = (game: BrainTrustGame | undefined, serverNow: 
     return lineRef.current;
   }, []);
 
+  // Leaving the page stops the host mid-sentence.
+  useEffect(
+    () => () => {
+      readingRef.current?.pause();
+      lineRef.current?.pause();
+    },
+    []
+  );
+
   const readingPlaying = usePlaying(reading);
   const linePlaying = usePlaying(lineEl);
 
