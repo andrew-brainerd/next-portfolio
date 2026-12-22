@@ -18,15 +18,6 @@ interface MembersPanelProps {
   onChanged: () => void | Promise<void>;
 }
 
-// Best-effort extraction of a server-provided message (e.g. the 409 "already a member").
-const errorMessage = (err: unknown, fallback: string): string => {
-  if (typeof err === 'object' && err !== null && 'response' in err) {
-    const response = (err as { response?: { data?: { message?: string } } }).response;
-    if (response?.data?.message) return response.data.message;
-  }
-  return fallback;
-};
-
 export const MembersPanel = ({ pantry, currentUserId, isOwner, onChanged }: MembersPanelProps) => {
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -34,6 +25,7 @@ export const MembersPanel = ({ pantry, currentUserId, isOwner, onChanged }: Memb
   const [inviteError, setInviteError] = useState<string | null>(null);
   const [inviteNotice, setInviteNotice] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<string | null>(null);
+  const [actionError, setActionError] = useState('');
 
   const handleInvite = async () => {
     const trimmed = email.trim();
@@ -42,13 +34,17 @@ export const MembersPanel = ({ pantry, currentUserId, isOwner, onChanged }: Memb
     setInviteError(null);
     setInviteNotice(null);
     try {
-      await inviteByEmail(pantry.id, trimmed);
+      const result = await inviteByEmail(pantry.id, trimmed);
+      if (!result.ok) {
+        setInviteError(result.message);
+        return;
+      }
       setEmail('');
       setInviteNotice(`Invite sent to ${trimmed}.`);
       await onChanged();
     } catch (err) {
       console.error(err);
-      setInviteError(errorMessage(err, 'Could not send invite. Please try again.'));
+      setInviteError('Could not send invite. Please try again.');
     } finally {
       setInviting(false);
     }
@@ -56,11 +52,13 @@ export const MembersPanel = ({ pantry, currentUserId, isOwner, onChanged }: Memb
 
   const handleRevoke = async (inviteId: string) => {
     setPendingAction(inviteId);
+    setActionError('');
     try {
       await revokeInvite(pantry.id, inviteId);
       await onChanged();
     } catch (err) {
       console.error(err);
+      setActionError('Couldn’t revoke that invite. Try again.');
     } finally {
       setPendingAction(null);
     }
@@ -70,11 +68,13 @@ export const MembersPanel = ({ pantry, currentUserId, isOwner, onChanged }: Memb
     const member = pantry.members.find(m => m.userId === userId);
     if (!window.confirm(`Remove ${member?.displayName ?? 'this member'} from the pantry?`)) return;
     setPendingAction(userId);
+    setActionError('');
     try {
       await removeMember(pantry.id, userId);
       await onChanged();
     } catch (err) {
       console.error(err);
+      setActionError('Couldn’t remove them. Try again.');
     } finally {
       setPendingAction(null);
     }
@@ -83,18 +83,21 @@ export const MembersPanel = ({ pantry, currentUserId, isOwner, onChanged }: Memb
   const handleLeave = async () => {
     if (!window.confirm('Leave this pantry? You will lose access to it.')) return;
     setPendingAction(currentUserId);
+    setActionError('');
     try {
       await removeMember(pantry.id, currentUserId);
       router.push(OISHII_ROUTE);
       router.refresh();
     } catch (err) {
       console.error(err);
+      setActionError('Couldn’t leave the pantry. Try again.');
       setPendingAction(null);
     }
   };
 
   return (
     <div>
+      <AuthMessage isError message={actionError} />
       <PanelSection title={`${pantry.members.length} ${pantry.members.length === 1 ? 'member' : 'members'}`}>
         <ul className="m-0 list-none space-y-1 p-0">
           {pantry.members.map(member => {

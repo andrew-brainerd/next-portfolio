@@ -46,7 +46,7 @@ export const BoardDisplay = () => {
 
   const loadNotes = useCallback(async () => {
     const list = await getBoardNotes();
-    setNotes(list ?? []);
+    if (list) setNotes(list);
   }, []);
 
   useEffect(() => {

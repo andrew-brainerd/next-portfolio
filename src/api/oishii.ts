@@ -1,6 +1,7 @@
 'use server';
 
-import { deleteRequest, getRequest, patchRequest, postRequest, putRequest } from '@/api/client';
+import { apiRequest, deleteRequest, getRequest, patchRequest, postRequest, putRequest } from '@/api/client';
+import type { ApiResult } from '@/types/api';
 import type {
   AcceptInviteResult,
   AddItemInput,
@@ -56,9 +57,8 @@ export const removeMember = async (id: string, userId: string): Promise<void> =>
   await deleteRequest(`/oishii/pantries/${id}/members/${userId}`);
 };
 
-export const inviteByEmail = async (id: string, email: string): Promise<PantryInvite> => {
-  return postRequest<{ email: string }, PantryInvite>(`/oishii/pantries/${id}/invites`, { email });
-};
+export const inviteByEmail = async (id: string, email: string): Promise<ApiResult<PantryInvite>> =>
+  apiRequest<PantryInvite>('post', `/oishii/pantries/${id}/invites`, { email });
 
 export const listInvites = async (id: string): Promise<PantryInvite[]> => {
   const response = await getRequest<ListInvitesResponse>(`/oishii/pantries/${id}/invites`);

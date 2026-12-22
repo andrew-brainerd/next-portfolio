@@ -14,17 +14,20 @@ interface ItemGridProps {
 
 export const ItemGrid = ({ pantry, onChanged }: ItemGridProps) => {
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [error, setError] = useState('');
 
   const memberName = (userId: string) =>
     pantry.members.find(member => member.userId === userId)?.displayName ?? 'someone';
 
   const run = async (item: PantryItem, action: () => Promise<unknown>) => {
     setPendingId(item.id);
+    setError('');
     try {
       await action();
       await onChanged();
     } catch (err) {
       console.error(err);
+      setError(`Couldn’t update ${item.name}. Try again.`);
     } finally {
       setPendingId(null);
     }
@@ -41,6 +44,7 @@ export const ItemGrid = ({ pantry, onChanged }: ItemGridProps) => {
 
   return (
     <div className="space-y-8">
+      {error && <p className="text-sm text-danger">{error}</p>}
       {groupItemsByCategory(pantry.items).map(group => (
         <section key={group.category}>
           <h3 className="mb-3 flex items-baseline gap-2 font-oswald text-xl text-fg">

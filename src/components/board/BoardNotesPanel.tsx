@@ -26,29 +26,34 @@ export const BoardNotesPanel = ({ notes, onChange }: BoardNotesPanelProps) => {
   const [text, setText] = useState('');
   const [color, setColor] = useState('');
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const run = async (action: () => Promise<unknown>, message: string) => {
+    setError('');
+    try {
+      await action();
+    } catch {
+      setError(message);
+    }
+    await onChange();
+  };
 
   const add = async () => {
     if (!text.trim() || busy) return;
     setBusy(true);
-    try {
+    await run(async () => {
       await createBoardNote({ text, color: color || null });
       setText('');
       setColor('');
-      await onChange();
-    } finally {
-      setBusy(false);
-    }
+    }, 'Couldn’t add that note. Try again.');
+    setBusy(false);
   };
 
-  const toggle = async (note: BoardNote) => {
-    await updateBoardNote(note.id, { enabled: !note.enabled }).catch(() => undefined);
-    await onChange();
-  };
+  const toggle = (note: BoardNote) =>
+    run(() => updateBoardNote(note.id, { enabled: !note.enabled }), 'Couldn’t change that note. Try again.');
 
-  const remove = async (note: BoardNote) => {
-    await removeBoardNote(note.id).catch(() => undefined);
-    await onChange();
-  };
+  const remove = (note: BoardNote) =>
+    run(() => removeBoardNote(note.id), 'Couldn’t delete that note. Try again.');
 
   return (
     <div className="w-full rounded-2xl border border-line bg-surface p-4" style={{ maxWidth: 'min(96vw, 1080px)' }}>
@@ -86,6 +91,8 @@ export const BoardNotesPanel = ({ notes, onChange }: BoardNotesPanelProps) => {
           Add
         </button>
       </div>
+
+      {error && <p className="mb-3 text-sm text-danger">{error}</p>}
 
       {notes.length === 0 ? (
         <p className="text-sm text-subtle">No notes yet. Add one above and it joins the rotation.</p>
