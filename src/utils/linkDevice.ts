@@ -15,6 +15,9 @@ export const linkSuccessMessage = (kind?: string): string => {
   if (kind === 'drewtube') {
     return 'DrewTube is now syncing with your account. You can close this page.';
   }
+  if (kind === 'braintrust') {
+    return 'Brain Trust is signed in on your TV. It continues in a few seconds, so you can close this page.';
+  }
   return 'Device linked! It should continue in a few seconds.';
 };
 
