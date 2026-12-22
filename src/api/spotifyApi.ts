@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { useSpotifyAuth } from '@/hooks/usePeapod';
 import { brainerdApiBaseUrl } from '@/utils/brainerdApiUrl';
 
 const SPOTIFY_ACCESS_TOKEN_KEY = 'spotifyAccessToken';
@@ -9,8 +10,9 @@ const spotifyApi = axios.create({
   headers: { 'Content-Type': 'application/json' }
 });
 
-spotifyApi.interceptors.request.use(config => {
-  const token = typeof window !== 'undefined' ? localStorage.getItem(SPOTIFY_ACCESS_TOKEN_KEY) : null;
+spotifyApi.interceptors.request.use(async config => {
+  const fresh = await useSpotifyAuth.getState().getFreshToken();
+  const token = fresh ?? (typeof window !== 'undefined' ? localStorage.getItem(SPOTIFY_ACCESS_TOKEN_KEY) : null);
   if (token) {
     config.headers['x-spotify-token'] = token;
   }

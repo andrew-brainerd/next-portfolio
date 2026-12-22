@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { isAxiosError } from 'axios';
 import {
   getPod,
   updateCurrentlyPlaying,
@@ -31,12 +32,16 @@ import {
   seek as spotifySeek,
   transferPlayback as spotifyTransferPlayback
 } from '@/api/spotifyClient';
-import { getChannel } from '@/utils/pusher';
+import { getChannel, leaveChannel, onPusherReconnect } from '@/utils/pusher';
 import { useSpotifyAuth, usePodConnection, useNowPlayingSync, usePeapodNotify } from '@/hooks/usePeapod';
 import { useSpotifyPlayer } from '@/hooks/useSpotifyPlayer';
 import type { NowPlaying, Pod, SpotifyDevice, SpotifyProfile, SpotifyTrack } from '@/types/peapod';
 
+const ignore = () => undefined;
+
 export interface PodSession {
+  /** Why there's no pod to show: it's gone, or it couldn't be loaded. */
+  loadError: 'missing' | 'failed' | null;
   pod: Pod | null;
   profile: SpotifyProfile | null;
   devices: SpotifyDevice[];
@@ -62,12 +67,14 @@ export interface PodSession {
   removeFromQueue: (track: SpotifyTrack) => Promise<void>;
   toggleFavorite: () => void;
   toggleFavoriteTrack: (track: SpotifyTrack) => Promise<void>;
+  addFavoriteTrack: (track: SpotifyTrack) => Promise<void>;
+  retry: () => Promise<void>;
 }
 
 export const usePodSession = (podId: string): PodSession => {
-  const accessToken = useSpotifyAuth(s => s.accessToken);
+  const hasToken = useSpotifyAuth(s => !!s.accessToken);
   const displayNotification = usePeapodNotify(s => s.displayNotification);
-  const { isConnected, setConnecting, setConnected, setDisconnected } = usePodConnection();
+  const { setConnecting, setConnected, setDisconnected } = usePodConnection();
   const { nowPlaying: syncedNowPlaying, setNowPlaying: setSyncedNowPlaying } = useNowPlayingSync();
 
   const [pod, setPod] = useState<Pod | null>(null);
@@ -76,7 +83,7 @@ export const usePodSession = (podId: string): PodSession => {
   const [nowPlaying, setNowPlaying] = useState<NowPlaying>({});
   const [favoriteTrackIds, setFavoriteTrackIds] = useState<Set<string>>(new Set());
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
-  const [isSyncing, setIsSyncing] = useState(false);
+  const [loadError, setLoadError] = useState<PodSession['loadError']>(null);
 
   const prevTrackNameRef = useRef<string | undefined>(undefined);
   const prevTrackItemRef = useRef<SpotifyTrack | undefined>(undefined);
@@ -87,7 +94,8 @@ export const usePodSession = (podId: string): PodSession => {
   const isPlayingNextRef = useRef(false);
   const activeSessionIdRef = useRef<string | null>(null);
   const hasAttemptedResumeRef = useRef(false);
-  const devicesRef = useRef<SpotifyDevice[]>([]);
+  const podRef = useRef<Pod | null>(null);
+  const latestPodLoad = useRef(0);
   const displayItemRef = useRef<SpotifyTrack | undefined>(undefined);
 
   useEffect(() => {
@@ -95,27 +103,81 @@ export const usePodSession = (podId: string): PodSession => {
   }, [activeSessionId]);
 
   useEffect(() => {
-    devicesRef.current = devices;
-  }, [devices]);
+    podRef.current = pod;
+  }, [pod]);
+
+  const isPodOwner = !!pod?.owner && !!profile?.id && pod.owner.id === profile.id;
+
+  const fetchPod = useCallback(async () => {
+    if (!hasToken) return;
+    const load = ++latestPodLoad.current;
+    try {
+      const data = await getPod(podId);
+      if (load !== latestPodLoad.current) return;
+      setLoadError(null);
+      if (data) setPod(data);
+    } catch (err) {
+      if (load !== latestPodLoad.current) return;
+      setLoadError(isAxiosError(err) && err.response?.status === 404 ? 'missing' : 'failed');
+    }
+  }, [hasToken, podId]);
+
+  // Shows a queue change at once; if it can't be saved, says so and goes back to the saved queue.
+  const changeQueue = useCallback(
+    async (change: (queue: SpotifyTrack[]) => SpotifyTrack[], save: () => Promise<unknown>) => {
+      const current = podRef.current;
+      if (!current) return;
+      latestPodLoad.current++;
+      const next = { ...current, queue: change(current.queue) };
+      podRef.current = next;
+      setPod(next);
+      try {
+        await save();
+      } catch {
+        displayNotification('Couldn’t update the queue', { icon: 'error' });
+        await fetchPod();
+      }
+    },
+    [displayNotification, fetchPod]
+  );
+
+  const refreshDevices = useCallback(async () => {
+    const data = await getMyDevices().catch(ignore);
+    if (data?.devices) setDevices(data.devices);
+    return data?.devices as SpotifyDevice[] | undefined;
+  }, []);
+
+  const attempt = useCallback(
+    async (action: () => Promise<unknown>, message: string) => {
+      try {
+        await action();
+      } catch {
+        displayNotification(message, { icon: 'error' });
+      }
+    },
+    [displayNotification]
+  );
 
   const handlePlayerStateChange = useCallback(
     (data: NowPlaying) => {
       setNowPlaying(data);
       const currentUri = data.item?.uri;
 
-      if (currentUri) {
-        updateCurrentlyPlaying(podId, currentUri);
-
-        if (currentUri !== lastPlayedUriRef.current && activeSessionIdRef.current && data.item) {
-          addTrackToSession(podId, activeSessionIdRef.current, data.item as SpotifyTrack);
+      if (currentUri && data.item) {
+        const track = data.item;
+        if (currentUri !== lastPlayedUriRef.current) {
+          updateCurrentlyPlaying(podId, currentUri).catch(ignore);
+          if (activeSessionIdRef.current) {
+            addTrackToSession(podId, activeSessionIdRef.current, track).catch(ignore);
+          }
         }
 
-        setPod(prev => {
-          if (!prev || !prev.queue.some(t => t.uri === currentUri)) return prev;
-          const updatedQueue = prev.queue.filter(t => t.uri !== currentUri);
-          removeFromPlayQueue(podId, data.item as SpotifyTrack);
-          return { ...prev, queue: updatedQueue };
-        });
+        if (podRef.current?.queue.some(t => t.uri === currentUri)) {
+          void changeQueue(
+            queue => queue.filter(t => t.uri !== currentUri),
+            () => removeFromPlayQueue(podId, track)
+          );
+        }
 
         lastPlayedUriRef.current = currentUri;
         if (activeSessionIdRef.current) {
@@ -126,132 +188,140 @@ export const usePodSession = (podId: string): PodSession => {
       if (playNextDebounceRef.current) clearTimeout(playNextDebounceRef.current);
 
       if (!data.is_playing && data.progress_ms === 0 && lastPlayedUriRef.current && !isPlayingNextRef.current) {
-        playNextDebounceRef.current = setTimeout(() => {
+        playNextDebounceRef.current = setTimeout(async () => {
           isPlayingNextRef.current = true;
-          setPod(prev => {
-            if (!prev) {
-              isPlayingNextRef.current = false;
-              return prev;
+          try {
+            const queued = podRef.current?.queue[0];
+            if (queued) {
+              await spotifyPlay({ uris: [queued.uri] });
+            } else if (podRef.current && activeSessionIdRef.current) {
+              const favs = (await getFavorites(podId))?.items || [];
+              const unplayed = favs.filter(f => !sessionPlayedUrisRef.current.has(f.track.uri));
+              if (unplayed.length > 0) {
+                const randomFav = unplayed[Math.floor(Math.random() * unplayed.length)];
+                await spotifyPlay({ uris: [randomFav.track.uri] });
+              }
             }
-            if (prev.queue.length > 0) {
-              const nextTrack = prev.queue[0];
-              spotifyPlay({ uris: [nextTrack.uri] }).finally(() => {
-                isPlayingNextRef.current = false;
-              });
-            } else if (activeSessionIdRef.current) {
-              getFavorites(podId).then(favData => {
-                const favs = favData?.items || [];
-                const unplayed = favs.filter(f => !sessionPlayedUrisRef.current.has(f.track.uri));
-                if (unplayed.length > 0) {
-                  const randomFav = unplayed[Math.floor(Math.random() * unplayed.length)];
-                  spotifyPlay({ uris: [randomFav.track.uri] }).finally(() => {
-                    isPlayingNextRef.current = false;
-                  });
-                } else {
-                  isPlayingNextRef.current = false;
-                }
-              });
-            } else {
-              isPlayingNextRef.current = false;
-            }
-            return prev;
-          });
+          } catch {
+            displayNotification('Couldn’t play the next song', { icon: 'error' });
+          } finally {
+            isPlayingNextRef.current = false;
+          }
         }, 500);
       } else if (data.is_playing) {
         isPlayingNextRef.current = false;
       }
     },
-    [podId]
+    [podId, changeQueue, displayNotification]
+  );
+
+  useEffect(
+    () => () => {
+      if (playNextDebounceRef.current) clearTimeout(playNextDebounceRef.current);
+    },
+    []
   );
 
   const { deviceId: browserDeviceId, isReady: isPlayerReady } = useSpotifyPlayer({
-    accessToken,
+    enabled: hasToken && isPodOwner,
     onStateChange: handlePlayerStateChange
   });
 
-  const isPodOwner = !!pod?.owner && !!profile?.id && pod.owner.id === profile.id;
-  const displayNowPlaying = isPodOwner ? nowPlaying : syncedNowPlaying || nowPlaying;
+  const displayNowPlaying = isPodOwner ? nowPlaying : (syncedNowPlaying ?? nowPlaying);
   const isPlaying = displayNowPlaying?.is_playing;
   const trackName = displayNowPlaying?.item?.name;
   const currentTrackUri = displayNowPlaying?.item?.uri;
   const isCurrentFavorited = !!currentTrackUri && favoriteTrackIds.has(currentTrackUri);
   const nextInQueue = pod?.queue?.[0];
 
-  const fetchPod = useCallback(async () => {
-    if (!accessToken) return;
-    const data = await getPod(podId);
-    if (data) setPod(data as Pod);
-  }, [accessToken, podId]);
+  const activeMembers = pod?.activeMembers?.join() ?? '';
 
   useEffect(() => {
-    if (!accessToken) return;
-    getSpotifyProfile().then(setProfile);
-  }, [accessToken]);
+    if (!hasToken) return;
+    getSpotifyProfile()
+      .then(setProfile)
+      .catch(() => displayNotification('Couldn’t reach Spotify', { icon: 'error' }));
+  }, [hasToken, displayNotification]);
 
   useEffect(() => {
-    const timeout = setTimeout(fetchPod, 0);
+    const refetch = () => void fetchPod();
+    const refetchWhenShown = () => {
+      if (document.visibilityState === 'visible') refetch();
+    };
+    const timeout = setTimeout(refetch, 0);
     const channel = getChannel(podId);
-    channel.bind('podUpdated', fetchPod);
+    channel.bind('podUpdated', refetch);
+    channel.bind('memberAdded', refetch);
+    const stopReconnect = onPusherReconnect(refetch);
+    document.addEventListener('visibilitychange', refetchWhenShown);
     return () => {
       clearTimeout(timeout);
-      channel.unbind('podUpdated');
+      channel.unbind('podUpdated', refetch);
+      channel.unbind('memberAdded', refetch);
+      stopReconnect();
+      document.removeEventListener('visibilitychange', refetchWhenShown);
+      leaveChannel(podId);
     };
   }, [fetchPod, podId]);
 
-  useEffect(() => {
-    if (accessToken && podId && profile) {
-      addMemberToPod(podId, profile);
-    }
-  }, [accessToken, podId, profile]);
+  const podLoaded = !!pod;
 
+  // Guests follow what the owner is playing.
   useEffect(() => {
-    if (!accessToken || !pod || !profile) return;
-
-    if (isPodOwner && !isConnected) {
-      setConnecting(podId);
-      addActiveMemberToPod(podId, profile).then(() => setConnected());
-    } else if (!isPodOwner && !isSyncing) {
-      setConnecting(podId);
-      addActiveMemberToPod(podId, profile).then(() => {
-        setConnected();
-        const channel = getChannel(podId);
-        channel.bind('nowPlaying', (data: NowPlaying) => {
-          setSyncedNowPlaying(data);
-        });
-        setIsSyncing(true);
-      });
-    }
-  }, [accessToken, pod, profile, isPodOwner, isConnected, isSyncing, podId, setConnecting, setConnected, setSyncedNowPlaying]);
-
-  useEffect(() => {
-    if (!podId || !profile) return;
+    if (!podLoaded || !profile || isPodOwner) return;
     const channel = getChannel(podId);
-    channel.bind('memberAdded', () => fetchPod());
+    const follow = (data: NowPlaying) => setSyncedNowPlaying(data);
+    channel.bind('nowPlaying', follow);
     return () => {
-      channel.unbind('memberAdded');
+      channel.unbind('nowPlaying', follow);
+      setSyncedNowPlaying(null);
     };
-  }, [podId, profile, fetchPod]);
+  }, [podLoaded, profile, isPodOwner, podId, setSyncedNowPlaying]);
 
   useEffect(() => {
-    if (!accessToken) return;
+    if (!podLoaded || !profile) return;
+    let active = true;
+    const join = async () => {
+      setConnecting(podId);
+      // Refused for someone who's already a member, which is fine.
+      await addMemberToPod(podId, profile).catch(ignore);
+      if (!active) return;
+      try {
+        await addActiveMemberToPod(podId, profile);
+        if (active) setConnected();
+      } catch {
+        if (active) setDisconnected();
+      }
+    };
+    void join();
+    return () => {
+      active = false;
+      removeActiveMemberFromPod(podId, profile.id).catch(ignore);
+      setDisconnected();
+    };
+  }, [podLoaded, podId, profile, setConnecting, setConnected, setDisconnected]);
+
+  // Asked again when someone joins, so they're sent the current song and position.
+  useEffect(() => {
+    if (!isPodOwner) return;
     getMyNowPlaying()
       .then(data => {
         if (data) setNowPlaying(data);
       })
-      .catch(() => {});
-  }, [accessToken, isPlayerReady]);
+      .catch(ignore);
+  }, [isPodOwner, isPlayerReady, activeMembers]);
 
   useEffect(() => {
-    if (!accessToken) return;
+    if (!hasToken) return;
     getFavorites(podId)
       .then(data => {
         setFavoriteTrackIds(new Set((data?.items || []).map(f => f.trackId)));
       })
-      .catch(() => {});
-  }, [accessToken, podId]);
+      .catch(ignore);
+  }, [hasToken, podId]);
 
   useEffect(() => {
-    if (!accessToken) return;
+    if (!hasToken) return;
     getActiveSession(podId)
       .then(data => {
         if (data?.session) {
@@ -259,30 +329,24 @@ export const usePodSession = (podId: string): PodSession => {
           sessionPlayedUrisRef.current = new Set(data.session.tracks.map(t => t.uri));
         }
       })
-      .catch(() => {});
-  }, [accessToken, podId]);
+      .catch(ignore);
+  }, [hasToken, podId]);
 
+  // This browser only takes over when the owner isn't already listening somewhere else.
   useEffect(() => {
-    if (!isPodOwner || !accessToken) return;
-    getMyDevices().then(data => {
-      if (data?.devices) setDevices(data.devices);
-    });
-  }, [isPodOwner, accessToken]);
-
-  useEffect(() => {
-    if (!isPlayerReady || !browserDeviceId) return;
-    // Read latest devices via ref so changes to `devices` don't re-trigger transfer.
-    const hasActiveDevice = devicesRef.current.some(d => d.is_active);
-    if (!hasActiveDevice) {
-      spotifyTransferPlayback([browserDeviceId], false)
-        .catch(() => {})
-        .then(() => {
-          getMyDevices().then(data => {
-            if (data?.devices) setDevices(data.devices);
-          });
-        });
-    }
-  }, [isPlayerReady, browserDeviceId]);
+    if (!isPodOwner) return;
+    let active = true;
+    const connect = async () => {
+      const found = await refreshDevices();
+      if (!active || !found || !isPlayerReady || !browserDeviceId || found.some(d => d.is_active)) return;
+      await spotifyTransferPlayback([browserDeviceId], false).catch(ignore);
+      if (active) await refreshDevices();
+    };
+    void connect();
+    return () => {
+      active = false;
+    };
+  }, [isPodOwner, isPlayerReady, browserDeviceId, refreshDevices]);
 
   useEffect(() => {
     if (hasAttemptedResumeRef.current) return;
@@ -296,11 +360,11 @@ export const usePodSession = (podId: string): PodSession => {
   }, [isPodOwner, isPlayerReady, browserDeviceId, nowPlaying, pod?.currentlyPlaying, podId]);
 
   useEffect(() => {
-    if (accessToken && isPodOwner && nowPlaying && Object.keys(nowPlaying).length > 0) {
-      pushNowPlayingToClients(podId, nowPlaying);
+    if (isPodOwner && nowPlaying && Object.keys(nowPlaying).length > 0) {
+      pushNowPlayingToClients(podId, nowPlaying).catch(ignore);
       sessionStorage.setItem(`pod_${podId}_playing`, String(!!nowPlaying.is_playing));
     }
-  }, [accessToken, nowPlaying, isPodOwner, podId]);
+  }, [nowPlaying, isPodOwner, podId]);
 
   // Keep latest displayed item in a ref so the track-history effect can capture
   // it on a track change without re-running when the item reference churns.
@@ -317,7 +381,7 @@ export const usePodSession = (podId: string): PodSession => {
     ) {
       const listenedMs = Date.now() - trackStartTimeRef.current;
       if (listenedMs >= 30000) {
-        addToPlayHistory(podId, prevTrackItemRef.current);
+        addToPlayHistory(podId, prevTrackItemRef.current).catch(ignore);
       }
     }
     prevTrackNameRef.current = trackName;
@@ -325,163 +389,167 @@ export const usePodSession = (podId: string): PodSession => {
     trackStartTimeRef.current = Date.now();
   }, [trackName, isPodOwner, podId]);
 
-  useEffect(() => {
-    return () => {
-      if (profile) {
-        removeActiveMemberFromPod(podId, profile.id);
-      }
-      setDisconnected();
-    };
-  }, [podId, profile, setDisconnected]);
-
   const updatePodName = useCallback(
-    async (name: string) => {
-      if (!pod) return;
-      await updatePodNameApi(podId, name);
-      setPod({ ...pod, name });
-    },
-    [pod, podId]
+    (name: string) =>
+      attempt(async () => {
+        await updatePodNameApi(podId, name);
+        setPod(prev => prev && { ...prev, name });
+      }, 'Couldn’t rename the pod'),
+    [attempt, podId]
   );
 
-  const play = useCallback(async () => {
-    try {
-      if (browserDeviceId) {
-        await spotifyTransferPlayback([browserDeviceId], true);
-      } else {
-        await spotifyPlay();
-      }
-    } catch {
-      await spotifyPlay().catch(() => {});
-    }
-    const trackUri = displayNowPlaying?.item?.uri;
-    if (trackUri) updateCurrentlyPlaying(podId, trackUri);
-  }, [browserDeviceId, displayNowPlaying, podId]);
+  const play = useCallback(
+    () =>
+      attempt(async () => {
+        try {
+          if (browserDeviceId) await spotifyTransferPlayback([browserDeviceId], true);
+          else await spotifyPlay();
+        } catch {
+          await spotifyPlay();
+        }
+      }, 'Couldn’t start playing'),
+    [attempt, browserDeviceId]
+  );
 
-  const pause = useCallback(async () => {
-    await spotifyPause();
-  }, []);
+  const pause = useCallback(() => attempt(spotifyPause, 'Couldn’t pause'), [attempt]);
 
-  const next = useCallback(async () => {
-    await skipToNext();
-  }, []);
+  const next = useCallback(() => attempt(skipToNext, 'Couldn’t skip'), [attempt]);
 
-  const seek = useCallback(async (positionMs: number) => {
-    await spotifySeek(positionMs);
-  }, []);
+  const seek = useCallback(
+    (positionMs: number) => attempt(() => spotifySeek(positionMs), 'Couldn’t move to that point'),
+    [attempt]
+  );
 
-  const transferPlayback = useCallback(async (deviceId: string) => {
-    await spotifyTransferPlayback([deviceId], true);
-    setTimeout(() => {
-      getMyDevices().then(data => {
-        if (data?.devices) setDevices(data.devices);
-      });
-    }, 1500);
-  }, []);
+  const transferPlayback = useCallback(
+    async (deviceId: string) => {
+      await attempt(() => spotifyTransferPlayback([deviceId], true), 'Couldn’t switch devices');
+      setTimeout(refreshDevices, 1500);
+    },
+    [attempt, refreshDevices]
+  );
 
   const playTrack = useCallback(
-    async (track: SpotifyTrack) => {
-      if (browserDeviceId) {
-        await spotifyTransferPlayback([browserDeviceId], false);
-      }
-      await spotifyPlay({ uris: [track.uri] });
-      updateCurrentlyPlaying(podId, track.uri);
-    },
-    [browserDeviceId, podId]
+    (track: SpotifyTrack) =>
+      attempt(async () => {
+        if (browserDeviceId) await spotifyTransferPlayback([browserDeviceId], false);
+        await spotifyPlay({ uris: [track.uri] });
+      }, `Couldn’t play "${track.name}"`),
+    [attempt, browserDeviceId]
   );
 
-  const startSession = useCallback(async () => {
-    sessionPlayedUrisRef.current = new Set();
-    const session = await startSessionApi(podId);
-    setActiveSessionId(session.id);
-    if (browserDeviceId) {
-      await spotifyTransferPlayback([browserDeviceId], false).catch(() => {});
-    }
-    const uris = pod?.queue?.map(t => t.uri) || [];
-    if (uris.length > 0) {
-      await spotifyPlay({ uris });
-      if (uris[0]) updateCurrentlyPlaying(podId, uris[0]);
-    } else {
-      const favData = await getFavorites(podId);
-      const favs = favData?.items || [];
-      if (favs.length > 0) {
-        const randomFav = favs[Math.floor(Math.random() * favs.length)];
-        await spotifyPlay({ uris: [randomFav.track.uri] });
-      }
-    }
-  }, [podId, browserDeviceId, pod?.queue]);
+  const startSession = useCallback(
+    () =>
+      attempt(async () => {
+        const session = await startSessionApi(podId);
+        sessionPlayedUrisRef.current = new Set();
+        activeSessionIdRef.current = session.id;
+        setActiveSessionId(session.id);
+        if (browserDeviceId) await spotifyTransferPlayback([browserDeviceId], false).catch(ignore);
 
-  const stopSession = useCallback(async () => {
-    if (activeSessionId) {
-      await endSession(podId, activeSessionId);
-      setActiveSessionId(null);
-    }
-    sessionPlayedUrisRef.current = new Set();
-    await spotifyPause();
-  }, [activeSessionId, podId]);
+        const uris = podRef.current?.queue.map(t => t.uri) ?? [];
+        if (uris.length > 0) {
+          await spotifyPlay({ uris });
+          return;
+        }
+        const favs = (await getFavorites(podId))?.items || [];
+        if (favs.length > 0) {
+          const randomFav = favs[Math.floor(Math.random() * favs.length)];
+          await spotifyPlay({ uris: [randomFav.track.uri] });
+        }
+      }, 'Couldn’t launch the pod'),
+    [attempt, podId, browserDeviceId]
+  );
+
+  const stopSession = useCallback(
+    () =>
+      attempt(async () => {
+        if (activeSessionId) {
+          await endSession(podId, activeSessionId);
+          setActiveSessionId(null);
+        }
+        sessionPlayedUrisRef.current = new Set();
+        await spotifyPause();
+      }, 'Couldn’t stop the pod'),
+    [attempt, activeSessionId, podId]
+  );
 
   const addToQueue = useCallback(
     async (track: SpotifyTrack) => {
-      if (!pod) return;
-      if (pod.queue.some(t => t.uri === track.uri)) {
+      if (podRef.current?.queue.some(t => t.uri === track.uri)) {
         displayNotification(`"${track.name}" is already in the queue`, { icon: 'info' });
         return;
       }
-      setPod({ ...pod, queue: [...pod.queue, track] });
       displayNotification(`Added "${track.name}" to queue`, { icon: 'queue' });
-      await addToPlayQueue(podId, track);
+      await changeQueue(
+        queue => [...queue, track],
+        () => addToPlayQueue(podId, track)
+      );
     },
-    [pod, podId, displayNotification]
+    [podId, changeQueue, displayNotification]
   );
 
   const bulkAddToQueue = useCallback(
     async (tracks: SpotifyTrack[]) => {
-      if (!pod) return;
-      const existingUris = new Set(pod.queue.map(t => t.uri));
+      const existingUris = new Set(podRef.current?.queue.map(t => t.uri));
       const newTracks = tracks.filter(t => !existingUris.has(t.uri));
       if (newTracks.length === 0) {
         displayNotification('All tracks are already in the queue', { icon: 'info' });
         return;
       }
-      setPod({ ...pod, queue: [...pod.queue, ...newTracks] });
       displayNotification(`Added ${newTracks.length} tracks to queue`, { icon: 'queue' });
-      await bulkAddToPlayQueue(podId, newTracks);
+      await changeQueue(
+        queue => [...queue, ...newTracks],
+        () => bulkAddToPlayQueue(podId, newTracks)
+      );
     },
-    [pod, podId, displayNotification]
+    [podId, changeQueue, displayNotification]
   );
 
   const removeFromQueue = useCallback(
+    (track: SpotifyTrack) =>
+      changeQueue(
+        queue => queue.filter(t => t.uri !== track.uri),
+        () => removeFromPlayQueue(podId, track)
+      ),
+    [podId, changeQueue]
+  );
+
+  const addFavoriteTrack = useCallback(
     async (track: SpotifyTrack) => {
-      if (!pod) return;
-      setPod({ ...pod, queue: pod.queue.filter(t => t.uri !== track.uri) });
-      await removeFromPlayQueue(podId, track);
+      if (!profile || favoriteTrackIds.has(track.uri)) return;
+      await attempt(async () => {
+        await addFavorite(podId, track, profile.id);
+        setFavoriteTrackIds(prev => new Set(prev).add(track.uri));
+      }, 'Couldn’t save that favorite');
     },
-    [pod, podId]
+    [attempt, profile, favoriteTrackIds, podId]
   );
 
   const toggleFavoriteTrack = useCallback(
     async (track: SpotifyTrack) => {
-      if (!profile) return;
-      if (favoriteTrackIds.has(track.uri)) {
+      if (!favoriteTrackIds.has(track.uri)) {
+        await addFavoriteTrack(track);
+        return;
+      }
+      await attempt(async () => {
         await removeFavorite(podId, track.uri);
         setFavoriteTrackIds(prev => {
           const nextSet = new Set(prev);
           nextSet.delete(track.uri);
           return nextSet;
         });
-      } else {
-        await addFavorite(podId, track, profile.id);
-        setFavoriteTrackIds(prev => new Set(prev).add(track.uri));
-      }
+      }, 'Couldn’t remove that favorite');
     },
-    [profile, favoriteTrackIds, podId]
+    [attempt, addFavoriteTrack, favoriteTrackIds, podId]
   );
 
   const toggleFavorite = useCallback(() => {
     const track = displayNowPlaying?.item;
-    if (track) toggleFavoriteTrack(track);
+    if (track) void toggleFavoriteTrack(track);
   }, [displayNowPlaying, toggleFavoriteTrack]);
 
   return {
+    loadError,
     pod,
     profile,
     devices,
@@ -506,6 +574,8 @@ export const usePodSession = (podId: string): PodSession => {
     bulkAddToQueue,
     removeFromQueue,
     toggleFavorite,
-    toggleFavoriteTrack
+    toggleFavoriteTrack,
+    addFavoriteTrack,
+    retry: fetchPod
   };
 };

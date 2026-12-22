@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { AnimatePresence } from 'motion/react';
+import { PEAPOD_ROUTE } from '@/constants/routes';
 import { usePodSession } from '@/hooks/usePodSession';
 import { SongSelection } from './SongSelection';
 import { PodSidebar } from './PodSidebar';
@@ -88,6 +90,24 @@ export const PodDetail = ({ podId }: PodDetailProps) => {
     }
     setIsEditingName(false);
   };
+
+  if (!pod && session.loadError) {
+    const missing = session.loadError === 'missing';
+    return (
+      <div className="py-12 text-center">
+        <p className="text-muted">{missing ? 'This pod doesn’t exist anymore.' : 'Couldn’t load this pod.'}</p>
+        {missing ? (
+          <Link href={PEAPOD_ROUTE} className="mt-3 inline-block text-link hover:underline">
+            Back to your pods
+          </Link>
+        ) : (
+          <button type="button" onClick={session.retry} className="mt-3 cursor-pointer text-link hover:underline">
+            Try again
+          </button>
+        )}
+      </div>
+    );
+  }
 
   if (!pod) {
     return <PeapodLoader text="Loading Pod..." />;
@@ -223,9 +243,8 @@ export const PodDetail = ({ podId }: PodDetailProps) => {
             {browseView.type === 'artist' ? (
               <ArtistView
                 artistId={browseView.id}
-                podId={podId}
-                userId={profile?.id}
                 favoriteTrackIds={favoriteTrackIds}
+                onToggleFavorite={session.toggleFavoriteTrack}
                 onBack={() => setBrowseView(null)}
                 onAlbumSelect={albumId => setBrowseView({ type: 'album', id: albumId })}
                 onAddToQueue={session.addToQueue}
@@ -233,9 +252,8 @@ export const PodDetail = ({ podId }: PodDetailProps) => {
             ) : (
               <AlbumView
                 albumId={browseView.id}
-                podId={podId}
-                userId={profile?.id}
                 favoriteTrackIds={favoriteTrackIds}
+                onToggleFavorite={session.toggleFavoriteTrack}
                 onBack={() => setBrowseView(null)}
                 onAddToQueue={session.addToQueue}
               />
@@ -244,12 +262,11 @@ export const PodDetail = ({ podId }: PodDetailProps) => {
         ) : (
           <>
             <SongSelection
-              podId={podId}
-              userId={profile?.id}
               onArtistSelect={artistId => setBrowseView({ type: 'artist', id: artistId })}
               onAlbumSelect={albumId => setBrowseView({ type: 'album', id: albumId })}
               onAddToQueue={session.addToQueue}
               onPlayTrack={session.playTrack}
+              onAddFavorite={session.addFavoriteTrack}
             />
             <div className="flex-1 min-h-0 mt-2.5 overflow-y-auto pb-24">
               <PodSidebar

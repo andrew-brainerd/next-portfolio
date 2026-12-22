@@ -3,10 +3,14 @@ import type { SpotifyAuth, NowPlaying, Pod, SpotifyProfile } from '@/types/peapo
 
 const SPOTIFY_ACCESS_TOKEN = 'spotifyAccessToken';
 const SPOTIFY_EXPIRE_TIME = 'spotifyExpireTime';
-const REFRESH_THRESHOLD_MIN = 1;
+const REFRESH_THRESHOLD_MS = 2 * 60 * 1000;
+const REFRESH_RETRY_MS = 30 * 1000;
 
 export const calculateExpireTime = (expiresIn: number | string): string =>
   new Date(Date.now() + Number(expiresIn) * 1000).toISOString();
+
+export const isExpiring = (expireTime: string | null, now = Date.now()): boolean =>
+  !expireTime || new Date(expireTime).getTime() - now < REFRESH_THRESHOLD_MS;
 
 export const formatTimer = (timer: unknown): string => {
   const totalSeconds = typeof timer === 'number' ? Math.floor(timer / 1000) : 0;
@@ -28,18 +32,35 @@ export const formatTimer = (timer: unknown): string => {
 interface SpotifyAuthState {
   accessToken: string | null;
   expireTime: string | null;
-  isRefreshing: boolean;
   setAuth: (auth: { accessToken: string | null; expireTime?: string }) => void;
   signOut: () => void;
   loadLocalAuth: () => Promise<void>;
   refreshAuth: () => Promise<boolean>;
+  /** The current token, renewed first when it's about to run out. */
+  getFreshToken: () => Promise<string | null>;
   hasAuth: () => boolean;
 }
+
+let refreshing: Promise<boolean> | null = null;
+let retryRefreshAt = 0;
+
+const requestNewToken = async (): Promise<{ accessToken: string; expireTime: string } | null> => {
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_BRAINERD_API_URL}/spotify/refresh`, {
+      method: 'POST',
+      credentials: 'include'
+    });
+    if (!res.ok) return null;
+    const { access_token, expires_in } = await res.json();
+    return access_token ? { accessToken: access_token, expireTime: calculateExpireTime(expires_in) } : null;
+  } catch {
+    return null;
+  }
+};
 
 export const useSpotifyAuth = create<SpotifyAuthState>((set, get) => ({
   accessToken: null,
   expireTime: null,
-  isRefreshing: false,
 
   setAuth: auth => {
     set({
@@ -60,37 +81,24 @@ export const useSpotifyAuth = create<SpotifyAuthState>((set, get) => ({
     set({ accessToken: null, expireTime: null });
   },
 
-  refreshAuth: async () => {
-    if (get().isRefreshing) return false;
-    set({ isRefreshing: true });
-
-    try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_BRAINERD_API_URL}/spotify/refresh`, {
-        method: 'POST',
-        credentials: 'include'
+  // Everyone who asks while a refresh is running waits for that same one.
+  refreshAuth: () => {
+    refreshing ??= requestNewToken()
+      .then(auth => {
+        if (auth) get().setAuth(auth);
+        return !!auth;
+      })
+      .finally(() => {
+        refreshing = null;
       });
+    return refreshing;
+  },
 
-      if (!res.ok) {
-        set({ isRefreshing: false });
-        return false;
-      }
-
-      const data = await res.json();
-      const { access_token, expires_in } = data;
-
-      if (access_token) {
-        const expireTime = calculateExpireTime(expires_in);
-        get().setAuth({ accessToken: access_token, expireTime });
-        set({ isRefreshing: false });
-        return true;
-      }
-
-      set({ isRefreshing: false });
-      return false;
-    } catch {
-      set({ isRefreshing: false });
-      return false;
-    }
+  getFreshToken: async () => {
+    const { accessToken, expireTime, refreshAuth } = get();
+    if (!accessToken || !isExpiring(expireTime) || Date.now() < retryRefreshAt) return accessToken;
+    if (!(await refreshAuth())) retryRefreshAt = Date.now() + REFRESH_RETRY_MS;
+    return get().accessToken;
   },
 
   loadLocalAuth: async () => {
@@ -99,15 +107,9 @@ export const useSpotifyAuth = create<SpotifyAuthState>((set, get) => ({
     const accessToken = localStorage.getItem(SPOTIFY_ACCESS_TOKEN);
     const expireTime = localStorage.getItem(SPOTIFY_EXPIRE_TIME);
 
-    if (accessToken) {
-      const isExpired = expireTime
-        ? (new Date(expireTime).getTime() - Date.now()) / 60000 < REFRESH_THRESHOLD_MIN
-        : true;
-
-      if (!isExpired) {
-        set({ accessToken, expireTime });
-        return;
-      }
+    if (accessToken && !isExpiring(expireTime)) {
+      set({ accessToken, expireTime });
+      return;
     }
 
     // Access token missing or expired — try refreshing via the HTTP-only cookie
@@ -168,7 +170,7 @@ export const usePeapodNotify = create<NotifyState>(set => ({
 
 interface NowPlayingState {
   nowPlaying: NowPlaying | null;
-  setNowPlaying: (np: NowPlaying) => void;
+  setNowPlaying: (np: NowPlaying | null) => void;
 }
 
 export const useNowPlayingSync = create<NowPlayingState>(set => ({

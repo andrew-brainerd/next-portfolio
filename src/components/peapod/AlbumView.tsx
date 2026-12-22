@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { getAlbumDetails } from '@/api/spotifyClient';
-import { addToPlayQueue, addFavorite } from '@/api/peapod';
 import type { SpotifyTrack } from '@/types/peapod';
 import { Track } from './Track';
 import { BackIcon, PlusIcon, HeartIcon } from './Icons';
@@ -14,25 +13,29 @@ interface AlbumData {
 
 interface AlbumViewProps {
   albumId: string;
-  podId: string;
-  userId?: string;
   favoriteTrackIds: Set<string>;
   onBack: () => void;
-  onAddToQueue?: (track: SpotifyTrack) => void;
+  onAddToQueue: (track: SpotifyTrack) => void;
+  onToggleFavorite: (track: SpotifyTrack) => void;
 }
 
-export const AlbumView = ({ albumId, podId, userId, favoriteTrackIds, onBack, onAddToQueue }: AlbumViewProps) => {
+export const AlbumView = ({ albumId, favoriteTrackIds, onBack, onAddToQueue, onToggleFavorite }: AlbumViewProps) => {
   const [data, setData] = useState<AlbumData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const timeout = setTimeout(() => {
+    let active = true;
+    const load = async () => {
       setIsLoading(true);
-      getAlbumDetails(albumId)
-        .then(setData)
-        .finally(() => setIsLoading(false));
-    }, 0);
-    return () => clearTimeout(timeout);
+      const found = await getAlbumDetails(albumId).catch(() => null);
+      if (!active) return;
+      setData(found);
+      setIsLoading(false);
+    };
+    void load();
+    return () => {
+      active = false;
+    };
   }, [albumId]);
 
   if (isLoading) {
@@ -47,19 +50,6 @@ export const AlbumView = ({ albumId, podId, userId, favoriteTrackIds, onBack, on
   const albumImage = album.images?.[1]?.url || album.images?.[0]?.url;
   const artistNames = album.artists?.map(a => a.name).join(', ');
   const year = album.release_date?.split('-')[0];
-
-  const handleAddToQueue = async (track: SpotifyTrack) => {
-    if (onAddToQueue) {
-      onAddToQueue(track);
-    } else {
-      await addToPlayQueue(podId, track);
-    }
-  };
-
-  const handleAddToFavorites = async (track: SpotifyTrack) => {
-    if (!userId) return;
-    await addFavorite(podId, track, userId);
-  };
 
   return (
     <div className="pb-4">
@@ -92,7 +82,7 @@ export const AlbumView = ({ albumId, podId, userId, favoriteTrackIds, onBack, on
           </div>
           <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity pr-2">
             <button
-              onClick={() => handleAddToQueue(track)}
+              onClick={() => onAddToQueue(track)}
               className="text-muted hover:text-link transition-colors cursor-pointer p-2"
               type="button"
               aria-label="Add to queue"
@@ -101,11 +91,11 @@ export const AlbumView = ({ albumId, podId, userId, favoriteTrackIds, onBack, on
               <PlusIcon />
             </button>
             <button
-              onClick={() => handleAddToFavorites(track)}
+              onClick={() => onToggleFavorite(track)}
               className={`transition-colors cursor-pointer p-2 ${favoriteTrackIds.has(track.uri) ? 'text-danger' : 'text-muted hover:text-danger'}`}
               type="button"
-              aria-label={favoriteTrackIds.has(track.uri) ? 'Favorited' : 'Add to favorites'}
-              title={favoriteTrackIds.has(track.uri) ? 'Favorited' : 'Add to Favorites'}
+              aria-label={favoriteTrackIds.has(track.uri) ? 'Remove from favorites' : 'Add to favorites'}
+              title={favoriteTrackIds.has(track.uri) ? 'Remove from Favorites' : 'Add to Favorites'}
             >
               <HeartIcon fill={favoriteTrackIds.has(track.uri) ? 'currentColor' : 'none'} />
             </button>

@@ -1,9 +1,8 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useSpotifyAuth } from '@/hooks/usePeapod';
-import { addToPlayQueue, addFavorite } from '@/api/peapod';
-import { searchSpotify, play } from '@/api/spotifyClient';
+import { searchSpotify } from '@/api/spotifyClient';
 import type { SpotifyTrack, SearchResult } from '@/types/peapod';
 import { getAlbumArtUrl, formatArtistNames, buildSearchResults } from '@/utils/peapod';
 import { Track } from './Track';
@@ -12,73 +11,49 @@ import { HeartIcon, PlayIcon, PersonIcon, DiscIcon } from './Icons';
 
 interface TrackListProps {
   searchText?: string;
-  podId: string;
-  userId?: string;
   onArtistSelect?: (artistId: string) => void;
   onAlbumSelect?: (albumId: string) => void;
-  onAddToQueue?: (track: SpotifyTrack) => void;
-  onPlayTrack?: (track: SpotifyTrack) => void;
+  onAddToQueue: (track: SpotifyTrack) => void;
+  onPlayTrack: (track: SpotifyTrack) => void;
+  onAddFavorite: (track: SpotifyTrack) => void;
   onActionComplete?: () => void;
 }
 
 export const TrackList = ({
   searchText = '',
-  podId,
-  userId,
   onArtistSelect,
   onAlbumSelect,
   onAddToQueue,
   onPlayTrack,
+  onAddFavorite,
   onActionComplete
 }: TrackListProps) => {
-  const accessToken = useSpotifyAuth(s => s.accessToken);
+  const hasToken = useSpotifyAuth(s => !!s.accessToken);
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedTrack, setSelectedTrack] = useState<SpotifyTrack | null>(null);
 
-  const doSearch = useCallback(async () => {
-    if (!searchText || !accessToken) return;
-    setIsLoading(true);
-    try {
-      const data = await searchSpotify(searchText);
-      setResults(buildSearchResults(data, searchText));
-    } catch {
-      setResults([]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [searchText, accessToken]);
-
+  // Only the newest search may fill the list; slower answers to earlier ones are dropped.
   useEffect(() => {
-    const timeout = setTimeout(doSearch, 500);
-    return () => clearTimeout(timeout);
-  }, [doSearch]);
+    let active = true;
+    const search = async () => {
+      if (!searchText || !hasToken) return;
+      setIsLoading(true);
+      const data = await searchSpotify(searchText).catch(() => null);
+      if (!active) return;
+      setResults(data ? buildSearchResults(data, searchText) : []);
+      setIsLoading(false);
+    };
+    const timeout = setTimeout(search, 500);
+    return () => {
+      active = false;
+      clearTimeout(timeout);
+    };
+  }, [searchText, hasToken]);
 
-  const handleAddToQueue = async () => {
+  const act = (action: (track: SpotifyTrack) => void) => () => {
     if (!selectedTrack) return;
-    if (onAddToQueue) {
-      onAddToQueue(selectedTrack);
-    } else {
-      await addToPlayQueue(podId, selectedTrack);
-    }
-    setSelectedTrack(null);
-    onActionComplete?.();
-  };
-
-  const handleAddToFavorites = async () => {
-    if (!selectedTrack || !userId) return;
-    await addFavorite(podId, selectedTrack, userId);
-    setSelectedTrack(null);
-    onActionComplete?.();
-  };
-
-  const handlePlayNext = async () => {
-    if (!selectedTrack) return;
-    if (onPlayTrack) {
-      onPlayTrack(selectedTrack);
-    } else {
-      await play({ uris: [selectedTrack.uri] });
-    }
+    action(selectedTrack);
     setSelectedTrack(null);
     onActionComplete?.();
   };
@@ -101,7 +76,7 @@ export const TrackList = ({
     onActionComplete?.();
   };
 
-  if (isLoading || !accessToken) {
+  if (isLoading || !hasToken) {
     return <div className="text-sm py-4 text-center text-muted">Loading...</div>;
   }
 
@@ -110,7 +85,7 @@ export const TrackList = ({
   const actions = [
     {
       label: 'Add to Queue',
-      onClick: handleAddToQueue,
+      onClick: act(onAddToQueue),
       icon: (
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <line x1="8" y1="6" x2="21" y2="6" />
@@ -124,12 +99,12 @@ export const TrackList = ({
     },
     {
       label: 'Add to Favorites',
-      onClick: handleAddToFavorites,
+      onClick: act(onAddFavorite),
       icon: <HeartIcon size="w-5 h-5" />
     },
     {
       label: 'Play Now',
-      onClick: handlePlayNext,
+      onClick: act(onPlayTrack),
       icon: <PlayIcon size="w-5 h-5" />
     },
     {

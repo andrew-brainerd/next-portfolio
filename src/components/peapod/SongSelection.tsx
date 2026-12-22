@@ -7,21 +7,19 @@ import { SearchBar } from './SearchBar';
 import { TrackList } from './TrackList';
 
 interface SongSelectionProps {
-  podId: string;
-  userId?: string;
   onArtistSelect?: (artistId: string) => void;
   onAlbumSelect?: (albumId: string) => void;
-  onAddToQueue?: (track: SpotifyTrack) => void;
-  onPlayTrack?: (track: SpotifyTrack) => void;
+  onAddToQueue: (track: SpotifyTrack) => void;
+  onPlayTrack: (track: SpotifyTrack) => void;
+  onAddFavorite: (track: SpotifyTrack) => void;
 }
 
 export const SongSelection = ({
-  podId,
-  userId,
   onArtistSelect,
   onAlbumSelect,
   onAddToQueue,
-  onPlayTrack
+  onPlayTrack,
+  onAddFavorite
 }: SongSelectionProps) => {
   const [searchText, setSearchText] = useState('');
   const [isResultsOpen, setIsResultsOpen] = useState(false);
@@ -57,12 +55,11 @@ export const SongSelection = ({
           >
             <TrackList
               searchText={searchText}
-              podId={podId}
-              userId={userId}
               onArtistSelect={onArtistSelect}
               onAlbumSelect={onAlbumSelect}
               onAddToQueue={onAddToQueue}
               onPlayTrack={onPlayTrack}
+              onAddFavorite={onAddFavorite}
               onActionComplete={() => {
                 setIsResultsOpen(false);
                 setSearchText('');

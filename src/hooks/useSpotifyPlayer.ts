@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useSpotifyAuth } from '@/hooks/usePeapod';
 import type { NowPlaying } from '@/types/peapod';
 
 const SDK_URL = 'https://sdk.scdn.co/spotify-player.js';
@@ -26,12 +27,12 @@ function mapToNowPlaying(state: WebPlaybackState): NowPlaying {
 }
 
 interface UseSpotifyPlayerOptions {
-  accessToken: string | null;
-  autoConnect?: boolean;
+  /** Only the pod's owner plays music; anyone else connecting would take over their own Spotify. */
+  enabled: boolean;
   onStateChange?: (nowPlaying: NowPlaying) => void;
 }
 
-export function useSpotifyPlayer({ accessToken, autoConnect = true, onStateChange }: UseSpotifyPlayerOptions) {
+export function useSpotifyPlayer({ enabled, onStateChange }: UseSpotifyPlayerOptions) {
   const [deviceId, setDeviceId] = useState<string | null>(null);
   const [isReady, setIsReady] = useState(false);
   const playerRef = useRef<SpotifyPlayerInstance | null>(null);
@@ -41,7 +42,7 @@ export function useSpotifyPlayer({ accessToken, autoConnect = true, onStateChang
   }, [onStateChange]);
 
   useEffect(() => {
-    if (!accessToken || !autoConnect) return;
+    if (!enabled) return;
 
     // Load the SDK script if not already loaded
     if (!document.querySelector(`script[src="${SDK_URL}"]`)) {
@@ -52,9 +53,16 @@ export function useSpotifyPlayer({ accessToken, autoConnect = true, onStateChang
     }
 
     const initPlayer = () => {
+      if (playerRef.current) return;
       const player = new window.Spotify.Player({
         name: PLAYER_NAME,
-        getOAuthToken: cb => cb(accessToken),
+        // Asked for again whenever the old one runs out.
+        getOAuthToken: cb => {
+          void useSpotifyAuth
+            .getState()
+            .getFreshToken()
+            .then(token => token && cb(token));
+        },
         volume: 0.5
       });
 
@@ -97,6 +105,7 @@ export function useSpotifyPlayer({ accessToken, autoConnect = true, onStateChang
 
     return () => {
       if (poll) clearInterval(poll);
+      if (window.onSpotifyWebPlaybackSDKReady === initPlayer) window.onSpotifyWebPlaybackSDKReady = () => undefined;
       if (playerRef.current) {
         playerRef.current.disconnect();
         playerRef.current = null;
@@ -104,7 +113,7 @@ export function useSpotifyPlayer({ accessToken, autoConnect = true, onStateChang
         setDeviceId(null);
       }
     };
-  }, [accessToken, autoConnect]);
+  }, [enabled]);
 
   return { deviceId, isReady };
 }
