@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 
 import { TOKEN_COOKIE } from '@/constants/authentication';
 import { LOGIN_ROUTE, WEDDING_SETTINGS_ROUTE } from '@/constants/routes';
-import { getFullWeddingConfig, getWeddingMessages, getWeddingQuizEntries, getWeddingRsvps } from '@/api/wedding';
+import { getFullWeddingConfig, getWeddingMessages, getWeddingQuizEntries, getWeddingRsvps } from '@/api/weddingAccount';
 import { MessagesInbox } from '@/components/wedding/settings/MessagesInbox';
 import { QuizEntriesAdmin } from '@/components/wedding/settings/QuizEntriesAdmin';
 import { RsvpAdminList } from '@/components/wedding/settings/RsvpAdminList';

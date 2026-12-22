@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useFirebaseUser } from '@/hooks/useFirebaseUser';
 import type { Rsvp, RsvpBreakdown, RsvpStatus } from '@/types/rsvp';
-import { getAllRsvps } from '@/api/rsvp';
+import { getAllRsvps } from '@/api/rsvpOwner';
 
 const formatRsvp = (rsvp: Rsvp): string => {
   if (rsvp.guests === 0) return rsvp.name;
@@ -41,9 +41,7 @@ export const OwnerRsvpSummary = () => {
   return (
     <section className="rounded-lg border border-blue-600/50 bg-neutral-900/50 p-6">
       <h3 className="font-oswald text-xl uppercase tracking-wide text-neutral-100">Owner view — full breakdown</h3>
-      <p className="mt-1 text-sm text-neutral-400">
-        Total headcount: {breakdown.headcount} · Only you can see this.
-      </p>
+      <p className="mt-1 text-sm text-neutral-400">Total headcount: {breakdown.headcount} · Only you can see this.</p>
 
       <div role="tablist" aria-label="RSVP status" className="mt-4 flex flex-wrap gap-1 border-b border-neutral-700">
         {tabs.map(t => (

@@ -31,26 +31,30 @@ export const Slideshow = ({ images, interval = 5000 }: SlideshowProps) => {
 
   return (
     <div className="fixed inset-0 w-full h-[100dvh] overflow-hidden bg-black touch-none">
-      {images.map((image, index) => (
-        <div
-          key={image}
-          className={`absolute inset-0 flex items-center justify-center transition-opacity duration-1000 ${
-            index === currentIndex ? 'opacity-100' : 'opacity-0'
-          }`}
-        >
-          <div className="relative w-full h-full">
-            <Image
-              src={image}
-              alt={`Slide ${index + 1}`}
-              fill
-              className="object-contain"
-              priority={index === 0}
-              loading={index === 0 ? 'eager' : 'lazy'}
-              sizes="100vw"
-            />
+      {images.map((image, index) => {
+        // Only the slides around the current one: hidden slides fill the screen too, so lazy loading can't hold them back
+        const ahead = (index - currentIndex + images.length) % images.length;
+        if (ahead > 1 && ahead !== images.length - 1) return null;
+        return (
+          <div
+            key={image}
+            className={`absolute inset-0 flex items-center justify-center transition-opacity duration-1000 ${
+              index === currentIndex ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            <div className="relative w-full h-full">
+              <Image
+                src={image}
+                alt={`Slide ${index + 1}`}
+                fill
+                className="object-contain"
+                loading="eager"
+                sizes="100vw"
+              />
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
 
       {/* Navigation dots */}
       <div className="hidden md:flex absolute bottom-4 sm:bottom-8 left-1/2 transform -translate-x-1/2 gap-2 sm:gap-3 z-10 pb-safe">

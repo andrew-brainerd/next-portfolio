@@ -48,7 +48,7 @@ export const SteamLinkSettings = () => {
 
   const unlink = async () => {
     setBusy(true);
-    await unlinkSteamAccount();
+    await unlinkSteamAccount().catch(() => undefined);
     const id = await getSteamLink();
     setSteamId(id);
     setNotice(id === null ? { text: 'Steam is unlinked.', ok: true } : { text: UNLINK_ERROR, ok: false });
@@ -62,8 +62,8 @@ export const SteamLinkSettings = () => {
       {steamId ? (
         <>
           <p className="mb-4 text-sm text-muted">
-            Linked to Steam account <span className="font-mono text-fg">{steamId}</span>. Sign in with Steam
-            signs in to this account. Your Condensate devices are below and your polls are in{' '}
+            Linked to Steam account <span className="font-mono text-fg">{steamId}</span>. Sign in with Steam signs in to
+            this account. Your Condensate devices are below and your polls are in{' '}
             <Link href={GAME_NIGHTS_ROUTE} className="underline">
               Game nights
             </Link>

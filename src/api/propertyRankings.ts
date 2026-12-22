@@ -1,3 +1,5 @@
+'use server';
+
 import { apiRequest, getRequest, postRequest } from '@/api/client';
 
 export interface PropertyRanking {

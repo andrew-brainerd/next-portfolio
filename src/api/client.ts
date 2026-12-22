@@ -1,5 +1,5 @@
-'use server';
-
+// Server-only (reads the session cookie), and deliberately not 'use server': that would let any visitor call these
+// helpers with a URL of their choosing. The modules that wrap them are the server actions.
 import axios, { type AxiosError, type Method } from 'axios';
 import { cookies } from 'next/headers';
 
@@ -13,7 +13,7 @@ export interface RequestParams {
 
 const client = axios.create({
   baseURL: brainerdApiBaseUrl(),
-  withCredentials: true,
+  allowAbsoluteUrls: false,
   timeout: 15000
 });
 
@@ -28,7 +28,7 @@ const getAuthHeaders = async (): Promise<Record<string, string>> => {
 };
 
 const handleError = (method: Method, url: string, err: AxiosError): void => {
-  console.error(`${method} ${url}: ${err.message}`, global.window);
+  console.error(`${method} ${url}: ${err.message}`);
 };
 
 export const postRequest = async <T, R>(url: string, data?: T, timeoutMs?: number): Promise<R> => {
@@ -42,7 +42,10 @@ export const patchRequest = async <T, R>(url: string, data: T): Promise<R> => {
   return client
     .patch(url, data, { headers })
     .then(response => response?.data)
-    .catch((err: AxiosError) => handleError('PATCH', url, err));
+    .catch((err: AxiosError) => {
+      handleError('PATCH', url, err);
+      throw err;
+    });
 };
 
 export const putRequest = async <T, R>(url: string, data: T): Promise<R> => {
@@ -63,7 +66,10 @@ export const deleteRequest = async (url: string): Promise<void> => {
   return client
     .delete(url, { headers })
     .then(response => response?.data)
-    .catch((err: AxiosError) => handleError('DELETE', url, err));
+    .catch((err: AxiosError) => {
+      handleError('DELETE', url, err);
+      throw err;
+    });
 };
 
 const errorMessage = (err: AxiosError) => {

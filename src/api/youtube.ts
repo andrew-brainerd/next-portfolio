@@ -1,3 +1,5 @@
+'use server';
+
 import type { YoutubePlaylist, YoutubePlaylistItem, YoutubeSearchPage } from 'types/watch';
 import { deleteRequest, getRequest, postRequest } from 'api/client';
 

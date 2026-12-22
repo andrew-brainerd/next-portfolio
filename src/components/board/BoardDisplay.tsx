@@ -67,7 +67,7 @@ export const BoardDisplay = () => {
   // visit) can render weather without re-prompting for location.
   const handleResolveLocation = useCallback((location: BoardWeatherLocation) => {
     setSettings(prev => ({ ...(prev ?? {}), weather: location }));
-    void updateBoardSettings({ weather: location });
+    updateBoardSettings({ weather: location }).catch(() => undefined);
   }, []);
 
   const { weather, status: weatherStatus } = useWeather({

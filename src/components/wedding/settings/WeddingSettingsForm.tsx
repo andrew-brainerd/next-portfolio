@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { REGISTRY_LINK_KINDS } from '@/constants/wedding';
 import type { Hotel, RegistryLink, ScheduleItem, WeddingConfig, WeddingGuideConfig } from '@/types/wedding';
-import { updateWeddingConfig } from '@/api/wedding';
+import { updateWeddingConfig } from '@/api/weddingAccount';
 import { prepareWeddingConfigForSave, withEditableWeddingDefaults } from '@/utils/wedding';
 import { CheckboxField, SectionCard, SelectField, TextArea, TextField } from './FormFields';
 import { EventBlockFields } from './EventBlockFields';
@@ -93,7 +93,12 @@ export const WeddingSettingsForm = ({ initialConfig, enterUrl }: WeddingSettings
             maxLength={80}
           />
         </div>
-        <TextField label="Wedding date" type="date" value={config.weddingDate} onChange={weddingDate => patch({ weddingDate })} />
+        <TextField
+          label="Wedding date"
+          type="date"
+          value={config.weddingDate}
+          onChange={weddingDate => patch({ weddingDate })}
+        />
         <TextField
           label="Tagline"
           value={config.tagline ?? ''}
@@ -136,7 +141,12 @@ export const WeddingSettingsForm = ({ initialConfig, enterUrl }: WeddingSettings
           itemLabel={index => `Hotel ${index + 1}`}
           renderItem={(hotel, update) => (
             <div className="space-y-4">
-              <TextField label="Name" value={hotel.name} onChange={name => update({ ...hotel, name })} maxLength={120} />
+              <TextField
+                label="Name"
+                value={hotel.name}
+                onChange={name => update({ ...hotel, name })}
+                maxLength={120}
+              />
               <TextField
                 label="Address"
                 value={hotel.address ?? ''}
@@ -200,7 +210,12 @@ export const WeddingSettingsForm = ({ initialConfig, enterUrl }: WeddingSettings
                   maxLength={40}
                 />
               </div>
-              <TextField label="Title" value={item.title} onChange={title => update({ ...item, title })} maxLength={120} />
+              <TextField
+                label="Title"
+                value={item.title}
+                onChange={title => update({ ...item, title })}
+                maxLength={120}
+              />
               <TextField
                 label="Description"
                 value={item.description ?? ''}
@@ -270,7 +285,12 @@ export const WeddingSettingsForm = ({ initialConfig, enterUrl }: WeddingSettings
                 onChange={question => update({ ...item, question })}
                 maxLength={300}
               />
-              <TextArea label="Answer" value={item.answer} onChange={answer => update({ ...item, answer })} maxLength={2000} />
+              <TextArea
+                label="Answer"
+                value={item.answer}
+                onChange={answer => update({ ...item, answer })}
+                maxLength={2000}
+              />
             </div>
           )}
         />
@@ -298,7 +318,12 @@ export const WeddingSettingsForm = ({ initialConfig, enterUrl }: WeddingSettings
           itemLabel={index => `Link ${index + 1}`}
           renderItem={(link, update) => (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <TextField label="Label" value={link.label} onChange={label => update({ ...link, label })} maxLength={120} />
+              <TextField
+                label="Label"
+                value={link.label}
+                onChange={label => update({ ...link, label })}
+                maxLength={120}
+              />
               <TextField label="URL" value={link.url} onChange={url => update({ ...link, url })} maxLength={500} />
               <SelectField
                 label="Type"
@@ -381,11 +406,7 @@ export const WeddingSettingsForm = ({ initialConfig, enterUrl }: WeddingSettings
       </SectionCard>
 
       <SectionCard title="The venue">
-        <VenueEditor
-          venue={config.guide.venue}
-          schedule={config.schedule}
-          onChange={venue => patchGuide({ venue })}
-        />
+        <VenueEditor venue={config.guide.venue} schedule={config.schedule} onChange={venue => patchGuide({ venue })} />
       </SectionCard>
 
       <SectionCard

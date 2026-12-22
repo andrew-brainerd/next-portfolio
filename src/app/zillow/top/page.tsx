@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 
-import { isWeddingAdmin } from '@/api/wedding';
+import { isWeddingAdmin } from '@/api/weddingAccount';
 import { getZillowFavorites, getZillowProperties, getZillowResearch } from '@/api/zillow';
 import { CompareTable } from '@/components/zillow/CompareTable';
 import { FavoriteTags } from '@/components/zillow/FavoriteTags';
@@ -126,7 +126,10 @@ export default async function TopHomesPage() {
   const [research, favorites] = isMember
     ? await Promise.all([getZillowResearch().catch(() => undefined), getZillowFavorites()])
     : [undefined, {} as ZillowFavorites];
-  const top = ourTop((all ?? []).filter(property => property.monthlyRent), TOP_COUNT).map(property => ({
+  const top = ourTop(
+    (all ?? []).filter(property => property.monthlyRent),
+    TOP_COUNT
+  ).map(property => ({
     ...property,
     favorites: favorites[property.address] ?? []
   }));

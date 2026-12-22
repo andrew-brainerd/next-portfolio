@@ -17,7 +17,7 @@ export const CondensateDevices = ({ initial }: { initial: CondensateDevice[] | n
   const revoke = async (id: string) => {
     setRevoking(id);
     setError('');
-    await revokeCondensateDevice(id);
+    await revokeCondensateDevice(id).catch(() => undefined);
     const list = await getCondensateDevices();
     setDevices(list);
     if (!list || list.some(d => d.id === id)) setError(REVOKE_ERROR);

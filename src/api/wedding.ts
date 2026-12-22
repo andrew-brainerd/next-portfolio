@@ -1,6 +1,5 @@
 import type {
   MessageSendOutcome,
-  PublicWeddingConfig,
   RsvpEditChannel,
   RsvpEditLinkOutcome,
   RsvpEditStartOutcome,
@@ -9,24 +8,11 @@ import type {
   QuizLeaderboard,
   QuizResult,
   QuizSubmitOutcome,
-  WeddingConfig,
-  WeddingMessage,
-  WeddingQuizEntry,
   WeddingRsvp,
-  WeddingRsvpBreakdown,
   WeddingRsvpInput,
   WeddingRsvpMatch
 } from '@/types/wedding';
-import { deleteRequest, getRequest, patchRequest, putRequest } from '@/api/client';
 import { brainerdApiBaseUrl } from '@/utils/brainerdApiUrl';
-
-/**
- * Public wedding config for the guest storybook. The backend strips the
- * guest passcode before responding; no auth required.
- */
-export const getPublicWeddingConfig = (): Promise<PublicWeddingConfig | undefined> => {
-  return getRequest<PublicWeddingConfig>('/wedding/config');
-};
 
 /**
  * Check a guest passcode against the stored one. Public endpoint, plain
@@ -47,32 +33,6 @@ export const verifyWeddingPasscode = async (code: string): Promise<boolean> => {
     console.error('Failed to verify wedding passcode', error);
     return false;
   }
-};
-
-/**
- * Whether the signed-in user is a wedding admin (WEDDING_ADMINS in brainerd-api).
- * Admins skip the passcode and see the guide before it opens. Signed-out → false.
- */
-export const isWeddingAdmin = async (): Promise<boolean> => {
-  const access = await getRequest<{ admin: boolean }>('/wedding/access');
-  return access?.admin ?? false;
-};
-
-/**
- * Owner-only: full wedding config including the guest passcode — feeds the
- * CMS form. The backend 403s anyone but the configured wedding owner, so a
- * non-owner just gets `undefined` here.
- */
-export const getFullWeddingConfig = (): Promise<WeddingConfig | undefined> => {
-  return getRequest<WeddingConfig>('/wedding/config/full');
-};
-
-/**
- * Owner-only: save the full wedding config (including the guest passcode).
- * Throws on failure (non-owner, invalid body, network) — callers surface it.
- */
-export const updateWeddingConfig = (config: WeddingConfig): Promise<WeddingConfig> => {
-  return putRequest<WeddingConfig, WeddingConfig>('/wedding/config', config);
 };
 
 /**
@@ -98,37 +58,6 @@ export const submitWeddingRsvp = async (input: WeddingRsvpInput): Promise<Weddin
     console.error('Failed to submit wedding RSVP', error);
     return undefined;
   }
-};
-
-/**
- * Owner-only full RSVP breakdown for the settings page. The backend 403s
- * anyone but the configured wedding owner, so non-owners get `undefined`.
- */
-export const getWeddingRsvps = (): Promise<WeddingRsvpBreakdown | undefined> => {
-  return getRequest<WeddingRsvpBreakdown>('/wedding/rsvp/all');
-};
-
-/** Owner-only: every quiz entry (practice runs flagged), ranked. */
-export const getWeddingQuizEntries = (): Promise<WeddingQuizEntry[] | undefined> => {
-  return getRequest<WeddingQuizEntry[]>('/wedding/quiz/entries');
-};
-
-/** Owner-only: remove a quiz entry, e.g. one with an inappropriate name. */
-export const deleteWeddingQuizEntry = (id: string): Promise<void> => {
-  return deleteRequest(`/wedding/quiz/entries/${encodeURIComponent(id)}`);
-};
-
-/** Owner-only: every guest message, newest first. */
-export const getWeddingMessages = (): Promise<WeddingMessage[] | undefined> => {
-  return getRequest<WeddingMessage[]>('/wedding/messages');
-};
-
-/** Owner-only: mark a guest message read or unread. */
-export const setWeddingMessageRead = (id: string, read: boolean): Promise<WeddingMessage | undefined> => {
-  return patchRequest<{ read: boolean }, WeddingMessage | undefined>(
-    `/wedding/messages/${encodeURIComponent(id)}`,
-    { read }
-  );
 };
 
 const brainerdApiUrl = (path: string) => `${brainerdApiBaseUrl()}${path}`;

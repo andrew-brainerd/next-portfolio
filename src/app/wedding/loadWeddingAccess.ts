@@ -1,7 +1,8 @@
 import { cookies } from 'next/headers';
 
 import { TOKEN_COOKIE, WEDDING_MOCK_OFFSET_COOKIE, WEDDING_UNLOCK_COOKIE } from '@/constants/authentication';
-import { getPublicWeddingConfig, isWeddingAdmin, verifyWeddingPasscode } from '@/api/wedding';
+import { verifyWeddingPasscode } from '@/api/wedding';
+import { getPublicWeddingConfig, isWeddingAdmin } from '@/api/weddingAccount';
 import type { WeddingAccess } from '@/types/wedding';
 import { parseMockOffset } from '@/utils/weddingClock';
 import { getWeddingFeatures } from '@/utils/weddingFeatures';

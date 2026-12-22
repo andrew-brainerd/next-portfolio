@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import type { WeddingMessage } from '@/types/wedding';
-import { setWeddingMessageRead } from '@/api/wedding';
+import { setWeddingMessageRead } from '@/api/weddingAccount';
 
 interface MessagesInboxProps {
   initialMessages: WeddingMessage[];
@@ -15,7 +15,7 @@ export const MessagesInbox = ({ initialMessages }: MessagesInboxProps) => {
 
   const toggleRead = async (message: WeddingMessage) => {
     if (!message.id) return;
-    const updated = await setWeddingMessageRead(message.id, !message.read);
+    const updated = await setWeddingMessageRead(message.id, !message.read).catch(() => undefined);
     if (!updated) return;
     setMessages(current => current.map(existing => (existing.id === updated.id ? updated : existing)));
   };

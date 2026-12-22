@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 
-import { isWeddingAdmin } from '@/api/wedding';
+import { isWeddingAdmin } from '@/api/weddingAccount';
 import { getZillowProperties, getZillowResearch } from '@/api/zillow';
 import { CompareView } from '@/components/zillow/CompareView';
 import { TOKEN_COOKIE } from '@/constants/authentication';

@@ -41,20 +41,17 @@ export const BoardNotesPanel = ({ notes, onChange }: BoardNotesPanelProps) => {
   };
 
   const toggle = async (note: BoardNote) => {
-    await updateBoardNote(note.id, { enabled: !note.enabled });
+    await updateBoardNote(note.id, { enabled: !note.enabled }).catch(() => undefined);
     await onChange();
   };
 
   const remove = async (note: BoardNote) => {
-    await removeBoardNote(note.id);
+    await removeBoardNote(note.id).catch(() => undefined);
     await onChange();
   };
 
   return (
-    <div
-      className="w-full rounded-2xl border border-line bg-surface p-4"
-      style={{ maxWidth: 'min(96vw, 1080px)' }}
-    >
+    <div className="w-full rounded-2xl border border-line bg-surface p-4" style={{ maxWidth: 'min(96vw, 1080px)' }}>
       <h2 className="mb-3 text-sm font-semibold uppercase tracking-widest text-muted">Notes</h2>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 
-import { isWeddingAdmin } from '@/api/wedding';
+import { isWeddingAdmin } from '@/api/weddingAccount';
 import { getZillowFavorites, getZillowProperties, getZillowResearch, getZillowWorkAddress } from '@/api/zillow';
 import { BackToHomes } from '@/components/zillow/BackToHomes';
 import { BriefView } from '@/components/zillow/BriefView';
@@ -78,7 +78,9 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
               <RankControl address={property.address} rank={property.rank} />
             ) : (
               property.rank != null && (
-                <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-on-accent">#{property.rank}</span>
+                <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-on-accent">
+                  #{property.rank}
+                </span>
               )
             ))}
         </div>

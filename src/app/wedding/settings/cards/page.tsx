@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 
 import { TOKEN_COOKIE } from '@/constants/authentication';
 import { LOGIN_ROUTE, WEDDING_CARDS_ROUTE, WEDDING_GUIDE_ROUTE } from '@/constants/routes';
-import { getFullWeddingConfig } from '@/api/wedding';
+import { getFullWeddingConfig } from '@/api/weddingAccount';
 import { TableCards } from '@/components/wedding/settings/TableCards';
 import { buildGuideTagLinks } from '@/utils/weddingQr';
 import { getWeddingPageUrl } from '@/utils/weddingRequest';

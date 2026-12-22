@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers';
-import { isWeddingAdmin } from '@/api/wedding';
+import { isWeddingAdmin } from '@/api/weddingAccount';
 import { getZillowFavorites, getZillowProperties } from '@/api/zillow';
 import { ZillowHomes } from '@/components/zillow/ZillowHomes';
 import type { Metadata } from 'next';

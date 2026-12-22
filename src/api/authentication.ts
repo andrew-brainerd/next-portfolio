@@ -1,3 +1,4 @@
+import { markSessionBaked } from '@/utils/sessionRenewal';
 import { brainerdApiBaseUrl } from '@/utils/brainerdApiUrl';
 
 export const bakeCookie = async (token: string) => {
@@ -11,5 +12,7 @@ export const bakeCookie = async (token: string) => {
     body: JSON.stringify({ token })
   });
 
+  if (!response.ok) throw new Error('Could not start your session. Please try again.');
+  markSessionBaked();
   return response.json();
 };

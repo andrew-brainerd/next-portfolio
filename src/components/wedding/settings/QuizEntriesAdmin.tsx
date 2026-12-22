@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import type { WeddingQuizEntry } from '@/types/wedding';
-import { deleteWeddingQuizEntry } from '@/api/wedding';
+import { deleteWeddingQuizEntry } from '@/api/weddingAccount';
 
 interface QuizEntriesAdminProps {
   initialEntries: WeddingQuizEntry[];
@@ -11,12 +11,19 @@ interface QuizEntriesAdminProps {
 
 export const QuizEntriesAdmin = ({ initialEntries }: QuizEntriesAdminProps) => {
   const [entries, setEntries] = useState(initialEntries);
+  const [error, setError] = useState('');
   const counting = entries.filter(entry => entry.eligible);
   const practice = entries.filter(entry => !entry.eligible);
 
   const remove = async (entry: WeddingQuizEntry) => {
     if (!entry.id || !window.confirm(`Remove ${entry.name}'s quiz entry?`)) return;
-    await deleteWeddingQuizEntry(entry.id);
+    setError('');
+    try {
+      await deleteWeddingQuizEntry(entry.id);
+    } catch {
+      setError(`Couldn’t remove ${entry.name}’s entry. Try again.`);
+      return;
+    }
     setEntries(current => current.filter(existing => existing.id !== entry.id));
   };
 
@@ -46,6 +53,11 @@ export const QuizEntriesAdmin = ({ initialEntries }: QuizEntriesAdminProps) => {
   return (
     <section className="rounded-lg border border-neutral-700 bg-neutral-900/50 p-5">
       <h2 className="text-lg font-semibold text-neutral-100">Quiz entries</h2>
+      {error && (
+        <p role="alert" className="mt-1 text-sm text-warning-100">
+          {error}
+        </p>
+      )}
       <p className="mt-1 text-sm text-neutral-400">
         {counting.length} official · {practice.length} practice
       </p>

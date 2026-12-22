@@ -1,5 +1,4 @@
-import type { RsvpGuestBook, Rsvp, RsvpBreakdown, RsvpInput } from '@/types/rsvp';
-import { getRequest } from '@/api/client';
+import type { RsvpGuestBook, Rsvp, RsvpInput } from '@/types/rsvp';
 import { brainerdApiBaseUrl } from '@/utils/brainerdApiUrl';
 
 const BASE_URL = brainerdApiBaseUrl();
@@ -45,12 +44,4 @@ export const getGuestBook = async (): Promise<RsvpGuestBook | undefined> => {
     console.error('Failed to fetch guest book', error);
     return undefined;
   }
-};
-
-/**
- * Owner-only full RSVP breakdown (Going / Maybe / Can't make it). Auth'd —
- * the backend rejects anyone but the configured event owner.
- */
-export const getAllRsvps = (): Promise<RsvpBreakdown | undefined> => {
-  return getRequest<RsvpBreakdown>('/rsvp/all');
 };
