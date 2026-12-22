@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { BriefSpace, ResearchRecords, ZillowBrief, ZillowProperty, ZillowResearch } from '@/types/zillow';
 import {
+  cardPhoto,
   describeSpace,
   mustHaves,
   mustHaveTags,
@@ -621,5 +622,13 @@ describe('hidden photos', () => {
   it('leaves hidden photos out unless asked for', () => {
     expect(getListingPhotos(property, Infinity)).toEqual([url(a), url(c)]);
     expect(getListingPhotos(property, Infinity, true)).toEqual([url(a), url(b), url(c)]);
+  });
+});
+
+describe('cardPhoto', () => {
+  it('asks for a card-sized copy and leaves other addresses alone', () => {
+    const base = 'https://photos.zillowstatic.com/fp/abc';
+    expect(cardPhoto(`${base}-uncropped_scaled_within_1536_1152.jpg`)).toBe(`${base}-cc_ft_768.jpg`);
+    expect(cardPhoto(`${base}-p_f.jpg`)).toBe(`${base}-p_f.jpg`);
   });
 });

@@ -91,6 +91,10 @@ export const getListingPhotos = (property: ZillowProperty, max = MAX_LISTING_PHO
   return [...cover, ...gallery].filter(url => !hidden.has(photoId(url) ?? '')).slice(0, max);
 };
 
+/** A card-sized copy of a listing photo: the full one is several times heavier than a card can show. */
+export const cardPhoto = (url: string): string =>
+  url.replace(/-uncropped_scaled_within_\d+_\d+\.jpg$/, '-cc_ft_768.jpg');
+
 // Scraped dates look like "Fri Jan 1 2027"; dates on or before today read as available now
 export const formatAvailability = (availableDate: string | null | undefined, now = new Date()): string | null => {
   if (!availableDate || availableDate.trim() === '' || availableDate.trim().toUpperCase() === 'N/A') return null;

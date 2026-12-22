@@ -16,6 +16,7 @@ import { ZILLOW_RANKING_ENABLED } from '@/constants/zillow';
 import { useZillowCardOption } from '@/hooks/useZillowCardOption';
 import {
   buildingLabel,
+  cardPhoto,
   formatAvailability,
   COMMUTE_RANGE_HINT,
   formatCommuteTime,
@@ -104,7 +105,7 @@ export const PropertyCard = ({
       <div className="relative aspect-[4/3] bg-surface-raised">
         {photos.length > 0 ? (
           <Image
-            src={photos[photoIndex]}
+            src={cardPhoto(photos[photoIndex])}
             alt={`${property.address} photo ${photoIndex + 1}`}
             fill
             loading={eager ? 'eager' : undefined}
