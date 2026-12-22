@@ -1,7 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { updateGame } from '@/api/rollWithMe';
+import { useMemo, useRef, useState } from 'react';
+import { getGame, updateGame } from '@/api/rollWithMe';
 import { useRollWithMeStore, isMyTurn } from '@/hooks/useRollWithMeStore';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import {
@@ -37,6 +37,10 @@ export const GameBoard = ({ game, myUid }: GameBoardProps) => {
   const reducedMotion = usePrefersReducedMotion();
   const [isRolling, setIsRolling] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const changeSaves = useRollWithMeStore(s => s.changeSaves);
+  const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
+  const latestSave = useRef(0);
 
   const myTurn = isMyTurn(game, myUid);
   const hasRolled = game.currentRollNum > 0;
@@ -46,9 +50,25 @@ export const GameBoard = ({ game, myUid }: GameBoardProps) => {
     [game.currentRoll, hasRolled]
   );
 
+  // Saves go out one at a time, in order, and only the newest one's answer is shown.
   const persist = async (patch: GameStatePatch) => {
-    const updated = await updateGame(game.id, patch);
-    if (updated) setGame(updated);
+    const save = ++latestSave.current;
+    const request = saveQueue.current.then(() => updateGame(game.id, patch));
+    saveQueue.current = request.catch(() => undefined);
+    changeSaves(1);
+    try {
+      const updated = await request;
+      if (save !== latestSave.current) return;
+      setSaveFailed(false);
+      if (updated) setGame(updated);
+    } catch {
+      if (save !== latestSave.current) return;
+      setSaveFailed(true);
+      const saved = await getGame(game.id).catch(() => undefined);
+      if (save === latestSave.current) setGame(saved ?? game);
+    } finally {
+      changeSaves(-1);
+    }
   };
 
   const handleRoll = async () => {
@@ -177,6 +197,12 @@ export const GameBoard = ({ game, myUid }: GameBoardProps) => {
           <span className={turnPillClass}>{turnLabel}</span>
           <SoundToggle />
         </div>
+
+        {saveFailed && (
+          <p role="alert" className="mb-2 text-center text-sm text-danger">
+            That didn’t save, so it was undone. Try again.
+          </p>
+        )}
 
         <Dice
           currentRoll={game.currentRoll}

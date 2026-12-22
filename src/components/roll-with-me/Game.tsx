@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useFirebaseUser } from '@/hooks/useFirebaseUser';
 import { useRollWithMeStore } from '@/hooks/useRollWithMeStore';
 import { getGame } from '@/api/rollWithMe';
-import { getChannel, leaveChannel } from '@/utils/pusher';
+import { getChannel, leaveChannel, onPusherReconnect } from '@/utils/pusher';
 import { ROLL_WITH_ME_ROUTE } from '@/constants/routes';
 import { playGameOver, playJoin } from '@/utils/rollWithMeSound';
 import { getTotal } from '@/utils/rollWithMeScoring';
@@ -51,6 +51,7 @@ export const Game = ({ gameId }: GameProps) => {
   const { user, ready } = useFirebaseUser();
   const game = useRollWithMeStore(s => s.game);
   const setGame = useRollWithMeStore(s => s.setGame);
+  const setFetchedGame = useRollWithMeStore(s => s.setFetchedGame);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
@@ -75,20 +76,24 @@ export const Game = ({ gameId }: GameProps) => {
     if (!ready || !user) return;
     const channelName = gameId;
     const channel = getChannel(channelName);
+    let active = true;
     const refetch = async () => {
-      const g = await getGame(gameId);
-      if (g) setGame(g);
+      const g = await getGame(gameId).catch(() => undefined);
+      if (g && active) setFetchedGame(g);
     };
+    const stopReconnect = onPusherReconnect(refetch);
     channel.bind(GAME_UPDATED, refetch);
     channel.bind(PLAYER_JOINED, refetch);
     channel.bind(GAME_OVER, refetch);
     return () => {
+      active = false;
+      stopReconnect();
       channel.unbind(GAME_UPDATED, refetch);
       channel.unbind(PLAYER_JOINED, refetch);
       channel.unbind(GAME_OVER, refetch);
       leaveChannel(channelName);
     };
-  }, [gameId, ready, user, setGame]);
+  }, [gameId, ready, user, setFetchedGame]);
 
   const prevGameOverRef = useRef<boolean | null>(null);
   const prevHasPlayer2Ref = useRef<boolean | null>(null);
