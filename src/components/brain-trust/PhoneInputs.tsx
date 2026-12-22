@@ -61,7 +61,7 @@ const PickAllGrid = ({ q, given, locked, dim, onSubmit }: PhoneInputProps) => {
   const toggle = (i: number) => setTicked(list => (list.includes(i) ? list.filter(n => n !== i) : [...list, i]));
   return (
     <div className="flex flex-1 flex-col gap-3 short:gap-2">
-      <p className="text-center text-sm text-bt-mist short:text-xs">Tick every one that fits</p>
+      <p className="text-center text-sm text-bt-mist short:text-xs">Tick every one that fits. Wrong ticks cost points.</p>
       <div className={`grid flex-1 auto-rows-fr grid-cols-2 gap-2 ${dim ? 'opacity-60' : ''}`}>
         {q.choices.map((choice, i) => {
           const on = shown.includes(i);

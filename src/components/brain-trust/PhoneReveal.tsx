@@ -42,9 +42,12 @@ export const PhoneReveal = ({ game, userId, isPlayer, onChange }: PhoneRevealPro
   if (answer?.correct) {
     headline = `${q.format === 'closest_number' ? 'Closest!' : 'Correct!'} +${formatPoints(answer.points ?? 0)}`;
     tone = 'text-bt-right';
-  } else if (answer?.points) {
+  } else if (answer?.points && answer.points > 0) {
     headline = `Partly right +${formatPoints(answer.points)}`;
     tone = 'text-bt-gold';
+  } else if (answer?.points && answer.points < 0) {
+    headline = `Too many wrong −${formatPoints(-answer.points)}`;
+    tone = 'text-bt-wrong';
   } else if (answer) {
     headline = 'Not this time';
     tone = 'text-bt-wrong';

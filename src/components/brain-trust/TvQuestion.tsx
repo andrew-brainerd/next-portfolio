@@ -115,7 +115,7 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
                     ? 'bg-bt-wrong text-bt-night'
                     : 'bg-bt-night/70 text-bt-mist';
               const guess = q.format === 'closest_number' && answer?.guess !== undefined ? ` · ${formatNumber(answer.guess)}` : '';
-              extra = `${guess}${points > 0 ? ` +${formatPoints(points)}` : answer ? ' ✗' : ' —'}`;
+              extra = `${guess}${points > 0 ? ` +${formatPoints(points)}` : points < 0 ? ` −${formatPoints(-points)}` : answer ? ' ✗' : ' —'}`;
             }
             return (
               <li key={player.userId} className={`rounded-full transition-colors ${chip} ${tone}`}>
