@@ -20,13 +20,17 @@ interface YoutubeConnectCardProps {
 export const YoutubeConnectCard = ({ connected, notice }: YoutubeConnectCardProps) => {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const connectUrl = `${process.env.NEXT_PUBLIC_BRAINERD_API_URL}/watch/youtube/auth`;
 
   const handleDisconnect = async () => {
     setBusy(true);
+    setFailed(false);
     try {
       await disconnectYoutube();
       router.refresh();
+    } catch {
+      setFailed(true);
     } finally {
       setBusy(false);
     }
@@ -56,6 +60,8 @@ export const YoutubeConnectCard = ({ connected, notice }: YoutubeConnectCardProp
 
       {notice === 'connected' && <Alert severity="success">YouTube connected.</Alert>}
       {notice === 'error' && <Alert severity="error">Couldn&apos;t connect YouTube. Please try again.</Alert>}
+
+      {failed && <Alert severity="error">Couldn&apos;t disconnect YouTube. Please try again.</Alert>}
 
       {connected && <YoutubePlaylists />}
     </section>

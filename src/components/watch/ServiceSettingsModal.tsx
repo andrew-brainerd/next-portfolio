@@ -14,7 +14,8 @@ import { YoutubeConnectCard } from 'components/watch/YoutubeConnectCard';
 interface ServiceSettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
-  currentServices: string[];
+  // null until the library has loaded: saving before then would replace the real list
+  currentServices: string[] | null;
   youtubeConnected: boolean;
   youtubeNotice?: 'connected' | 'error' | null;
   onSaved: () => void | Promise<void>;
@@ -31,24 +32,32 @@ export const ServiceSettingsModal = ({
   // Applies immediately (per browser), unlike the services list which saves with the button
   const [showRentalTitles, setShowRentalTitles] = useShowRentalTitles();
   const [services, setServices] = useState<StreamingServiceRef[]>([]);
-  const [selected, setSelected] = useState<Set<string>>(new Set(currentServices));
+  // The user's own changes; null while they haven't made any
+  const [edited, setEdited] = useState<Set<string> | null>(null);
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
 
-    setSelected(new Set(currentServices));
+    setEdited(null);
+    setError('');
     setLoading(true);
-    getWatchServices().then(res => {
-      setServices(res ?? []);
-      setLoading(false);
-    });
-  }, [isOpen, currentServices]);
+    getWatchServices()
+      .catch(() => undefined)
+      .then(res => {
+        setServices(res ?? []);
+        if (!res) setError('Couldn’t load the list of services.');
+        setLoading(false);
+      });
+  }, [isOpen]);
+
+  const selected = edited ?? new Set(currentServices ?? []);
 
   const toggle = (id: string) => {
-    setSelected(prev => {
-      const next = new Set(prev);
+    setEdited(prev => {
+      const next = new Set(prev ?? currentServices ?? []);
       if (next.has(id)) {
         next.delete(id);
       } else {
@@ -59,11 +68,18 @@ export const ServiceSettingsModal = ({
   };
 
   const save = async () => {
+    if (!edited) {
+      onClose();
+      return;
+    }
     setSaving(true);
+    setError('');
     try {
-      await updateWatchSettings({ services: [...selected] });
+      await updateWatchSettings({ services: [...edited] });
       await onSaved();
       onClose();
+    } catch {
+      setError('Couldn’t save your services. Try again.');
     } finally {
       setSaving(false);
     }
@@ -92,6 +108,7 @@ export const ServiceSettingsModal = ({
                   key={service.id}
                   type="button"
                   onClick={() => toggle(service.id)}
+                  disabled={!currentServices}
                   className={`flex items-center gap-2 rounded border px-2 py-1.5 text-left text-sm transition-colors ${
                     on
                       ? 'border-accent bg-accent-soft text-fg'
@@ -124,6 +141,8 @@ export const ServiceSettingsModal = ({
         <Link href={WATCH_USAGE_ROUTE} className="mt-4 inline-block text-sm text-link hover:underline">
           Streaming API usage →
         </Link>
+
+        {error && <p className="mt-4 text-sm text-danger">{error}</p>}
 
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" onClick={onClose} className="rounded px-3 py-1.5 text-sm text-muted hover:text-fg">

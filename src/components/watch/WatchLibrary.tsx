@@ -27,8 +27,6 @@ import { ServiceSettingsModal } from 'components/watch/ServiceSettingsModal';
 
 const UNDO_MS = 6000;
 
-const EMPTY: WatchListResponse = { items: [], settings: { country: 'us', services: [] } };
-
 interface WatchLibraryProps {
   // When YouTube is connected, auto-sync the "Watchlist" playlist before the first list load so newly
   // added videos show up on open.
@@ -41,6 +39,7 @@ interface WatchLibraryProps {
 export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }: WatchLibraryProps) => {
   const [data, setData] = useState<WatchListResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [activeTab, setActiveTab] = useState<WatchStatus | 'favorites'>('watching');
   const [settingsOpen, setSettingsOpen] = useState(Boolean(youtubeNotice));
   const [syncNotice, setSyncNotice] = useState<{ tone: 'error' | 'warn' | 'info'; text: string } | null>(null);
@@ -57,8 +56,10 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
   const latestLoad = useRef(0);
   const refresh = useCallback(async () => {
     const load = ++latestLoad.current;
-    const result = await getWatchList();
-    if (load === latestLoad.current) setData(result ?? EMPTY);
+    const result = await getWatchList().catch(() => undefined);
+    if (load !== latestLoad.current) return;
+    setLoadFailed(!result);
+    if (result) setData(result);
   }, []);
 
   // Local update so the panel and grid react immediately; the detail panel reloads once the save succeeds
@@ -144,10 +145,14 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
     let active = true;
 
     const load = async () => {
-      // Pull in newly-added "Watchlist" videos before showing the list. Surface the outcome so a failed
-      // sync (or a missing "Watchlist" playlist) isn't invisible; it never blocks the list.
+      await refresh();
+      if (!active) return;
+      setLoading(false);
+
+      // Then pull in newly-added "Watchlist" videos. Surface the outcome so a failed sync (or a missing
+      // "Watchlist" playlist) isn't invisible; it never blocks the list.
       if (youtubeConnected) {
-        const sync = await syncYoutubeWatchlist();
+        const sync = await syncYoutubeWatchlist().catch(() => ({ imported: 0, playlistFound: true, error: 'no answer' }));
         if (active) {
           if (sync.error) {
             setSyncNotice({
@@ -164,13 +169,9 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
               tone: 'info',
               text: `Imported ${sync.imported} new video${sync.imported === 1 ? '' : 's'} from your YouTube Watchlist.`
             });
+            await refresh();
           }
         }
-      }
-      const result = await getWatchList();
-      if (active) {
-        setData(result ?? EMPTY);
-        setLoading(false);
       }
     };
 
@@ -179,7 +180,7 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
     return () => {
       active = false;
     };
-  }, [youtubeConnected]);
+  }, [youtubeConnected, refresh]);
 
   // Status tabs respect the rental filter (counts + items stay consistent); favorites always show all.
   const visibleItems = useMemo(
@@ -198,6 +199,12 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
     [activeTab, favorites, groups, sort, services]
   );
   const openItem = openId ? data?.items.find(item => item.id === openId) : undefined;
+
+  const retry = async () => {
+    setLoading(true);
+    await refresh();
+    setLoading(false);
+  };
 
   return (
     <div>
@@ -249,6 +256,13 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
         <div className="flex flex-col items-center justify-center py-12">
           <Loading />
           <p className="mt-4 text-muted">Loading your library…</p>
+        </div>
+      ) : !data ? (
+        <div className="py-12 text-center">
+          <p className="text-danger">{loadFailed ? 'Couldn’t load your library.' : 'Nothing loaded yet.'}</p>
+          <button type="button" onClick={retry} className="mt-3 cursor-pointer text-link hover:underline">
+            Try again
+          </button>
         </div>
       ) : (
         <>
@@ -334,7 +348,7 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
       <ServiceSettingsModal
         isOpen={settingsOpen}
         onClose={() => setSettingsOpen(false)}
-        currentServices={services}
+        currentServices={data ? services : null}
         youtubeConnected={youtubeConnected}
         youtubeNotice={youtubeNotice}
         onSaved={refresh}
