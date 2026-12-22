@@ -27,27 +27,31 @@ export const PhotoSection = ({ experience, onUpdated }: PhotoSectionProps) => {
     if (!files?.length) return;
     setError('');
     const picked = [...files].slice(0, room);
-    let latest = experience;
-    for (const [i, file] of picked.entries()) {
-      setProgress(`Uploading ${i + 1} of ${picked.length}…`);
-      let image: string;
-      try {
-        image = await downscaleImage(file);
-      } catch {
-        setError(`Couldn’t read ${file.name}. Try a JPEG or PNG.`);
-        continue;
+    const skipped = files.length > picked.length;
+    try {
+      for (const [i, file] of picked.entries()) {
+        setProgress(`Uploading ${i + 1} of ${picked.length}…`);
+        let image: string;
+        try {
+          image = await downscaleImage(file);
+        } catch {
+          setError(`Couldn’t read ${file.name}. Try a JPEG or PNG.`);
+          continue;
+        }
+        const result = await addExperiencePhoto(groupId, experienceId, image);
+        if (!result.ok) {
+          setError(result.message);
+          break;
+        }
+        onUpdated(result.data);
       }
-      const result = await addExperiencePhoto(groupId, experienceId, image);
-      if (!result.ok) {
-        setError(result.message);
-        break;
-      }
-      latest = result.data;
-      onUpdated(latest);
+      if (skipped) setError(`Only ${MAX_PHOTOS} photos fit; the rest were skipped.`);
+    } catch {
+      setError('The upload didn’t go through. Try again.');
+    } finally {
+      setProgress(null);
+      if (inputRef.current) inputRef.current.value = '';
     }
-    if (files.length > picked.length) setError(`Only ${MAX_PHOTOS} photos fit; the rest were skipped.`);
-    setProgress(null);
-    if (inputRef.current) inputRef.current.value = '';
   };
 
   const remove = async (photoId: string) => {

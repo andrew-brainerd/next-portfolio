@@ -4,6 +4,9 @@ const nextConfig = {
   // Automatically optimizes component rendering and reduces need for manual memoization
   reactCompiler: true,
 
+  // Photos are sent through a server action as text, which is a third larger than the file
+  experimental: { serverActions: { bodySizeLimit: '4mb' } },
+
   async redirects() {
     return [
       {
