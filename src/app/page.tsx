@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 
 import { HomeSections } from 'components/HomeSections';
 import { HomeWeather } from 'components/home/HomeWeather';
-import { UserMenu } from 'components/UserMenu';
+import { LazyUserMenu } from 'components/LazyUserMenu';
 import { SectionsMenu } from 'components/SectionsMenu';
 import { ModeSwitch } from 'components/win95/ModeSwitch';
 import { Win95Home } from 'components/win95/apps/Win95Home';
@@ -24,7 +24,7 @@ export default async function Home() {
             {isLoggedIn ? (
               <>
                 <SectionsMenu isLoggedIn className="text-fg hover:text-link" />
-                <UserMenu />
+                <LazyUserMenu />
               </>
             ) : (
               <Link

@@ -2,10 +2,10 @@
 
 import { useState } from 'react';
 import { updateProfile, type User } from 'firebase/auth';
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
 
 import { useFirebaseUser } from 'hooks/useFirebaseUser';
-import { firebaseAuth, firebaseStorage } from '@/utils/firebase';
+import { firebaseApp, firebaseAuth } from '@/utils/firebase';
 
 interface UseProfilePicture {
   user: User | null;
@@ -33,7 +33,7 @@ export const useProfilePicture = (): UseProfilePicture => {
     setBusy(true);
     setError(null);
     try {
-      const storageRef = ref(firebaseStorage, `profilePics/${current.uid}`);
+      const storageRef = ref(getStorage(firebaseApp), `profilePics/${current.uid}`);
       await uploadBytes(storageRef, blob, { contentType: 'image/jpeg' });
       const url = await getDownloadURL(storageRef);
       await updateProfile(current, { photoURL: url });

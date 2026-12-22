@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 
-import { UserMenu } from '@/components/UserMenu';
+import { LazyUserMenu } from '@/components/LazyUserMenu';
 import { SectionsMenu } from '@/components/SectionsMenu';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { HomeIcon } from '@/components/icons/HomeIcon';
@@ -54,7 +54,7 @@ export const Navigation = ({ isLoggedIn, isSteamOnly, pathname }: NavigationProp
             <ThemeToggle pathname={pathname} className={iconColor} />
 
             {isLoggedIn ? (
-              <UserMenu />
+              <LazyUserMenu />
             ) : (
               <Link
                 href={`${LOGIN_ROUTE}?from=${encodeURIComponent(pathname)}`}

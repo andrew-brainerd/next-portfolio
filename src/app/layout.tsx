@@ -28,10 +28,16 @@ const themeScript = buildThemeInitScript({
 });
 
 const oswald = Oswald({ subsets: ['latin'], display: 'swap', variable: '--font-oswald' });
-const pacifico = Pacifico({ subsets: ['latin'], weight: '400', display: 'swap', variable: '--font-pacifico' });
+const pacifico = Pacifico({
+  subsets: ['latin'],
+  weight: '400',
+  display: 'swap',
+  preload: false,
+  variable: '--font-pacifico'
+});
 const roboto = Roboto_Mono({ subsets: ['latin'], display: 'swap', variable: '--font-roboto' });
 // Storybook serif (wedding guest book — spec §6 "serif display + readable body")
-const garamond = EB_Garamond({ subsets: ['latin'], display: 'swap', variable: '--font-garamond' });
+const garamond = EB_Garamond({ subsets: ['latin'], display: 'swap', preload: false, variable: '--font-garamond' });
 
 export const metadata: Metadata = {
   title: {
@@ -100,8 +106,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <style dangerouslySetInnerHTML={{ __html: accentCss }} />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
       <body className="bg-canvas text-fg m-0 overflow-y-scroll">
         <a
@@ -110,7 +114,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to main content
         </a>
-        <ThemeProvider>
+        <ThemeProvider isLoggedIn={isLoggedIn}>
           <MuiThemeBridge>
             <SiteChrome isLoggedIn={isLoggedIn} isSteamOnly={isSteamOnly}>
               {children}

@@ -15,7 +15,7 @@ export const currentBrainTrustSession = async (): Promise<BrainTrustSession> => 
   if (!canCallBrainerdDirectly()) {
     // The session cookie expires before the Firebase user does; bake a fresh one.
     if (!user) return 'none';
-    await bakeCookie(await user.getIdToken());
+    await bakeCookie(await user.getIdToken()).catch(() => undefined);
   }
   return user?.isAnonymous ? 'guest' : 'account';
 };
