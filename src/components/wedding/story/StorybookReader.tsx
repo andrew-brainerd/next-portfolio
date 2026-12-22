@@ -80,6 +80,10 @@ const FlipBook = ({ pages, startPage = 0, onPageChange }: FlipBookProps) => {
         flippingTime: 700,
         mobileScrollSupport: false
       });
+      // Pages waiting their turn are hidden, so a lazy picture would only start loading mid-flip.
+      bookRef.current.querySelectorAll('img').forEach(img => {
+        img.loading = 'eager';
+      });
       flip.loadFromHTML(bookRef.current.querySelectorAll('.storybook-page'));
 
       // Pin the lib's wrapper to the exact spread size. Its own aspect-ratio

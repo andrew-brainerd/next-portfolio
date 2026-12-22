@@ -33,6 +33,7 @@ export const StoryPage = ({ art, artAlt, chapterLabel, title, theme = 'dawn', ch
         alt={artAlt ?? ''}
         width={1600}
         height={2400}
+        loading="lazy"
         className="storybook-art-float absolute inset-0 h-full w-full object-cover"
       />
     ) : (
