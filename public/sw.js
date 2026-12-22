@@ -1,40 +1,27 @@
-// Minimal service worker: network-first with a runtime cache fallback so the app
-// stays installable and usable when the connection drops.
-const CACHE = 'brainerd-runtime-v1';
+// Keeps the app installable and shows a short message when the connection drops. Pages are never stored: they can hold
+// private data, and hashed assets are already kept by the browser's own cache.
+const OFFLINE_PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Offline</title><body style="font-family:system-ui;display:grid;place-items:center;min-height:90vh;text-align:center">
+<div><h1>You're offline</h1><p>Check your connection, then try again.</p>
+<button onclick="location.reload()" style="font:inherit;padding:.5rem 1rem">Try again</button></div></body></html>`;
 
 self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('activate', event => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches
+      .keys()
+      .then(keys => Promise.all(keys.map(key => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener('fetch', event => {
-  const { request } = event;
-  if (request.method !== 'GET') return;
-
-  // Only handle same-origin requests. Cross-origin calls (e.g. the brainerd-api
-  // backend on :5002) must pass straight through to the network — intercepting
-  // them here can fail the fetch outright and breaks CORS.
-  if (new URL(request.url).origin !== self.location.origin) return;
+  if (event.request.mode !== 'navigate') return;
 
   event.respondWith(
-    fetch(request)
-      .then(response => {
-        if (response && response.status === 200 && response.type === 'basic') {
-          const copy = response.clone();
-          caches
-            .open(CACHE)
-            .then(cache => cache.put(request, copy))
-            .catch(() => {});
-        }
-        return response;
-      })
-      .catch(async () => {
-        // Never resolve respondWith with undefined — that throws "Failed to
-        // convert value to 'Response'". Fall back to cache, then a synthetic
-        // offline response when there's no cache hit.
-        const cached = await caches.match(request);
-        return cached || new Response('', { status: 504, statusText: 'Gateway Timeout' });
-      })
+    fetch(event.request).catch(
+      () => new Response(OFFLINE_PAGE, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+    )
   );
 });
