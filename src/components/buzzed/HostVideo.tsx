@@ -27,12 +27,19 @@ export const HostVideo = ({ game, now, onPlaybackChange }: HostVideoProps) => {
   const seekAtRef = useRef<number | undefined>(undefined);
   const loadedVideoRef = useRef<string | undefined>(undefined);
   const resumeFromRef = useRef(game.playback.positionSec);
+  const startCheckRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const awaitingStartRef = useRef(false);
+  const onPlaybackChangeRef = useRef(onPlaybackChange);
 
   const [ready, setReady] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [needsGesture, setNeedsGesture] = useState(false);
 
   const { videoId } = game;
+
+  useEffect(() => {
+    onPlaybackChangeRef.current = onPlaybackChange;
+  }, [onPlaybackChange]);
 
   useEffect(() => {
     if (!videoId || !mountRef.current) return;
@@ -59,6 +66,13 @@ export const HostVideo = ({ game, now, onPlaybackChange }: HostVideoProps) => {
               loadedVideoRef.current = videoId;
               setReady(true);
             },
+            // A slow start (loading, or an ad) clears the prompt by itself once the video gets going.
+            onStateChange: event => {
+              if (event.data !== YT_PLAYING || !awaitingStartRef.current) return;
+              awaitingStartRef.current = false;
+              setNeedsGesture(false);
+              onPlaybackChangeRef.current(true, event.target.getCurrentTime());
+            },
             onError: event => {
               if (YT_EMBED_BLOCKED.includes(event.data)) setBlocked(true);
             }
@@ -69,6 +83,7 @@ export const HostVideo = ({ game, now, onPlaybackChange }: HostVideoProps) => {
 
     return () => {
       cancelled = true;
+      clearTimeout(startCheckRef.current);
       playerRef.current?.destroy();
       playerRef.current = null;
     };
@@ -91,6 +106,8 @@ export const HostVideo = ({ game, now, onPlaybackChange }: HostVideoProps) => {
 
     // The game is over — stop the video rather than leaving it playing behind the results.
     if (game.status !== 'active') {
+      clearTimeout(startCheckRef.current);
+      awaitingStartRef.current = false;
       player.pauseVideo();
       appliedRef.current = false;
       return;
@@ -108,16 +125,21 @@ export const HostVideo = ({ game, now, onPlaybackChange }: HostVideoProps) => {
 
     if (appliedRef.current === shouldPlay) return;
     appliedRef.current = shouldPlay;
+    clearTimeout(startCheckRef.current);
+    awaitingStartRef.current = false;
 
     if (shouldPlay) {
       player.playVideo();
-      setTimeout(() => {
+      startCheckRef.current = setTimeout(() => {
         const current = playerRef.current;
         if (!current) return;
         // Confirm it actually started before telling the server it is playing — an unmuted autoplay
         // without a recent gesture is silently refused, and reporting a lie would strand the game.
         if (current.getPlayerState() === YT_PLAYING) onPlaybackChange(true, current.getCurrentTime());
-        else setNeedsGesture(true);
+        else {
+          awaitingStartRef.current = true;
+          setNeedsGesture(true);
+        }
       }, AUTOPLAY_GRACE_MS);
     } else {
       player.pauseVideo();
@@ -160,6 +182,7 @@ export const HostVideo = ({ game, now, onPlaybackChange }: HostVideoProps) => {
   }, [ready, game.id, game.status]);
 
   const onTapToPlay = () => {
+    awaitingStartRef.current = false;
     playerRef.current?.playVideo();
     setNeedsGesture(false);
     onPlaybackChange(true, playerRef.current?.getCurrentTime() ?? 0);
