@@ -21,7 +21,7 @@ export const steamLinkMessage = (outcome: SteamLinkOutcome): string => {
 
 // Only same-site paths, so a crafted redirect can't send the user off brainerd.dev after sign-in.
 export const safeRedirect = (path: string | null | undefined): string => {
-  if (!path || !path.startsWith('/') || path.startsWith('//') || path.includes('\\')) return '/';
+  if (!path || !path.startsWith('/') || path.startsWith('//') || /[\\\t\r\n]/.test(path)) return '/';
   return path;
 };
 
