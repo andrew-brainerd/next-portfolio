@@ -22,7 +22,7 @@ export const getBrainTrustProfile = async (): Promise<ApiResult<BrainTrustProfil
   apiRequest<BrainTrustProfile>('get', '/brain-trust/profile');
 
 export const saveBrainTrustProfile = async (
-  profile: Pick<BrainTrustProfile, 'interests' | 'blockedTopics' | 'difficulty'>
+  profile: Pick<BrainTrustProfile, 'nickname' | 'interests' | 'blockedTopics' | 'difficulty'>
 ): Promise<ApiResult<BrainTrustProfile>> => apiRequest<BrainTrustProfile>('put', '/brain-trust/profile', profile);
 
 export const listBrainTrustPresets = async (): Promise<ApiResult<{ presets: BrainTrustPreset[] }>> =>
@@ -106,6 +106,9 @@ export const updateBrainTrustInterests = async (
   interests: string[]
 ): Promise<ApiResult<BrainTrustGame>> =>
   apiRequest<BrainTrustGame>('put', `/brain-trust/games/${gameId}/interests`, { interests });
+
+export const updateBrainTrustName = async (gameId: string, displayName: string): Promise<ApiResult<BrainTrustGame>> =>
+  apiRequest<BrainTrustGame>('put', `/brain-trust/games/${gameId}/name`, { displayName });
 
 export const brainTrustQrSvg = async (url: string): Promise<string> =>
   QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });

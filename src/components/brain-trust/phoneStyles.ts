@@ -8,3 +8,6 @@ export const SMALL_BUTTON =
   'min-h-11 min-w-11 cursor-pointer rounded-full border-2 border-bt-line/40 px-4 font-oswald text-sm font-bold text-bt-mist hover:text-bt-cream disabled:cursor-default disabled:opacity-40';
 // Prompt text scales with the phone's width, inside readable bounds.
 export const PROMPT_TEXT = 'text-[clamp(1.05rem,4.8vw,1.5rem)] leading-snug font-semibold';
+
+export const PHONE_INPUT =
+  'w-full rounded-2xl border-2 border-bt-line/30 bg-bt-night/70 px-4 py-3 text-lg text-bt-cream placeholder:text-bt-mist/60 focus:border-bt-gold focus:outline-none';

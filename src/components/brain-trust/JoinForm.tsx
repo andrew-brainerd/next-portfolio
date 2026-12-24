@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 import { TopicSummary } from '@/components/brain-trust/TopicSummary';
 import { TopicsView } from '@/components/brain-trust/TopicsView';
-import { GOLD_BUTTON, PHONE_LABEL, PHONE_PANEL } from '@/components/brain-trust/phoneStyles';
+import { GOLD_BUTTON, PHONE_INPUT, PHONE_LABEL, PHONE_PANEL } from '@/components/brain-trust/phoneStyles';
 import { BRAIN_TRUST_LIMITS } from '@/constants/brainTrust';
 import { LOGIN_ROUTE } from '@/constants/routes';
 import type { BrainTrustSession } from '@/utils/brainTrustGuest';
@@ -18,9 +18,6 @@ interface JoinFormProps {
   error?: string;
   onJoin: (displayName: string, interests: string[]) => void;
 }
-
-const INPUT =
-  'w-full rounded-2xl border-2 border-bt-line/30 bg-bt-night/70 px-4 py-3 text-lg text-bt-cream placeholder:text-bt-mist/60 focus:border-bt-gold focus:outline-none';
 
 export const JoinForm = ({ code, session, initialName, busy, error, onJoin }: JoinFormProps) => {
   const [name, setName] = useState(initialName);
@@ -53,11 +50,11 @@ export const JoinForm = ({ code, session, initialName, busy, error, onJoin }: Jo
       <label className="flex flex-col gap-1.5">
         <span className="text-sm font-semibold text-bt-mist">Your name</span>
         <input
-          className={INPUT}
+          className={PHONE_INPUT}
           value={name}
           maxLength={BRAIN_TRUST_LIMITS.displayName}
           autoComplete="nickname"
-          placeholder={isAccount ? 'Leave blank to use your account name' : 'What should the host call you?'}
+          placeholder={isAccount ? 'Leave blank to use your usual name' : 'What should the host call you?'}
           onChange={event => setName(event.target.value)}
           required={!isAccount}
         />

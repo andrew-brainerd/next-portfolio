@@ -10,6 +10,7 @@ import { PauseButton, PausedScreen } from '@/components/brain-trust/PauseControl
 import { PhoneAgain } from '@/components/brain-trust/PhoneAgain';
 import { PhoneAnswer } from '@/components/brain-trust/PhoneAnswer';
 import { PhoneDebate } from '@/components/brain-trust/PhoneDebate';
+import { PhoneName } from '@/components/brain-trust/PhoneName';
 import { PhoneReveal } from '@/components/brain-trust/PhoneReveal';
 import { PhoneRoom } from '@/components/brain-trust/PhoneRoom';
 import { PhoneTopics } from '@/components/brain-trust/PhoneTopics';
@@ -17,7 +18,12 @@ import { PHONE_LABEL, PHONE_PANEL, PROMPT_TEXT, SMALL_BUTTON } from '@/component
 import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
 import { useBrainTrustDebateRefresh, useBrainTrustGame, useBrainTrustNow, useBrainTrustTicker } from '@/hooks/useBrainTrustGame';
 import { useWakeLock } from '@/hooks/useWakeLock';
-import { BRAIN_TRUST_PHONE_ADVANCE_DELAY_MS, BRAIN_TRUST_PHONE_SHOW_EARLY_MS, brainTrustHostArt } from '@/constants/brainTrust';
+import {
+  BRAIN_TRUST_GUEST_NAME_KEY,
+  BRAIN_TRUST_PHONE_ADVANCE_DELAY_MS,
+  BRAIN_TRUST_PHONE_SHOW_EARLY_MS,
+  brainTrustHostArt
+} from '@/constants/brainTrust';
 import { BRAIN_TRUST_ROUTE, brainTrustPlayRoute } from '@/constants/routes';
 import { currentBrainTrustSession, startGuestSession, type BrainTrustSession } from '@/utils/brainTrustGuest';
 import { firebaseAuth } from '@/utils/firebase';
@@ -27,8 +33,6 @@ import type { BrainTrustGame } from '@/types/brainTrust';
 interface PlayScreenProps {
   code: string;
 }
-
-const GUEST_NAME_KEY = 'brainTrustGuestName';
 
 // Fills the phone, keeps clear of the notch and home bar, and stays phone-width on a tablet.
 const SHELL =
@@ -42,7 +46,7 @@ export const PlayScreen = ({ code }: PlayScreenProps) => {
   const [needsForm, setNeedsForm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
-  const [initialName] = useState(() => (typeof window === 'undefined' ? '' : (localStorage.getItem(GUEST_NAME_KEY) ?? '')));
+  const [initialName] = useState(() => (typeof window === 'undefined' ? '' : (localStorage.getItem(BRAIN_TRUST_GUEST_NAME_KEY) ?? '')));
 
   const join = useCallback(
     async (displayName?: string, interests?: string[]) => {
@@ -89,7 +93,7 @@ export const PlayScreen = ({ code }: PlayScreenProps) => {
         await startGuestSession();
         setSession('guest');
       }
-      if (displayName) localStorage.setItem(GUEST_NAME_KEY, displayName);
+      if (displayName) localStorage.setItem(BRAIN_TRUST_GUEST_NAME_KEY, displayName);
       await join(displayName || undefined, interests);
     } catch {
       setError("Couldn't start a guest session. Try again in a moment.");
@@ -211,6 +215,7 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
                 ))}
               </ul>
             </div>
+            {me && <PhoneName gameId={game.id} player={me} onChange={onChange} />}
             <PhoneRoom game={game} userId={userId} />
             {me && game.debate && <PhoneDebate gameId={game.id} debate={game.debate} onChange={onChange} />}
             {me && <PhoneTopics game={game} player={me} onChange={onChange} />}

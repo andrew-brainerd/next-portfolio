@@ -51,6 +51,7 @@ export interface BrainTrustInterest {
 
 export interface BrainTrustProfile {
   userId: string;
+  nickname?: string;
   interests: BrainTrustInterest[];
   blockedTopics: string[];
   difficulty: BrainTrustDifficulty;

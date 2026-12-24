@@ -21,6 +21,7 @@ const DEPTHS: { value: BrainTrustInterestDepth; label: string }[] = [
 ];
 
 export const ProfileForm = ({ profile }: ProfileFormProps) => {
+  const [nickname, setNickname] = useState(profile.nickname ?? '');
   const [interests, setInterests] = useState<BrainTrustInterest[]>(profile.interests);
   const [draft, setDraft] = useState('');
   const [blocked, setBlocked] = useState(profile.blockedTopics.join(', '));
@@ -38,6 +39,7 @@ export const ProfileForm = ({ profile }: ProfileFormProps) => {
   const save = async () => {
     setBusy(true);
     const result = await saveBrainTrustProfile({
+      nickname: nickname.trim(),
       interests,
       blockedTopics: parseTopics(blocked, BRAIN_TRUST_LIMITS.interests),
       difficulty
@@ -48,6 +50,7 @@ export const ProfileForm = ({ profile }: ProfileFormProps) => {
       return;
     }
     // The server fixes spelling and casing, so show what it kept.
+    setNickname(result.data.nickname ?? '');
     setInterests(result.data.interests);
     setBlocked(result.data.blockedTopics.join(', '));
     setStatus({ ok: true, text: 'Saved' });
@@ -55,6 +58,18 @@ export const ProfileForm = ({ profile }: ProfileFormProps) => {
 
   return (
     <div className="flex flex-col gap-6">
+      <label className="flex flex-col gap-1.5 text-sm font-semibold text-fg sm:max-w-xs">
+        Nickname
+        <input
+          className={FIELD}
+          value={nickname}
+          maxLength={BRAIN_TRUST_LIMITS.displayName}
+          autoComplete="nickname"
+          placeholder="Leave blank to use your account name"
+          onChange={event => setNickname(event.target.value)}
+        />
+      </label>
+
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold text-fg">Things you know a lot about</h2>
         <p className="text-sm text-muted">
