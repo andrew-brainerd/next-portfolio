@@ -10,10 +10,12 @@ interface OwnerControlsProps {
   onChange: () => void;
   className?: string;
   buttonClassName?: string;
+  // Off where every player already has a pause button.
+  canPause?: boolean;
 }
 
 // Pause, resume, skip (TB-26) and end the game (TK-05). Kicking lives on the player list.
-export const OwnerControls = ({ game, onChange, className = '', buttonClassName = '' }: OwnerControlsProps) => {
+export const OwnerControls = ({ game, onChange, className = '', buttonClassName = '', canPause = true }: OwnerControlsProps) => {
   const [busy, setBusy] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [message, setMessage] = useState<string>();
@@ -33,14 +35,16 @@ export const OwnerControls = ({ game, onChange, className = '', buttonClassName 
     <div className={`flex items-center gap-2 ${className}`}>
       {!lobby && (
         <>
-          <button
-            type="button"
-            disabled={busy}
-            className={buttonClassName}
-            onClick={() => run(game.paused ? 'resume' : 'pause')}
-          >
-            {game.paused ? 'Resume' : 'Pause'}
-          </button>
+          {canPause && (
+            <button
+              type="button"
+              disabled={busy}
+              className={buttonClassName}
+              onClick={() => run(game.paused ? 'resume' : 'pause')}
+            >
+              {game.paused ? 'Resume' : 'Pause'}
+            </button>
+          )}
           <button type="button" disabled={busy || game.paused} className={buttonClassName} onClick={() => run('skip')}>
             Skip
           </button>

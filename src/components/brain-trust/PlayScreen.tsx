@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { joinBrainTrustGame, leaveBrainTrustGame, rematchBrainTrustGame } from '@/api/brainTrust';
 import { JoinForm } from '@/components/brain-trust/JoinForm';
 import { OwnerControls } from '@/components/brain-trust/OwnerControls';
+import { PauseButton, PausedBar } from '@/components/brain-trust/PauseControl';
 import { PhoneAnswer } from '@/components/brain-trust/PhoneAnswer';
 import { PhoneDebate } from '@/components/brain-trust/PhoneDebate';
 import { PhoneReveal } from '@/components/brain-trust/PhoneReveal';
@@ -178,7 +179,10 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
             <p className="truncate text-xs text-bt-mist">{game.status === 'lobby' ? `Game ${game.joinCode}` : phaseLabel(game)}</p>
           </div>
           {mine && game.status !== 'lobby' ? (
-            <p className="rounded-full bg-bt-gold px-4 py-1 font-oswald text-xl font-bold text-bt-night tabular-nums short:py-0.5 short:text-lg">{formatPoints(mine.score)}</p>
+            <div className="flex shrink-0 items-center gap-2">
+              <p className="rounded-full bg-bt-gold px-4 py-1 font-oswald text-xl font-bold text-bt-night tabular-nums short:py-0.5 short:text-lg">{formatPoints(mine.score)}</p>
+              {game.status !== 'completed' && !game.paused && <PauseButton game={game} onChange={onChange} />}
+            </div>
           ) : (
             <span className="h-9" />
           )}
@@ -311,8 +315,8 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
             {game.hostLine}
           </p>
         )}
-        {game.paused && <p className="text-center font-oswald text-2xl text-bt-gold uppercase">Paused</p>}
-        {isOwner && <OwnerControls game={game} onChange={onChange} className="justify-center" buttonClassName={SMALL_BUTTON} />}
+        {game.paused && <PausedBar game={game} onChange={onChange} canResume={!!me || isOwner} />}
+        {isOwner && <OwnerControls game={game} onChange={onChange} canPause={false} className="justify-center" buttonClassName={SMALL_BUTTON} />}
       </main>
     </div>
   );
