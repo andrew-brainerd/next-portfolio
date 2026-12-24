@@ -23,11 +23,11 @@ export const Win95NotFound = () => {
   return (
     <div
       onClick={() => router.push('/')}
-      className="fixed inset-0 z-[100] flex cursor-pointer items-center justify-center overflow-y-auto bg-[#0000aa] p-6 font-roboto text-sm leading-relaxed text-[#ffffff] sm:text-base"
+      className="fixed inset-0 z-[100] flex cursor-pointer items-center justify-center overflow-y-auto bg-[#1e3a5f] p-6 font-roboto text-sm leading-relaxed text-[#ffffff] sm:text-base"
     >
       <div className="w-full max-w-2xl">
         <p className="mb-6 text-center">
-          <span className="bg-[#aaaaaa] px-2 font-bold text-[#0000aa]">Windows</span>
+          <span className="bg-[#aaaaaa] px-2 font-bold text-[#1e3a5f]">Brainerd Dev</span>
         </p>
         <h1 className="mb-6">
           A fatal exception 404 has occurred at 0028:C0DE0404 in VxD BRAINERD(01) + 00000404. The page{' '}
