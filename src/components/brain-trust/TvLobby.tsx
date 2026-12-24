@@ -6,7 +6,7 @@ import { controlBrainTrustGame, startBrainTrustGame } from '@/api/brainTrust';
 import { QrCode } from '@/components/brain-trust/QrCode';
 import { TvDebate } from '@/components/brain-trust/TvDebate';
 import { rectStyle, WIDE } from '@/components/brain-trust/TvStage';
-import { brainTrustJoinUrl, hasRoom, prepLabel, winsLabel } from '@/utils/brainTrust';
+import { brainTrustJoinUrl, hasRoom, prepLabel, winsLabel, writingLine } from '@/utils/brainTrust';
 import type { BrainTrustGame } from '@/types/brainTrust';
 
 const PRIMARY =
@@ -33,6 +33,7 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
   const [error, setError] = useState<string>();
   const joinUrl = brainTrustJoinUrl(origin, game.joinCode);
   const prep = prepLabel(game);
+  const writingAbout = writingLine(game);
   const writing = !!game.prep?.running && game.prep.ready < game.prep.needed;
   const [waiting, setWaiting] = useState(false);
 
@@ -92,6 +93,7 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
           </p>
           {prep && <p className="truncate text-[1.3cqw] text-bt-mist">{prep}</p>}
         </div>
+        {writingAbout && <p className="truncate text-[1.3cqw] text-bt-gold">{writingAbout}</p>}
         <ul className="flex min-h-0 flex-1 flex-wrap content-start gap-[0.5cqw] overflow-hidden">
           {game.players.length === 0 && <li className="text-[1.6cqw] text-bt-mist">Waiting for players to join…</li>}
           {game.players.map(player => (

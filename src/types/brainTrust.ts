@@ -157,6 +157,8 @@ export interface BrainTrustPrep {
   needed: number;
   ready: number;
   updatedAt: number;
+  failed?: boolean;
+  topics?: { topic: string; needed: number; ready: number }[];
 }
 
 export type BrainTrustSfx =

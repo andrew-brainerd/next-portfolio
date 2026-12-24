@@ -125,9 +125,27 @@ export const prepLabel = (game: Pick<BrainTrustGame, 'prep'>): string | undefine
   const prep = game.prep;
   if (!prep || prep.needed === 0) return undefined;
   if (prep.ready >= prep.needed) return 'Your questions are ready';
-  return prep.running
-    ? `Writing your questions… ${prep.ready} of ${prep.needed} ready`
-    : `${prep.ready} of ${prep.needed} fresh questions ready; the rest come from the archive`;
+  if (prep.running) return `Writing your questions… ${prep.ready} of ${prep.needed} ready`;
+  return prep.failed
+    ? `Couldn't write new questions: ${prep.ready} of ${prep.needed} ready`
+    : `${prep.ready} of ${prep.needed} fresh questions ready`;
+};
+
+// How a topic's questions are coming along in the lobby; undefined when they aren't planned.
+export const topicStatus = (game: Pick<BrainTrustGame, 'prep'>, label: string): string | undefined => {
+  const entry = game.prep?.topics?.find(t => t.topic.toLowerCase() === label.toLowerCase());
+  if (!entry) return undefined;
+  if (entry.ready >= entry.needed) return 'ready';
+  if (game.prep!.running) return 'writing…';
+  return entry.ready > 0 ? `${entry.ready} of ${entry.needed}` : 'none yet';
+};
+
+// The topics still being written about, for the TV's lobby.
+export const writingLine = (game: Pick<BrainTrustGame, 'prep'>): string | undefined => {
+  const waiting = (game.prep?.topics ?? []).map(t => t.topic).filter(t => topicStatus(game, t) === 'writing…');
+  if (!waiting.length) return undefined;
+  const more = waiting.length > 3 ? ` and ${waiting.length - 3} more` : '';
+  return `Writing about ${waiting.slice(0, 3).join(', ')}${more}…`;
 };
 
 // Cheers only when the whole room got it, and winces only when nobody did, matching the host's lines.

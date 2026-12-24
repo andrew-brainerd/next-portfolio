@@ -19,6 +19,8 @@ import {
   phaseLabel,
   pickersByChoice,
   prepLabel,
+  topicStatus,
+  writingLine,
   questionNumber,
   remainingMs,
   showDelay,
@@ -258,6 +260,22 @@ describe('text helpers', () => {
     expect(prepLabel(makeGame({ prep: { running: false, needed: 15, ready: 15, updatedAt: 0 } }))).toBe(
       'Your questions are ready'
     );
+    expect(prepLabel(makeGame({ prep: { running: false, needed: 15, ready: 2, updatedAt: 0, failed: true } }))).toBe(
+      "Couldn't write new questions: 2 of 15 ready"
+    );
+  });
+
+  it('says how each topic is coming along', () => {
+    const topics = ['Naruto', 'Bleach', 'Bread', 'Tudors', 'Tea'].map((topic, i) => ({ topic, needed: 2, ready: i ? 0 : 2 }));
+    const running = makeGame({ prep: { running: true, needed: 10, ready: 2, updatedAt: 0, topics } });
+    expect(topicStatus(running, 'naruto')).toBe('ready');
+    expect(topicStatus(running, 'Bleach')).toBe('writing…');
+    expect(topicStatus(running, 'Space')).toBeUndefined();
+    expect(writingLine(running)).toBe('Writing about Bleach, Bread, Tudors and 1 more…');
+    const stopped = makeGame({ prep: { ...running.prep!, running: false } });
+    expect(topicStatus(stopped, 'Bleach')).toBe('none yet');
+    expect(writingLine(stopped)).toBeUndefined();
+    expect(writingLine(makeGame())).toBeUndefined();
   });
 });
 
