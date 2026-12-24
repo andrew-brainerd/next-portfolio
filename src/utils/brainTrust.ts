@@ -93,6 +93,17 @@ export const parseTopics = (text: string, max: number): string[] => {
   return topics;
 };
 
+// The topic list with `text` put in at `index`: at the end to add, at a topic's place to change or clear it.
+export const placeTopic = (topics: string[], index: number, text: string, max: number): string[] => {
+  const seen = new Set<string>();
+  return [...topics.slice(0, index), ...parseTopics(text, max), ...topics.slice(index + 1)]
+    .filter(topic => {
+      const key = topic.toLowerCase();
+      return !seen.has(key) && seen.add(key);
+    })
+    .slice(0, max);
+};
+
 export const formatSeconds = (ms: number): string => `${(ms / 1000).toFixed(1)}s`;
 
 export const formatPoints = (points: number): string => points.toLocaleString('en-US');

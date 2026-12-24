@@ -12,6 +12,7 @@ import {
   hostPose,
   normalizeJoinCode,
   parseTopics,
+  placeTopic,
   isFinalRound,
   phaseLabel,
   pickersByChoice,
@@ -291,5 +292,20 @@ describe('showDelay', () => {
 
   it('never holds longer than a second, whatever the clocks say', () => {
     expect(showDelay(game('answer'), game('reveal', 90_000), 1000)).toBe(1000);
+  });
+});
+
+describe('placeTopic', () => {
+  it('adds, changes, clears and splits topics', () => {
+    expect(placeTopic(['Tea'], 1, ' 90s  anime ', 3)).toEqual(['Tea', '90s anime']);
+    expect(placeTopic(['Tee', 'Space'], 0, 'Tea', 3)).toEqual(['Tea', 'Space']);
+    expect(placeTopic(['Tea', 'Space'], 0, '', 3)).toEqual(['Space']);
+    expect(placeTopic([], 0, 'Tea, Space', 3)).toEqual(['Tea', 'Space']);
+  });
+
+  it('drops repeats, stops at the limit and leaves commas in saved topics alone', () => {
+    expect(placeTopic(['Tea'], 1, 'tea', 3)).toEqual(['Tea']);
+    expect(placeTopic(['A', 'B', 'C'], 3, 'D', 3)).toEqual(['A', 'B', 'C']);
+    expect(placeTopic(['Earth, Wind & Fire'], 1, '', 3)).toEqual(['Earth, Wind & Fire']);
   });
 });

@@ -39,6 +39,21 @@ export const BRAIN_TRUST_CATEGORIES = [
 ] as const;
 export const BRAIN_TRUST_CATEGORY_IDS: string[] = BRAIN_TRUST_CATEGORIES.map(c => c.id);
 
+// Tappable ideas under the phone's topic box (spec TH-10). Matches brain-trust-app topic_box.gd.
+export const BRAIN_TRUST_TOPIC_IDEAS = [
+  'Movies',
+  'Video games',
+  'Food and drink',
+  'Music',
+  'Sports',
+  'Animals and nature',
+  'Space',
+  'History',
+  'Television',
+  'Mythology and legends'
+];
+export const BRAIN_TRUST_TOPIC_IDEAS_SHOWN = 3;
+
 // Matches brainerd-api DEFAULT_BRAIN_TRUST_SETTINGS.
 export const DEFAULT_BRAIN_TRUST_SETTINGS: BrainTrustSettings = {
   rounds: 3,

@@ -3,9 +3,9 @@
 import { useState } from 'react';
 
 import { updateBrainTrustInterests } from '@/api/brainTrust';
+import { TopicBox } from '@/components/brain-trust/TopicBox';
 import { PHONE_LABEL, PHONE_PANEL, SMALL_BUTTON } from '@/components/brain-trust/phoneStyles';
 import { BRAIN_TRUST_LIMITS } from '@/constants/brainTrust';
-import { parseTopics } from '@/utils/brainTrust';
 import type { BrainTrustPlayer } from '@/types/brainTrust';
 
 interface PhoneTopicsProps {
@@ -14,9 +14,6 @@ interface PhoneTopicsProps {
   familyFriendly: boolean;
   onChange: () => void;
 }
-
-const INPUT =
-  'w-full rounded-2xl border-2 border-bt-line/30 bg-bt-night/70 px-4 py-2.5 text-bt-cream placeholder:text-bt-mist/60 focus:border-bt-gold focus:outline-none';
 
 // A player's topics for this game, editable from the phone while the game is in the lobby (spec TK-07).
 export const PhoneTopics = ({ gameId, player, familyFriendly, onChange }: PhoneTopicsProps) => {
@@ -31,14 +28,14 @@ export const PhoneTopics = ({ gameId, player, familyFriendly, onChange }: PhoneT
 
   const startEditing = () => {
     setError(undefined);
-    setDraft(typed.length < max ? [...typed, ''] : typed);
+    setDraft(typed);
   };
 
   const save = async () => {
     if (!draft) return;
     setBusy(true);
     setError(undefined);
-    const result = await updateBrainTrustInterests(gameId, parseTopics(draft.join('\n'), max));
+    const result = await updateBrainTrustInterests(gameId, draft);
     setBusy(false);
     if (!result.ok) {
       setError(result.message);
@@ -50,31 +47,17 @@ export const PhoneTopics = ({ gameId, player, familyFriendly, onChange }: PhoneT
 
   return (
     <div className={`w-full text-left ${PHONE_PANEL}`}>
-      <div className="flex items-center justify-between gap-2">
-        <p className={PHONE_LABEL}>Your topics</p>
-        {!draft && (
+      {!draft && (
+        <div className="flex items-center justify-between gap-2">
+          <p className={PHONE_LABEL}>Your topics</p>
           <button type="button" className={SMALL_BUTTON} onClick={startEditing}>
             Edit
           </button>
-        )}
-      </div>
+        </div>
+      )}
       {draft ? (
-        <div className="mt-3 flex flex-col gap-2">
-          {draft.map((value, i) => (
-            <input
-              key={i}
-              className={INPUT}
-              value={value}
-              maxLength={BRAIN_TRUST_LIMITS.topicLength}
-              aria-label={`Topic ${i + 1}`}
-              placeholder={i === 0 ? 'e.g. 90s anime' : 'Another topic'}
-              onChange={event => {
-                const next = draft.map((item, j) => (j === i ? event.target.value : item));
-                // A fresh blank row appears once the last one is used, up to the limit.
-                setDraft(next[next.length - 1]!.trim() && next.length < max ? [...next, ''] : next);
-              }}
-            />
-          ))}
+        <div className="flex flex-col gap-2">
+          <TopicBox initial={typed} max={max} onChange={setDraft} />
           <div className="mt-1 flex justify-end gap-2">
             <button type="button" disabled={busy} className={SMALL_BUTTON} onClick={() => setDraft(undefined)}>
               Cancel

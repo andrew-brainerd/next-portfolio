@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 
+import { TopicBox } from '@/components/brain-trust/TopicBox';
 import { GOLD_BUTTON, PHONE_LABEL, PHONE_PANEL } from '@/components/brain-trust/phoneStyles';
 import { BRAIN_TRUST_LIMITS } from '@/constants/brainTrust';
 import { LOGIN_ROUTE } from '@/constants/routes';
@@ -22,15 +23,12 @@ const INPUT =
 
 export const JoinForm = ({ code, session, initialName, busy, error, onJoin }: JoinFormProps) => {
   const [name, setName] = useState(initialName);
-  const [interests, setInterests] = useState<string[]>(['', '', '']);
+  const [interests, setInterests] = useState<string[]>([]);
   const isAccount = session === 'account';
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    onJoin(
-      name.trim(),
-      interests.map(i => i.trim()).filter(Boolean)
-    );
+    onJoin(name.trim(), interests);
   };
 
   return (
@@ -62,19 +60,10 @@ export const JoinForm = ({ code, session, initialName, busy, error, onJoin }: Jo
         />
       </label>
       {!isAccount && (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1.5 text-sm font-semibold text-bt-mist">Up to 3 things you know a lot about (optional)</legend>
-          {interests.map((value, i) => (
-            <input
-              key={i}
-              className={INPUT}
-              value={value}
-              maxLength={BRAIN_TRUST_LIMITS.topicLength}
-              placeholder={['e.g. 90s anime', 'e.g. baking bread', 'e.g. Wisconsin sports'][i]}
-              onChange={event => setInterests(list => list.map((item, j) => (j === i ? event.target.value : item)))}
-            />
-          ))}
-        </fieldset>
+        <div className="flex flex-col gap-2">
+          <TopicBox initial={[]} max={BRAIN_TRUST_LIMITS.guestInterests} onChange={setInterests} />
+          <p className="text-sm text-bt-mist">Things you know a lot about. Optional.</p>
+        </div>
       )}
       </div>
       <button type="submit" disabled={busy} className={GOLD_BUTTON}>
