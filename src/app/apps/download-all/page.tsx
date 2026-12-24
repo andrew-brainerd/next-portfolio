@@ -105,7 +105,7 @@ export default async function DownloadAllPage() {
     <main className="min-h-screen pb-16">
       <header className="relative overflow-hidden">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwwLjAzKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-40"></div>
-        <div className="relative page-shell py-10 sm:py-14">
+        <div className="relative container mx-auto max-w-5xl px-6 py-10 sm:py-14">
           <Link
             href={APPS_ROUTE}
             className="mb-6 inline-flex items-center gap-1 text-sm text-link transition-colors hover:text-fg focus:outline-none focus:ring-2 focus:ring-focus rounded"
@@ -161,7 +161,7 @@ export default async function DownloadAllPage() {
         </div>
       </header>
 
-      <div className="page-shell">
+      <div className="container mx-auto max-w-5xl px-6">
         <section className="py-12" aria-labelledby="screenshots-heading">
           <SectionHeading id="screenshots-heading">Screenshots</SectionHeading>
           <ScreenshotGallery screenshots={SCREENSHOTS} />
@@ -169,7 +169,7 @@ export default async function DownloadAllPage() {
 
         <section className="py-12" aria-labelledby="features-heading">
           <SectionHeading id="features-heading">What it does</SectionHeading>
-          <div className="grid card-fit-80 gap-5">
+          <div className="grid gap-5 sm:grid-cols-2">
             {FEATURES.map(feature => (
               <div key={feature.title} className="rounded-2xl border border-line bg-surface p-6">
                 <h3 className="mb-2 font-semibold text-fg">{feature.title}</h3>
@@ -181,7 +181,7 @@ export default async function DownloadAllPage() {
 
         <section className="py-12" aria-labelledby="install-heading">
           <SectionHeading id="install-heading">Installing</SectionHeading>
-          <ol className="grid card-fit-80 gap-x-8 gap-y-5">
+          <ol className="space-y-5">
             {INSTALL_STEPS.map((item, index) => (
               <li key={item.step} className="flex gap-4">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-on-accent">
@@ -198,7 +198,7 @@ export default async function DownloadAllPage() {
 
         <section className="py-12" aria-labelledby="versions-heading">
           <SectionHeading id="versions-heading">With Millennium or standalone?</SectionHeading>
-          <div className="grid card-fit-96 gap-5">
+          <div className="grid gap-5 lg:grid-cols-2">
             <div className="rounded-2xl border border-line bg-surface p-6">
               <h3 className="mb-3 font-semibold text-fg">With Millennium (recommended)</h3>
               <p className="text-sm text-muted">
@@ -223,7 +223,7 @@ export default async function DownloadAllPage() {
 
         <section className="py-12" aria-labelledby="requirements-heading">
           <SectionHeading id="requirements-heading">Requirements</SectionHeading>
-          <div className="grid card-fit-80 gap-5">
+          <div className="grid gap-5 sm:grid-cols-2">
             <div className="rounded-2xl border border-line bg-surface p-6">
               <h3 className="mb-2 font-semibold text-fg">Windows</h3>
               <ul className="space-y-1 text-sm text-muted">

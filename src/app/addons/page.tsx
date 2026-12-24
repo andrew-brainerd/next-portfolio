@@ -32,7 +32,7 @@ export default async function AddonsPage() {
   return (
     <main className="min-h-screen pb-16">
       <header>
-        <div className="page-shell flex flex-col gap-6 py-10 sm:flex-row sm:items-center sm:py-14">
+        <div className="container mx-auto flex max-w-7xl flex-col gap-6 px-6 py-10 sm:flex-row sm:items-center sm:py-14">
           <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-[28px] bg-gradient-to-b from-[#F59E0B] to-[#78350F] shadow-2xl">
             <AddonsIcon className="h-14 w-14 fill-white" aria-hidden="true" />
           </div>
@@ -47,11 +47,11 @@ export default async function AddonsPage() {
         </div>
       </header>
 
-      <div className="page-shell">
+      <div className="container mx-auto max-w-7xl px-6">
         <section className="py-12" aria-labelledby="published-heading">
           <SectionHeading id="published-heading">On CurseForge</SectionHeading>
           {addons?.length ? (
-            <div className="grid card-grid-80 gap-5">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {addons.map(addon => (
                 <AddonCard key={addon.id} addon={addon} />
               ))}
@@ -77,7 +77,7 @@ export default async function AddonsPage() {
         {UPCOMING_ADDONS.length > 0 && (
           <section className="py-12" aria-labelledby="upcoming-heading">
             <SectionHeading id="upcoming-heading">Coming soon</SectionHeading>
-            <div className="grid card-grid-80 gap-5">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {UPCOMING_ADDONS.map(addon => (
                 <UpcomingAddonCard key={addon.name} addon={addon} />
               ))}

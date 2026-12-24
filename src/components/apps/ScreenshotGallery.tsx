@@ -54,7 +54,7 @@ export const ScreenshotGallery = ({ screenshots }: ScreenshotGalleryProps) => {
 
   return (
     <>
-      <ul className="grid card-fit-96 gap-4" aria-label="Screenshots">
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2" aria-label="Screenshots">
         {screenshots.map((shot, index) => (
           <li key={shot.src}>
             <button

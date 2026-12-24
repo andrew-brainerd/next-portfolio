@@ -19,10 +19,10 @@ export const metadata: Metadata = {
 
 export default function GamesPage() {
   return (
-    <main className="page-shell py-10 sm:py-14">
+    <main className="container mx-auto max-w-5xl px-6 py-10 sm:py-14">
       <h1 className="font-roboto text-3xl font-bold tracking-tight text-fg sm:text-4xl">Games</h1>
       <p className="mt-3 mb-8 text-muted">Small games that run right in your browser. Nothing to install.</p>
-      <ul className="grid card-fit-72 gap-6">
+      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {BROWSER_GAMES.map(game => (
           <li key={game.id}>
             <GameCard game={game} />
