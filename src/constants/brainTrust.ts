@@ -62,7 +62,7 @@ export const DEFAULT_BRAIN_TRUST_SETTINGS: BrainTrustSettings = {
   partyTopics: [],
   difficulty: 'medium',
   timerSec: 20,
-  scoring: 'speed',
+  scoring: 'flat',
   formats: ['multiple_choice', 'true_false', 'select_all', 'ordering', 'closest_number', 'odd_one_out'],
   host: 'm',
   hostStyle: 'classic',
