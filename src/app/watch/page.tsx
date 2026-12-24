@@ -27,7 +27,7 @@ export default async function WatchPage({ searchParams }: WatchPageProps) {
   const youtubeConnected = await getYoutubeConnection();
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6">
+    <div className="page-shell py-8">
       <WatchLibrary youtubeConnected={youtubeConnected} youtubeNotice={youtubeNotice} />
     </div>
   );

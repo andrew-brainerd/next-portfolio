@@ -39,7 +39,7 @@ export default async function FrisbeeGolfPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="page-shell py-6 sm:py-8">
       <div className="mb-4">
         <Link href={SCOREBOOK_ROUTE} className="text-sm text-muted hover:text-fg">
           ← Back to Scorebook

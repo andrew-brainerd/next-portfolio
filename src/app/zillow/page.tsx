@@ -40,7 +40,7 @@ export default async function ZillowPage() {
 
   if (!properties || properties.length === 0) {
     return (
-      <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <div className="page-shell py-6 sm:py-8">
         <h1 className="mb-6 font-oswald text-4xl text-fg sm:text-5xl">Madison rentals</h1>
         <p className="text-muted">No homes saved yet.</p>
       </div>
@@ -51,7 +51,7 @@ export default async function ZillowPage() {
   const commuteRange = getCommuteRange(shown);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="page-shell py-6 sm:py-8">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-oswald text-4xl text-fg sm:text-5xl">Madison rentals</h1>

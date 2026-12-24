@@ -144,7 +144,7 @@ export const OishiiHome = ({ pantries, gmailConnected, preferences, notice }: Oi
   const hasPantries = pantries.length > 0;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+    <div className="page-shell py-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-fg sm:text-4xl">Oishii</h1>
@@ -182,7 +182,7 @@ export const OishiiHome = ({ pantries, gmailConnected, preferences, notice }: Oi
       )}
 
       {hasPantries ? (
-        <ul className="m-0 mt-8 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="m-0 mt-8 grid card-grid-72 list-none gap-4 p-0">
           {pantries.map(pantry => (
             <li key={pantry.id}>
               <PantryCard pantry={pantry} />

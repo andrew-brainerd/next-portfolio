@@ -51,7 +51,7 @@ export const ItemGrid = ({ pantry, onChanged }: ItemGridProps) => {
             {group.category}
             <span className="font-sans text-sm text-subtle">{group.items.length}</span>
           </h3>
-          <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="m-0 grid card-grid-72 list-none gap-2 p-0">
             {group.items.map(item => {
               const isPending = pendingId === item.id;
               const isOut = item.quantity <= 0;

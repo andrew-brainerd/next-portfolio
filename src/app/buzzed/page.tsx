@@ -21,7 +21,7 @@ export default async function BuzzedPage() {
   const games = await listBuzzedGames();
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="page-shell py-6 sm:py-8">
       <GamesList games={games} />
     </div>
   );

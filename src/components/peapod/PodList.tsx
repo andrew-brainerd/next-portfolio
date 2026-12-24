@@ -8,7 +8,7 @@ import { PEAPOD_ROUTE } from '@/constants/routes';
 import { memberName, podArtwork } from '@/utils/peapod';
 import type { Pod, PodMember } from '@/types/peapod';
 
-const GRID = 'm-0 mt-8 grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-3 lg:grid-cols-4';
+const GRID = 'm-0 mt-8 grid list-none grid-cols-2 gap-4 p-0 sm:card-grid-52';
 const MAX_AVATARS = 4;
 
 interface PodListHeaderProps {
@@ -131,7 +131,7 @@ const PodCard = ({ pod, isOwner }: PodCardProps) => {
 };
 
 export const PodListSkeleton = () => (
-  <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+  <div className="page-shell py-8">
     <PodListHeader />
     <ul className={GRID} aria-busy="true" aria-label="Loading pods">
       {Array.from({ length: 4 }, (_, i) => (
@@ -159,7 +159,7 @@ export const PodList = () => {
   );
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+    <div className="page-shell py-8">
       <PodListHeader action={pods.length > 0 && createButton('New pod')} />
 
       {pods.length === 0 ? (

@@ -20,7 +20,7 @@ export default async function ZillowTourPage() {
   const bookings = isMember ? await getTourBookings() : {};
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="page-shell py-6 sm:py-8">
       <Link href={ZILLOW_ROUTE} className="text-sm text-link hover:underline">
         ← All homes
       </Link>

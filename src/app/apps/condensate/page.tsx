@@ -125,7 +125,7 @@ export default async function CondensatePage() {
       {/* Hero */}
       <header className="relative overflow-hidden">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwwLjAzKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-40"></div>
-        <div className="relative container mx-auto px-6 py-10 sm:py-14">
+        <div className="relative page-shell py-10 sm:py-14">
           <Link
             href={APPS_ROUTE}
             className="mb-6 inline-flex items-center gap-1 text-sm text-link transition-colors hover:text-fg focus:outline-none focus:ring-2 focus:ring-focus rounded"
@@ -199,7 +199,7 @@ export default async function CondensatePage() {
         </div>
       </header>
 
-      <div className="container mx-auto max-w-5xl px-6">
+      <div className="page-shell">
         {/* Screenshots */}
         <section className="py-12" aria-labelledby="screenshots-heading">
           <SectionHeading id="screenshots-heading">Screenshots</SectionHeading>
@@ -209,7 +209,7 @@ export default async function CondensatePage() {
         {/* Features */}
         <section className="py-12" aria-labelledby="features-heading">
           <SectionHeading id="features-heading">What it does</SectionHeading>
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid card-fit-80 gap-5">
             {FEATURES.map(feature => (
               <div key={feature.title} className="rounded-2xl border border-line bg-surface p-6">
                 <h3 className="mb-2 font-semibold text-fg">{feature.title}</h3>
@@ -222,7 +222,7 @@ export default async function CondensatePage() {
         {/* System requirements */}
         <section className="py-12" aria-labelledby="requirements-heading">
           <SectionHeading id="requirements-heading">System requirements</SectionHeading>
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid card-fit-80 gap-5">
             <div className="rounded-2xl border border-line bg-surface p-6">
               <h3 className="mb-2 font-semibold text-fg">macOS</h3>
               <ul className="space-y-1 text-sm text-muted">
@@ -253,7 +253,7 @@ export default async function CondensatePage() {
             Gatekeeper (macOS) or SmartScreen (Windows). This is expected for a pre-1.0 build — signed installers are
             planned.
           </p>
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid card-fit-96 gap-5">
             <div className="rounded-2xl border border-line bg-surface p-6">
               <h3 className="mb-3 font-semibold text-fg">macOS</h3>
               <ol className="list-decimal space-y-2 pl-5 text-sm text-muted">
@@ -291,7 +291,7 @@ export default async function CondensatePage() {
         {/* Usage */}
         <section className="py-12" aria-labelledby="usage-heading">
           <SectionHeading id="usage-heading">Getting started</SectionHeading>
-          <ol className="space-y-5">
+          <ol className="grid card-fit-80 gap-x-8 gap-y-5">
             {USAGE.map((item, index) => (
               <li key={item.step} className="flex gap-4">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-on-accent">
@@ -310,7 +310,7 @@ export default async function CondensatePage() {
         <section className="py-12" aria-labelledby="privacy-heading">
           <SectionHeading id="privacy-heading">Privacy</SectionHeading>
           <div className="rounded-2xl border border-line bg-surface p-6">
-            <ul className="space-y-2 text-sm text-muted">
+            <ul className="grid card-fit-80 gap-x-8 gap-y-3 text-sm text-muted">
               <li>
                 Your Steam Web API key is stored only in the OS secret store (macOS Keychain / Windows Credential
                 Manager) — never in plaintext, logs, or cloud.

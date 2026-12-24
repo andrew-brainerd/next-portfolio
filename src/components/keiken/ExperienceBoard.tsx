@@ -121,7 +121,7 @@ export const ExperienceBoard = ({
             : (current?.title ?? '');
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+    <div className="page-shell py-8">
       <Link href={KEIKEN_ROUTE} className="text-sm text-muted hover:text-fg">
         ← Keiken
       </Link>
@@ -277,7 +277,7 @@ export const ExperienceBoard = ({
           </div>
 
           {shown.length > 0 ? (
-            <ul className="m-0 mt-5 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="m-0 mt-5 grid card-grid-72 list-none gap-3 p-0">
               {shown.map(experience => (
                 <li key={experience.experienceId}>
                   <ExperienceCard

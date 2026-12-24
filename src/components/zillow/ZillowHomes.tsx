@@ -118,7 +118,7 @@ export const ZillowHomes = ({ properties, isLoggedIn, canAskGoogle }: ZillowHome
       )}
 
       {answer ? (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:card-grid-88">
           {matches.map((match, index) => (
             <PropertyCard
               key={match.property.id}

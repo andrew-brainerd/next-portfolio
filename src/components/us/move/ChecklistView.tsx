@@ -246,7 +246,7 @@ export const ChecklistView = ({ categories, onAddCategory, ...rest }: ChecklistV
   };
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-4 md:grid-cols-2 xl:card-grid-96">
       {categories.map(category => (
         <CategoryCard key={category.id} category={category} {...rest} />
       ))}

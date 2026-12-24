@@ -54,7 +54,7 @@ export const UsageDashboard = () => {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid card-grid-72 gap-4">
       {usage.map(api => {
         const stats =
           api.quota !== null && api.used !== null

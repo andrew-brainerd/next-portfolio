@@ -311,7 +311,7 @@ export const WatchLibrary = ({ youtubeConnected = false, youtubeNotice = null }:
                   : `Nothing in ${WATCH_STATUS_LABELS[activeTab].toLowerCase()} yet. Search above to add something.`}
               </p>
             ) : (
-              <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 min-[480px]:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+              <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 min-[480px]:grid-cols-3 sm:gap-4 md:card-grid-44">
                 {activeItems.map(item => (
                   <li key={item.id}>
                     <WatchPoster item={item} services={services} onOpen={() => setOpenId(item.id)} />

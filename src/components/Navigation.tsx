@@ -23,7 +23,7 @@ export const Navigation = ({ isLoggedIn, isSteamOnly, pathname }: NavigationProp
 
   return (
     <nav className="border-b border-line/60">
-      <div className="container mx-auto px-3 py-4">
+      <div className="page-shell py-4">
         <div className="flex justify-between items-center">
           <Link
             href={isSteamOnly ? GAME_NIGHTS_ROUTE : '/'}

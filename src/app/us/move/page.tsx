@@ -40,7 +40,7 @@ export default async function UsMovePage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="page-shell py-6 sm:py-8">
       <MoveBoard initialBoard={result.data} serverToday={new Date().toISOString().slice(0, 10)} />
     </div>
   );

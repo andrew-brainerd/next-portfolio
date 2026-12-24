@@ -74,7 +74,7 @@ export const DeckGrid = ({ games }: DeckGridProps) => {
       {shown.length === 0 ? (
         <p className="py-10 text-center text-muted">No games match “{query}”.</p>
       ) : (
-        <ul className="m-0 grid list-none grid-cols-3 gap-3 p-0 sm:grid-cols-4 sm:gap-5 md:grid-cols-5 lg:grid-cols-6">
+        <ul className="m-0 grid list-none grid-cols-3 gap-3 p-0 sm:grid-cols-4 sm:gap-5 md:card-grid-40">
           {shown.map(game => (
             <li key={game.appId}>
               <a

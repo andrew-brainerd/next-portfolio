@@ -103,7 +103,7 @@ export const RecipeIdeasPanel = ({ pantry }: RecipeIdeasPanelProps) => {
               restrictions.
             </div>
           ) : (
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid card-grid-72 gap-4">
               {result.recipes.map(recipe => {
                 const readyToMake = recipe.missedIngredientCount === 0;
                 const card = (

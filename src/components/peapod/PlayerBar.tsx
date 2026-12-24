@@ -35,7 +35,7 @@ export const PlayerBar = ({
 
   return (
     <div className="fixed bottom-0 left-0 right-0 bg-surface border-t border-line z-40">
-      <div className="mx-auto max-w-5xl flex items-center gap-4 px-5 py-3">
+      <div className="page-shell flex items-center gap-4 py-3">
         {/* Album art */}
         <div className="w-12 h-12 rounded bg-surface-raised flex-shrink-0 overflow-hidden">
           {albumArt ? (

@@ -28,7 +28,7 @@ export default async function ExperienceGroupPage({ params }: ExperienceGroupPag
 
   if (!group) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <div className="page-shell py-8">
         <Link href={KEIKEN_ROUTE} className="text-sm text-muted hover:text-fg">
           ← Keiken
         </Link>

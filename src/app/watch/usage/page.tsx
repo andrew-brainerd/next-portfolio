@@ -19,7 +19,7 @@ export default async function WatchUsagePage() {
   }
 
   return (
-    <div className="container mx-auto p-6">
+    <div className="page-shell py-6">
       <Link href={WATCH_ROUTE} className="text-sm text-muted transition-colors hover:text-fg">
         ← Watch
       </Link>

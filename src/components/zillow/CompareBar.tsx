@@ -15,8 +15,8 @@ export const CompareBar = () => {
     <>
       {/* Keeps the bar from covering the end of the page */}
       <div aria-hidden className="h-16" />
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface px-4 py-3 shadow-2xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface py-3 shadow-2xl">
+        <div className="page-shell flex items-center justify-between gap-3">
           <p role="status" className="text-sm text-muted">
             {ids.length} of {ZILLOW_COMPARE_MAX} picked
             {ids.length === 1 && ' · pick another to compare'}

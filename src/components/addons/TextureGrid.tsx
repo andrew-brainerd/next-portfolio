@@ -7,7 +7,7 @@ interface TextureGridProps {
 }
 
 export const TextureGrid = ({ textures, tint }: TextureGridProps) => (
-  <ul className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+  <ul className="grid card-grid-72 gap-x-6 gap-y-5">
     {textures.map(texture => (
       <li key={texture.file}>
         <TextureBar texture={texture} tint={tint} />

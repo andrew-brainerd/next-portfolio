@@ -13,7 +13,7 @@ export const OnRotation = ({ games, now }: OnRotationProps) => (
     <h2 id="on-rotation" className="mb-4 font-oswald text-2xl text-fg">
       On rotation
     </h2>
-    <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="m-0 grid card-grid-80 list-none gap-4 p-0">
       {games.map(game => {
         const lastPlayed = formatLastPlayed(game.rtime_last_played, now);
         return (

@@ -72,7 +72,7 @@ export const PropertyGrid = ({ properties, onAskGoogle, canRank = false, canHide
         </label>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:card-grid-88">
         {sorted.map((property, index) => (
           <PropertyCard
             key={property.link || property.address}

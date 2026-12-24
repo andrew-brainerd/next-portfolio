@@ -115,7 +115,7 @@ export const PodDetail = ({ podId }: PodDetailProps) => {
 
   return (
     <>
-      <div className="flex flex-col h-[calc(100vh-140px)] mx-auto max-w-5xl min-w-[375px] px-5 w-full">
+      <div className="flex flex-col h-[calc(100vh-140px)] page-shell min-w-[375px]">
         <div className="flex justify-between items-center py-1 mb-4">
           <div className="flex items-center gap-2">
             {isEditingName ? (

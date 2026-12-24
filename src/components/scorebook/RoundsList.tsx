@@ -10,7 +10,7 @@ import type { FrisbeeGolfRound } from '@/types/scorebook';
 const RoundGrid = ({ title, rounds }: { title: string; rounds: FrisbeeGolfRound[] }) => (
   <section>
     <h2 className={SECTION_TITLE_CLASS}>{title}</h2>
-    <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
+    <ul className="m-0 grid list-none card-grid-80 gap-4 p-0">
       {rounds.map(round => (
         <li key={round.id}>
           <RoundCard round={round} />

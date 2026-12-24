@@ -30,7 +30,7 @@ const SteamDeck = async () => {
   });
 
   return (
-    <main className="font-roboto mx-auto max-w-[1400px] p-4 sm:p-12">
+    <main className="font-roboto page-shell py-4 sm:py-12">
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-pacifico text-4xl sm:text-5xl">Steam Deck 60fps</h1>

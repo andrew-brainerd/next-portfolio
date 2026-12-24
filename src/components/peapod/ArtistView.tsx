@@ -121,7 +121,7 @@ export const ArtistView = ({
       {albums.length > 0 && (
         <div>
           <div className="text-sm font-semibold text-muted mb-2 px-1">Albums</div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 px-1">
+          <div className="grid grid-cols-2 sm:card-grid-44 gap-3 px-1">
             {albums.map(album => (
               <button
                 key={album.id || album.name}

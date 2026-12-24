@@ -38,7 +38,7 @@ const TextureSection = ({ id, title, intro, children }: TextureSectionProps) => 
 
 export default function TrueTexturesPage() {
   return (
-    <main className="container mx-auto min-h-screen max-w-5xl px-6 pb-16">
+    <main className="page-shell min-h-screen pb-16">
       <header className="py-10 sm:pt-14">
         <Link href={ADDONS_ROUTE} className="text-sm text-link hover:opacity-80">
           <span aria-hidden="true">←</span> WoW Addons
@@ -59,7 +59,7 @@ export default function TrueTexturesPage() {
           </a>
           .
         </p>
-        <div className="mt-8 grid gap-4">
+        <div className="mt-8 grid card-fit-96 gap-4">
           {SPELL_TEXTURES.slice(0, 3).map(texture => (
             <TextureBar key={texture.file} texture={texture} className="h-12 sm:h-16" />
           ))}
@@ -75,7 +75,7 @@ export default function TrueTexturesPage() {
         intro="Tracked buffs use their spell's art, so Ice Barrier gets the ice. Physical defensives get a plate of their own."
       >
         {BUFF_TEXTURES.map(texture => (
-          <div key={texture.file}>
+          <div key={texture.file} className="max-w-5xl">
             <TextureBar texture={texture} className="h-12" />
             <p className="mt-2 text-sm font-medium text-fg">
               {texture.name}

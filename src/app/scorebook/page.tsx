@@ -20,13 +20,13 @@ export default async function ScorebookPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="page-shell py-6 sm:py-8">
       <header className="mb-8">
         <h1 className="font-oswald text-4xl text-fg sm:text-5xl">Scorebook</h1>
         <p className="mt-1 text-muted">Keep score for the games you play together.</p>
       </header>
 
-      <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="m-0 grid card-grid-72 list-none gap-4 p-0">
         {SCOREBOOK_GAMES.map(game => {
           const body = (
             <>

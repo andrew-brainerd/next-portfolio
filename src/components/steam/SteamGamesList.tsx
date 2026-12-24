@@ -25,8 +25,10 @@ export const SteamGamesList = async ({ steamId, count, shouldFetchTTB }: SteamGa
       </header>
       {games.length > 0 ? (
         <>
-          <TopGames games={games.slice(0, TOP_COUNT)} />
-          {rotation.length > 0 && <OnRotation games={rotation} now={now} />}
+          <div className={rotation.length > 0 ? '2xl:grid 2xl:grid-cols-[3fr_2fr] 2xl:gap-x-10' : 'max-w-7xl'}>
+            <TopGames games={games.slice(0, TOP_COUNT)} />
+            {rotation.length > 0 && <OnRotation games={rotation} now={now} />}
+          </div>
           <SteamLibrary games={games} now={now} />
         </>
       ) : (

@@ -92,7 +92,7 @@ export const SteamLibrary = ({ games, now }: SteamLibraryProps) => {
       {shown.length === 0 ? (
         <p className="py-10 text-center text-muted">No games match “{query}”.</p>
       ) : view === 'grid' ? (
-        <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 min-[480px]:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6">
+        <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 min-[480px]:grid-cols-3 sm:gap-4 md:card-grid-40">
           {shown.map(game => {
             const name = displayGameName(game.name);
             return (

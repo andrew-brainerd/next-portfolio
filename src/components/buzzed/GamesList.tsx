@@ -106,7 +106,7 @@ const GameCard = ({ game }: { game: BuzzedGame }) => (
 const GameGrid = ({ title, games }: { title: string; games: BuzzedGame[] }) => (
   <section>
     <h2 className="mb-3 font-oswald text-xl text-fg">{title}</h2>
-    <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
+    <ul className="m-0 grid card-grid-72 list-none gap-4 p-0">
       {games.map(game => (
         <GameCard key={game.id} game={game} />
       ))}
