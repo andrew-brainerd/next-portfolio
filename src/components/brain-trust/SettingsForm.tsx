@@ -35,7 +35,6 @@ const FORMATS: { value: BrainTrustFormat; label: string; glyph: string }[] = [
   { value: 'true_false', label: 'True or false', glyph: 'T / F' },
   { value: 'select_all', label: 'Pick all that apply', glyph: '✓ ✓ ✓' },
   { value: 'ordering', label: 'Put in order', glyph: '1 2 3' },
-  { value: 'type_in', label: 'Type the answer', glyph: 'Abc_' },
   { value: 'closest_number', label: 'Closest number', glyph: '≈ 42' },
   { value: 'odd_one_out', label: 'Odd one out', glyph: '● ● ○' }
 ];

@@ -183,12 +183,12 @@ export const brainTrustTrackIndex = (gameId: string, takes: number): number => {
   return hash % takes;
 };
 
+// One loop runs from the first category card to the last scoreboard.
 export const brainTrustMusic = (game: Pick<BrainTrustGame, 'status' | 'paused'>): BrainTrustMusic | null => {
   if (game.paused) return null;
   if (game.status === 'lobby') return 'lobby';
-  if (game.status === 'question') return 'thinking';
   if (game.status === 'completed') return 'outro';
-  return null;
+  return 'thinking';
 };
 
 export const brainTrustJoinUrl = (origin: string, code: string): string => `${origin}/brain-trust/play/${code}`;

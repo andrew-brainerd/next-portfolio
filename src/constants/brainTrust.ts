@@ -63,7 +63,7 @@ export const DEFAULT_BRAIN_TRUST_SETTINGS: BrainTrustSettings = {
   difficulty: 'medium',
   timerSec: 20,
   scoring: 'speed',
-  formats: ['multiple_choice', 'true_false', 'select_all', 'ordering', 'type_in', 'closest_number', 'odd_one_out'],
+  formats: ['multiple_choice', 'true_false', 'select_all', 'ordering', 'closest_number', 'odd_one_out'],
   host: 'm',
   hostStyle: 'classic',
   voice: true,
@@ -107,7 +107,7 @@ export const BRAIN_TRUST_SFX_LEVELS: Record<BrainTrustSfx, number> = {
   drumroll: 0.44,
   winner: 0.67
 };
-export const BRAIN_TRUST_MUSIC_LEVELS: Record<BrainTrustMusic, number> = { lobby: 0.35, thinking: 0.3, outro: 0.5 };
+export const BRAIN_TRUST_MUSIC_LEVELS: Record<BrainTrustMusic, number> = { lobby: 0.35, thinking: 0.5, outro: 0.5 };
 // Each track's own gain evens out the takes; tailS is the fade-out skipped so a loop crossfades into the
 // next pass. A track with several takes plays one of them for the whole game (brainTrustTrackIndex).
 export const BRAIN_TRUST_MUSIC_TRACKS: Record<BrainTrustMusic, BrainTrustMusicTrack[]> = {
@@ -120,7 +120,7 @@ export const BRAIN_TRUST_MUSIC_TRACKS: Record<BrainTrustMusic, BrainTrustMusicTr
 };
 export const BRAIN_TRUST_MUSIC_CROSSFADE_S = 1.5;
 // Music level while the host is talking, relative to its normal level.
-export const BRAIN_TRUST_MUSIC_DUCK = 0.3;
+export const BRAIN_TRUST_MUSIC_DUCK = 0.4;
 // The outro starts once the winner fanfare has had its moment.
 export const BRAIN_TRUST_OUTRO_DELAY_MS = 3500;
 export const brainTrustSfxUrl = (sfx: BrainTrustSfx) => `/brain-trust/audio/${sfx}.mp3`;

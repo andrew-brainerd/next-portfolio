@@ -168,7 +168,9 @@ describe('brainTrustMusic', () => {
     expect(brainTrustMusic({ status: 'lobby', paused: false })).toBe('lobby');
     expect(brainTrustMusic({ status: 'question', paused: false })).toBe('thinking');
     expect(brainTrustMusic({ status: 'question', paused: true })).toBeNull();
-    expect(brainTrustMusic({ status: 'reading', paused: false })).toBeNull();
+    (['intro', 'reading', 'answer', 'reveal', 'scoreboard'] as const).forEach(status =>
+      expect(brainTrustMusic({ status, paused: false })).toBe('thinking')
+    );
     expect(brainTrustMusic({ status: 'completed', paused: false })).toBe('outro');
   });
 });
