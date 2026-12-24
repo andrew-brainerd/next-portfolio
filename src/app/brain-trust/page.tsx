@@ -5,6 +5,7 @@ import { listBrainTrustGames } from '@/api/brainTrust';
 import { buttonClass } from '@/components/Button';
 import { HubGames } from '@/components/brain-trust/HubGames';
 import { HubJoin } from '@/components/brain-trust/HubJoin';
+import { Wordmark } from '@/components/brain-trust/Wordmark';
 import { TOKEN_COOKIE, USER_COOKIE } from '@/constants/authentication';
 import { BRAIN_TRUST_NEW_ROUTE, BRAIN_TRUST_PROFILE_ROUTE, BRAIN_TRUST_ROUTE, LOGIN_ROUTE } from '@/constants/routes';
 
@@ -21,7 +22,9 @@ export default async function BrainTrustPage() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8 sm:px-6">
       <header className="flex flex-col gap-2">
-        <h1 className="font-oswald text-4xl font-bold text-fg">Brain Trust</h1>
+        <h1>
+          <Wordmark />
+        </h1>
         <p className="text-muted">
           Party trivia written for the people in the room. Put the TV screen up, everyone joins on their phone, and the host
           does the rest.
