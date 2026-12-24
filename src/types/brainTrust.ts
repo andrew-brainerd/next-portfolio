@@ -175,6 +175,8 @@ export interface BrainTrustMusicTrack {
   file: string;
   gain: number;
   tailS: number;
+  // Beat-matched start and end, in seconds, for a track that loops without a crossfade.
+  loopS?: [number, number];
 }
 
 export interface BrainTrustCue {

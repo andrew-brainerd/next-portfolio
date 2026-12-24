@@ -162,6 +162,24 @@ export class BrainTrustSoundEngine {
     source.onended = () => this.voices.delete(voice);
   }
 
+  // The file carries on past the loop's end with the music from its start, so the jump is silent.
+  private loop(buffer: AudioBuffer, level: number, [start, end]: [number, number]) {
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.loopStart = start;
+    source.loopEnd = end;
+    const gain = this.ctx.createGain();
+    const at = this.ctx.currentTime + 0.05;
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(level, at + BRAIN_TRUST_MUSIC_CROSSFADE_S);
+    source.connect(gain).connect(this.musicBus);
+    source.start(at);
+    const voice = { source, gain };
+    this.voices.add(voice);
+    source.onended = () => this.voices.delete(voice);
+  }
+
   private async startMusic(name: BrainTrustMusic, token: number) {
     const tracks = BRAIN_TRUST_MUSIC_TRACKS[name];
     const track = tracks[brainTrustTrackIndex(this.gameId, tracks.length)]!;
@@ -171,6 +189,11 @@ export class BrainTrustSoundEngine {
 
     if (name === 'outro') {
       this.voice(buffer, level, this.ctx.currentTime + BRAIN_TRUST_OUTRO_DELAY_MS / 1000, buffer.duration, 0, 0);
+      return;
+    }
+
+    if (track.loopS) {
+      this.loop(buffer, level, track.loopS);
       return;
     }
 

@@ -115,7 +115,7 @@ export const BRAIN_TRUST_MUSIC_TRACKS: Record<BrainTrustMusic, BrainTrustMusicTr
     { file: 'music-lobby-1', gain: 0.8, tailS: 1.5 },
     { file: 'music-lobby-2', gain: 0.96, tailS: 2 }
   ],
-  thinking: [{ file: 'music-thinking', gain: 1.13, tailS: 0 }],
+  thinking: [{ file: 'music-thinking-loop', gain: 1.13, tailS: 0, loopS: [6.1, 27.91601] }],
   outro: [{ file: 'music-outro', gain: 0.98, tailS: 0 }]
 };
 export const BRAIN_TRUST_MUSIC_CROSSFADE_S = 1.5;
