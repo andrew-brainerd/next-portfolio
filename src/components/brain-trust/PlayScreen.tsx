@@ -1,23 +1,24 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-import { joinBrainTrustGame, leaveBrainTrustGame, rematchBrainTrustGame } from '@/api/brainTrust';
+import { joinBrainTrustGame, leaveBrainTrustGame } from '@/api/brainTrust';
 import { JoinForm } from '@/components/brain-trust/JoinForm';
 import { OwnerControls } from '@/components/brain-trust/OwnerControls';
 import { PauseButton, PausedScreen } from '@/components/brain-trust/PauseControl';
+import { PhoneAgain } from '@/components/brain-trust/PhoneAgain';
 import { PhoneAnswer } from '@/components/brain-trust/PhoneAnswer';
 import { PhoneDebate } from '@/components/brain-trust/PhoneDebate';
 import { PhoneReveal } from '@/components/brain-trust/PhoneReveal';
+import { PhoneRoom } from '@/components/brain-trust/PhoneRoom';
 import { PhoneTopics } from '@/components/brain-trust/PhoneTopics';
-import { GOLD_BUTTON, PHONE_LABEL, PHONE_PANEL, PROMPT_TEXT, SMALL_BUTTON } from '@/components/brain-trust/phoneStyles';
+import { PHONE_LABEL, PHONE_PANEL, PROMPT_TEXT, SMALL_BUTTON } from '@/components/brain-trust/phoneStyles';
 import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
 import { useBrainTrustDebateRefresh, useBrainTrustGame, useBrainTrustNow, useBrainTrustTicker } from '@/hooks/useBrainTrustGame';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import { BRAIN_TRUST_PHONE_ADVANCE_DELAY_MS, BRAIN_TRUST_PHONE_SHOW_EARLY_MS, brainTrustHostArt } from '@/constants/brainTrust';
-import { BRAIN_TRUST_ROUTE, brainTrustPlayRoute, brainTrustRematchSettingsRoute } from '@/constants/routes';
+import { BRAIN_TRUST_ROUTE, brainTrustPlayRoute } from '@/constants/routes';
 import { currentBrainTrustSession, startGuestSession, type BrainTrustSession } from '@/utils/brainTrustGuest';
 import { firebaseAuth } from '@/utils/firebase';
 import { canAnswer, formatPoints, formatSeconds, phaseLabel, playerName, prepLabel, standings } from '@/utils/brainTrust';
@@ -125,11 +126,18 @@ const PlayGame = ({ gameId, initial, onRematch }: PlayGameProps) => {
   useBrainTrustTicker(game, serverNow, refetch, BRAIN_TRUST_PHONE_ADVANCE_DELAY_MS);
   useWakeLock(true);
 
+  // A voter goes along to the next game by itself (spec TB-30).
+  const userId = firebaseAuth.currentUser?.uid ?? '';
+  const nextCode = game?.again?.inUserIds.includes(userId) ? game.rematch?.joinCode : undefined;
+  useEffect(() => {
+    if (nextCode) router.push(brainTrustPlayRoute(nextCode));
+  }, [nextCode, router]);
+
   if (!game) return null;
   return (
     <PhoneGameView
       game={game}
-      userId={firebaseAuth.currentUser?.uid ?? ''}
+      userId={userId}
       now={now}
       serverNow={serverNow}
       onChange={refetch}
@@ -153,7 +161,6 @@ interface PhoneGameViewProps {
 }
 
 export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematch, onLeave }: PhoneGameViewProps) => {
-  const [rematchError, setRematchError] = useState<string>();
   const me = game.players.find(p => p.userId === userId);
   const isOwner = game.ownerUserId === userId;
   const rows = standings(game);
@@ -161,12 +168,6 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
   const recap = game.summary?.find(s => s.userId === userId);
   const asking = (game.status === 'reading' || game.status === 'question') && game.question;
   useBrainTrustDebateRefresh(game, onChange);
-
-  const startRematch = async () => {
-    const result = await rematchBrainTrustGame(game.id);
-    if (result.ok) onRematch(result.data.joinCode);
-    else setRematchError(result.message);
-  };
 
   return (
     <div className="relative min-h-dvh overflow-hidden bg-bt-night">
@@ -193,7 +194,9 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
             <p className="font-oswald text-[clamp(2.5rem,13vw,4rem)] leading-none font-bold text-bt-cream drop-shadow-[0_0_18px_rgb(255_210_122/0.35)]">
               {me ? "You're in!" : 'Watching'}
             </p>
-            <p className="text-bt-mist">Watch the TV. The game starts when the host is ready.</p>
+            <p className="text-bt-mist">
+              {game.autoStart ? "Everyone's in! The next game is about to start." : 'Watch the TV. The game starts when the host is ready.'}
+            </p>
             {prepLabel(game) && <p className="text-sm text-bt-mist">{prepLabel(game)}</p>}
             <div className={`w-full ${PHONE_PANEL}`}>
               <p className={PHONE_LABEL}>Players · {game.players.length}</p>
@@ -208,6 +211,7 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
                 ))}
               </ul>
             </div>
+            <PhoneRoom game={game} userId={userId} />
             {me && game.debate && <PhoneDebate gameId={game.id} debate={game.debate} onChange={onChange} />}
             {me && <PhoneTopics gameId={game.id} player={me} familyFriendly={game.settings.familyFriendly} onChange={onChange} />}
             {me && !isOwner && (
@@ -288,22 +292,15 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
                 );
               })}
             </ol>
-            {game.status === 'completed' && game.rematch && (
-              <button type="button" onClick={() => onRematch(game.rematch!.joinCode)} className={`${GOLD_BUTTON} mt-auto`}>
-                Join the rematch
+            <PhoneRoom game={game} userId={userId} />
+            {game.status === 'completed' && (
+              <PhoneAgain game={game} userId={userId} isPlayer={!!me} isOwner={isOwner} onChange={onChange} onRematch={onRematch} />
+            )}
+            {game.status === 'completed' && me && !isOwner && !game.rematch && (
+              <button type="button" className={`${SMALL_BUTTON} self-center`} onClick={onLeave}>
+                Leave
               </button>
             )}
-            {game.status === 'completed' && !game.rematch && isOwner && (
-              <div className="mt-auto flex flex-col items-center gap-3">
-                <button type="button" onClick={startRematch} className={GOLD_BUTTON}>
-                  Play again
-                </button>
-                <Link href={brainTrustRematchSettingsRoute(game.id)} className="font-oswald text-bt-gold underline">
-                  Change settings
-                </Link>
-              </div>
-            )}
-            {rematchError && <p className="text-center text-bt-wrong">{rematchError}</p>}
           </div>
         )}
 

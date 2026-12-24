@@ -88,6 +88,13 @@ export const rateBrainTrustQuestion = async (
 export const voteBrainTrustDebate = async (gameId: string, card: string, side: 0 | 1): Promise<ApiResult<{ voted: boolean }>> =>
   apiRequest('post', `/brain-trust/games/${gameId}/debate`, { card, side });
 
+export const voteBrainTrustAgain = async (gameId: string, isIn: boolean): Promise<ApiResult<BrainTrustGame>> =>
+  apiRequest<BrainTrustGame>('post', `/brain-trust/games/${gameId}/again`, { in: isIn });
+
+// Makes the vote to play again wait while the host changes the settings.
+export const holdBrainTrustAgain = async (gameId: string, held: boolean): Promise<ApiResult<BrainTrustGame>> =>
+  apiRequest<BrainTrustGame>('post', `/brain-trust/games/${gameId}/again`, { held });
+
 export const rematchBrainTrustGame = async (
   gameId: string,
   settings?: BrainTrustSettings

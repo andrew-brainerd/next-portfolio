@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 import { HostCaption } from '@/components/brain-trust/HostCaption';
 import { OwnerControls } from '@/components/brain-trust/OwnerControls';
@@ -16,7 +17,7 @@ import { useBrainTrustSound } from '@/hooks/useBrainTrustSound';
 import { useBrainTrustDebateRefresh, useBrainTrustGame, useBrainTrustNow, useBrainTrustTicker } from '@/hooks/useBrainTrustGame';
 import { useFirebaseUser } from '@/hooks/useFirebaseUser';
 import { useWakeLock } from '@/hooks/useWakeLock';
-import { BRAIN_TRUST_ROUTE, LOGIN_ROUTE } from '@/constants/routes';
+import { BRAIN_TRUST_ROUTE, brainTrustTvRoute, LOGIN_ROUTE } from '@/constants/routes';
 import { DEFAULT_BRAIN_TRUST_SETTINGS } from '@/constants/brainTrust';
 import { hostPose } from '@/utils/brainTrust';
 import { stageLayout } from '@/utils/brainTrustFormats';
@@ -37,6 +38,16 @@ export const TvScreen = ({ gameId }: TvScreenProps) => {
   useWakeLock(true);
   const { soundOn, enableSound, speaking } = useBrainTrustAudio(game, serverNow);
   useBrainTrustSound(game, speaking, now);
+
+  // The TV goes along when the game it's showing gets a rematch; one that already had it stays put (spec TB-30).
+  const router = useRouter();
+  const openRef = useRef<string>(undefined);
+  const nextId = game?.rematch?.gameId;
+  const shownId = game?.id;
+  useEffect(() => {
+    if (shownId && !nextId) openRef.current = shownId;
+    else if (nextId && openRef.current === shownId) router.push(brainTrustTvRoute(nextId));
+  }, [shownId, nextId, router]);
 
   const host = game?.settings.host ?? DEFAULT_BRAIN_TRUST_SETTINGS.host;
 

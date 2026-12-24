@@ -5,6 +5,7 @@ import type {
   BrainTrustHostPose,
   BrainTrustMusic,
   BrainTrustPlayer,
+  BrainTrustRoom,
   BrainTrustStanding
 } from '@/types/brainTrust';
 
@@ -199,4 +200,43 @@ export const debateSplit = (counts: [number, number]): [number, number] => {
   if (!total) return [50, 50];
   const a = Math.round((counts[0] / total) * 100);
   return [a, 100 - a];
+};
+
+// How the vote to play again is going (spec TB-30).
+export const againLine = (game: Pick<BrainTrustGame, 'players' | 'again' | 'rematch'>): string => {
+  if (!game.again || game.rematch) return '';
+  const { inUserIds, waitingUserIds, held } = game.again;
+  if (held) return 'The host is changing the settings for the next game.';
+  if (!inUserIds.length) return "Play again? Once everyone's in, the next game starts by itself.";
+  if (!waitingUserIds.length) return "Everyone's in! Setting up the next game…";
+  const [first, second, ...rest] = waitingUserIds.map(id => playerName(game, id) ?? 'a player');
+  const names = !second ? first : rest.length ? `${first} and ${rest.length + 1} others` : `${first} and ${second}`;
+  return `${inUserIds.length} of ${inUserIds.length + waitingUserIds.length} in · waiting for ${names}`;
+};
+
+// A finished game's own scores say the same until the room has played twice.
+export const hasRoom = (game: Pick<BrainTrustGame, 'room' | 'status'>): boolean =>
+  (game.room?.games ?? 0) >= (game.status === 'completed' ? 2 : 1);
+
+export const winsLabel = (wins: number): string => `${wins} win${wins === 1 ? '' : 's'}`;
+
+export const roomTitle = (room: BrainTrustRoom): string =>
+  `This room after ${room.games} game${room.games === 1 ? '' : 's'}`;
+
+// The room's totals for a scoreboard; level on wins and points shares a rank.
+export const roomRows = (room: BrainTrustRoom) => {
+  const rows = room.players.map((player, i) => ({
+    player,
+    rank: i + 1,
+    note: [
+      `${player.correct} of ${player.answered} right`,
+      `${formatPoints(player.points)} points`,
+      ...(player.fastestMs === null ? [] : [`fastest ${formatSeconds(player.fastestMs)}`])
+    ].join(' · ')
+  }));
+  rows.forEach((row, i) => {
+    const prev = rows[i - 1];
+    if (prev && prev.player.wins === row.player.wins && prev.player.points === row.player.points) row.rank = prev.rank;
+  });
+  return rows;
 };

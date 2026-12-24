@@ -5,10 +5,12 @@ import type { BrainTrustGame, BrainTrustPlayer } from '@/types/brainTrust';
 import {
   debateSplit,
   advanceDue,
+  againLine,
   brainTrustCues,
   brainTrustMusic,
   brainTrustTrackIndex,
   canAnswer,
+  hasRoom,
   hostPose,
   normalizeJoinCode,
   parseTopics,
@@ -21,6 +23,8 @@ import {
   remainingMs,
   showDelay,
   resultsShown,
+  roomRows,
+  roomTitle,
   standings
 } from '@/utils/brainTrust';
 
@@ -50,6 +54,51 @@ const makeGame = (overrides: Partial<BrainTrustGame> = {}): BrainTrustGame => ({
   seq: 3,
   serverNow: 0,
   ...overrides
+});
+
+describe('againLine', () => {
+  const vote = (inUserIds: string[], waitingUserIds: string[], held = false) =>
+    againLine(makeGame({ players: ['a', 'b', 'c', 'd'].map(id => player(id)), again: { inUserIds, waitingUserIds, held } }));
+
+  it('says how the vote to play again is going', () => {
+    expect(againLine(makeGame())).toBe('');
+    expect(vote([], ['a', 'b'])).toContain("Once everyone's in");
+    expect(vote(['a'], ['b'])).toBe('1 of 2 in · waiting for b');
+    expect(vote(['a'], ['b', 'c'])).toBe('1 of 3 in · waiting for b and c');
+    expect(vote(['a'], ['b', 'c', 'd'])).toBe('1 of 4 in · waiting for b and 2 others');
+    expect(vote(['a', 'b'], [])).toContain("Everyone's in!");
+    expect(vote(['a', 'b'], [], true)).toContain('changing the settings');
+  });
+});
+
+describe('room stats', () => {
+  const totals = (userId: string, wins: number, points: number, fastestMs: number | null = null) => ({
+    userId,
+    displayName: userId,
+    games: 2,
+    wins,
+    points,
+    bestScore: points,
+    correct: 3,
+    answered: 10,
+    fastestMs
+  });
+
+  it('shares a rank only when level on wins and points', () => {
+    const rows = roomRows({ games: 2, players: [totals('a', 1, 900, 2100), totals('b', 1, 900), totals('c', 1, 100)] });
+    expect(rows.map(row => row.rank)).toEqual([1, 1, 3]);
+    expect(rows[0]!.note).toBe('3 of 10 right · 900 points · fastest 2.1s');
+    expect(rows[1]!.note).toBe('3 of 10 right · 900 points');
+  });
+
+  it('is worth showing after two games, or in the lobby of the second', () => {
+    const room = { games: 1, players: [] };
+    expect(hasRoom({ status: 'completed', room })).toBe(false);
+    expect(hasRoom({ status: 'lobby', room })).toBe(true);
+    expect(hasRoom({ status: 'completed', room: { ...room, games: 2 } })).toBe(true);
+    expect(hasRoom({ status: 'lobby' })).toBe(false);
+    expect(roomTitle(room)).toBe('This room after 1 game');
+  });
 });
 
 describe('advanceDue', () => {

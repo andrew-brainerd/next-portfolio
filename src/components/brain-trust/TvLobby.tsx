@@ -6,7 +6,7 @@ import { controlBrainTrustGame, startBrainTrustGame } from '@/api/brainTrust';
 import { QrCode } from '@/components/brain-trust/QrCode';
 import { TvDebate } from '@/components/brain-trust/TvDebate';
 import { rectStyle, WIDE } from '@/components/brain-trust/TvStage';
-import { brainTrustJoinUrl, prepLabel } from '@/utils/brainTrust';
+import { brainTrustJoinUrl, hasRoom, prepLabel, winsLabel } from '@/utils/brainTrust';
 import type { BrainTrustGame } from '@/types/brainTrust';
 
 const PRIMARY =
@@ -35,6 +35,9 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
   const prep = prepLabel(game);
   const writing = !!game.prep?.running && game.prep.ready < game.prep.needed;
   const [waiting, setWaiting] = useState(false);
+
+  // Wins from the room's earlier games (spec TB-31).
+  const wins = new Map(hasRoom(game) ? game.room!.players.map(p => [p.userId, p.wins]) : []);
 
   const autoStarting = waiting && !writing;
   const launching = starting || autoStarting;
@@ -97,6 +100,7 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
               className={`flex max-w-full animate-celebrate-pop items-center gap-[0.6cqw] truncate rounded-full bg-bt-teal ${chipSize(game.players.length)}`}
             >
               {player.displayName}
+              {!!wins.get(player.userId) && ` · ${winsLabel(wins.get(player.userId)!)}`}
               {isOwner && player.userId !== game.ownerUserId && (
                 <button
                   type="button"
@@ -121,6 +125,13 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
           <div className="flex items-center gap-[1.2cqw]">
             {launching ? (
               <p className="text-[1.8cqw] font-bold text-bt-gold uppercase">Warming up the host…</p>
+            ) : game.autoStart && game.players.length > 0 ? (
+              <>
+                <p className="text-[1.6cqw] font-bold text-bt-gold">Everyone&apos;s in! Starting as soon as the questions are ready…</p>
+                <button type="button" onClick={start} className={SECONDARY}>
+                  Start now
+                </button>
+              </>
             ) : waiting ? (
               <>
                 <p className="text-[1.4cqw] text-bt-cream">The game starts as soon as your questions are written.</p>

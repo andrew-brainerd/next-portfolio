@@ -194,6 +194,31 @@ export interface BrainTrustPlayerSummary {
   bestTopic: string | null;
 }
 
+export interface BrainTrustRoomPlayer {
+  userId: string;
+  displayName: string;
+  games: number;
+  wins: number;
+  points: number;
+  bestScore: number | null;
+  correct: number;
+  answered: number;
+  fastestMs: number | null;
+}
+
+export interface BrainTrustRoom {
+  games: number;
+  // Most wins first, then most points.
+  players: BrainTrustRoomPlayer[];
+}
+
+export interface BrainTrustAgainVote {
+  inUserIds: string[];
+  waitingUserIds: string[];
+  // The host is changing the settings, so the vote waits.
+  held: boolean;
+}
+
 export interface BrainTrustGame {
   id: string;
   ownerUserId: string;
@@ -218,6 +243,12 @@ export interface BrainTrustGame {
   myRating?: BrainTrustRating;
   summary?: BrainTrustPlayerSummary[];
   rematch?: { gameId: string; joinCode: string };
+  // The vote to play again on a finished game (spec TB-30).
+  again?: BrainTrustAgainVote;
+  // A lobby everyone voted for, starting by itself.
+  autoStart?: boolean;
+  // Totals over the games this room has played, a finished one included (spec TB-31).
+  room?: BrainTrustRoom;
   // A tie no tie-breaker settled, decided on right answers then speed.
   winnerUserId?: string;
   // The either/or card while there is a wait in the lobby (spec TK-16) or a long pause (TB-29).
