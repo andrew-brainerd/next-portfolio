@@ -6,7 +6,6 @@ import { controlBrainTrustGame, startBrainTrustGame } from '@/api/brainTrust';
 import { QrCode } from '@/components/brain-trust/QrCode';
 import { TvDebate } from '@/components/brain-trust/TvDebate';
 import { rectStyle, WIDE } from '@/components/brain-trust/TvStage';
-import { useBrainTrustDebateRefresh } from '@/hooks/useBrainTrustGame';
 import { brainTrustJoinUrl, prepLabel } from '@/utils/brainTrust';
 import type { BrainTrustGame } from '@/types/brainTrust';
 
@@ -36,7 +35,6 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
   const prep = prepLabel(game);
   const writing = !!game.prep?.running && game.prep.ready < game.prep.needed;
   const [waiting, setWaiting] = useState(false);
-  useBrainTrustDebateRefresh(game, onChange);
 
   const autoStarting = waiting && !writing;
   const launching = starting || autoStarting;

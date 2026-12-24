@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { joinBrainTrustGame, leaveBrainTrustGame, rematchBrainTrustGame } from '@/api/brainTrust';
 import { JoinForm } from '@/components/brain-trust/JoinForm';
 import { OwnerControls } from '@/components/brain-trust/OwnerControls';
-import { PauseButton, PausedBar } from '@/components/brain-trust/PauseControl';
+import { PauseButton, PausedScreen } from '@/components/brain-trust/PauseControl';
 import { PhoneAnswer } from '@/components/brain-trust/PhoneAnswer';
 import { PhoneDebate } from '@/components/brain-trust/PhoneDebate';
 import { PhoneReveal } from '@/components/brain-trust/PhoneReveal';
@@ -315,9 +315,13 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
             {game.hostLine}
           </p>
         )}
-        {game.paused && <PausedBar game={game} onChange={onChange} canResume={!!me || isOwner} />}
-        {isOwner && <OwnerControls game={game} onChange={onChange} canPause={false} className="justify-center" buttonClassName={SMALL_BUTTON} />}
+        {isOwner && !game.paused && <OwnerControls game={game} onChange={onChange} canPause={false} className="justify-center" buttonClassName={SMALL_BUTTON} />}
       </main>
+      {game.paused && (
+        <PausedScreen game={game} onChange={onChange} canResume={!!me}>
+          {isOwner && <OwnerControls game={game} onChange={onChange} canPause={false} className="justify-center" buttonClassName={SMALL_BUTTON} />}
+        </PausedScreen>
+      )}
     </div>
   );
 };

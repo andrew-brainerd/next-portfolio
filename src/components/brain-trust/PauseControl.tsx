@@ -1,8 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { controlBrainTrustGame } from '@/api/brainTrust';
+import { PhoneDebate } from '@/components/brain-trust/PhoneDebate';
+import { GOLD_BUTTON } from '@/components/brain-trust/phoneStyles';
 import type { BrainTrustGame } from '@/types/brainTrust';
 
 interface PauseControlProps {
@@ -44,23 +46,38 @@ export const PauseButton = (props: PauseControlProps) => {
   );
 };
 
-// Stands over a paused game with the way back in.
-export const PausedBar = (props: PauseControlProps & { canResume: boolean }) => {
-  const { busy, message, run } = usePause(props);
+interface PausedScreenProps extends PauseControlProps {
+  // Only players vote and resume.
+  canResume: boolean;
+  children?: ReactNode;
+}
+
+// Covers the whole phone while the game is paused, so nobody studies the question (spec TB-29). The view underneath
+// stays mounted, which keeps a half-made answer.
+export const PausedScreen = ({ game, onChange, canResume, children }: PausedScreenProps) => {
+  const { busy, message, run } = usePause({ game, onChange });
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-      <p className="font-oswald text-2xl text-bt-gold uppercase">Paused</p>
-      {props.canResume && (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => run('resume')}
-          className="min-h-11 cursor-pointer rounded-full bg-bt-gold px-6 font-oswald text-lg font-bold text-bt-night transition active:scale-95 disabled:cursor-default disabled:opacity-40"
-        >
-          Resume
-        </button>
-      )}
-      {message && <p className="w-full text-center text-bt-wrong">{message}</p>}
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Game paused"
+      className="fixed inset-0 z-20 flex flex-col items-center overflow-y-auto bg-bt-night p-6 text-bt-cream"
+    >
+      <div className="m-auto flex w-full max-w-md flex-col items-center gap-6 text-center short:gap-3">
+        <p className="font-oswald text-[clamp(3rem,16vw,5rem)] leading-none font-bold text-bt-gold uppercase">Paused</p>
+        {canResume && game.debate ? (
+          <PhoneDebate gameId={game.id} debate={game.debate} onChange={onChange} />
+        ) : (
+          <p className="text-bt-mist">The game is waiting where you left it.</p>
+        )}
+        {canResume && (
+          <button type="button" disabled={busy} onClick={() => run('resume')} className={GOLD_BUTTON}>
+            Resume
+          </button>
+        )}
+        {message && <p className="text-bt-wrong">{message}</p>}
+        {children}
+      </div>
     </div>
   );
 };

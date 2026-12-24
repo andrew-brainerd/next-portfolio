@@ -7,12 +7,13 @@ import { HostCaption } from '@/components/brain-trust/HostCaption';
 import { OwnerControls } from '@/components/brain-trust/OwnerControls';
 import { TvLobby } from '@/components/brain-trust/TvLobby';
 import { TvIntro } from '@/components/brain-trust/TvIntro';
+import { TvPaused } from '@/components/brain-trust/TvPaused';
 import { TvQuestion } from '@/components/brain-trust/TvQuestion';
 import { TvStage } from '@/components/brain-trust/TvStage';
 import { TvStandings } from '@/components/brain-trust/TvStandings';
 import { useBrainTrustAudio } from '@/hooks/useBrainTrustAudio';
 import { useBrainTrustSound } from '@/hooks/useBrainTrustSound';
-import { useBrainTrustGame, useBrainTrustNow, useBrainTrustTicker } from '@/hooks/useBrainTrustGame';
+import { useBrainTrustDebateRefresh, useBrainTrustGame, useBrainTrustNow, useBrainTrustTicker } from '@/hooks/useBrainTrustGame';
 import { useFirebaseUser } from '@/hooks/useFirebaseUser';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import { BRAIN_TRUST_ROUTE, LOGIN_ROUTE } from '@/constants/routes';
@@ -32,6 +33,7 @@ export const TvScreen = ({ gameId }: TvScreenProps) => {
   const { user } = useFirebaseUser();
   const [origin] = useState(() => (typeof window === 'undefined' ? '' : window.location.origin));
   useBrainTrustTicker(game, serverNow, refetch);
+  useBrainTrustDebateRefresh(game, refetch);
   useWakeLock(true);
   const { soundOn, enableSound, speaking } = useBrainTrustAudio(game, serverNow);
   useBrainTrustSound(game, speaking, now);
@@ -55,21 +57,22 @@ export const TvScreen = ({ gameId }: TvScreenProps) => {
   }
 
   const isOwner = user?.uid === game.ownerUserId;
-  const live = game.status === 'reading' || game.status === 'question' || game.status === 'answer' || game.status === 'reveal';
+  const { paused } = game;
+  const live = !paused && (game.status === 'reading' || game.status === 'question' || game.status === 'answer' || game.status === 'reveal');
 
   return (
     <TvStage
       host={host}
-      pose={hostPose(game)}
+      pose={paused ? 'idle' : hostPose(game)}
       speaking={speaking}
-      layout={game.status === 'lobby' ? 'none' : stageLayout(game)}
+      layout={paused || game.status === 'lobby' ? 'none' : stageLayout(game)}
       wide={live || game.status === 'lobby'}
     >
       {game.status === 'lobby' && <TvLobby game={game} isOwner={isOwner} origin={origin} onChange={refetch} />}
-      {game.status === 'intro' && <TvIntro game={game} now={now} />}
+      {!paused && game.status === 'intro' && <TvIntro game={game} now={now} />}
       {live && <TvQuestion game={game} now={now} />}
-      {(game.status === 'scoreboard' || game.status === 'completed') && <TvStandings game={game} isOwner={isOwner} />}
-      <HostCaption line={game.status === 'lobby' ? LOBBY_LINE : game.hostLine} />
+      {!paused && (game.status === 'scoreboard' || game.status === 'completed') && <TvStandings game={game} isOwner={isOwner} />}
+      {!paused && <HostCaption line={game.status === 'lobby' ? LOBBY_LINE : game.hostLine} />}
       {!soundOn && game.status !== 'completed' && (
         <button
           type="button"
@@ -80,13 +83,7 @@ export const TvScreen = ({ gameId }: TvScreenProps) => {
         </button>
       )}
 
-      {game.paused && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/55">
-          <p className="rounded-[1cqw] bg-bt-navy px-[3cqw] py-[1.5cqw] text-[4cqw] font-bold tracking-widest text-bt-gold uppercase">
-            Paused
-          </p>
-        </div>
-      )}
+      {paused && <TvPaused game={game} />}
 
       {isOwner && (
         <OwnerControls

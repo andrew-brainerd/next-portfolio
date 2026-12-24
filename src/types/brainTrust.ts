@@ -218,8 +218,10 @@ export interface BrainTrustGame {
   rematch?: { gameId: string; joinCode: string };
   // A tie no tie-breaker settled, decided on right answers then speed.
   winnerUserId?: string;
-  // The lobby's either/or card while there is a wait (spec TK-16).
+  // The either/or card while there is a wait in the lobby (spec TK-16) or a long pause (TB-29).
   debate?: BrainTrustDebate;
+  // When a paused game's first card shows, until it does.
+  debateAt?: number;
   seq: number;
   serverNow: number;
 }

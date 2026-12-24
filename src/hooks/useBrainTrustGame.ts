@@ -152,12 +152,14 @@ export const useBrainTrustTicker = (
   }, [game, serverNow, refetch, delayMs]);
 };
 
-// Lobby debate cards rotate on the server's clock with no event, so fetch the next one when this one ends.
-export const useBrainTrustDebateRefresh = (game: BrainTrustGame, refetch: () => void) => {
-  const delay = game.debate ? game.debate.endsAt - game.serverNow + 250 : undefined;
+// Debate cards rotate on the server's clock with no event, so fetch the next one when this one ends, or the first
+// when a pause has gone on long enough.
+export const useBrainTrustDebateRefresh = (game: BrainTrustGame | undefined, refetch: () => void) => {
+  const next = game?.debate?.endsAt ?? game?.debateAt;
+  const delay = game && next !== undefined ? next - game.serverNow + 250 : undefined;
   useEffect(() => {
     if (delay === undefined) return undefined;
     const id = setTimeout(refetch, Math.max(250, delay));
     return () => clearTimeout(id);
-  }, [delay, refetch, game.debate?.id]);
+  }, [delay, refetch, game?.debate?.id]);
 };
