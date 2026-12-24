@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import Link from 'next/link';
 
-import { TopicBox } from '@/components/brain-trust/TopicBox';
+import { TopicSummary } from '@/components/brain-trust/TopicSummary';
+import { TopicsView } from '@/components/brain-trust/TopicsView';
 import { GOLD_BUTTON, PHONE_LABEL, PHONE_PANEL } from '@/components/brain-trust/phoneStyles';
 import { BRAIN_TRUST_LIMITS } from '@/constants/brainTrust';
 import { LOGIN_ROUTE } from '@/constants/routes';
@@ -24,6 +25,8 @@ const INPUT =
 export const JoinForm = ({ code, session, initialName, busy, error, onJoin }: JoinFormProps) => {
   const [name, setName] = useState(initialName);
   const [interests, setInterests] = useState<string[]>([]);
+  const [editing, setEditing] = useState(false);
+  const stopEditing = useCallback(() => setEditing(false), []);
   const isAccount = session === 'account';
 
   const submit = (event: React.FormEvent) => {
@@ -60,15 +63,27 @@ export const JoinForm = ({ code, session, initialName, busy, error, onJoin }: Jo
         />
       </label>
       {!isAccount && (
-        <div className="flex flex-col gap-2">
-          <TopicBox initial={[]} max={BRAIN_TRUST_LIMITS.guestInterests} onChange={setInterests} />
-          <p className="text-sm text-bt-mist">Things you know a lot about. Optional.</p>
-        </div>
+        <TopicSummary
+          topics={interests}
+          empty={`Up to ${BRAIN_TRUST_LIMITS.guestInterests} things you know a lot about. Optional.`}
+          onEdit={() => setEditing(true)}
+        />
       )}
       </div>
       <button type="submit" disabled={busy} className={GOLD_BUTTON}>
         {busy ? 'Joining…' : "I'm in!"}
       </button>
+      {editing && (
+        <TopicsView
+          initial={interests}
+          max={BRAIN_TRUST_LIMITS.guestInterests}
+          onDone={topics => {
+            setInterests(topics);
+            stopEditing();
+          }}
+          onCancel={stopEditing}
+        />
+      )}
       {error && <p className="text-center text-bt-wrong">{error}</p>}
       {!isAccount && (
         <p className="text-center text-sm text-bt-mist">

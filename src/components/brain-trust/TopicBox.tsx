@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { PHONE_LABEL, SMALL_BUTTON } from '@/components/brain-trust/phoneStyles';
 import { BRAIN_TRUST_LIMITS, BRAIN_TRUST_TOPIC_IDEAS, BRAIN_TRUST_TOPIC_IDEAS_SHOWN } from '@/constants/brainTrust';
@@ -20,6 +20,8 @@ export const TopicBox = ({ initial, max, onChange }: TopicBoxProps) => {
   // The topic being changed in the box; past the end, a new one.
   const [index, setIndex] = useState(initial.length);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => inputRef.current?.focus(), []);
 
   const adding = index >= topics.length;
   const full = adding && topics.length >= max;
@@ -68,6 +70,30 @@ export const TopicBox = ({ initial, max, onChange }: TopicBoxProps) => {
           {topics.length} of {max}
         </p>
       </div>
+      <div className="flex items-center gap-2">
+        <input
+          ref={inputRef}
+          className="w-full min-w-0 rounded-2xl border-2 border-bt-line/30 bg-bt-night/70 px-4 py-3 text-lg text-bt-cream placeholder:text-bt-mist/60 focus:border-bt-gold focus:outline-none disabled:opacity-60"
+          value={text}
+          maxLength={BRAIN_TRUST_LIMITS.topicLength}
+          disabled={full}
+          enterKeyHint="done"
+          autoComplete="off"
+          aria-label={adding ? 'Add a topic' : 'Change this topic'}
+          placeholder={full ? `All ${max} picked` : 'Add a topic, e.g. 90s anime'}
+          onChange={event => type(event.target.value)}
+          onKeyDown={event => {
+            if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            commit();
+          }}
+        />
+        {text.trim() && (
+          <button type="button" className={SMALL_BUTTON} onClick={commit}>
+            {adding ? 'Add' : 'OK'}
+          </button>
+        )}
+      </div>
       {topics.some((_, i) => i !== index) && (
         <ul className="flex flex-wrap gap-2">
           {topics.map(
@@ -95,30 +121,6 @@ export const TopicBox = ({ initial, max, onChange }: TopicBoxProps) => {
           )}
         </ul>
       )}
-      <div className="flex items-center gap-2">
-        <input
-          ref={inputRef}
-          className="w-full min-w-0 rounded-2xl border-2 border-bt-line/30 bg-bt-night/70 px-4 py-3 text-lg text-bt-cream placeholder:text-bt-mist/60 focus:border-bt-gold focus:outline-none disabled:opacity-60"
-          value={text}
-          maxLength={BRAIN_TRUST_LIMITS.topicLength}
-          disabled={full}
-          enterKeyHint="done"
-          autoComplete="off"
-          aria-label={adding ? 'Add a topic' : 'Change this topic'}
-          placeholder={full ? `All ${max} picked` : 'Add a topic, e.g. 90s anime'}
-          onChange={event => type(event.target.value)}
-          onKeyDown={event => {
-            if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
-            event.preventDefault();
-            commit();
-          }}
-        />
-        {text.trim() && (
-          <button type="button" className={SMALL_BUTTON} onClick={commit}>
-            {adding ? 'Add' : 'OK'}
-          </button>
-        )}
-      </div>
       {topics.length < max && (
         <div className="flex flex-wrap gap-2">
           {ideas.map(idea => (

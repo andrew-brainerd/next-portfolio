@@ -52,7 +52,7 @@ export const BRAIN_TRUST_TOPIC_IDEAS = [
   'Television',
   'Mythology and legends'
 ];
-export const BRAIN_TRUST_TOPIC_IDEAS_SHOWN = 3;
+export const BRAIN_TRUST_TOPIC_IDEAS_SHOWN = 6;
 
 // Matches brainerd-api DEFAULT_BRAIN_TRUST_SETTINGS.
 export const DEFAULT_BRAIN_TRUST_SETTINGS: BrainTrustSettings = {
@@ -78,7 +78,7 @@ export const BRAIN_TRUST_LIMITS = {
   timerSec: { min: 10, max: 60 },
   partyTopics: 10,
   interests: 20,
-  guestInterests: 3,
+  guestInterests: 5,
   topicLength: 60,
   hostPrompt: 200,
   typedAnswer: 60,

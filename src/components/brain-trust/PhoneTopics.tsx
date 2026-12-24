@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { updateBrainTrustInterests } from '@/api/brainTrust';
-import { TopicBox } from '@/components/brain-trust/TopicBox';
-import { PHONE_LABEL, PHONE_PANEL, SMALL_BUTTON } from '@/components/brain-trust/phoneStyles';
+import { TopicSummary } from '@/components/brain-trust/TopicSummary';
+import { TopicsView } from '@/components/brain-trust/TopicsView';
+import { PHONE_PANEL } from '@/components/brain-trust/phoneStyles';
 import { BRAIN_TRUST_LIMITS } from '@/constants/brainTrust';
 import type { BrainTrustPlayer } from '@/types/brainTrust';
 
@@ -22,79 +23,56 @@ export const PhoneTopics = ({ gameId, player, familyFriendly, onChange }: PhoneT
   const refused = player.refusedInterests ?? [];
   // Editing starts from everything the player typed, refused topics included, so saving never drops them.
   const typed = [...labels, ...refused].slice(0, max);
-  const [draft, setDraft] = useState<string[]>();
+  const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
   const startEditing = () => {
     setError(undefined);
-    setDraft(typed);
+    setEditing(true);
   };
 
-  const save = async () => {
-    if (!draft) return;
+  const stopEditing = useCallback(() => setEditing(false), []);
+
+  const save = async (topics: string[]) => {
     setBusy(true);
     setError(undefined);
-    const result = await updateBrainTrustInterests(gameId, draft);
+    const result = await updateBrainTrustInterests(gameId, topics);
     setBusy(false);
     if (!result.ok) {
       setError(result.message);
       return;
     }
-    setDraft(undefined);
+    stopEditing();
     onChange();
   };
 
   return (
     <div className={`w-full text-left ${PHONE_PANEL}`}>
-      {!draft && (
-        <div className="flex items-center justify-between gap-2">
-          <p className={PHONE_LABEL}>Your topics</p>
-          <button type="button" className={SMALL_BUTTON} onClick={startEditing}>
-            Edit
-          </button>
-        </div>
+      <TopicSummary
+        topics={labels}
+        empty="No topics yet. Add some and questions will be written for you."
+        onEdit={startEditing}
+      />
+      {refused.length > 0 && (
+        <p className="mt-2 text-sm text-bt-coral">
+          Not used in this game: {refused.join(', ')}. It’s family-friendly, so adult topics are left out.
+        </p>
       )}
-      {draft ? (
-        <div className="flex flex-col gap-2">
-          <TopicBox initial={typed} max={max} onChange={setDraft} />
-          <div className="mt-1 flex justify-end gap-2">
-            <button type="button" disabled={busy} className={SMALL_BUTTON} onClick={() => setDraft(undefined)}>
-              Cancel
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={save}
-              className="min-h-11 cursor-pointer rounded-full bg-bt-gold px-5 font-oswald text-sm font-bold text-bt-night disabled:opacity-40"
-            >
-              {busy ? 'Saving…' : 'Save'}
-            </button>
-          </div>
-          {familyFriendly && (
-            <p className="text-xs text-bt-mist">This game is family-friendly, so adult topics won’t be used.</p>
-          )}
-          {!player.guest && <p className="text-xs text-bt-mist">Saved to your profile for next time too.</p>}
-        </div>
-      ) : labels.length || refused.length ? (
-        <>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {labels.map(label => (
-              <li key={label} className="max-w-full truncate rounded-full bg-bt-teal px-3 py-1 text-sm">
-                {label}
-              </li>
-            ))}
-          </ul>
-          {refused.length > 0 && (
-            <p className="mt-2 text-sm text-bt-coral">
-              Not used in this game: {refused.join(', ')}. It’s family-friendly, so adult topics are left out.
-            </p>
-          )}
-        </>
-      ) : (
-        <p className="mt-2 text-sm text-bt-mist">No topics yet. Add some and questions will be written for you.</p>
+      {editing && (
+        <TopicsView
+          initial={typed}
+          max={max}
+          notes={[
+            ...(familyFriendly ? ['This game is family-friendly, so adult topics won’t be used.'] : []),
+            ...(player.guest ? [] : ['Saved to your profile for next time too.'])
+          ]}
+          busy={busy}
+          error={error}
+          onDone={save}
+          onCancel={stopEditing}
+        />
       )}
-      {error && <p className="mt-2 text-sm text-bt-wrong">{error}</p>}
     </div>
   );
 };
