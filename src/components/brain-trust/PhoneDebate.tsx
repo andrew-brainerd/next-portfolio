@@ -31,7 +31,7 @@ export const PhoneDebate = ({ gameId, debate, onChange }: PhoneDebateProps) => {
   return (
     <div className={`w-full ${PHONE_PANEL}`}>
       <p className={PHONE_LABEL}>While you wait · pick a side</p>
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      <div className="mt-3 flex flex-wrap gap-2">
         {([debate.a, debate.b] as const).map((label, i) => {
           const side = i as 0 | 1;
           return (
@@ -40,7 +40,7 @@ export const PhoneDebate = ({ gameId, debate, onChange }: PhoneDebateProps) => {
               type="button"
               aria-pressed={mine === side}
               onClick={() => pick(side)}
-              className={`min-h-16 cursor-pointer rounded-2xl px-3 py-2 font-oswald text-xl leading-tight font-bold transition active:scale-95 ${SIDES[i]} ${
+              className={`min-h-16 min-w-fit flex-[1_1_calc(50%-0.25rem)] cursor-pointer whitespace-nowrap rounded-2xl px-3 py-2 font-oswald text-xl leading-tight font-bold transition active:scale-95 ${SIDES[i]} ${
                 mine === undefined || mine === side ? '' : 'opacity-40'
               } ${mine === side ? 'ring-2 ring-bt-cream' : ''}`}
             >
