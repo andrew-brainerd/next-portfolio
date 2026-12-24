@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { getAddons } from '@/api/addons';
 import { AddonCard } from '@/components/addons/AddonCard';
 import { UpcomingAddonCard } from '@/components/addons/UpcomingAddonCard';
 import { AddonsIcon } from '@/components/icons/AddonsIcon';
 import { CURSEFORGE_PROFILE_URL, UPCOMING_ADDONS } from '@/constants/addons';
+import { TRUE_TEXTURES_ROUTE } from '@/constants/routes';
 
 export const metadata: Metadata = {
   title: 'WoW Addons',
@@ -63,6 +65,13 @@ export default async function AddonsPage() {
               .
             </p>
           )}
+          <p className="mt-6 text-sm text-muted">
+            Curious about the art?{' '}
+            <Link href={TRUE_TEXTURES_ROUTE} className="text-link underline hover:opacity-80">
+              See every texture in True Textures
+            </Link>
+            .
+          </p>
         </section>
 
         {UPCOMING_ADDONS.length > 0 && (

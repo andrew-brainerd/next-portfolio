@@ -1,0 +1,63 @@
+.track {
+  position: absolute;
+  inset: 0 auto 0 -100%;
+  display: flex;
+  width: 200%;
+}
+
+.tile {
+  flex: 0 0 50%;
+  background-size: 100% 100%;
+}
+
+.tile:first-child {
+  flex-basis: calc(50% + 1px);
+  margin-right: -1px;
+  transform: scaleX(-1);
+}
+
+.flow {
+  animation: flow linear infinite alternate;
+}
+
+.tint {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+}
+
+.star {
+  position: absolute;
+  height: 120%;
+  aspect-ratio: 1;
+  background-size: 100% 100%;
+  mix-blend-mode: plus-lighter;
+  opacity: 0;
+  translate: -50% -50%;
+  animation: twinkle 2.4s infinite;
+}
+
+@keyframes flow {
+  to {
+    transform: translateX(50%);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  35%,
+  100% {
+    opacity: 0;
+  }
+
+  17% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow,
+  .star {
+    animation: none;
+  }
+}

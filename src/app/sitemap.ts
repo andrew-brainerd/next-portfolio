@@ -41,6 +41,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6
     },
     {
+      url: `${baseUrl}/addons/true-textures`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.5
+    },
+    {
       url: `${baseUrl}/games`,
       lastModified: new Date(),
       changeFrequency: 'monthly',

@@ -21,6 +21,7 @@ export const RSVP_ROUTE = '/rsvp';
 export const SETTINGS_ROUTE = '/settings';
 export const APPS_ROUTE = '/apps';
 export const ADDONS_ROUTE = '/addons';
+export const TRUE_TEXTURES_ROUTE = '/addons/true-textures';
 export const APPS_CONDENSATE_ROUTE = '/apps/condensate';
 export const GAME_NIGHTS_ROUTE = '/game-nights';
 export const STEAM_ROUTE = '/steam';
