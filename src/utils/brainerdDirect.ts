@@ -20,18 +20,22 @@ const readSessionToken = (): string | null => {
 
 export const canCallBrainerdDirectly = (): boolean => readSessionToken() !== null;
 
-export const brainerdDirectPost = async <T>(path: string, body: unknown): Promise<T> => {
+const brainerdDirect = async <T>(path: string, init: RequestInit): Promise<T> => {
   const token = readSessionToken();
   if (!token) throw new Error('No readable session token');
 
   const response = await fetch(`${process.env.NEXT_PUBLIC_BRAINERD_API_URL}${path}`, {
-    method: 'POST',
+    ...init,
     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-    credentials: 'include',
-    body: JSON.stringify(body)
+    credentials: 'include'
   });
 
   if (!response.ok) throw new Error(`${path} failed: ${response.status}`);
 
   return response.json() as Promise<T>;
 };
+
+export const brainerdDirectPost = <T>(path: string, body: unknown): Promise<T> =>
+  brainerdDirect<T>(path, { method: 'POST', body: JSON.stringify(body) });
+
+export const brainerdDirectGet = <T>(path: string): Promise<T> => brainerdDirect<T>(path, { method: 'GET', cache: 'no-store' });

@@ -18,6 +18,7 @@ import {
   prepLabel,
   questionNumber,
   remainingMs,
+  showDelay,
   resultsShown,
   standings
 } from '@/utils/brainTrust';
@@ -268,5 +269,27 @@ describe('isFinalRound', () => {
     expect(isFinalRound(makeGame({ settings: { ...settings, rounds: 1 }, current: at(0) }))).toBe(false);
     const tiebreak = { ...makeGame().question!, tiebreakUserIds: ['a', 'b'] };
     expect(isFinalRound(makeGame({ settings, current: at(2), question: tiebreak }))).toBe(false);
+  });
+});
+
+describe('showDelay', () => {
+  const game = (status: string, showAt?: number, extra = {}) =>
+    ({ status, showAt, question: { key: 'r0q0' }, paused: false, ...extra }) as unknown as BrainTrustGame;
+
+  it('holds a new phase until its moment, phones a little less', () => {
+    expect(showDelay(game('answer'), game('reveal', 1400), 1150)).toBe(250);
+    expect(showDelay(game('answer'), game('reveal', 1400), 1150, 100)).toBe(150);
+  });
+
+  it('shows late news, the first load, questions and news within a phase at once', () => {
+    expect(showDelay(game('answer'), game('reveal', 1400), 1500)).toBe(0);
+    expect(showDelay(undefined, game('reveal', 1400), 1000)).toBe(0);
+    expect(showDelay(game('reading'), game('question'), 1000)).toBe(0);
+    expect(showDelay(game('reveal', 1400), game('reveal', 1400), 1000)).toBe(0);
+    expect(showDelay(game('answer'), game('reveal', 1400, { paused: true }), 1000)).toBe(0);
+  });
+
+  it('never holds longer than a second, whatever the clocks say', () => {
+    expect(showDelay(game('answer'), game('reveal', 90_000), 1000)).toBe(1000);
   });
 });

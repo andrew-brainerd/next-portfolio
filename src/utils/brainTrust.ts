@@ -1,4 +1,4 @@
-import { BRAIN_TRUST_LIMITS } from '@/constants/brainTrust';
+import { BRAIN_TRUST_LIMITS, BRAIN_TRUST_MAX_SHOW_WAIT_MS } from '@/constants/brainTrust';
 import type {
   BrainTrustCue,
   BrainTrustGame,
@@ -18,6 +18,13 @@ export const advanceDue = (game: BrainTrustGame, now: number, delayMs = 0): bool
     return true;
   }
   return now >= at.phaseEndsAt + delayMs;
+};
+
+// How long to hold `next` back so every screen changes phase together. News within a phase shows at once.
+export const showDelay = (shown: BrainTrustGame | undefined, next: BrainTrustGame, now: number, earlyMs = 0): number => {
+  if (!shown || next.showAt === undefined || next.paused) return 0;
+  if (shown.status === next.status && shown.question?.key === next.question?.key) return 0;
+  return Math.min(BRAIN_TRUST_MAX_SHOW_WAIT_MS, Math.max(0, next.showAt - earlyMs - now));
 };
 
 // Players' results and the question's points show from the reveal on; the answer beat before it shows only

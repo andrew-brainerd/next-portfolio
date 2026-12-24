@@ -122,5 +122,10 @@ export const brainTrustHostArt = (host: BrainTrustHost, frame: (typeof BRAIN_TRU
 
 export const BRAIN_TRUST_CHOICE_LABELS = ['A', 'B', 'C', 'D'];
 
+// Phones switch phase this long before the TV (spec TH-09).
+export const BRAIN_TRUST_PHONE_SHOW_EARLY_MS = 100;
+// A wrong clock can't hold a screen back longer than this.
+export const BRAIN_TRUST_MAX_SHOW_WAIT_MS = 1000;
+
 // Phones wait this long past a deadline before advancing, so the TV normally goes first.
 export const BRAIN_TRUST_PHONE_ADVANCE_DELAY_MS = 1500;

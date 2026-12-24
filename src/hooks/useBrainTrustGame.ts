@@ -2,10 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { getBrainTrustGame } from '@/api/brainTrust';
-import { advanceNow } from '@/api/brainTrustClient';
+import { advanceNow, fetchGameNow } from '@/api/brainTrustClient';
 import { getChannel, leaveChannel, onPusherReconnect } from '@/utils/pusher';
-import { advanceDue } from '@/utils/brainTrust';
+import { advanceDue, showDelay } from '@/utils/brainTrust';
 import {
   BRAIN_TRUST_ANSWER_COUNT,
   BRAIN_TRUST_DEBATE,
@@ -20,24 +19,42 @@ const EVENTS = [BRAIN_TRUST_UPDATED, BRAIN_TRUST_ANSWER_COUNT, BRAIN_TRUST_PREP,
 
 // Pusher misses are silent, so a reconnect, a re-focus and a slow poll each reconcile on their own.
 const RECONCILE_MS = 8_000;
-const RECONCILE_DEBOUNCE_MS = 150;
+const RECONCILE_DEBOUNCE_MS = 20;
 const ADVANCE_RETRY_MS = 1_000;
 
-export const useBrainTrustGame = (gameId: string | undefined, initial?: BrainTrustGame) => {
+// `showEarlyMs`: how long before the shared switch moment this screen changes phase (spec TH-09).
+export const useBrainTrustGame = (gameId: string | undefined, initial?: BrainTrustGame, showEarlyMs = 0) => {
   const [game, setGame] = useState<BrainTrustGame | undefined>(initial);
   const [error, setError] = useState<string>();
   // Refetches race: drop any response a newer request has superseded.
   const requestRef = useRef(0);
   const appliedRef = useRef(0);
+  const shownRef = useRef(initial);
+  const heldRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // Server clock offset from game responses; the fastest round trip gives the best estimate.
   const clockRef = useRef<{ offset: number; rtt: number }>({ offset: 0, rtt: Infinity });
+
+  const show = useCallback(
+    (next: BrainTrustGame) => {
+      const apply = () => {
+        shownRef.current = next;
+        setGame(next);
+      };
+      clearTimeout(heldRef.current);
+      const wait = showDelay(shownRef.current, next, Date.now() + clockRef.current.offset, showEarlyMs);
+      if (wait > 0) heldRef.current = setTimeout(apply, wait);
+      else apply();
+    },
+    [showEarlyMs]
+  );
+  useEffect(() => () => clearTimeout(heldRef.current), []);
 
   const refetch = useCallback(async () => {
     if (!gameId) return;
     const request = (requestRef.current += 1);
     const sentAt = Date.now();
-    const result = await getBrainTrustGame(gameId);
+    const result = await fetchGameNow(gameId);
     const receivedAt = Date.now();
     if (result.ok && receivedAt - sentAt < clockRef.current.rtt) {
       clockRef.current = { offset: result.data.serverNow + (receivedAt - sentAt) / 2 - receivedAt, rtt: receivedAt - sentAt };
@@ -45,12 +62,12 @@ export const useBrainTrustGame = (gameId: string | undefined, initial?: BrainTru
     if (request <= appliedRef.current) return;
     appliedRef.current = request;
     if (result.ok) {
-      setGame(result.data);
+      show(result.data);
       setError(undefined);
     } else {
       setError(result.message);
     }
-  }, [gameId]);
+  }, [gameId, show]);
 
   useEffect(() => {
     if (!gameId) return undefined;
@@ -96,7 +113,7 @@ export const useBrainTrustGame = (gameId: string | undefined, initial?: BrainTru
 
   const serverNow = useCallback(() => Date.now() + clockRef.current.offset, []);
 
-  return { game, setGame, error, refetch, serverNow };
+  return { game, error, refetch, serverNow };
 };
 
 const TICK_MS = 200;

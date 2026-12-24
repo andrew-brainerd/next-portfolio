@@ -202,6 +202,8 @@ export interface BrainTrustGame {
   scores: Record<string, number>;
   totalQuestions: number;
   current: BrainTrustCursor | null;
+  // When screens should switch to this phase, on the server's clock (spec TH-09).
+  showAt?: number;
   question: BrainTrustQuestion | null;
   answeredUserIds: string[];
   answers: Record<string, BrainTrustAnswer>;

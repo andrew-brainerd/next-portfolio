@@ -15,7 +15,7 @@ import { GOLD_BUTTON, PHONE_LABEL, PHONE_PANEL, PROMPT_TEXT, SMALL_BUTTON } from
 import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
 import { useBrainTrustDebateRefresh, useBrainTrustGame, useBrainTrustNow, useBrainTrustTicker } from '@/hooks/useBrainTrustGame';
 import { useWakeLock } from '@/hooks/useWakeLock';
-import { BRAIN_TRUST_PHONE_ADVANCE_DELAY_MS, brainTrustHostArt } from '@/constants/brainTrust';
+import { BRAIN_TRUST_PHONE_ADVANCE_DELAY_MS, BRAIN_TRUST_PHONE_SHOW_EARLY_MS, brainTrustHostArt } from '@/constants/brainTrust';
 import { BRAIN_TRUST_ROUTE, brainTrustPlayRoute, brainTrustRematchSettingsRoute } from '@/constants/routes';
 import { currentBrainTrustSession, startGuestSession, type BrainTrustSession } from '@/utils/brainTrustGuest';
 import { firebaseAuth } from '@/utils/firebase';
@@ -119,7 +119,7 @@ interface PlayGameProps {
 
 const PlayGame = ({ gameId, initial, onRematch }: PlayGameProps) => {
   const router = useRouter();
-  const { game, refetch, serverNow } = useBrainTrustGame(gameId, initial);
+  const { game, refetch, serverNow } = useBrainTrustGame(gameId, initial, BRAIN_TRUST_PHONE_SHOW_EARLY_MS);
   const now = useBrainTrustNow(serverNow);
   useBrainTrustTicker(game, serverNow, refetch, BRAIN_TRUST_PHONE_ADVANCE_DELAY_MS);
   useWakeLock(true);
