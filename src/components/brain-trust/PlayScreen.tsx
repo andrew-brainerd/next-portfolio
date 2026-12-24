@@ -16,7 +16,7 @@ import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
 import { useBrainTrustDebateRefresh, useBrainTrustGame, useBrainTrustNow, useBrainTrustTicker } from '@/hooks/useBrainTrustGame';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import { BRAIN_TRUST_PHONE_ADVANCE_DELAY_MS, brainTrustHostArt } from '@/constants/brainTrust';
-import { BRAIN_TRUST_ROUTE, brainTrustPlayRoute, brainTrustRematchSettingsRoute, brainTrustTvRoute } from '@/constants/routes';
+import { BRAIN_TRUST_ROUTE, brainTrustPlayRoute, brainTrustRematchSettingsRoute } from '@/constants/routes';
 import { currentBrainTrustSession, startGuestSession, type BrainTrustSession } from '@/utils/brainTrustGuest';
 import { firebaseAuth } from '@/utils/firebase';
 import { canAnswer, formatPoints, formatSeconds, phaseLabel, playerName, prepLabel, standings } from '@/utils/brainTrust';
@@ -206,11 +206,6 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
             </div>
             {me && game.debate && <PhoneDebate gameId={game.id} debate={game.debate} onChange={onChange} />}
             {me && <PhoneTopics gameId={game.id} player={me} familyFriendly={game.settings.familyFriendly} onChange={onChange} />}
-            {isOwner && (
-              <Link href={brainTrustTvRoute(game.id)} className="font-oswald text-bt-gold underline">
-                Open the TV screen
-              </Link>
-            )}
             {me && !isOwner && (
               <button type="button" className={SMALL_BUTTON} onClick={onLeave}>
                 Leave game
