@@ -55,9 +55,9 @@ export const buzzBuzzedGame = async (gameId: string, questionIndex: number): Pro
   postRequest<{ questionIndex: number }, BuzzResponse>(`/buzzed/games/${gameId}/buzz`, { questionIndex });
 
 // Closes the answering window: resumes the video and arms the next question. Idempotent — the host's
-// "Resume now" and whichever client notices the window has elapsed both call it.
-export const advanceBuzzedQuestion = async (gameId: string): Promise<BuzzedGame> =>
-  postRequest<object, BuzzedGame>(`/buzzed/games/${gameId}/advance`, {});
+// "Resume now" and whichever client notices the window has elapsed (`expired`) both call it.
+export const advanceBuzzedQuestion = async (gameId: string, expired: boolean): Promise<BuzzedGame> =>
+  postRequest<{ expired: boolean }, BuzzedGame>(`/buzzed/games/${gameId}/advance`, { expired });
 
 export const gradeBuzzedRingIn = async (
   gameId: string,

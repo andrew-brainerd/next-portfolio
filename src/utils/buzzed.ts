@@ -132,6 +132,12 @@ export const needsAdvance = (game: BuzzedGame, now: number): boolean => {
   );
 };
 
+const ADVANCE_RETRY_MS = 1_000;
+
+// One try a second per question, until the server closes the window.
+export const canSendAdvance = (last: { index: number; at: number } | null, index: number, now: number): boolean =>
+  last?.index !== index || Math.abs(now - last.at) >= ADVANCE_RETRY_MS;
+
 // The server guarantees at most one is ungraded (see retireStaleGrades). Deliberately doesn't hide the
 // prompt itself — a client-side hide would leave the ring-in ungraded on the server and devices disagree.
 export const pendingGrade = (game: BuzzedGame, userId: string): BuzzedQuestion | undefined =>

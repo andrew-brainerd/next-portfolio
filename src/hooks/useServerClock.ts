@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { getBuzzedServerTime } from '@/api/buzzed';
 
@@ -10,7 +10,8 @@ const TICK_MS = 200;
 // skewed system clock sees the buzzer open at a different moment from everyone else.
 export const useServerClock = () => {
   const offsetRef = useRef(0);
-  const [, forceTick] = useState(0);
+  // State, not a function called during render: the React Compiler would memoize that call and freeze the clock.
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     let cancelled = false;
@@ -31,11 +32,9 @@ export const useServerClock = () => {
   }, []);
 
   useEffect(() => {
-    const id = setInterval(() => forceTick(t => t + 1), TICK_MS);
+    const id = setInterval(() => setNow(Date.now() + offsetRef.current), TICK_MS);
     return () => clearInterval(id);
   }, []);
 
-  const serverNow = useCallback(() => Date.now() + offsetRef.current, []);
-
-  return { serverNow };
+  return now;
 };

@@ -20,6 +20,7 @@ import {
   applyRangIn,
   applyWindowClosed,
   answerSecondsLeft,
+  canSendAdvance,
   isOnRoster,
   isPaused,
   needsAdvance,
@@ -50,7 +51,7 @@ interface GameActiveProps {
 
 export const GameActive = ({ initialGame, currentUserId }: GameActiveProps) => {
   const router = useRouter();
-  const { serverNow } = useServerClock();
+  const now = useServerClock();
   const [game, setGame] = useState(initialGame);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,9 +61,8 @@ export const GameActive = ({ initialGame, currentUserId }: GameActiveProps) => {
   const isHost = game.ownerUserId === currentUserId;
   const playing = isOnRoster(game, currentUserId);
   const question = game.currentQuestion;
-  const now = serverNow();
 
-  useBuzzedGameSync(
+  const { refetch } = useBuzzedGameSync(
     initialGame.id,
     fresh => {
       if (fresh.status === 'completed') {
@@ -86,20 +86,20 @@ export const GameActive = ({ initialGame, currentUserId }: GameActiveProps) => {
     }
   );
 
-  // /advance is idempotent, so racing clients are harmless. The ref stops the 200ms clock re-render
-  // from spamming it.
-  const advancingRef = useRef<number | null>(null);
+  // /advance is idempotent, so racing clients are harmless. The ref spaces out the retries, since the
+  // clock re-renders every 200ms.
+  const lastAdvanceRef = useRef<{ index: number; at: number } | null>(null);
   useEffect(() => {
     if (!needsAdvance(game, now)) return;
 
     const index = game.currentQuestion?.index ?? -1;
-    if (advancingRef.current === index) return;
-    advancingRef.current = index;
+    if (!canSendAdvance(lastAdvanceRef.current, index, now)) return;
+    lastAdvanceRef.current = { index, at: now };
 
-    void advanceNow(game.id)
-      .then(setGame)
+    void advanceNow(game.id, true)
+      .then(refetch)
       .catch(() => undefined);
-  }, [game, now]);
+  }, [game, now, refetch]);
 
   const onPlaybackChange = useCallback(
     (isPlaying: boolean, positionSec: number) => {
@@ -179,7 +179,7 @@ export const GameActive = ({ initialGame, currentUserId }: GameActiveProps) => {
                   size="sm"
                   className="mt-2"
                   disabled={pending}
-                  onClick={() => run(() => advanceNow(game.id))}
+                  onClick={() => run(() => advanceNow(game.id, false))}
                 >
                   Resume now
                 </Button>

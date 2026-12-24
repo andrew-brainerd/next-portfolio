@@ -16,10 +16,11 @@ export const buzzNow = async (gameId: string, questionIndex: number): Promise<Bu
   return buzzBuzzedGame(gameId, questionIndex);
 };
 
-export const advanceNow = async (gameId: string): Promise<BuzzedGame> => {
+// `expired` marks a timer, which the server refuses while the window still has time on it.
+export const advanceNow = async (gameId: string, expired: boolean): Promise<BuzzedGame> => {
   if (canCallBrainerdDirectly()) {
-    return brainerdDirectPost<BuzzedGame>(`/buzzed/games/${gameId}/advance`, {});
+    return brainerdDirectPost<BuzzedGame>(`/buzzed/games/${gameId}/advance`, { expired });
   }
 
-  return advanceBuzzedQuestion(gameId);
+  return advanceBuzzedQuestion(gameId, expired);
 };

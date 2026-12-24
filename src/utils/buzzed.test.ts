@@ -7,6 +7,7 @@ import {
   applyWindowClosed,
   buzzBlockedReason,
   canBuzz,
+  canSendAdvance,
   computeStandings,
   defaultBuzzedGameName,
   isOnRoster,
@@ -156,6 +157,13 @@ describe('ringInPosition + answerSecondsLeft + needsAdvance', () => {
 
     expect(needsAdvance(open, NOW)).toBe(false);
     expect(needsAdvance(done, NOW)).toBe(true);
+  });
+
+  it('retries closing a window once a second, and starts at once on a new question', () => {
+    expect(canSendAdvance(null, 3, NOW)).toBe(true);
+    expect(canSendAdvance({ index: 3, at: NOW }, 3, NOW + 200)).toBe(false);
+    expect(canSendAdvance({ index: 3, at: NOW }, 3, NOW + 1_000)).toBe(true);
+    expect(canSendAdvance({ index: 3, at: NOW }, 4, NOW + 200)).toBe(true);
   });
 });
 
