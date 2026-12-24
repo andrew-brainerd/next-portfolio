@@ -4,7 +4,8 @@ import { redirect } from 'next/navigation';
 
 import { TOKEN_COOKIE, USER_COOKIE } from '@/constants/authentication';
 import { lookupBuzzedGameByCode } from '@/api/buzzed';
-import { BUZZED_ROUTE, LOGIN_ROUTE } from '@/constants/routes';
+import { BUZZED_ROUTE } from '@/constants/routes';
+import { GuestStart } from '@/components/buzzed/GuestStart';
 import { JoinGame } from '@/components/buzzed/JoinGame';
 
 export const metadata = {
@@ -22,7 +23,11 @@ export default async function JoinBuzzedGamePage({ params }: JoinBuzzedGamePageP
   const userId = cookieJar.get(USER_COOKIE)?.value;
 
   if (!token) {
-    redirect(`${LOGIN_ROUTE}?from=${encodeURIComponent(`${BUZZED_ROUTE}/join/${code}`)}`);
+    return (
+      <div className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 sm:py-6">
+        <GuestStart code={code.toUpperCase()} />
+      </div>
+    );
   }
 
   const game = await lookupBuzzedGameByCode(code);

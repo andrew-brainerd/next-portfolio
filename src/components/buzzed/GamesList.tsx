@@ -10,6 +10,7 @@ import { BUZZED_NEW_ROUTE, BUZZED_ROUTE, buzzedGameRoute, buzzedResultsRoute } f
 import { BUZZED_PLAYER_COLORS, BUZZED_TARGET_LABELS, DEFAULT_BUZZER_COLOR } from '@/constants/buzzed';
 import { ColorPicker } from '@/components/buzzed/ColorPicker';
 import { winnerSummary, youTubeThumbnail } from '@/utils/buzzed';
+import { guestDisplayName } from '@/utils/buzzedGuest';
 import type { BuzzedGame } from '@/types/buzzed';
 
 const JOIN_CODE_LENGTH = 5;
@@ -127,7 +128,7 @@ export const GamesList = ({ games }: GamesListProps) => {
     setPending(true);
     setError(null);
     try {
-      const game = await joinBuzzedGameByCode(code.trim().toUpperCase(), color);
+      const game = await joinBuzzedGameByCode(code.trim().toUpperCase(), color, await guestDisplayName());
       router.push(`${BUZZED_ROUTE}/${game.id}`);
     } catch {
       setError('No game with that code.');

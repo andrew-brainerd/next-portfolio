@@ -51,7 +51,7 @@ interface GameActiveProps {
 
 export const GameActive = ({ initialGame, currentUserId }: GameActiveProps) => {
   const router = useRouter();
-  const now = useServerClock();
+  const { now, exactNow } = useServerClock();
   const [game, setGame] = useState(initialGame);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -123,10 +123,11 @@ export const GameActive = ({ initialGame, currentUserId }: GameActiveProps) => {
 
   const onBuzz = async () => {
     if (!question) return;
+    const tappedAt = exactNow();
     setPending(true);
     setError(null);
     try {
-      const { game: fresh } = await buzzNow(game.id, question.index);
+      const { game: fresh } = await buzzNow(game.id, question.index, tappedAt);
       setGame(fresh);
     } catch {
       setError('That didn’t go through. Try again.');

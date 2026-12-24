@@ -30,6 +30,9 @@ export const BUZZED_PLAYER_COLORS = [
 
 export const DEFAULT_BUZZER_COLOR = '#737373';
 
+// Matches brainerd-api's limit.
+export const MAX_BUZZED_NAME_LENGTH = 40;
+
 export const BUZZED_TARGET_LABELS: Record<BuzzedTarget, string> = {
   host: 'Host’s screen',
   synced: 'Everyone’s own screen',

@@ -13,6 +13,7 @@ export interface BuzzedPlayer {
   displayName: string;
   color?: string;
   photoURL?: string;
+  guest?: boolean;
 }
 
 export interface BuzzedSettings {
@@ -108,6 +109,7 @@ export interface RangInPayload {
   userId: string;
   displayName: string;
   position: number;
+  ringAt?: number;
   answerCloseAt?: number;
 }
 

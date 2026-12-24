@@ -9,6 +9,7 @@ import { useBuzzedGameSync } from '@/hooks/useBuzzedGameSync';
 import { BUZZED_ROUTE } from '@/constants/routes';
 import { parseYouTubeVideoId, youTubeThumbnail, youTubeWatchUrl } from '@/utils/buzzed';
 import { BUZZED_TARGET_LABELS, DEFAULT_BUZZER_COLOR } from '@/constants/buzzed';
+import { QrCode } from '@/components/brain-trust/QrCode';
 import { GameMenu } from '@/components/buzzed/GameMenu';
 import { VideoPicker } from '@/components/buzzed/VideoPicker';
 import type { BuzzedGame } from '@/types/buzzed';
@@ -77,7 +78,11 @@ export const GameLobby = ({ initialGame, currentUserId }: GameLobbyProps) => {
       </div>
 
       <div className="rounded-lg border border-line bg-surface p-5 text-center">
-        <p className="mb-1 text-sm text-muted">Share this to let people in</p>
+        <p className="mb-3 text-sm text-muted">Scan to join. No account needed.</p>
+        <QrCode
+          url={`https://brainerd.dev${BUZZED_ROUTE}/join/${game.joinCode}`}
+          className="mx-auto mb-3 size-52 overflow-hidden rounded-lg"
+        />
         <p className="font-mono text-4xl font-bold tracking-[0.3em] text-fg">{game.joinCode}</p>
         <Button variant="secondary" size="sm" className="mt-3" onClick={onCopy}>
           {copied ? 'Link copied' : 'Copy join link'}

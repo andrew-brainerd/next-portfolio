@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { buttonClass } from '@/components/Button';
 
 import { computeStandings, formatBuzzMs, medalForRank } from '@/utils/buzzed';
-import { BUZZED_NEW_ROUTE, BUZZED_ROUTE } from '@/constants/routes';
+import { BUZZED_NEW_ROUTE, BUZZED_ROUTE, LOGIN_ROUTE } from '@/constants/routes';
 import { DEFAULT_BUZZER_COLOR } from '@/constants/buzzed';
 import type { BuzzedGame } from '@/types/buzzed';
 
@@ -18,6 +18,7 @@ export const GameResults = ({ game, currentUserId }: GameResultsProps) => {
   const winners = standings.filter(s => s.rank === 1);
   const outright = winners.length === 1 ? winners[0] : undefined;
 
+  const isGuest = game.players.some(p => p.userId === currentUserId && p.guest);
   const questionsPlayed = game.history.length;
   const totalBuzzes = game.history.reduce((sum, q) => sum + q.ringIns.length, 0);
   const fastest = game.history
@@ -111,9 +112,18 @@ export const GameResults = ({ game, currentUserId }: GameResultsProps) => {
         <Link href={BUZZED_ROUTE} className={buttonClass('secondary', 'md', 'flex-1')}>
           Back to games
         </Link>
-        <Link href={BUZZED_NEW_ROUTE} className={buttonClass('primary', 'md', 'flex-1')}>
-          New game
-        </Link>
+        {isGuest ? (
+          <Link
+            href={`${LOGIN_ROUTE}?from=${encodeURIComponent(BUZZED_NEW_ROUTE)}`}
+            className={buttonClass('primary', 'md', 'flex-1')}
+          >
+            Sign in to host
+          </Link>
+        ) : (
+          <Link href={BUZZED_NEW_ROUTE} className={buttonClass('primary', 'md', 'flex-1')}>
+            New game
+          </Link>
+        )}
       </div>
     </div>
   );

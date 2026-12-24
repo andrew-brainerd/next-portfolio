@@ -14,6 +14,7 @@ import {
   DEFAULT_BUZZED_SETTINGS
 } from '@/constants/buzzed';
 import { ColorPicker } from '@/components/buzzed/ColorPicker';
+import { isGuestSession } from '@/utils/buzzedGuest';
 import { VideoPicker } from '@/components/buzzed/VideoPicker';
 import { defaultBuzzedGameName, parseYouTubeVideoId } from '@/utils/buzzed';
 import type { BuzzedTarget } from '@/types/buzzed';
@@ -58,7 +59,8 @@ export const NewGameForm = () => {
       });
       router.push(`${BUZZED_ROUTE}/${game.id}`);
     } catch {
-      setError('Couldn’t create the game. Try again.');
+      const guest = await isGuestSession().catch(() => false);
+      setError(guest ? 'Sign in with an account to host a game.' : 'Couldn’t create the game. Try again.');
       setPending(false);
     }
   };

@@ -233,7 +233,10 @@ export const applyRangIn = (game: BuzzedGame, payload: RangInPayload): BuzzedGam
       state: 'answering',
       // Fixed from the first ring-in — never extended here.
       answerCloseAt: question.answerCloseAt ?? payload.answerCloseAt,
-      ringIns: [...question.ringIns, { userId: payload.userId, ringAt: Date.now(), buzzMs: 0 }]
+      // By tap time: a buzz that was slow to arrive can still belong ahead of one already shown.
+      ringIns: [...question.ringIns, { userId: payload.userId, ringAt: payload.ringAt ?? Date.now(), buzzMs: 0 }].sort(
+        (a, b) => a.ringAt - b.ringAt
+      )
     },
     playback: { ...game.playback, playing: false, resumeAt: undefined }
   };

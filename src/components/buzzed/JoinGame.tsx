@@ -7,6 +7,7 @@ import { Button } from '@/components/Button';
 import { joinBuzzedGameByCode } from '@/api/buzzed';
 import { BUZZED_ROUTE } from '@/constants/routes';
 import { BUZZED_PLAYER_COLORS } from '@/constants/buzzed';
+import { guestDisplayName } from '@/utils/buzzedGuest';
 import { ColorPicker } from '@/components/buzzed/ColorPicker';
 import type { BuzzedGame } from '@/types/buzzed';
 
@@ -29,7 +30,7 @@ export const JoinGame = ({ game }: JoinGameProps) => {
     setPending(true);
     setError(null);
     try {
-      await joinBuzzedGameByCode(game.joinCode, color);
+      await joinBuzzedGameByCode(game.joinCode, color, await guestDisplayName());
       router.push(`${BUZZED_ROUTE}/${game.id}`);
     } catch {
       setError('Couldn’t join. Try again.');

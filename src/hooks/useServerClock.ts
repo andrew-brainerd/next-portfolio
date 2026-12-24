@@ -1,40 +1,60 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { getBuzzedServerTime } from '@/api/buzzed';
+import { serverTimeNow } from '@/api/buzzedClient';
 
 const TICK_MS = 200;
+const SAMPLES = 5;
+const SAMPLE_GAP_MS = 300;
+const RESYNC_MS = 60_000;
 
-// The resume countdown ticks against the server's clock, not the device's — otherwise a player with a
-// skewed system clock sees the buzzer open at a different moment from everyone else.
+const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+// The answer countdown and buzz order run on the server's clock, not the device's, so a wrong system clock
+// neither shows a different countdown nor wins a buzz.
 export const useServerClock = () => {
-  const offsetRef = useRef(0);
+  const offsetRef = useRef<number | null>(null);
   // State, not a function called during render: the React Compiler would memoize that call and freeze the clock.
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     let cancelled = false;
 
+    // The fastest of a few round trips gives the best estimate.
     const sync = async () => {
-      const sentAt = Date.now();
-      const serverNow = await getBuzzedServerTime();
-      if (cancelled || !serverNow) return;
-
-      const roundTrip = Date.now() - sentAt;
-      offsetRef.current = serverNow + roundTrip / 2 - Date.now();
+      let best = Infinity;
+      for (let i = 0; i < SAMPLES && !cancelled; i += 1) {
+        const sentAt = Date.now();
+        const serverNow = await serverTimeNow().catch(() => undefined);
+        const receivedAt = Date.now();
+        if (cancelled) return;
+        if (serverNow && receivedAt - sentAt < best) {
+          best = receivedAt - sentAt;
+          offsetRef.current = serverNow + best / 2 - receivedAt;
+        }
+        await wait(SAMPLE_GAP_MS);
+      }
     };
 
     void sync();
+    const id = setInterval(() => void sync(), RESYNC_MS);
     return () => {
       cancelled = true;
+      clearInterval(id);
     };
   }, []);
 
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now() + offsetRef.current), TICK_MS);
+    const id = setInterval(() => setNow(Date.now() + (offsetRef.current ?? 0)), TICK_MS);
     return () => clearInterval(id);
   }, []);
 
-  return now;
+  // For event handlers only. Undefined until the clock has synced.
+  const exactNow = useCallback(
+    () => (offsetRef.current === null ? undefined : Date.now() + offsetRef.current),
+    []
+  );
+
+  return { now, exactNow };
 };

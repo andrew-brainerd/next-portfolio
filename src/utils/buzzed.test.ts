@@ -229,6 +229,14 @@ describe('optimistic event appliers', () => {
     expect(next.playback.playing).toBe(false);
   });
 
+  it('applyRangIn puts a slow arrival ahead when it was tapped first', () => {
+    const g = game({ currentQuestion: question({ state: 'answering', ringIns: [ringIn('alice')] }) });
+
+    const next = applyRangIn(g, { questionIndex: 3, userId: 'bob', displayName: 'Bob', position: 1, ringAt: 1_400 });
+
+    expect(next.currentQuestion?.ringIns.map(r => r.userId)).toEqual(['bob', 'alice']);
+  });
+
   it('applyRangIn ignores a duplicate event rather than double-appending', () => {
     const g = game({
       currentQuestion: question({ state: 'answering', ringIns: [ringIn('alice')] })

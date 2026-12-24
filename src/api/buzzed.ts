@@ -25,11 +25,19 @@ export const lookupBuzzedGameByCode = async (code: string): Promise<BuzzedGame |
 export const createBuzzedGame = async (input: CreateBuzzedGameInput): Promise<BuzzedGame> =>
   postRequest<CreateBuzzedGameInput, BuzzedGame>('/buzzed/games', input);
 
-export const joinBuzzedGameByCode = async (code: string, color?: string): Promise<BuzzedGame> =>
-  postRequest<{ code: string; color?: string }, BuzzedGame>('/buzzed/games/join-by-code', { code, color });
+// `displayName` is a guest's typed name; accounts leave it out and play under their account name.
+export const joinBuzzedGameByCode = async (code: string, color?: string, displayName?: string): Promise<BuzzedGame> =>
+  postRequest<{ code: string; color?: string; displayName?: string }, BuzzedGame>('/buzzed/games/join-by-code', {
+    code,
+    color,
+    displayName
+  });
 
-export const joinBuzzedGame = async (gameId: string, color?: string): Promise<BuzzedGame> =>
-  postRequest<{ color?: string }, BuzzedGame>(`/buzzed/games/${gameId}/join`, { color });
+export const joinBuzzedGame = async (gameId: string, color?: string, displayName?: string): Promise<BuzzedGame> =>
+  postRequest<{ color?: string; displayName?: string }, BuzzedGame>(`/buzzed/games/${gameId}/join`, {
+    color,
+    displayName
+  });
 
 export const updateBuzzedGame = async (
   gameId: string,
@@ -51,8 +59,15 @@ export const completeBuzzedGame = async (gameId: string): Promise<BuzzedGame> =>
 export const deleteBuzzedGame = async (gameId: string): Promise<void> =>
   deleteRequest(`/buzzed/games/${gameId}`);
 
-export const buzzBuzzedGame = async (gameId: string, questionIndex: number): Promise<BuzzResponse> =>
-  postRequest<{ questionIndex: number }, BuzzResponse>(`/buzzed/games/${gameId}/buzz`, { questionIndex });
+export const buzzBuzzedGame = async (
+  gameId: string,
+  questionIndex: number,
+  tappedAt?: number
+): Promise<BuzzResponse> =>
+  postRequest<{ questionIndex: number; tappedAt?: number }, BuzzResponse>(`/buzzed/games/${gameId}/buzz`, {
+    questionIndex,
+    tappedAt
+  });
 
 // Closes the answering window: resumes the video and arms the next question. Idempotent — the host's
 // "Resume now" and whichever client notices the window has elapsed (`expired`) both call it.
