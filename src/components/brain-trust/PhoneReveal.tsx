@@ -15,10 +15,13 @@ interface PhoneRevealProps {
   onChange: () => void;
 }
 
-const RATINGS: { value: BrainTrustRating; label: string }[] = [
-  { value: 'up', label: '👍' },
-  { value: 'down', label: '👎' },
-  { value: 'wrong', label: 'Wrong answer?' }
+const THUMB = 'M3.5 11h2.5v9.5H3.5zM9 11l4-7.5c1.8 0 2.8 1.3 2.5 3L15 9.5h4.2a2 2 0 0 1 2 2.4l-1.4 7a2 2 0 0 1-2 1.6H9z';
+
+// `rated` replaces the caption once it's picked, as the buttons are only icons.
+const RATINGS: { value: BrainTrustRating; label: string; rated: string; path: string; flip?: boolean }[] = [
+  { value: 'up', label: 'Liked it', rated: 'You liked it', path: THUMB },
+  { value: 'down', label: 'Not great', rated: 'Not a great one', path: THUMB, flip: true },
+  { value: 'wrong', label: 'The answer is wrong', rated: 'Reported as wrong', path: 'M6 3.5v17M6 4.5h12.5l-3 4 3 4H6z' }
 ];
 
 export const PhoneReveal = ({ game, userId, isPlayer, onChange }: PhoneRevealProps) => {
@@ -78,19 +81,32 @@ export const PhoneReveal = ({ game, userId, isPlayer, onChange }: PhoneRevealPro
       </div>
       {isPlayer && results && (
         <div className="flex flex-col items-center gap-2">
-          <p className={PHONE_LABEL}>Rate this question</p>
-          <div className="flex flex-wrap justify-center gap-2">
-            {RATINGS.map(({ value, label }) => (
+          <p className={PHONE_LABEL}>{RATINGS.find(r => r.value === current)?.rated ?? 'Rate this question'}</p>
+          <div className="flex justify-center gap-3">
+            {RATINGS.map(({ value, label, path, flip }) => (
               <button
                 key={value}
                 type="button"
+                aria-label={label}
+                aria-pressed={current === value}
                 disabled={!!current}
                 onClick={() => rate(value)}
-                className={`min-h-11 cursor-pointer rounded-full border-2 px-4 font-oswald font-bold transition active:scale-95 ${
+                className={`flex h-13 w-16 cursor-pointer items-center justify-center rounded-full border-2 transition active:scale-95 disabled:cursor-default ${
                   current === value ? 'border-bt-gold bg-bt-gold text-bt-night' : 'border-bt-line/40 bg-bt-night/60 text-bt-cream disabled:opacity-40'
                 }`}
               >
-                {label}
+                <svg
+                  aria-hidden
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                  className={`size-7 ${flip ? '-scale-y-100' : ''}`}
+                >
+                  <path d={path} />
+                </svg>
               </button>
             ))}
           </div>

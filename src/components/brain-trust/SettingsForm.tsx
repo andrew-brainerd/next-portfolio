@@ -418,7 +418,7 @@ export const SettingsForm = ({ presets: initialPresets, rematchOf }: SettingsFor
                 </div>
                 <div className="mt-3 grid grid-cols-8 gap-2">
                   {BRAIN_TRUST_AVATARS.map(({ id }) => (
-                    <Avatar key={id} id={id} animals={settings.animals} className="w-full" />
+                    <Avatar key={id} player={{ avatar: id }} animals={settings.animals} className="w-full" />
                   ))}
                 </div>
               </section>

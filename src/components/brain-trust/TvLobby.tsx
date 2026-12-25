@@ -102,7 +102,7 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
               key={player.userId}
               className={`flex max-w-full animate-celebrate-pop items-center gap-[0.6cqw] truncate rounded-full bg-bt-teal ${chipSize(game.players.length)}`}
             >
-              <Avatar id={player.avatar} animals={game.settings.animals} className="w-[1.7em]" />
+              <Avatar player={player} animals={game.settings.animals} className="w-[1.7em]" />
               <span className={`truncate ${player.avatar ? '' : 'pl-[0.5em]'}`}>
                 {player.displayName}
                 {!!wins.get(player.userId) && ` · ${winsLabel(wins.get(player.userId)!)}`}

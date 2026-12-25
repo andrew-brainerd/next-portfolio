@@ -23,7 +23,7 @@ export const PhoneRoom = ({ game, userId }: PhoneRoomProps) => {
           >
             <div className="flex items-center gap-2">
               <span className="font-oswald font-bold text-bt-mist">{rank}.</span>
-              <Avatar id={player.avatar} animals={game.settings.animals} className="w-7" />
+              <Avatar player={player} animals={game.settings.animals} className="w-7" />
               <span className="min-w-0 flex-1 truncate">{player.displayName}</span>
               <span className="font-oswald text-lg font-bold whitespace-nowrap">{winsLabel(player.wins)}</span>
             </div>

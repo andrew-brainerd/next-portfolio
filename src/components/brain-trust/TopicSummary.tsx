@@ -1,3 +1,4 @@
+import { PencilIcon } from '@/components/brain-trust/PencilIcon';
 import { PHONE_LABEL, SMALL_BUTTON } from '@/components/brain-trust/phoneStyles';
 
 interface TopicSummaryProps {
@@ -32,6 +33,8 @@ export const TopicSummary = ({ topics, empty, onEdit, status }: TopicSummaryProp
                 <span role="img" aria-label="ready" className="shrink-0 text-sm text-bt-gold">
                   ✓
                 </span>
+              ) : note === 'writing…' ? (
+                <PencilIcon />
               ) : (
                 note && <span className="shrink-0 text-sm">{note}</span>
               )}

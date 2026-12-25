@@ -1,9 +1,15 @@
 import { useState } from 'react';
 
 import { updateBrainTrustAvatar } from '@/api/brainTrust';
-import { Avatar } from '@/components/brain-trust/Avatar';
+import { Avatar, avatarColorId } from '@/components/brain-trust/Avatar';
 import { PHONE_LABEL, PHONE_PANEL } from '@/components/brain-trust/phoneStyles';
-import { BRAIN_TRUST_AVATAR_KEY, BRAIN_TRUST_AVATARS } from '@/constants/brainTrust';
+import {
+  BRAIN_TRUST_AVATAR_COLOR_KEY,
+  BRAIN_TRUST_AVATAR_COLORS,
+  BRAIN_TRUST_AVATAR_KEY,
+  BRAIN_TRUST_AVATAR_RING,
+  BRAIN_TRUST_AVATARS
+} from '@/constants/brainTrust';
 import type { BrainTrustGame, BrainTrustPlayer } from '@/types/brainTrust';
 
 interface PhoneAvatarProps {
@@ -12,20 +18,26 @@ interface PhoneAvatarProps {
   onChange: () => void;
 }
 
-// The animal that stands for this player, picked while the game is in the lobby (spec TB-04).
+type Pick = { avatar?: string; avatarColor?: string };
+
+const CHOSEN = 'ring-3 ring-bt-gold ring-offset-2 ring-offset-bt-night';
+
+// The animal that stands for this player and the color behind it, picked while the game is in the lobby (TB-04).
 export const PhoneAvatar = ({ game, player, onChange }: PhoneAvatarProps) => {
-  const [saving, setSaving] = useState<string>();
+  const [saving, setSaving] = useState<Pick>();
   const [error, setError] = useState<string>();
-  const chosen = saving ?? player.avatar;
+  const mine = { avatar: player.avatar, avatarColor: player.avatarColor, ...saving };
   const taken = new Map(game.players.filter(p => p.userId !== player.userId).map(p => [p.avatar, p.displayName]));
 
-  const pick = async (id: string) => {
-    setSaving(id);
+  const save = async (pick: Pick) => {
+    setSaving(pick);
     setError(undefined);
-    const result = await updateBrainTrustAvatar(game.id, id);
+    const result = await updateBrainTrustAvatar(game.id, pick);
     setSaving(undefined);
-    if (result.ok) localStorage.setItem(BRAIN_TRUST_AVATAR_KEY, id);
-    else setError(result.message);
+    if (result.ok) {
+      if (pick.avatar) localStorage.setItem(BRAIN_TRUST_AVATAR_KEY, pick.avatar);
+      if (pick.avatarColor) localStorage.setItem(BRAIN_TRUST_AVATAR_COLOR_KEY, pick.avatarColor);
+    } else setError(result.message);
     onChange();
   };
 
@@ -38,15 +50,32 @@ export const PhoneAvatar = ({ game, player, onChange }: PhoneAvatarProps) => {
             key={id}
             type="button"
             aria-label={taken.has(id) ? `${label}, taken by ${taken.get(id)}` : label}
-            aria-pressed={chosen === id}
+            aria-pressed={mine.avatar === id}
             disabled={taken.has(id) || !!saving}
-            onClick={() => pick(id)}
+            onClick={() => save({ avatar: id })}
             className={`cursor-pointer rounded-full transition active:scale-95 disabled:cursor-default ${
               taken.has(id) ? 'opacity-25 grayscale' : ''
-            } ${i === 12 ? 'col-start-2' : ''} ${chosen === id ? 'ring-3 ring-bt-gold ring-offset-2 ring-offset-bt-night' : ''}`}
+            } ${i === 12 ? 'col-start-2' : ''} ${mine.avatar === id ? CHOSEN : ''}`}
           >
-            <Avatar id={id} animals={game.settings.animals} className="w-full" />
+            <Avatar player={{ avatar: id, avatarColor: mine.avatarColor }} animals={game.settings.animals} className="w-full" />
           </button>
+        ))}
+      </div>
+      <p className={`mt-4 ${PHONE_LABEL}`}>Pick your color</p>
+      <div className="mt-3 grid grid-cols-6 gap-2">
+        {BRAIN_TRUST_AVATAR_COLORS.map(({ id, label, value }) => (
+          <button
+            key={id}
+            type="button"
+            aria-label={label}
+            aria-pressed={avatarColorId(mine) === id}
+            disabled={!!saving}
+            onClick={() => save({ avatarColor: id })}
+            style={{ backgroundColor: value, borderColor: BRAIN_TRUST_AVATAR_RING }}
+            className={`aspect-square cursor-pointer rounded-full border-2 transition active:scale-95 disabled:cursor-default ${
+              avatarColorId(mine) === id ? CHOSEN : ''
+            }`}
+          />
         ))}
       </div>
       {error && <p className="mt-2 text-sm text-bt-wrong">{error}</p>}

@@ -98,8 +98,9 @@ export interface BrainTrustPreset {
 export interface BrainTrustPlayer {
   userId: string;
   displayName: string;
-  // Their animal, one of BRAIN_TRUST_AVATARS and theirs alone in this game.
+  // Their animal, one of BRAIN_TRUST_AVATARS and theirs alone in this game, and the color behind it.
   avatar?: string;
+  avatarColor?: string;
   guest: boolean;
   interests: BrainTrustInterest[];
   // Their topics this family-friendly game won't use (TN-09); their profile keeps them.
@@ -211,6 +212,7 @@ export interface BrainTrustRoomPlayer {
   userId: string;
   displayName: string;
   avatar?: string;
+  avatarColor?: string;
   games: number;
   wins: number;
   points: number;
@@ -277,6 +279,7 @@ export interface BrainTrustJoinInput {
   code: string;
   displayName?: string;
   avatar?: string;
+  avatarColor?: string;
   interests?: string[];
 }
 

@@ -97,24 +97,43 @@ export const BRAIN_TRUST_LIMITS = {
   joinCode: 10
 };
 
-// The animals players pick from: public/brain-trust/avatars/<id>.webp, and cartoon/<id>.webp for the cartoon style.
-export const BRAIN_TRUST_AVATARS: { id: string; label: string }[] = [
-  { id: 'fox', label: 'Fox' },
-  { id: 'owl', label: 'Owl' },
-  { id: 'panda', label: 'Panda' },
-  { id: 'frog', label: 'Frog' },
-  { id: 'penguin', label: 'Penguin' },
-  { id: 'axolotl', label: 'Axolotl' },
-  { id: 'bunny', label: 'Bunny' },
-  { id: 'raccoon', label: 'Raccoon' },
-  { id: 'corgi', label: 'Corgi' },
-  { id: 'cat', label: 'Cat' },
-  { id: 'duck', label: 'Duck' },
-  { id: 'octopus', label: 'Octopus' },
-  { id: 'jellyfish', label: 'Jellyfish' },
-  { id: 'monkey', label: 'Monkey' },
-  { id: 'lion', label: 'Lion' },
-  { id: 'otter', label: 'Otter' }
+// The animals players pick from, each with its usual color: public/brain-trust/faces/<id>.webp, and cartoon/<id>.webp for
+// the cartoon style.
+export const BRAIN_TRUST_AVATARS: { id: string; label: string; color: string }[] = [
+  { id: 'fox', label: 'Fox', color: 'teal' },
+  { id: 'owl', label: 'Owl', color: 'amber' },
+  { id: 'panda', label: 'Panda', color: 'coral' },
+  { id: 'frog', label: 'Frog', color: 'sand' },
+  { id: 'penguin', label: 'Penguin', color: 'sky' },
+  { id: 'axolotl', label: 'Axolotl', color: 'indigo' },
+  { id: 'bunny', label: 'Bunny', color: 'rose' },
+  { id: 'raccoon', label: 'Raccoon', color: 'mint' },
+  { id: 'corgi', label: 'Corgi', color: 'blue' },
+  { id: 'cat', label: 'Cat', color: 'lavender' },
+  { id: 'duck', label: 'Duck', color: 'teal' },
+  { id: 'octopus', label: 'Octopus', color: 'amber' },
+  { id: 'jellyfish', label: 'Jellyfish', color: 'lavender' },
+  { id: 'monkey', label: 'Monkey', color: 'lime' },
+  { id: 'lion', label: 'Lion', color: 'purple' },
+  { id: 'otter', label: 'Otter', color: 'mint' }
+];
+
+export const BRAIN_TRUST_AVATAR_RING = '#fff6e3';
+
+// The colors that go behind an animal, the same as the TV and phone apps.
+export const BRAIN_TRUST_AVATAR_COLORS: { id: string; label: string; value: string }[] = [
+  { id: 'coral', label: 'Coral', value: '#ff7a66' },
+  { id: 'amber', label: 'Amber', value: '#f2b84b' },
+  { id: 'sand', label: 'Sand', value: '#f5d9a0' },
+  { id: 'lime', label: 'Lime', value: '#a8d86e' },
+  { id: 'mint', label: 'Mint', value: '#8fd0b0' },
+  { id: 'teal', label: 'Teal', value: '#1f9a95' },
+  { id: 'sky', label: 'Sky blue', value: '#7cc4f0' },
+  { id: 'blue', label: 'Blue', value: '#3f78d8' },
+  { id: 'indigo', label: 'Indigo', value: '#5b4bb5' },
+  { id: 'purple', label: 'Purple', value: '#7a3fa0' },
+  { id: 'lavender', label: 'Lavender', value: '#bfa8f3' },
+  { id: 'rose', label: 'Rose', value: '#d9668f' }
 ];
 
 export const BRAIN_TRUST_HOST_STYLES: { value: BrainTrustHostStyle; label: string }[] = [
@@ -178,3 +197,4 @@ export const BRAIN_TRUST_PHONE_ADVANCE_DELAY_MS = 1500;
 
 export const BRAIN_TRUST_GUEST_NAME_KEY = 'brainTrustGuestName';
 export const BRAIN_TRUST_AVATAR_KEY = 'brainTrustAvatar';
+export const BRAIN_TRUST_AVATAR_COLOR_KEY = 'brainTrustAvatarColor';
