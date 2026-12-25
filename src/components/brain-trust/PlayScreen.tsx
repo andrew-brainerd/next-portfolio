@@ -169,7 +169,7 @@ interface PhoneGameViewProps {
   userId: string;
   now: number;
   serverNow: () => number;
-  onChange: () => void;
+  onChange: () => void | Promise<void>;
   onRematch: (joinCode: string) => void;
   onLeave: () => void;
 }

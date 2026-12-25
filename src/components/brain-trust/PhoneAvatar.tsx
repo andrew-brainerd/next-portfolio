@@ -15,7 +15,7 @@ import type { BrainTrustGame, BrainTrustPlayer } from '@/types/brainTrust';
 interface PhoneAvatarProps {
   game: BrainTrustGame;
   player: BrainTrustPlayer;
-  onChange: () => void;
+  onChange: () => void | Promise<void>;
 }
 
 type Pick = { avatar?: string; avatarColor?: string };
@@ -33,12 +33,13 @@ export const PhoneAvatar = ({ game, player, onChange }: PhoneAvatarProps) => {
     setSaving(pick);
     setError(undefined);
     const result = await updateBrainTrustAvatar(game.id, pick);
-    setSaving(undefined);
     if (result.ok) {
       if (pick.avatar) localStorage.setItem(BRAIN_TRUST_AVATAR_KEY, pick.avatar);
       if (pick.avatarColor) localStorage.setItem(BRAIN_TRUST_AVATAR_COLOR_KEY, pick.avatarColor);
     } else setError(result.message);
-    onChange();
+    // Holds the pick until the refreshed game has it, or the old one shows for a moment.
+    await onChange();
+    setSaving(undefined);
   };
 
   return (
