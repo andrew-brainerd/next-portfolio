@@ -155,6 +155,8 @@ export interface BrainTrustQuestion {
   // A tie-breaker: only these tied players answer it, best of 3 first, then elimination (TM-07).
   tiebreakUserIds?: string[];
   tiebreak?: 'best_of' | 'elimination';
+  // How long there is to answer, when it isn't the game's own timer.
+  windowMs?: number;
   theme?: { id: BrainTrustTheme; name: string; rule: string };
   prompt: string;
   choices: string[];

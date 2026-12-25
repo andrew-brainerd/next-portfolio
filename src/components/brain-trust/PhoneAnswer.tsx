@@ -118,7 +118,7 @@ export const PhoneAnswer = ({ game, userId, now, serverNow, onChange }: PhoneAns
       <div className="contents landscape:flex landscape:flex-col landscape:gap-2">
         <div className={`flex items-start justify-between gap-3 ${PHONE_PANEL}`}>
           <p className={PROMPT_TEXT}>{q.prompt}</p>
-          <TimerRing leftMs={left} totalMs={game.settings.timerSec * 1000} hidden={reading} />
+          <TimerRing leftMs={left} totalMs={q.windowMs ?? game.settings.timerSec * 1000} hidden={reading} />
         </div>
         {status && (
           <p className="order-last text-center font-oswald text-lg text-bt-mist short:text-base landscape:order-none" aria-live="polite">
