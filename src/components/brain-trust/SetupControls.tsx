@@ -43,7 +43,8 @@ export const Stepper = ({ label, value, min, max, step = 1, unit, onChange }: St
 
 interface TilesProps<T extends string> {
   label: string;
-  options: { value: T; label: string; hint?: string }[];
+  // `colour` is for options whose order would give a misleading one.
+  options: { value: T; label: string; hint?: string; colour?: number }[];
   value: T;
   onChange: (value: T) => void;
 }
@@ -56,7 +57,7 @@ export const Tiles = <T extends string>({ label, options, value, onChange }: Til
         type="button"
         aria-pressed={option.value === value}
         onClick={() => onChange(option.value)}
-        className={`flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-2xl px-2 py-2 text-center font-oswald text-lg font-bold transition active:scale-95 ${tileClass(option.value === value, i)}`}
+        className={`flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-2xl px-2 py-2 text-center font-oswald text-lg font-bold transition active:scale-95 ${tileClass(option.value === value, option.colour ?? i)}`}
       >
         {option.label}
         {option.hint && <span className="font-sans text-xs font-medium opacity-80">{option.hint}</span>}

@@ -287,8 +287,8 @@ export const SettingsForm = ({ presets: initialPresets, rematchOf }: SettingsFor
                     onChange={value => set('difficulty', value)}
                     options={[
                       { value: 'easy', label: 'Easy' },
-                      { value: 'medium', label: 'Medium' },
-                      { value: 'hard', label: 'Hard' },
+                      { value: 'medium', label: 'Medium', colour: 2 },
+                      { value: 'hard', label: 'Hard', colour: 1 },
                       { value: 'adaptive', label: 'Adaptive', hint: 'per player' }
                     ]}
                   />
