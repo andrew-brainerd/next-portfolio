@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { joinBrainTrustGame, leaveBrainTrustGame } from '@/api/brainTrust';
-import { Avatar } from '@/components/brain-trust/Avatar';
+import { Avatar, furStyle } from '@/components/brain-trust/Avatar';
 import { JoinForm } from '@/components/brain-trust/JoinForm';
 import { OwnerControls } from '@/components/brain-trust/OwnerControls';
 import { PauseButton, PausedScreen } from '@/components/brain-trust/PauseControl';
@@ -252,7 +252,8 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
                 {game.players.map(p => (
                   <li
                     key={p.userId}
-                    className={`flex max-w-full items-center gap-1.5 rounded-full py-1 pr-3 pl-1 font-oswald font-bold bg-bt-teal text-bt-cream ${p.userId === userId ? 'ring-2 ring-bt-cream' : ''}`}
+                    style={furStyle(p)}
+                    className={`flex max-w-full items-center gap-2 rounded-full py-2 pr-5 pl-2.5 font-oswald font-bold bg-bt-teal text-bt-cream ${p.userId === userId ? 'ring-2 ring-bt-cream' : ''}`}
                   >
                     <Avatar player={p} animals={game.settings.animals} className="w-7" />
                     <span className={`truncate ${p.avatar ? '' : 'pl-2'}`}>{p.displayName}</span>

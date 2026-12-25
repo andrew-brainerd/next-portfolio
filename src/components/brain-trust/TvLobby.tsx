@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { controlBrainTrustGame, startBrainTrustGame } from '@/api/brainTrust';
-import { Avatar } from '@/components/brain-trust/Avatar';
+import { Avatar, furStyle } from '@/components/brain-trust/Avatar';
 import { QrCode } from '@/components/brain-trust/QrCode';
 import { TvDebate } from '@/components/brain-trust/TvDebate';
 import { rectStyle, WIDE } from '@/components/brain-trust/TvStage';
@@ -17,9 +17,9 @@ const SECONDARY =
 
 // Chips shrink as the room fills, so every name fits (TM-01).
 const chipSize = (count: number) => {
-  if (count <= 6) return 'pr-[1.4cqw] py-[0.3cqw] pl-[0.4cqw] text-[1.8cqw]';
-  if (count <= 9) return 'pr-[1.2cqw] py-[0.25cqw] pl-[0.35cqw] text-[1.45cqw]';
-  return 'pr-[0.8cqw] py-[0.12cqw] pl-[0.2cqw] text-[1.05cqw] leading-tight';
+  if (count <= 6) return 'pr-[1.8cqw] py-[0.7cqw] pl-[0.9cqw] text-[1.8cqw]';
+  if (count <= 9) return 'pr-[1.5cqw] py-[0.5cqw] pl-[0.7cqw] text-[1.45cqw]';
+  return 'pr-[1.1cqw] py-[0.3cqw] pl-[0.5cqw] text-[1.05cqw] leading-tight';
 };
 
 interface TvLobbyProps {
@@ -100,6 +100,7 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
           {game.players.map(player => (
             <li
               key={player.userId}
+              style={furStyle(player)}
               className={`flex max-w-full animate-celebrate-pop items-center gap-[0.6cqw] truncate rounded-full bg-bt-teal ${chipSize(game.players.length)}`}
             >
               <Avatar player={player} animals={game.settings.animals} className="w-[1.7em]" />

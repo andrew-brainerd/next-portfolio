@@ -14,6 +14,22 @@ interface AvatarProps {
 export const avatarColorId = ({ avatar, avatarColor }: Look) =>
   avatarColor ?? BRAIN_TRUST_AVATARS.find(a => a.id === avatar)?.color;
 
+const light = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map(i => {
+    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b! + 0.05;
+};
+
+// A player's lobby pill in their animal's own color, with whichever text reads better on it.
+export const furStyle = ({ avatar }: Look): React.CSSProperties | undefined => {
+  const fur = BRAIN_TRUST_AVATARS.find(a => a.id === avatar)?.fur;
+  if (!fur) return undefined;
+  const dark = light(fur) / light('#070d22') >= light('#fff6e3') / light(fur);
+  return { backgroundColor: fur, color: `var(--color-bt-${dark ? 'night' : 'cream'})` };
+};
+
 interface AnimalBadgeProps {
   id: string;
   fill: string | undefined;

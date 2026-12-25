@@ -103,23 +103,23 @@ export const BRAIN_TRUST_LIMITS = {
 
 // The animals players pick from, each with its usual color: public/brain-trust/faces/<id>.webp, and cartoon/<id>.webp for
 // the cartoon style.
-export const BRAIN_TRUST_AVATARS: { id: string; label: string; color: string }[] = [
-  { id: 'fox', label: 'Fox', color: 'teal' },
-  { id: 'owl', label: 'Owl', color: 'amber' },
-  { id: 'panda', label: 'Panda', color: 'coral' },
-  { id: 'frog', label: 'Frog', color: 'sand' },
-  { id: 'penguin', label: 'Penguin', color: 'sky' },
-  { id: 'axolotl', label: 'Axolotl', color: 'indigo' },
-  { id: 'bunny', label: 'Bunny', color: 'rose' },
-  { id: 'raccoon', label: 'Raccoon', color: 'mint' },
-  { id: 'corgi', label: 'Corgi', color: 'blue' },
-  { id: 'cat', label: 'Cat', color: 'lavender' },
-  { id: 'duck', label: 'Duck', color: 'teal' },
-  { id: 'octopus', label: 'Octopus', color: 'amber' },
-  { id: 'jellyfish', label: 'Jellyfish', color: 'lavender' },
-  { id: 'monkey', label: 'Monkey', color: 'lime' },
-  { id: 'lion', label: 'Lion', color: 'purple' },
-  { id: 'otter', label: 'Otter', color: 'mint' }
+export const BRAIN_TRUST_AVATARS: { id: string; label: string; color: string; fur: string }[] = [
+  { id: 'fox', label: 'Fox', color: 'teal', fur: '#f37121' },
+  { id: 'owl', label: 'Owl', color: 'amber', fur: '#7a5138' },
+  { id: 'panda', label: 'Panda', color: 'coral', fur: '#f4ece2' },
+  { id: 'frog', label: 'Frog', color: 'sand', fur: '#8fc455' },
+  { id: 'penguin', label: 'Penguin', color: 'sky', fur: '#4f5468' },
+  { id: 'axolotl', label: 'Axolotl', color: 'indigo', fur: '#f9b5bd' },
+  { id: 'bunny', label: 'Bunny', color: 'rose', fur: '#f3dcc0' },
+  { id: 'raccoon', label: 'Raccoon', color: 'mint', fur: '#9a908f' },
+  { id: 'corgi', label: 'Corgi', color: 'blue', fur: '#f3993e' },
+  { id: 'cat', label: 'Cat', color: 'lavender', fur: '#3a3640' },
+  { id: 'duck', label: 'Duck', color: 'teal', fur: '#fcd059' },
+  { id: 'octopus', label: 'Octopus', color: 'amber', fur: '#9e6ab9' },
+  { id: 'jellyfish', label: 'Jellyfish', color: 'lavender', fur: '#54bffa' },
+  { id: 'monkey', label: 'Monkey', color: 'lime', fur: '#b0744c' },
+  { id: 'lion', label: 'Lion', color: 'purple', fur: '#b8521c' },
+  { id: 'otter', label: 'Otter', color: 'mint', fur: '#9f6b52' }
 ];
 
 export const BRAIN_TRUST_AVATAR_RING = '#fff6e3';
