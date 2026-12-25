@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { updateBrainTrustAvatar } from '@/api/brainTrust';
 import { Avatar, avatarColorId } from '@/components/brain-trust/Avatar';
-import { PHONE_LABEL, PHONE_PANEL } from '@/components/brain-trust/phoneStyles';
+import { GOLD_BUTTON, PHONE_LABEL, PHONE_PANEL, SMALL_BUTTON } from '@/components/brain-trust/phoneStyles';
 import {
   BRAIN_TRUST_AVATAR_COLOR_KEY,
   BRAIN_TRUST_AVATAR_COLORS,
@@ -26,6 +26,7 @@ const CHOSEN = 'ring-3 ring-bt-gold ring-offset-2 ring-offset-bt-night';
 export const PhoneAvatar = ({ game, player, onChange }: PhoneAvatarProps) => {
   const [saving, setSaving] = useState<Pick>();
   const [error, setError] = useState<string>();
+  const [locked, setLocked] = useState(false);
   const mine = { avatar: player.avatar, avatarColor: player.avatarColor, ...saving };
   const taken = new Map(game.players.filter(p => p.userId !== player.userId).map(p => [p.avatar, p.displayName]));
 
@@ -41,6 +42,18 @@ export const PhoneAvatar = ({ game, player, onChange }: PhoneAvatarProps) => {
     await onChange();
     setSaving(undefined);
   };
+
+  if (locked) {
+    return (
+      <div className={`flex w-full items-center gap-3 text-left ${PHONE_PANEL}`}>
+        <Avatar player={mine} animals={game.settings.animals} className="w-12" />
+        <p className={`flex-1 ${PHONE_LABEL}`}>Locked in</p>
+        <button type="button" className={SMALL_BUTTON} onClick={() => setLocked(false)}>
+          Change
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className={`w-full ${PHONE_PANEL}`}>
@@ -80,6 +93,9 @@ export const PhoneAvatar = ({ game, player, onChange }: PhoneAvatarProps) => {
         ))}
       </div>
       {error && <p className="mt-2 text-sm text-bt-wrong">{error}</p>}
+      <button type="button" disabled={!!saving} onClick={() => setLocked(true)} className={`mt-4 ${GOLD_BUTTON}`}>
+        Lock in
+      </button>
     </div>
   );
 };

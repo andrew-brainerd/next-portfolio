@@ -15,11 +15,12 @@ const PRIMARY =
 const SECONDARY =
   'cursor-pointer shrink-0 whitespace-nowrap rounded-[0.8cqw] border-[0.15cqw] border-bt-line px-[1.8cqw] py-[0.6cqw] text-[1.5cqw] font-semibold text-bt-cream uppercase transition hover:bg-bt-line/30';
 
-// Chips shrink as the room fills, so every name fits (TM-01).
+// The type shrinks as the room fills, so every name fits (TM-01). The padding never changes (TB-04).
+const CHIP_PAD = 'pr-[1.1cqw] py-[0.35cqw] pl-[0.6cqw]';
 const chipSize = (count: number) => {
-  if (count <= 6) return 'pr-[1.8cqw] py-[0.7cqw] pl-[0.9cqw] text-[1.8cqw]';
-  if (count <= 9) return 'pr-[1.5cqw] py-[0.5cqw] pl-[0.7cqw] text-[1.45cqw]';
-  return 'pr-[1.1cqw] py-[0.3cqw] pl-[0.5cqw] text-[1.05cqw] leading-tight';
+  if (count <= 6) return 'text-[1.8cqw]';
+  if (count <= 9) return 'text-[1.45cqw]';
+  return 'text-[1.05cqw] leading-tight';
 };
 
 interface TvLobbyProps {
@@ -87,7 +88,7 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
         className="flex flex-col gap-[1cqw] rounded-[2cqw] border-[0.15cqw] border-bt-line/50 bg-bt-navy/85 p-[1.4cqw] backdrop-blur-sm"
       >
         <div className="flex min-h-0 flex-1 gap-[1.6cqw]">
-        <div className="flex min-w-0 flex-1 flex-col gap-[0.8cqw]">
+        <div className="flex min-w-0 flex-1 flex-col gap-[0.5cqw]">
         <div className="flex items-baseline justify-between gap-[1cqw]">
           <p className="text-[2cqw] font-semibold">
             Players <span className="text-bt-mist">({game.players.length})</span>
@@ -95,13 +96,13 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
           {prep && <p className="truncate text-[1.3cqw] text-bt-mist">{prep}</p>}
         </div>
         {writingAbout && <p className="truncate text-[1.3cqw] text-bt-gold">{writingAbout}</p>}
-        <ul className="flex min-h-0 flex-1 flex-wrap content-start gap-[0.5cqw] overflow-hidden">
+        <ul className="flex min-h-0 flex-1 flex-wrap content-start gap-x-[0.5cqw] gap-y-[0.35cqw] overflow-hidden">
           {game.players.length === 0 && <li className="text-[1.6cqw] text-bt-mist">Waiting for players to join…</li>}
           {game.players.map(player => (
             <li
               key={player.userId}
               style={furStyle(player)}
-              className={`flex max-w-full animate-celebrate-pop items-center gap-[0.6cqw] truncate rounded-full bg-bt-teal ${chipSize(game.players.length)}`}
+              className={`flex max-w-full animate-celebrate-pop items-center gap-[0.6cqw] truncate rounded-full bg-bt-teal ${CHIP_PAD} ${chipSize(game.players.length)}`}
             >
               <Avatar player={player} animals={game.settings.animals} className="w-[1.7em]" />
               <span className={`truncate ${player.avatar ? '' : 'pl-[0.5em]'}`}>
@@ -112,7 +113,7 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
                 <button
                   type="button"
                   aria-label={`Remove ${player.displayName}`}
-                  className="cursor-pointer text-bt-cream/70 hover:text-bt-cream"
+                  className="cursor-pointer opacity-70 hover:opacity-100"
                   onClick={() => kick(player.userId)}
                 >
                   ×
