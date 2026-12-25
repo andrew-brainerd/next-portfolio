@@ -17,20 +17,13 @@ export const DEFAULT_BUZZED_SETTINGS: BuzzedSettings = {
 
 export const ANSWER_WINDOW_CHOICES = [5_000, 10_000, 15_000, 20_000];
 
-export const BUZZED_PLAYER_COLORS = [
-  '#dc2626',
-  '#ea580c',
-  '#ca8a04',
-  '#16a34a',
-  '#0891b2',
-  '#2563eb',
-  '#7c3aed',
-  '#db2777'
-] as const;
+// Remembers the last animal and color picked on this device.
+export const BUZZED_LOOK_KEY = 'buzzedLook';
 
 export const DEFAULT_BUZZER_COLOR = '#737373';
 
-// Matches brainerd-api's limit.
+// Match brainerd-api's limits.
+export const MIN_BUZZED_PLAYERS = 2;
 export const MAX_BUZZED_NAME_LENGTH = 40;
 
 export const BUZZED_TARGET_LABELS: Record<BuzzedTarget, string> = {

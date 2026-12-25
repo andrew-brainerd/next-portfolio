@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { buzzBlockedReason, canBuzz, ringInPosition, shadeColor } from '@/utils/buzzed';
+import { buzzBlockedReason, canBuzz, isPaleColor, ringInPosition, shadeColor } from '@/utils/buzzed';
 import { DEFAULT_BUZZER_COLOR } from '@/constants/buzzed';
 import type { BuzzedGame } from '@/types/buzzed';
 
@@ -24,6 +24,7 @@ export const BuzzerButton = ({ game, currentUserId, now, pending, onBuzz }: Buzz
   const position = ringInPosition(game.currentQuestion, currentUserId);
 
   const color = game.players.find(p => p.userId === currentUserId)?.color ?? DEFAULT_BUZZER_COLOR;
+  const ink = isPaleColor(color) ? shadeColor(color, 0.25) : undefined;
   const rim = shadeColor(color, 0.6);
   const down = pressed && live;
 
@@ -50,6 +51,7 @@ export const BuzzerButton = ({ game, currentUserId, now, pending, onBuzz }: Buzz
             live
               ? {
                   backgroundColor: color,
+                  color: ink,
                   boxShadow: down
                     ? `0 0 0 0 ${rim}, 0 0 40px -14px ${color}`
                     : `0 ${TRAVEL}px 0 0 ${rim}, 0 0 90px -12px ${color}`,

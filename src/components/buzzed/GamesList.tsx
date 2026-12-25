@@ -7,8 +7,9 @@ import { useRouter } from 'next/navigation';
 import { joinBuzzedGameByCode } from '@/api/buzzed';
 import { Button, buttonClass } from '@/components/Button';
 import { BUZZED_NEW_ROUTE, BUZZED_ROUTE, buzzedGameRoute, buzzedResultsRoute } from '@/constants/routes';
-import { BUZZED_PLAYER_COLORS, BUZZED_TARGET_LABELS, DEFAULT_BUZZER_COLOR } from '@/constants/buzzed';
-import { ColorPicker } from '@/components/buzzed/ColorPicker';
+import { PlayerBadge } from '@/components/buzzed/PlayerBadge';
+import { BUZZED_TARGET_LABELS } from '@/constants/buzzed';
+import { savedLook } from '@/utils/buzzedLook';
 import { winnerSummary, youTubeThumbnail } from '@/utils/buzzed';
 import { guestDisplayName } from '@/utils/buzzedGuest';
 import type { BuzzedGame } from '@/types/buzzed';
@@ -49,12 +50,7 @@ const StatusPill = ({ game }: { game: BuzzedGame }) => {
 const PlayerDots = ({ game }: { game: BuzzedGame }) => (
   <span className="flex">
     {game.players.slice(0, MAX_DOTS).map(player => (
-      <span
-        key={player.userId}
-        aria-hidden
-        className="-ml-1 h-4 w-4 rounded-full ring-2 ring-surface first:ml-0"
-        style={{ backgroundColor: player.color ?? DEFAULT_BUZZER_COLOR }}
-      />
+      <PlayerBadge key={player.userId} player={player} className="-ml-1.5 w-7 first:ml-0" />
     ))}
   </span>
 );
@@ -117,7 +113,6 @@ const GameGrid = ({ title, games }: { title: string; games: BuzzedGame[] }) => (
 export const GamesList = ({ games }: GamesListProps) => {
   const router = useRouter();
   const [code, setCode] = useState('');
-  const [color, setColor] = useState<string>(BUZZED_PLAYER_COLORS[0]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -128,7 +123,7 @@ export const GamesList = ({ games }: GamesListProps) => {
     setPending(true);
     setError(null);
     try {
-      const game = await joinBuzzedGameByCode(code.trim().toUpperCase(), color, await guestDisplayName());
+      const game = await joinBuzzedGameByCode(code.trim().toUpperCase(), savedLook(), await guestDisplayName());
       router.push(`${BUZZED_ROUTE}/${game.id}`);
     } catch {
       setError('No game with that code.');
@@ -199,10 +194,6 @@ export const GamesList = ({ games }: GamesListProps) => {
             </Button>
           </div>
           {error && <p className="text-sm text-danger">{error}</p>}
-          <div>
-            <p className="mb-2 text-xs text-subtle">Your buzzer colour</p>
-            <ColorPicker value={color} onChange={setColor} />
-          </div>
         </form>
       </div>
     </div>

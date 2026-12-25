@@ -6,9 +6,8 @@ import { Button } from '@/components/Button';
 
 import { joinBuzzedGameByCode } from '@/api/buzzed';
 import { BUZZED_ROUTE } from '@/constants/routes';
-import { BUZZED_PLAYER_COLORS } from '@/constants/buzzed';
 import { guestDisplayName } from '@/utils/buzzedGuest';
-import { ColorPicker } from '@/components/buzzed/ColorPicker';
+import { savedLook } from '@/utils/buzzedLook';
 import type { BuzzedGame } from '@/types/buzzed';
 
 interface JoinGameProps {
@@ -17,10 +16,6 @@ interface JoinGameProps {
 
 export const JoinGame = ({ game }: JoinGameProps) => {
   const router = useRouter();
-  const taken = game.players.map(p => p.color).filter((c): c is string => !!c);
-  const firstFree = BUZZED_PLAYER_COLORS.find(c => !taken.includes(c)) ?? BUZZED_PLAYER_COLORS[0];
-
-  const [color, setColor] = useState<string>(firstFree);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,7 +25,7 @@ export const JoinGame = ({ game }: JoinGameProps) => {
     setPending(true);
     setError(null);
     try {
-      await joinBuzzedGameByCode(game.joinCode, color, await guestDisplayName());
+      await joinBuzzedGameByCode(game.joinCode, savedLook(), await guestDisplayName());
       router.push(`${BUZZED_ROUTE}/${game.id}`);
     } catch {
       setError('Couldn’t join. Try again.');
@@ -50,11 +45,6 @@ export const JoinGame = ({ game }: JoinGameProps) => {
                 host ? '' : ' · the host is just running the game'
               }`}
         </p>
-      </div>
-
-      <div>
-        <p className="mb-2 text-sm text-muted">Pick your buzzer colour</p>
-        <ColorPicker value={color} onChange={setColor} taken={taken} />
       </div>
 
       {error && <p className="text-sm text-danger">{error}</p>}

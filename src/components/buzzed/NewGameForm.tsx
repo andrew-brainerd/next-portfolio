@@ -8,12 +8,11 @@ import { createBuzzedGame } from '@/api/buzzed';
 import { BUZZED_NEW_ROUTE, BUZZED_ROUTE } from '@/constants/routes';
 import {
   ANSWER_WINDOW_CHOICES,
-  BUZZED_PLAYER_COLORS,
   BUZZED_TARGET_DESCRIPTIONS,
   BUZZED_TARGET_LABELS,
   DEFAULT_BUZZED_SETTINGS
 } from '@/constants/buzzed';
-import { ColorPicker } from '@/components/buzzed/ColorPicker';
+import { savedLook } from '@/utils/buzzedLook';
 import { isGuestSession } from '@/utils/buzzedGuest';
 import { VideoPicker } from '@/components/buzzed/VideoPicker';
 import { defaultBuzzedGameName, parseYouTubeVideoId } from '@/utils/buzzed';
@@ -28,7 +27,6 @@ export const NewGameForm = () => {
   const [rokuDeviceIp, setRokuDeviceIp] = useState('');
   const [videoUrl, setVideoUrl] = useState('');
   const [answerWindowMs, setAnswerWindowMs] = useState(DEFAULT_BUZZED_SETTINGS.answerWindowMs);
-  const [color, setColor] = useState<string>(BUZZED_PLAYER_COLORS[0]);
   const [hostPlaying, setHostPlaying] = useState(false);
 
   const onChangeTarget = (next: BuzzedTarget) => {
@@ -53,7 +51,7 @@ export const NewGameForm = () => {
         target,
         rokuDeviceIp: needsRoku ? rokuDeviceIp.trim() : undefined,
         settings: { answerWindowMs },
-        color: hostPlaying ? color : undefined,
+        ...(hostPlaying ? savedLook() : {}),
         videoId: videoId ?? undefined,
         hostPlaying
       });
@@ -178,13 +176,6 @@ export const NewGameForm = () => {
             : 'No buzzer, no scoreboard — you just play the video and run the game.'}
         </p>
       </fieldset>
-
-      {hostPlaying && (
-        <fieldset>
-          <legend className="mb-1.5 text-sm text-muted">Your buzzer colour</legend>
-          <ColorPicker value={color} onChange={setColor} />
-        </fieldset>
-      )}
 
       <fieldset>
         <legend className="mb-1.5 text-sm text-muted">Answering window</legend>

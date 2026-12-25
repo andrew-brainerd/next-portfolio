@@ -2,19 +2,20 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button } from '@/components/Button';
+import Link from 'next/link';
+import { Button, buttonClass } from '@/components/Button';
 
 import { setBuzzedVideo, startBuzzedGame } from '@/api/buzzed';
 import { useBuzzedGameSync } from '@/hooks/useBuzzedGameSync';
-import { BUZZED_ROUTE } from '@/constants/routes';
+import { BUZZED_ROUTE, buzzedTvRoute } from '@/constants/routes';
 import { parseYouTubeVideoId, youTubeThumbnail, youTubeWatchUrl } from '@/utils/buzzed';
-import { BUZZED_TARGET_LABELS, DEFAULT_BUZZER_COLOR } from '@/constants/buzzed';
+import { BUZZED_TARGET_LABELS, MIN_BUZZED_PLAYERS } from '@/constants/buzzed';
 import { QrCode } from '@/components/brain-trust/QrCode';
 import { GameMenu } from '@/components/buzzed/GameMenu';
+import { LookPicker } from '@/components/buzzed/LookPicker';
+import { PlayerBadge } from '@/components/buzzed/PlayerBadge';
 import { VideoPicker } from '@/components/buzzed/VideoPicker';
 import type { BuzzedGame } from '@/types/buzzed';
-
-const MIN_PLAYERS = 2;
 
 interface GameLobbyProps {
   initialGame: BuzzedGame;
@@ -31,7 +32,7 @@ export const GameLobby = ({ initialGame, currentUserId }: GameLobbyProps) => {
 
   const isHost = game.ownerUserId === currentUserId;
   const pendingVideoId = parseYouTubeVideoId(videoUrl);
-  const enoughPlayers = game.players.length >= MIN_PLAYERS;
+  const enoughPlayers = game.players.length >= MIN_BUZZED_PLAYERS;
 
   const onSaveVideo = async () => {
     if (!pendingVideoId) return;
@@ -77,6 +78,15 @@ export const GameLobby = ({ initialGame, currentUserId }: GameLobbyProps) => {
         <GameMenu game={game} currentUserId={currentUserId} onChange={setGame} />
       </div>
 
+      {isHost && game.target === 'host' && (
+        <div className="rounded-lg border border-line bg-surface p-4 text-center">
+          <p className="mb-3 text-sm text-muted">On the TV&apos;s browser? Fill the screen with the video and scores.</p>
+          <Link href={buzzedTvRoute(game.id)} className={buttonClass('secondary', 'md', 'w-full')}>
+            Use this screen as the TV
+          </Link>
+        </div>
+      )}
+
       <div className="rounded-lg border border-line bg-surface p-5 text-center">
         <p className="mb-3 text-sm text-muted">Scan to join. No account needed.</p>
         <QrCode
@@ -89,11 +99,13 @@ export const GameLobby = ({ initialGame, currentUserId }: GameLobbyProps) => {
         </Button>
       </div>
 
+      <LookPicker game={game} currentUserId={currentUserId} onChange={setGame} />
+
       <div className="rounded-lg border border-line bg-surface">
         <div className="flex items-center justify-between border-b border-line px-4 py-2">
           <h2 className="text-sm font-medium text-muted">
             Players ({game.players.length})
-            {!enoughPlayers && <span className="ml-2 text-xs text-subtle">need at least {MIN_PLAYERS}</span>}
+            {!enoughPlayers && <span className="ml-2 text-xs text-subtle">need at least {MIN_BUZZED_PLAYERS}</span>}
           </h2>
         </div>
 
@@ -109,11 +121,7 @@ export const GameLobby = ({ initialGame, currentUserId }: GameLobbyProps) => {
               key={player.userId}
               className="flex items-center gap-2.5 border-b border-line px-4 py-2.5 text-sm text-fg last:border-b-0"
             >
-              <span
-                aria-hidden
-                className="h-3 w-3 shrink-0 rounded-full"
-                style={{ backgroundColor: player.color ?? DEFAULT_BUZZER_COLOR }}
-              />
+              <PlayerBadge player={player} />
               <span className="flex-1 truncate">{player.displayName}</span>
               {player.userId === game.ownerUserId && <span className="text-xs text-subtle">host</span>}
               {player.userId === currentUserId && <span className="text-xs text-subtle">you</span>}

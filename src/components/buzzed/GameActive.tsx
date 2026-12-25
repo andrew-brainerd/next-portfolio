@@ -1,33 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Button } from '@/components/Button';
 
-import {
-  completeBuzzedGame,
-  gradeBuzzedRingIn,
-  pauseBuzzedGame,
-  resumeBuzzedGame,
-  setBuzzedPlayback
-} from '@/api/buzzed';
-import { advanceNow, buzzNow } from '@/api/buzzedClient';
-import { useBuzzedGameSync } from '@/hooks/useBuzzedGameSync';
-import { useServerClock } from '@/hooks/useServerClock';
-import { useWakeLock } from '@/hooks/useWakeLock';
-import {
-  applyGraded,
-  applyRangIn,
-  applyWindowClosed,
-  answerSecondsLeft,
-  canSendAdvance,
-  isOnRoster,
-  isPaused,
-  needsAdvance,
-  pendingGrade
-} from '@/utils/buzzed';
-import { BUZZED_GRADED, BUZZED_RANG_IN, BUZZED_WINDOW_CLOSED } from '@/constants/buzzed';
-import { buzzedResultsRoute } from '@/constants/routes';
+import { gradeBuzzedRingIn, setBuzzedScreen } from '@/api/buzzed';
+import { buzzNow } from '@/api/buzzedClient';
+import { useActiveBuzzedGame } from '@/hooks/useActiveBuzzedGame';
+import { answerSecondsLeft, isOnRoster, isPaused, pendingGrade } from '@/utils/buzzed';
 import { BuzzerButton } from '@/components/buzzed/BuzzerButton';
 import { GradePrompt } from '@/components/buzzed/GradePrompt';
 import { HostVideo } from '@/components/buzzed/HostVideo';
@@ -36,13 +14,7 @@ import { PausedPanel } from '@/components/buzzed/PausedPanel';
 import { RingInQueue } from '@/components/buzzed/RingInQueue';
 import { Scoreboard } from '@/components/buzzed/Scoreboard';
 import { SpectatorPanel } from '@/components/buzzed/SpectatorPanel';
-import type {
-  BuzzedGame,
-  BuzzedGrade,
-  GradedPayload,
-  RangInPayload,
-  WindowClosedPayload
-} from '@/types/buzzed';
+import type { BuzzedGame, BuzzedGrade } from '@/types/buzzed';
 
 interface GameActiveProps {
   initialGame: BuzzedGame;
@@ -50,76 +22,26 @@ interface GameActiveProps {
 }
 
 export const GameActive = ({ initialGame, currentUserId }: GameActiveProps) => {
-  const router = useRouter();
-  const { now, exactNow } = useServerClock();
-  const [game, setGame] = useState(initialGame);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useWakeLock(game.status === 'active');
+  const {
+    game,
+    setGame,
+    now,
+    exactNow,
+    pending,
+    setPending,
+    error,
+    setError,
+    run,
+    onPlaybackChange,
+    onEndGame,
+    onPause,
+    onResume,
+    onAdvance
+  } = useActiveBuzzedGame(initialGame);
 
   const isHost = game.ownerUserId === currentUserId;
   const playing = isOnRoster(game, currentUserId);
   const question = game.currentQuestion;
-
-  const { refetch } = useBuzzedGameSync(
-    initialGame.id,
-    fresh => {
-      if (fresh.status === 'completed') {
-        router.replace(buzzedResultsRoute(fresh.id));
-        return;
-      }
-      if (fresh.status !== 'active') {
-        router.refresh();
-        return;
-      }
-      setGame(fresh);
-    },
-    (event, payload) => {
-      if (event === BUZZED_RANG_IN) {
-        setGame(g => applyRangIn(g, payload as RangInPayload));
-      } else if (event === BUZZED_WINDOW_CLOSED) {
-        setGame(g => applyWindowClosed(g, payload as WindowClosedPayload));
-      } else if (event === BUZZED_GRADED) {
-        setGame(g => applyGraded(g, payload as GradedPayload));
-      }
-    }
-  );
-
-  // /advance is idempotent, so racing clients are harmless. The ref spaces out the retries, since the
-  // clock re-renders every 200ms.
-  const lastAdvanceRef = useRef<{ index: number; at: number } | null>(null);
-  useEffect(() => {
-    if (!needsAdvance(game, now)) return;
-
-    const index = game.currentQuestion?.index ?? -1;
-    if (!canSendAdvance(lastAdvanceRef.current, index, now)) return;
-    lastAdvanceRef.current = { index, at: now };
-
-    void advanceNow(game.id, true)
-      .then(refetch)
-      .catch(() => undefined);
-  }, [game, now, refetch]);
-
-  const onPlaybackChange = useCallback(
-    (isPlaying: boolean, positionSec: number) => {
-      void setBuzzedPlayback(game.id, isPlaying, positionSec);
-    },
-    [game.id]
-  );
-
-  const run = async (action: () => Promise<BuzzedGame | void>) => {
-    setPending(true);
-    setError(null);
-    try {
-      const fresh = await action();
-      if (fresh) setGame(fresh);
-    } catch {
-      setError('That didn’t go through. Try again.');
-    } finally {
-      setPending(false);
-    }
-  };
 
   const onBuzz = async () => {
     if (!question) return;
@@ -139,21 +61,11 @@ export const GameActive = ({ initialGame, currentUserId }: GameActiveProps) => {
   const onGrade = (questionIndex: number, grade: BuzzedGrade) =>
     run(() => gradeBuzzedRingIn(game.id, questionIndex, grade));
 
-  // Pause before completing: unmounting the player doesn't stop a Roku, so the TV would keep playing.
-  const onEndGame = () =>
-    run(async () => {
-      await setBuzzedPlayback(game.id, false, game.playback.positionSec);
-      return completeBuzzedGame(game.id);
-    });
-
-  const onPause = () => run(() => pauseBuzzedGame(game.id));
-  const onResume = () => run(() => resumeBuzzedGame(game.id));
-
   const secondsLeft = answerSecondsLeft(game, now);
   const answering = question?.state === 'answering';
   const paused = isPaused(game);
   const toGrade = pendingGrade(game, currentUserId);
-  const showVideo = game.target === 'host' && isHost;
+  const showVideo = game.target === 'host' && isHost && !game.tv;
 
   return (
     <>
@@ -166,6 +78,20 @@ export const GameActive = ({ initialGame, currentUserId }: GameActiveProps) => {
         <div className="flex min-w-0 flex-col items-center gap-4">
           {/* Kept mounted through a pause — unmounting would lose the playhead. */}
           {showVideo && <HostVideo game={game} now={now} onPlaybackChange={onPlaybackChange} />}
+
+          {isHost && game.target === 'host' && game.tv && (
+            <p className="text-center text-sm text-muted">
+              The video is on the TV.{' '}
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => run(() => setBuzzedScreen(game.id, false))}
+                className="cursor-pointer text-link underline hover:opacity-80"
+              >
+                Play it here instead
+              </button>
+            </p>
+          )}
 
           {paused && <PausedPanel isHost={isHost} pending={pending} onResume={onResume} />}
 
@@ -180,7 +106,7 @@ export const GameActive = ({ initialGame, currentUserId }: GameActiveProps) => {
                   size="sm"
                   className="mt-2"
                   disabled={pending}
-                  onClick={() => run(() => advanceNow(game.id, false))}
+                  onClick={onAdvance}
                 >
                   Resume now
                 </Button>

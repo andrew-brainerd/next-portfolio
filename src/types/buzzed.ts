@@ -12,6 +12,7 @@ export interface BuzzedPlayer {
   userId: string;
   displayName: string;
   color?: string;
+  avatar?: string;
   photoURL?: string;
   guest?: boolean;
 }
@@ -60,6 +61,8 @@ export interface BuzzedGame {
   status: BuzzedGameStatus;
   target: BuzzedTarget;
   rokuDeviceIp?: string;
+  // The TV page plays the video, rather than the host's own page.
+  tv?: boolean;
   players: BuzzedPlayer[];
   scores: Record<string, number>;
   settings: BuzzedSettings;
@@ -76,12 +79,18 @@ export interface BuzzedGame {
   completedAt?: number;
 }
 
+export interface BuzzedLook {
+  avatar?: string;
+  color?: string;
+}
+
 export interface CreateBuzzedGameInput {
   name?: string;
   target?: BuzzedTarget;
   rokuDeviceIp?: string;
   settings?: Partial<BuzzedSettings>;
   color?: string;
+  avatar?: string;
   videoId?: string;
   videoTitle?: string;
   hostPlaying?: boolean;
@@ -97,6 +106,7 @@ export interface BuzzedStanding {
   userId: string;
   displayName: string;
   color?: string;
+  avatar?: string;
   score: number;
   correct: number;
   ringIns: number;

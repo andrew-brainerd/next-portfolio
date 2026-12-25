@@ -1,6 +1,7 @@
 'use client';
 
-import { BUZZED_POINTS_BY_RANK, DEFAULT_BUZZER_COLOR } from '@/constants/buzzed';
+import { PlayerBadge } from '@/components/buzzed/PlayerBadge';
+import { BUZZED_POINTS_BY_RANK } from '@/constants/buzzed';
 import type { BuzzedGame, BuzzedQuestion } from '@/types/buzzed';
 
 interface RingInQueueProps {
@@ -25,11 +26,7 @@ export const RingInQueue = ({ game, question, currentUserId }: RingInQueueProps)
         >
           <span className="w-5 shrink-0 text-center text-sm font-semibold text-muted">{i + 1}</span>
 
-          <span
-            aria-hidden
-            className="h-3 w-3 shrink-0 rounded-full"
-            style={{ backgroundColor: player?.color ?? DEFAULT_BUZZER_COLOR }}
-          />
+          <PlayerBadge player={player} className="w-7" />
 
           <span className="min-w-0 flex-1 truncate text-sm text-fg">
             {player?.displayName ?? 'Player'}

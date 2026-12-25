@@ -162,6 +162,7 @@ export const computeStandings = (game: BuzzedGame): BuzzedStanding[] => {
       userId: player.userId,
       displayName: player.displayName,
       color: player.color,
+      avatar: player.avatar,
       score: game.scores[player.userId] ?? 0,
       correct: mine.filter(r => r.grade === 'correct').length,
       ringIns: mine.length,
@@ -219,6 +220,12 @@ export const shadeColor = (hex: string, amount: number): string => {
   });
 
   return `#${channels.join('')}`;
+};
+
+// Dark lettering on the paler buzzers, light on the rest.
+export const isPaleColor = (hex: string): boolean => {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  return (r * 299 + g * 587 + b * 114) / 1000 > 150;
 };
 
 export const applyRangIn = (game: BuzzedGame, payload: RangInPayload): BuzzedGame => {

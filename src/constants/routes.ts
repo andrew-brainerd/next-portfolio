@@ -34,6 +34,7 @@ export const BUZZED_ROUTE = '/buzzed';
 export const BUZZED_NEW_ROUTE = '/buzzed/new';
 export const BUZZED_STATS_ROUTE = '/buzzed/stats';
 export const buzzedGameRoute = (gameId: string) => `/buzzed/${gameId}`;
+export const buzzedTvRoute = (gameId: string) => `/buzzed/${gameId}/tv`;
 export const buzzedResultsRoute = (gameId: string) => `/buzzed/${gameId}/results`;
 export const PLOWED_ROUTE = '/plowed';
 export const GAMES_ROUTE = '/games';

@@ -1,7 +1,7 @@
 'use server';
 
 import { deleteRequest, getRequest, patchRequest, postRequest, putRequest } from '@/api/client';
-import type { BuzzedGame, BuzzedGrade, BuzzResponse, CreateBuzzedGameInput } from '@/types/buzzed';
+import type { BuzzedGame, BuzzedGrade, BuzzedLook, BuzzResponse, CreateBuzzedGameInput } from '@/types/buzzed';
 
 interface ListGamesResponse {
   games: BuzzedGame[];
@@ -26,18 +26,28 @@ export const createBuzzedGame = async (input: CreateBuzzedGameInput): Promise<Bu
   postRequest<CreateBuzzedGameInput, BuzzedGame>('/buzzed/games', input);
 
 // `displayName` is a guest's typed name; accounts leave it out and play under their account name.
-export const joinBuzzedGameByCode = async (code: string, color?: string, displayName?: string): Promise<BuzzedGame> =>
-  postRequest<{ code: string; color?: string; displayName?: string }, BuzzedGame>('/buzzed/games/join-by-code', {
+export const joinBuzzedGameByCode = async (
+  code: string,
+  look: BuzzedLook,
+  displayName?: string
+): Promise<BuzzedGame> =>
+  postRequest<BuzzedLook & { code: string; displayName?: string }, BuzzedGame>('/buzzed/games/join-by-code', {
     code,
-    color,
+    ...look,
     displayName
   });
 
-export const joinBuzzedGame = async (gameId: string, color?: string, displayName?: string): Promise<BuzzedGame> =>
-  postRequest<{ color?: string; displayName?: string }, BuzzedGame>(`/buzzed/games/${gameId}/join`, {
-    color,
+export const joinBuzzedGame = async (gameId: string, look: BuzzedLook, displayName?: string): Promise<BuzzedGame> =>
+  postRequest<BuzzedLook & { displayName?: string }, BuzzedGame>(`/buzzed/games/${gameId}/join`, {
+    ...look,
     displayName
   });
+
+export const updateBuzzedLook = async (gameId: string, look: BuzzedLook): Promise<BuzzedGame> =>
+  putRequest<BuzzedLook, BuzzedGame>(`/buzzed/games/${gameId}/look`, look);
+
+export const setBuzzedScreen = async (gameId: string, tv: boolean): Promise<BuzzedGame> =>
+  putRequest<{ tv: boolean }, BuzzedGame>(`/buzzed/games/${gameId}/screen`, { tv });
 
 export const updateBuzzedGame = async (
   gameId: string,

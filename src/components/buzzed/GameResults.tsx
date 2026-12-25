@@ -5,7 +5,7 @@ import { buttonClass } from '@/components/Button';
 
 import { computeStandings, formatBuzzMs, medalForRank } from '@/utils/buzzed';
 import { BUZZED_NEW_ROUTE, BUZZED_ROUTE, LOGIN_ROUTE } from '@/constants/routes';
-import { DEFAULT_BUZZER_COLOR } from '@/constants/buzzed';
+import { PlayerBadge } from '@/components/buzzed/PlayerBadge';
 import type { BuzzedGame } from '@/types/buzzed';
 
 interface GameResultsProps {
@@ -82,11 +82,7 @@ export const GameResults = ({ game, currentUserId }: GameResultsProps) => {
                 {medalForRank(row.rank) || row.rank}
               </span>
 
-              <span
-                aria-hidden
-                className="h-3 w-3 shrink-0 rounded-full"
-                style={{ backgroundColor: row.color ?? DEFAULT_BUZZER_COLOR }}
-              />
+              <PlayerBadge player={row} className="w-9" />
 
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm text-fg">

@@ -3,8 +3,8 @@
 import { useState } from 'react';
 
 import { getBuzzedGame, joinBuzzedGame, leaveBuzzedRoster } from '@/api/buzzed';
-import { BUZZED_PLAYER_COLORS } from '@/constants/buzzed';
 import { isOnRoster } from '@/utils/buzzed';
+import { savedLook } from '@/utils/buzzedLook';
 import { guestDisplayName } from '@/utils/buzzedGuest';
 import type { BuzzedGame } from '@/types/buzzed';
 
@@ -19,7 +19,6 @@ export const RosterToggle = ({ game, currentUserId, onChange, className }: Roste
   const [pending, setPending] = useState(false);
 
   const playing = isOnRoster(game, currentUserId);
-  const taken = game.players.map(p => p.color).filter((c): c is string => !!c);
 
   const onToggle = async () => {
     setPending(true);
@@ -27,8 +26,7 @@ export const RosterToggle = ({ game, currentUserId, onChange, className }: Roste
       if (playing) {
         await leaveBuzzedRoster(game.id);
       } else {
-        const free = BUZZED_PLAYER_COLORS.find(c => !taken.includes(c)) ?? BUZZED_PLAYER_COLORS[0];
-        await joinBuzzedGame(game.id, free, await guestDisplayName());
+        await joinBuzzedGame(game.id, savedLook(), await guestDisplayName());
       }
       const fresh = await getBuzzedGame(game.id);
       if (fresh) onChange(fresh);
