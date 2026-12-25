@@ -45,7 +45,7 @@ export const PhoneAvatar = ({ game, player, onChange }: PhoneAvatarProps) => {
               taken.has(id) ? 'opacity-25 grayscale' : ''
             } ${chosen === id ? 'ring-3 ring-bt-gold ring-offset-2 ring-offset-bt-night' : ''}`}
           >
-            <Avatar id={id} className="w-full" />
+            <Avatar id={id} animals={game.settings.animals} className="w-full" />
           </button>
         ))}
       </div>

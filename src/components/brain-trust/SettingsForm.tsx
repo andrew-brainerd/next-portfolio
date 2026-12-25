@@ -4,9 +4,11 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { createBrainTrustGame, createBrainTrustPreset, deleteBrainTrustPreset, holdBrainTrustAgain, rematchBrainTrustGame } from '@/api/brainTrust';
+import { Avatar } from '@/components/brain-trust/Avatar';
 import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
 import { SETUP_PANEL, SETUP_TITLE, Stepper, Tiles, Toggle, tileClass } from '@/components/brain-trust/SetupControls';
 import {
+  BRAIN_TRUST_AVATARS,
   BRAIN_TRUST_CATEGORIES,
   BRAIN_TRUST_CATEGORY_IDS,
   BRAIN_TRUST_HOSTS,
@@ -41,7 +43,7 @@ const FORMATS: { value: BrainTrustFormat; label: string; glyph: string }[] = [
 
 const STYLES = BRAIN_TRUST_HOST_STYLES.filter(style => style.value !== 'custom');
 
-const ADVANCED = ['hostStyle', 'voice', 'questionsPerRound', 'timerSec', 'scoring'] as const;
+const ADVANCED = ['hostStyle', 'voice', 'animals', 'questionsPerRound', 'timerSec', 'scoring'] as const;
 
 // How many settings under Advanced settings differ from the defaults.
 const advancedChanged = (settings: BrainTrustSettings) =>
@@ -397,6 +399,26 @@ export const SettingsForm = ({ presets: initialPresets, rematchOf }: SettingsFor
                 )}
                 <div className="mt-4">
                   <Toggle label="Host speaks out loud" hint="Off: captions only, no voice credits used" on={settings.voice} onChange={on => set('voice', on)} />
+                </div>
+              </section>
+
+              <section className={SETUP_PANEL}>
+                <h2 className={SETUP_TITLE}>Player animals</h2>
+                <div className="mt-3">
+                  <Tiles
+                    label="Player animals"
+                    value={settings.animals}
+                    onChange={value => set('animals', value)}
+                    options={[
+                      { value: 'sticker', label: 'Flat stickers' },
+                      { value: 'cartoon', label: 'Bright cartoon' }
+                    ]}
+                  />
+                </div>
+                <div className="mt-3 grid grid-cols-6 gap-2">
+                  {BRAIN_TRUST_AVATARS.map(({ id }) => (
+                    <Avatar key={id} id={id} animals={settings.animals} className="w-full" />
+                  ))}
                 </div>
               </section>
 

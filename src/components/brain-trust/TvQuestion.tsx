@@ -120,7 +120,7 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
             }
             return (
               <li key={player.userId} className={`flex max-w-full items-center gap-[0.5cqw] rounded-full transition-colors ${chip} ${tone}`}>
-                <Avatar id={player.avatar} className="w-[1.6em]" />
+                <Avatar id={player.avatar} animals={game.settings.animals} className="w-[1.6em]" />
                 <span className={`truncate ${player.avatar ? '' : 'pl-[0.6em]'}`}>
                   {player.displayName}
                   {extra}

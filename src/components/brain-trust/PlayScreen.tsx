@@ -185,7 +185,7 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
       <img src={brainTrustHostArt(game.settings.host, 'idle')} alt="" className="pointer-events-none fixed inset-0 size-full scale-110 object-cover opacity-20 blur-xl" />
       <main className={SHELL}>
         <header className="flex items-center justify-between gap-3 rounded-full border-2 border-bt-line/40 bg-bt-night/70 py-1.5 pr-1.5 pl-1.5 backdrop-blur short:py-1">
-          <Avatar id={me?.avatar} className="w-11 short:w-9" />
+          <Avatar id={me?.avatar} animals={game.settings.animals} className="w-11 short:w-9" />
           <div className={`min-w-0 flex-1 ${me?.avatar ? '' : 'pl-2.5'}`}>
             <p className="truncate font-oswald text-lg leading-tight font-bold text-bt-gold">{me?.displayName ?? 'Watching'}</p>
             <p className="truncate text-xs text-bt-mist">{game.status === 'lobby' ? `Game ${game.joinCode}` : phaseLabel(game)}</p>
@@ -217,7 +217,7 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
                     key={p.userId}
                     className={`flex max-w-full items-center gap-1.5 rounded-full py-1 pr-3 pl-1 font-oswald font-bold ${CHOICE_BG[i % 4]} ${CHOICE_TEXT[i % 4]} ${p.userId === userId ? 'ring-2 ring-bt-cream' : ''}`}
                   >
-                    <Avatar id={p.avatar} className="w-7" />
+                    <Avatar id={p.avatar} animals={game.settings.animals} className="w-7" />
                     <span className={`truncate ${p.avatar ? '' : 'pl-2'}`}>{p.displayName}</span>
                   </li>
                 ))}
@@ -300,7 +300,7 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
                     >
                       {rank}
                     </span>
-                    <Avatar id={player.avatar} className="-ml-1 w-8" />
+                    <Avatar id={player.avatar} animals={game.settings.animals} className="-ml-1 w-8" />
                     <span className="min-w-0 flex-1 truncate">{player.displayName}</span>
                     <span className="font-oswald text-lg font-bold tabular-nums">{formatPoints(score)}</span>
                   </li>

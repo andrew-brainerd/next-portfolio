@@ -109,7 +109,7 @@ export const TvStandings = ({ game, isOwner }: TvStandingsProps) => {
             >
               {rank}
             </span>
-            <Avatar id={avatar} className={crowded ? 'w-[2.6cqw]' : 'w-[3cqw]'} />
+            <Avatar id={avatar} animals={game.settings.animals} className={crowded ? 'w-[2.6cqw]' : 'w-[3cqw]'} />
             <div className="min-w-0 flex-1">
               <p className={`truncate font-semibold ${crowded ? 'text-[1.5cqw]' : 'text-[1.8cqw]'}`}>{name}</p>
               {note && perColumn <= 4 && <p className="truncate text-[1.1cqw] text-bt-mist">{note}</p>}

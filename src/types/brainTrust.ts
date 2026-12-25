@@ -58,6 +58,9 @@ export interface BrainTrustProfile {
   updatedAt: number;
 }
 
+// How the player animals are drawn.
+export type BrainTrustAnimals = 'sticker' | 'cartoon';
+
 export interface BrainTrustSettings {
   rounds: number;
   questionsPerRound: number;
@@ -73,6 +76,7 @@ export interface BrainTrustSettings {
   hostPrompt?: string;
   voice: boolean;
   familyFriendly: boolean;
+  animals: BrainTrustAnimals;
   // The targeted player scores more on their own question.
   homeTurf: boolean;
   // Category ids the general mix may use; never empty.

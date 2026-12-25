@@ -68,6 +68,7 @@ export const DEFAULT_BRAIN_TRUST_SETTINGS: BrainTrustSettings = {
   hostStyle: 'classic',
   voice: true,
   familyFriendly: true,
+  animals: 'sticker',
   homeTurf: false,
   categories: BRAIN_TRUST_CATEGORY_IDS
 };
@@ -86,7 +87,7 @@ export const BRAIN_TRUST_LIMITS = {
   joinCode: 10
 };
 
-// The animals players pick from: public/brain-trust/avatars/<id>.webp.
+// The animals players pick from: public/brain-trust/avatars/<id>.webp, and cartoon/<id>.webp for the cartoon style.
 export const BRAIN_TRUST_AVATARS: { id: string; label: string }[] = [
   { id: 'fox', label: 'Fox' },
   { id: 'owl', label: 'Owl' },
