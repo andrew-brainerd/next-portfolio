@@ -15,10 +15,10 @@ export const TvPaused = ({ game, origin }: { game: BrainTrustGame; origin: strin
       <p className="text-[1.9cqw] text-bt-mist">Anyone can resume from their phone.</p>
     )}
     <div className="flex items-center gap-[1.5cqw] text-left">
-      <QrCode url={brainTrustJoinUrl(origin, game.joinCode)} className="size-[9cqw] shrink-0 rounded-[0.6cqw] p-[0.3cqw]" />
+      <QrCode url={brainTrustJoinUrl(origin, game.joinCode)} className="size-[14cqw] shrink-0 rounded-[0.6cqw] p-[0.3cqw]" />
       <div>
-        <p className="text-[1.7cqw] font-semibold text-bt-cream">Dropped out? Scan to get back in.</p>
-        <p className="text-[1.5cqw] text-bt-mist">
+        <p className="text-[2.2cqw] font-semibold text-bt-cream">Scan to rejoin</p>
+        <p className="text-[1.9cqw] text-bt-mist">
           Game <span className="font-bold tracking-widest text-bt-gold">{game.joinCode}</span>
         </p>
       </div>
