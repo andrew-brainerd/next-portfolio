@@ -86,6 +86,22 @@ export const BRAIN_TRUST_LIMITS = {
   joinCode: 10
 };
 
+// The animals players pick from: public/brain-trust/avatars/<id>.webp.
+export const BRAIN_TRUST_AVATARS: { id: string; label: string }[] = [
+  { id: 'fox', label: 'Fox' },
+  { id: 'owl', label: 'Owl' },
+  { id: 'panda', label: 'Panda' },
+  { id: 'frog', label: 'Frog' },
+  { id: 'penguin', label: 'Penguin' },
+  { id: 'axolotl', label: 'Axolotl' },
+  { id: 'bunny', label: 'Bunny' },
+  { id: 'raccoon', label: 'Raccoon' },
+  { id: 'corgi', label: 'Corgi' },
+  { id: 'cat', label: 'Cat' },
+  { id: 'duck', label: 'Duck' },
+  { id: 'octopus', label: 'Octopus' }
+];
+
 export const BRAIN_TRUST_HOST_STYLES: { value: BrainTrustHostStyle; label: string }[] = [
   { value: 'classic', label: 'Game-show classic' },
   { value: 'dry', label: 'Dry and sarcastic' },
@@ -146,3 +162,4 @@ export const BRAIN_TRUST_MAX_SHOW_WAIT_MS = 1000;
 export const BRAIN_TRUST_PHONE_ADVANCE_DELAY_MS = 1500;
 
 export const BRAIN_TRUST_GUEST_NAME_KEY = 'brainTrustGuestName';
+export const BRAIN_TRUST_AVATAR_KEY = 'brainTrustAvatar';

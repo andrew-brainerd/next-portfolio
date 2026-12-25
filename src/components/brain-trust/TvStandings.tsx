@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { rematchBrainTrustGame } from '@/api/brainTrust';
+import { Avatar } from '@/components/brain-trust/Avatar';
 import { rectStyle, STAGE } from '@/components/brain-trust/TvStage';
 import { brainTrustRematchSettingsRoute, brainTrustTvRoute } from '@/constants/routes';
 import {
@@ -45,6 +46,7 @@ export const TvStandings = ({ game, isOwner }: TvStandingsProps) => {
       ? roomRows(room).map(({ player, rank, note }) => ({
           id: player.userId,
           name: player.displayName,
+          avatar: player.avatar,
           rank,
           note,
           value: winsLabel(player.wins)
@@ -58,8 +60,12 @@ export const TvStandings = ({ game, isOwner }: TvStandingsProps) => {
               ...(recap.bestTopic ? [`best at ${recap.bestTopic}`] : []),
               ...(recap.fastestMs !== null ? [`fastest ${formatSeconds(recap.fastestMs)}`] : [])
             ].join(' · ');
-          return { id: player.userId, name: player.displayName, rank, note, value: formatPoints(score) };
+          return { id: player.userId, name: player.displayName, avatar: player.avatar, rank, note, value: formatPoints(score) };
         });
+
+  // One column until rows would be cut off, then two. The notes fit while a column has four rows or fewer.
+  const crowded = rows.length > (final ? 4 : 6);
+  const perColumn = crowded ? Math.ceil(rows.length / 2) : rows.length;
 
   const rematch = async () => {
     if (game.rematch) {
@@ -88,9 +94,14 @@ export const TvStandings = ({ game, isOwner }: TvStandingsProps) => {
             ? 'Final scores'
             : `After round ${roundDone} of ${game.settings.rounds}`}
       </p>
-      <ol className="flex flex-1 flex-col gap-[0.6cqw] overflow-hidden">
-        {rows.map(({ id, name, rank, note, value }) => (
-          <li key={id} className="flex items-center gap-[1cqw] rounded-[0.8cqw] bg-bt-night/60 px-[1.2cqw] py-[0.5cqw]">
+      <ol
+        className={`min-h-0 flex-1 overflow-hidden ${
+          crowded ? 'grid grid-flow-col grid-cols-2 content-start gap-x-[1cqw] gap-y-[0.4cqw]' : 'flex flex-col gap-[0.6cqw]'
+        }`}
+        style={crowded ? { gridTemplateRows: `repeat(${perColumn}, auto)` } : undefined}
+      >
+        {rows.map(({ id, name, avatar, rank, note, value }) => (
+          <li key={id} className="flex items-center min-w-0 gap-[0.8cqw] rounded-[0.8cqw] bg-bt-night/60 px-[1cqw] py-[0.3cqw]">
             <span
               className={`flex aspect-square w-[2.6cqw] shrink-0 items-center justify-center rounded-full text-[1.4cqw] font-bold ${
                 MEDALS[rank - 1] ?? 'bg-bt-panel'
@@ -98,11 +109,12 @@ export const TvStandings = ({ game, isOwner }: TvStandingsProps) => {
             >
               {rank}
             </span>
+            <Avatar id={avatar} className={crowded ? 'w-[2.6cqw]' : 'w-[3cqw]'} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[1.8cqw] font-semibold">{name}</p>
-              {note && <p className="truncate text-[1.1cqw] text-bt-mist">{note}</p>}
+              <p className={`truncate font-semibold ${crowded ? 'text-[1.5cqw]' : 'text-[1.8cqw]'}`}>{name}</p>
+              {note && perColumn <= 4 && <p className="truncate text-[1.1cqw] text-bt-mist">{note}</p>}
             </div>
-            <span className="text-[2cqw] font-bold text-bt-gold tabular-nums">{value}</span>
+            <span className={`font-bold whitespace-nowrap text-bt-gold tabular-nums ${crowded ? 'text-[1.6cqw]' : 'text-[2cqw]'}`}>{value}</span>
           </li>
         ))}
       </ol>

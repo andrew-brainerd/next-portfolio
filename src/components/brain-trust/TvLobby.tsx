@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { controlBrainTrustGame, startBrainTrustGame } from '@/api/brainTrust';
+import { Avatar } from '@/components/brain-trust/Avatar';
 import { QrCode } from '@/components/brain-trust/QrCode';
 import { TvDebate } from '@/components/brain-trust/TvDebate';
 import { rectStyle, WIDE } from '@/components/brain-trust/TvStage';
@@ -16,9 +17,9 @@ const SECONDARY =
 
 // Chips shrink as the room fills, so every name fits (TM-01).
 const chipSize = (count: number) => {
-  if (count <= 6) return 'px-[1.4cqw] py-[0.45cqw] text-[1.8cqw]';
-  if (count <= 9) return 'px-[1.2cqw] py-[0.35cqw] text-[1.45cqw]';
-  return 'px-[0.8cqw] py-[0.15cqw] text-[1.05cqw] leading-tight';
+  if (count <= 6) return 'pr-[1.4cqw] py-[0.3cqw] pl-[0.4cqw] text-[1.8cqw]';
+  if (count <= 9) return 'pr-[1.2cqw] py-[0.25cqw] pl-[0.35cqw] text-[1.45cqw]';
+  return 'pr-[0.8cqw] py-[0.12cqw] pl-[0.2cqw] text-[1.05cqw] leading-tight';
 };
 
 interface TvLobbyProps {
@@ -101,8 +102,11 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
               key={player.userId}
               className={`flex max-w-full animate-celebrate-pop items-center gap-[0.6cqw] truncate rounded-full bg-bt-teal ${chipSize(game.players.length)}`}
             >
-              {player.displayName}
-              {!!wins.get(player.userId) && ` · ${winsLabel(wins.get(player.userId)!)}`}
+              <Avatar id={player.avatar} className="w-[1.7em]" />
+              <span className={`truncate ${player.avatar ? '' : 'pl-[0.5em]'}`}>
+                {player.displayName}
+                {!!wins.get(player.userId) && ` · ${winsLabel(wins.get(player.userId)!)}`}
+              </span>
               {isOwner && player.userId !== game.ownerUserId && (
                 <button
                   type="button"

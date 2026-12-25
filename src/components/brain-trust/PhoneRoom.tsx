@@ -1,3 +1,4 @@
+import { Avatar } from '@/components/brain-trust/Avatar';
 import { PHONE_LABEL, PHONE_PANEL } from '@/components/brain-trust/phoneStyles';
 import { hasRoom, roomRows, roomTitle, winsLabel } from '@/utils/brainTrust';
 import type { BrainTrustGame } from '@/types/brainTrust';
@@ -20,8 +21,9 @@ export const PhoneRoom = ({ game, userId }: PhoneRoomProps) => {
             key={player.userId}
             className={`rounded-2xl px-3 py-2 ${player.userId === userId ? 'bg-bt-panel ring-2 ring-bt-gold' : 'bg-bt-night/60'}`}
           >
-            <div className="flex items-baseline gap-2">
+            <div className="flex items-center gap-2">
               <span className="font-oswald font-bold text-bt-mist">{rank}.</span>
+              <Avatar id={player.avatar} className="w-7" />
               <span className="min-w-0 flex-1 truncate">{player.displayName}</span>
               <span className="font-oswald text-lg font-bold whitespace-nowrap">{winsLabel(player.wins)}</span>
             </div>

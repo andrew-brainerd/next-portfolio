@@ -4,11 +4,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { joinBrainTrustGame, leaveBrainTrustGame } from '@/api/brainTrust';
+import { Avatar } from '@/components/brain-trust/Avatar';
 import { JoinForm } from '@/components/brain-trust/JoinForm';
 import { OwnerControls } from '@/components/brain-trust/OwnerControls';
 import { PauseButton, PausedScreen } from '@/components/brain-trust/PauseControl';
 import { PhoneAgain } from '@/components/brain-trust/PhoneAgain';
 import { PhoneAnswer } from '@/components/brain-trust/PhoneAnswer';
+import { PhoneAvatar } from '@/components/brain-trust/PhoneAvatar';
 import { PhoneDebate } from '@/components/brain-trust/PhoneDebate';
 import { PhoneName } from '@/components/brain-trust/PhoneName';
 import { PhoneReveal } from '@/components/brain-trust/PhoneReveal';
@@ -19,6 +21,7 @@ import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
 import { useBrainTrustDebateRefresh, useBrainTrustGame, useBrainTrustNow, useBrainTrustTicker } from '@/hooks/useBrainTrustGame';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import {
+  BRAIN_TRUST_AVATAR_KEY,
   BRAIN_TRUST_GUEST_NAME_KEY,
   BRAIN_TRUST_PHONE_ADVANCE_DELAY_MS,
   BRAIN_TRUST_PHONE_SHOW_EARLY_MS,
@@ -38,6 +41,9 @@ interface PlayScreenProps {
 const SHELL =
   'relative mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] text-bt-cream landscape:max-w-3xl short:gap-2 short:pt-[max(0.5rem,env(safe-area-inset-top))] short:pb-[max(0.5rem,env(safe-area-inset-bottom))]';
 
+// This phone's last pick. A signed-in player's profile has its own.
+const storedAvatar = () => localStorage.getItem(BRAIN_TRUST_AVATAR_KEY) ?? undefined;
+
 export const PlayScreen = ({ code }: PlayScreenProps) => {
   const router = useRouter();
   const [session, setSession] = useState<BrainTrustSession>();
@@ -50,7 +56,7 @@ export const PlayScreen = ({ code }: PlayScreenProps) => {
 
   const join = useCallback(
     async (displayName?: string, interests?: string[]) => {
-      const result = await joinBrainTrustGame({ code, displayName, interests });
+      const result = await joinBrainTrustGame({ code, displayName, interests, avatar: storedAvatar() });
       if (result.ok) {
         setInitial(result.data);
         setGameId(result.data.id);
@@ -72,7 +78,7 @@ export const PlayScreen = ({ code }: PlayScreenProps) => {
         setNeedsForm(true);
         return;
       }
-      const result = await joinBrainTrustGame({ code });
+      const result = await joinBrainTrustGame({ code, avatar: found === 'guest' ? storedAvatar() : undefined });
       if (result.ok) {
         setInitial(result.data);
         setGameId(result.data.id);
@@ -178,8 +184,9 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
       {/* eslint-disable-next-line @next/next/no-img-element -- blurred stage art behind the controller */}
       <img src={brainTrustHostArt(game.settings.host, 'idle')} alt="" className="pointer-events-none fixed inset-0 size-full scale-110 object-cover opacity-20 blur-xl" />
       <main className={SHELL}>
-        <header className="flex items-center justify-between gap-3 rounded-full border-2 border-bt-line/40 bg-bt-night/70 py-1.5 pr-1.5 pl-4 backdrop-blur short:py-1">
-          <div className="min-w-0">
+        <header className="flex items-center justify-between gap-3 rounded-full border-2 border-bt-line/40 bg-bt-night/70 py-1.5 pr-1.5 pl-1.5 backdrop-blur short:py-1">
+          <Avatar id={me?.avatar} className="w-11 short:w-9" />
+          <div className={`min-w-0 flex-1 ${me?.avatar ? '' : 'pl-2.5'}`}>
             <p className="truncate font-oswald text-lg leading-tight font-bold text-bt-gold">{me?.displayName ?? 'Watching'}</p>
             <p className="truncate text-xs text-bt-mist">{game.status === 'lobby' ? `Game ${game.joinCode}` : phaseLabel(game)}</p>
           </div>
@@ -208,13 +215,15 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
                 {game.players.map((p, i) => (
                   <li
                     key={p.userId}
-                    className={`max-w-full truncate rounded-full px-3 py-1 font-oswald font-bold ${CHOICE_BG[i % 4]} ${CHOICE_TEXT[i % 4]} ${p.userId === userId ? 'ring-2 ring-bt-cream' : ''}`}
+                    className={`flex max-w-full items-center gap-1.5 rounded-full py-1 pr-3 pl-1 font-oswald font-bold ${CHOICE_BG[i % 4]} ${CHOICE_TEXT[i % 4]} ${p.userId === userId ? 'ring-2 ring-bt-cream' : ''}`}
                   >
-                    {p.displayName}
+                    <Avatar id={p.avatar} className="w-7" />
+                    <span className={`truncate ${p.avatar ? '' : 'pl-2'}`}>{p.displayName}</span>
                   </li>
                 ))}
               </ul>
             </div>
+            {me && <PhoneAvatar game={game} player={me} onChange={onChange} />}
             {me && <PhoneName gameId={game.id} player={me} onChange={onChange} />}
             <PhoneRoom game={game} userId={userId} />
             {me && game.debate && <PhoneDebate gameId={game.id} debate={game.debate} onChange={onChange} />}
@@ -291,6 +300,7 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
                     >
                       {rank}
                     </span>
+                    <Avatar id={player.avatar} className="-ml-1 w-8" />
                     <span className="min-w-0 flex-1 truncate">{player.displayName}</span>
                     <span className="font-oswald text-lg font-bold tabular-nums">{formatPoints(score)}</span>
                   </li>

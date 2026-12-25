@@ -110,5 +110,8 @@ export const updateBrainTrustInterests = async (
 export const updateBrainTrustName = async (gameId: string, displayName: string): Promise<ApiResult<BrainTrustGame>> =>
   apiRequest<BrainTrustGame>('put', `/brain-trust/games/${gameId}/name`, { displayName });
 
+export const updateBrainTrustAvatar = async (gameId: string, avatar: string): Promise<ApiResult<BrainTrustGame>> =>
+  apiRequest<BrainTrustGame>('put', `/brain-trust/games/${gameId}/avatar`, { avatar });
+
 export const brainTrustQrSvg = async (url: string): Promise<string> =>
   QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });

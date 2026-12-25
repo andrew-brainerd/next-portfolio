@@ -1,3 +1,4 @@
+import { Avatar } from '@/components/brain-trust/Avatar';
 import { FitText } from '@/components/brain-trust/FitText';
 import { TvAnswers } from '@/components/brain-trust/TvAnswers';
 import { rectStyle, WIDE } from '@/components/brain-trust/TvStage';
@@ -43,7 +44,7 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
   const total = Math.max(1, at.phaseEndsAt - at.phaseStartedAt);
   const target = playerName(game, q.targetUserId);
   // Smaller chips for a full room, so two rows stay inside the strip.
-  const chip = game.players.length > 8 ? 'px-[1cqw] py-[0.2cqw] text-[1.3cqw]' : 'px-[1.2cqw] py-[0.35cqw] text-[1.6cqw]';
+  const chip = game.players.length > 8 ? 'pr-[1cqw] py-[0.15cqw] pl-[0.2cqw] text-[1.3cqw]' : 'pr-[1.2cqw] py-[0.25cqw] pl-[0.3cqw] text-[1.6cqw]';
   const topicLabel = target ? `${q.topic} · for ${target}` : q.topic;
 
   return (
@@ -118,9 +119,12 @@ export const TvQuestion = ({ game, now }: TvQuestionProps) => {
               extra = `${guess}${points > 0 ? ` +${formatPoints(points)}` : points < 0 ? ` −${formatPoints(-points)}` : answer ? ' ✗' : ' —'}`;
             }
             return (
-              <li key={player.userId} className={`rounded-full transition-colors ${chip} ${tone}`}>
-                {player.displayName}
-                {extra}
+              <li key={player.userId} className={`flex max-w-full items-center gap-[0.5cqw] rounded-full transition-colors ${chip} ${tone}`}>
+                <Avatar id={player.avatar} className="w-[1.6em]" />
+                <span className={`truncate ${player.avatar ? '' : 'pl-[0.6em]'}`}>
+                  {player.displayName}
+                  {extra}
+                </span>
               </li>
             );
           })}
