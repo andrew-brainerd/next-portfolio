@@ -18,6 +18,9 @@ export const linkSuccessMessage = (kind?: string): string => {
   if (kind === 'braintrust') {
     return 'Brain Trust is signed in on your TV. It continues in a few seconds, so you can close this page.';
   }
+  if (kind === 'buzzed') {
+    return 'Buzzed is signed in on your TV. It continues in a few seconds, so you can close this page.';
+  }
   return 'Device linked! It should continue in a few seconds.';
 };
 
