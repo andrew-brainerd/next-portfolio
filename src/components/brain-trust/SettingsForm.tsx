@@ -471,7 +471,7 @@ export const SettingsForm = ({ presets: initialPresets, rematchOf }: SettingsFor
                 <div className="mt-5">
                   <Toggle
                     label="Home-turf bonus"
-                    hint="×1.5 for getting a question on your own interests right. Everyone gets the same number of them"
+                    hint="10% more for getting a question on your own interests right. Everyone gets the same number of them"
                     on={!!settings.homeTurf}
                     onChange={on => set('homeTurf', on)}
                   />
