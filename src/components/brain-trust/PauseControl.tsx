@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 import { controlBrainTrustGame } from '@/api/brainTrust';
 import { PhoneDebate } from '@/components/brain-trust/PhoneDebate';
@@ -46,6 +46,8 @@ export const PauseButton = (props: PauseControlProps) => {
   );
 };
 
+const CONFIRM_MS = 3_000;
+
 interface PausedScreenProps extends PauseControlProps {
   // Only players vote and resume.
   canResume: boolean;
@@ -56,6 +58,18 @@ interface PausedScreenProps extends PauseControlProps {
 // stays mounted, which keeps a half-made answer.
 export const PausedScreen = ({ game, onChange, canResume, children }: PausedScreenProps) => {
   const { busy, message, run } = usePause({ game, onChange });
+
+  // Resuming takes a second tap: the cards move this button as they change, so a stray tap can land on it.
+  const [confirming, setConfirming] = useState(false);
+  useEffect(() => {
+    if (!confirming) return undefined;
+    const id = setTimeout(() => setConfirming(false), CONFIRM_MS);
+    return () => clearTimeout(id);
+  }, [confirming]);
+  const resume = () => {
+    setConfirming(!confirming);
+    if (confirming) void run('resume');
+  };
   return (
     <div
       role="dialog"
@@ -71,8 +85,8 @@ export const PausedScreen = ({ game, onChange, canResume, children }: PausedScre
           <p className="text-bt-mist">The game is waiting where you left it.</p>
         )}
         {canResume && (
-          <button type="button" disabled={busy} onClick={() => run('resume')} className={GOLD_BUTTON}>
-            Resume
+          <button type="button" disabled={busy} onClick={resume} className={GOLD_BUTTON}>
+            {confirming ? 'Tap again to resume' : 'Resume'}
           </button>
         )}
         {message && <p className="text-bt-wrong">{message}</p>}
