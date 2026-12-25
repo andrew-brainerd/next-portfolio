@@ -8,7 +8,7 @@ import { BRAIN_TRUST_3D_HOSTS } from '@/constants/brainTrust3d';
 import { useBrainTrustHost3d } from '@/hooks/useBrainTrustHost3d';
 import { useBrainTrustHostFrame } from '@/hooks/useBrainTrustHostFrame';
 import type { BrainTrustStageLayout } from '@/utils/brainTrustFormats';
-import type { BrainTrustHost, BrainTrustHostPose } from '@/types/brainTrust';
+import type { BrainTrustColors, BrainTrustHost, BrainTrustHostPose } from '@/types/brainTrust';
 
 // Regions are percentages of the 1280×720 host art, so overlays land on its screen.
 export interface StageRect {
@@ -79,10 +79,11 @@ export const rectStyle = (rect: StageRect): React.CSSProperties => ({
   height: `${rect.height}%`
 });
 
-export const PANEL_EDGE = 'border-[0.18cqw] border-bt-line/80 shadow-[0_0_1.2cqw_rgb(243_220_174/0.35)]';
+export const PANEL_EDGE = 'border-[0.18cqw] border-bt-line/80 shadow-[0_0_1.2cqw_color-mix(in_srgb,var(--color-bt-line)_35%,transparent)]';
 
 interface TvStageProps {
   host: BrainTrustHost;
+  colors?: BrainTrustColors;
   pose?: BrainTrustHostPose;
   speaking?: boolean;
   layout?: BrainTrustStageLayout | 'none';
@@ -93,7 +94,7 @@ interface TvStageProps {
 const PANELS: Record<BrainTrustStageLayout, StageRect[]> = { choices: STAGE.slots, grid: STAGE.grid, open: [STAGE.open] };
 const WIDE_PANELS: Record<BrainTrustStageLayout, StageRect[]> = { choices: WIDE.slots, grid: WIDE.grid, open: [WIDE.open] };
 
-export const TvStage = ({ host, pose = 'idle', speaking = false, layout = 'choices', wide = false, children }: TvStageProps) => {
+export const TvStage = ({ host, colors, pose = 'idle', speaking = false, layout = 'choices', wide = false, children }: TvStageProps) => {
   const frame = useBrainTrustHostFrame(pose, speaking);
   const host3dOn = useBrainTrustHost3d();
   const [status3d, setStatus3d] = useState<Record<string, 'ready' | 'failed'>>({});
@@ -101,7 +102,7 @@ export const TvStage = ({ host, pose = 'idle', speaking = false, layout = 'choic
   const use3d = art3d && status3d[art3d.model] !== 'failed';
   const show3d = Boolean(use3d && status3d[art3d.model] === 'ready');
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-bt-night">
+    <div data-bt-colors={colors} className="flex min-h-dvh items-center justify-center bg-bt-night">
       <div className="@container relative aspect-video w-[min(100vw,calc(100dvh*16/9))] overflow-hidden font-oswald text-bt-cream">
         <div
           className="absolute inset-0 origin-left transition-transform duration-700 ease-out"

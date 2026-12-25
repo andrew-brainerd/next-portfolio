@@ -5,8 +5,10 @@ import { createPortal } from 'react-dom';
 
 import { TopicBox } from '@/components/brain-trust/TopicBox';
 import { SMALL_BUTTON } from '@/components/brain-trust/phoneStyles';
+import type { BrainTrustColors } from '@/types/brainTrust';
 
 interface TopicsViewProps {
+  colors?: BrainTrustColors;
   initial: string[];
   max: number;
   notes?: string[];
@@ -17,7 +19,7 @@ interface TopicsViewProps {
 }
 
 // A full screen for adding topics, with the box at the top so the keyboard never covers it (spec TH-10).
-export const TopicsView = ({ initial, max, notes = [], busy = false, error, onDone, onCancel }: TopicsViewProps) => {
+export const TopicsView = ({ colors, initial, max, notes = [], busy = false, error, onDone, onCancel }: TopicsViewProps) => {
   const [topics, setTopics] = useState(initial);
 
   useEffect(() => {
@@ -31,6 +33,7 @@ export const TopicsView = ({ initial, max, notes = [], busy = false, error, onDo
   // In the body, because the panels' backdrop blur would otherwise trap a fixed element inside them.
   return createPortal(
     <div
+      data-bt-colors={colors}
       role="dialog"
       aria-modal="true"
       aria-label="Your topics"

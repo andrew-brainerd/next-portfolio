@@ -1,4 +1,5 @@
 import type {
+  BrainTrustColors,
   BrainTrustHost,
   BrainTrustHostStyle,
   BrainTrustMusic,
@@ -54,6 +55,14 @@ export const BRAIN_TRUST_TOPIC_IDEAS = [
 ];
 export const BRAIN_TRUST_TOPIC_IDEAS_SHOWN = 6;
 
+export const BRAIN_TRUST_COLORS: { value: BrainTrustColors; label: string }[] = [
+  { value: 'studio', label: 'Studio' },
+  { value: 'jewel', label: 'Jewel tones' },
+  { value: 'arcade', label: 'Arcade' },
+  { value: 'sunset', label: 'Sunset' },
+  { value: 'forest', label: 'Forest' }
+];
+
 // Matches brainerd-api DEFAULT_BRAIN_TRUST_SETTINGS.
 export const DEFAULT_BRAIN_TRUST_SETTINGS: BrainTrustSettings = {
   rounds: 3,
@@ -69,6 +78,7 @@ export const DEFAULT_BRAIN_TRUST_SETTINGS: BrainTrustSettings = {
   voice: true,
   familyFriendly: true,
   animals: 'sticker',
+  colors: 'studio',
   homeTurf: false,
   categories: BRAIN_TRUST_CATEGORY_IDS
 };

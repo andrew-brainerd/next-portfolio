@@ -74,6 +74,7 @@ export const TvScreen = ({ gameId }: TvScreenProps) => {
   return (
     <TvStage
       host={host}
+      colors={game.settings.colors}
       pose={paused ? 'idle' : hostPose(game)}
       speaking={speaking}
       layout={paused || game.status === 'lobby' ? 'none' : stageLayout(game)}

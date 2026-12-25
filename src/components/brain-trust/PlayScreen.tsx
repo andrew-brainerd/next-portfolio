@@ -180,7 +180,7 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
   useBrainTrustDebateRefresh(game, onChange);
 
   return (
-    <div className="relative min-h-dvh overflow-hidden bg-bt-night">
+    <div data-bt-colors={game.settings.colors} className="relative min-h-dvh overflow-hidden bg-bt-night">
       {/* eslint-disable-next-line @next/next/no-img-element -- blurred stage art behind the controller */}
       <img src={brainTrustHostArt(game.settings.host, 'idle')} alt="" className="pointer-events-none fixed inset-0 size-full scale-110 object-cover opacity-20 blur-xl" />
       <main className={SHELL}>
@@ -202,7 +202,7 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
 
         {game.status === 'lobby' && (
           <div className="flex flex-1 animate-fade-in-up flex-col items-center justify-center gap-4 text-center">
-            <p className="font-oswald text-[clamp(2.5rem,13vw,4rem)] leading-none font-bold text-bt-cream drop-shadow-[0_0_18px_rgb(255_210_122/0.35)]">
+            <p className="font-oswald text-[clamp(2.5rem,13vw,4rem)] leading-none font-bold text-bt-cream drop-shadow-[0_0_18px_color-mix(in_srgb,var(--color-bt-gold)_35%,transparent)]">
               {me ? "You're in!" : 'Watching'}
             </p>
             <p className="text-bt-mist">
@@ -239,7 +239,7 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
         {game.status === 'intro' && game.question && (
           <div key={game.question.key} className="flex flex-1 animate-fade-in-up flex-col items-center justify-center gap-3 text-center">
             <p className={PHONE_LABEL}>Get ready</p>
-            <p className="font-oswald text-[clamp(2.5rem,12vw,4rem)] leading-tight font-bold break-words text-bt-gold drop-shadow-[0_0_18px_rgb(255_210_122/0.4)]">
+            <p className="font-oswald text-[clamp(2.5rem,12vw,4rem)] leading-tight font-bold break-words text-bt-gold drop-shadow-[0_0_18px_color-mix(in_srgb,var(--color-bt-gold)_40%,transparent)]">
               {game.question.topic}
             </p>
             {game.question.targetUserId === userId && (
@@ -275,7 +275,7 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
             {mine && (
               <div className="flex flex-col items-center text-center">
                 <p className={PHONE_LABEL}>{game.status === 'completed' ? 'You finished' : 'You are'}</p>
-                <p className="font-oswald text-[clamp(3rem,16vw,5rem)] leading-none font-bold text-bt-gold drop-shadow-[0_0_18px_rgb(255_210_122/0.4)]">
+                <p className="font-oswald text-[clamp(3rem,16vw,5rem)] leading-none font-bold text-bt-gold drop-shadow-[0_0_18px_color-mix(in_srgb,var(--color-bt-gold)_40%,transparent)]">
                   #{mine.rank}
                 </p>
                 {recap && (

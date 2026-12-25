@@ -161,6 +161,14 @@ html[data-color-mode='light']:not([data-mode='win95']) select:not([multiple], [s
   --color-bt-mist: #b9c4e4;
   --color-bt-right: #3ddc8f;
   --color-bt-wrong: #ff5d6c;
+  --color-bt-choice-1: #1f9a95;
+  --color-bt-choice-2: #ff7a66;
+  --color-bt-choice-3: #ffd27a;
+  --color-bt-choice-4: #b9c4e4;
+  --color-bt-ink-1: #fff6e3;
+  --color-bt-ink-2: #070d22;
+  --color-bt-ink-3: #070d22;
+  --color-bt-ink-4: #070d22;
 
   /* Legacy palette kept by the exempt routes (DEC-09) */
   --color-error-400: #e8827c;
@@ -382,4 +390,115 @@ html[data-color-mode='light']:not([data-mode='win95']) select:not([multiple], [s
   60% {
     transform: rotate(8deg);
   }
+}
+
+/* Brain Trust color schemes (brain-trust spec TB-15), matching the apps' style.gd. Studio is the @theme default. */
+[data-bt-colors='studio'] {
+  --color-bt-night: #070d22;
+  --color-bt-navy: #0f1b3d;
+  --color-bt-panel: #162a5a;
+  --color-bt-line: #f3dcae;
+  --color-bt-teal: #1f9a95;
+  --color-bt-coral: #ff7a66;
+  --color-bt-gold: #ffd27a;
+  --color-bt-cream: #fff6e3;
+  --color-bt-mist: #b9c4e4;
+  --color-bt-right: #3ddc8f;
+  --color-bt-wrong: #ff5d6c;
+  --color-bt-choice-1: #1f9a95;
+  --color-bt-choice-2: #ff7a66;
+  --color-bt-choice-3: #ffd27a;
+  --color-bt-choice-4: #b9c4e4;
+  --color-bt-ink-1: #fff6e3;
+  --color-bt-ink-2: #070d22;
+  --color-bt-ink-3: #070d22;
+  --color-bt-ink-4: #070d22;
+}
+
+[data-bt-colors='jewel'] {
+  --color-bt-night: #080b1f;
+  --color-bt-navy: #141a42;
+  --color-bt-panel: #212a66;
+  --color-bt-line: #cfd8ff;
+  --color-bt-teal: #1b8096;
+  --color-bt-coral: #ff7d8c;
+  --color-bt-gold: #ffd166;
+  --color-bt-cream: #f7f8ff;
+  --color-bt-mist: #b7c0ea;
+  --color-bt-right: #3ddc8f;
+  --color-bt-wrong: #ff5d6c;
+  --color-bt-choice-1: #c22f55;
+  --color-bt-choice-2: #2b5fd9;
+  --color-bt-choice-3: #16815f;
+  --color-bt-choice-4: #7f45c9;
+  --color-bt-ink-1: #f7f8ff;
+  --color-bt-ink-2: #f7f8ff;
+  --color-bt-ink-3: #f7f8ff;
+  --color-bt-ink-4: #f7f8ff;
+}
+
+[data-bt-colors='arcade'] {
+  --color-bt-night: #0d0519;
+  --color-bt-navy: #1d0c38;
+  --color-bt-panel: #331763;
+  --color-bt-line: #8be9ff;
+  --color-bt-teal: #7a3ff2;
+  --color-bt-coral: #ff5fa2;
+  --color-bt-gold: #ffe45c;
+  --color-bt-cream: #fdf7ff;
+  --color-bt-mist: #c9b8f0;
+  --color-bt-right: #4df08c;
+  --color-bt-wrong: #ff4d5e;
+  --color-bt-choice-1: #ff5fa2;
+  --color-bt-choice-2: #35d6ea;
+  --color-bt-choice-3: #ffe45c;
+  --color-bt-choice-4: #7a3ff2;
+  --color-bt-ink-1: #0d0519;
+  --color-bt-ink-2: #0d0519;
+  --color-bt-ink-3: #0d0519;
+  --color-bt-ink-4: #fdf7ff;
+}
+
+[data-bt-colors='sunset'] {
+  --color-bt-night: #190813;
+  --color-bt-navy: #301027;
+  --color-bt-panel: #4f1b40;
+  --color-bt-line: #ffd9b0;
+  --color-bt-teal: #b03a78;
+  --color-bt-coral: #ff8a5c;
+  --color-bt-gold: #ffbe5c;
+  --color-bt-cream: #fff3e6;
+  --color-bt-mist: #e0bcd0;
+  --color-bt-right: #4be094;
+  --color-bt-wrong: #ff5566;
+  --color-bt-choice-1: #c2386b;
+  --color-bt-choice-2: #ff8f52;
+  --color-bt-choice-3: #1f7f8c;
+  --color-bt-choice-4: #cdb0ff;
+  --color-bt-ink-1: #fff3e6;
+  --color-bt-ink-2: #190813;
+  --color-bt-ink-3: #fff3e6;
+  --color-bt-ink-4: #190813;
+}
+
+[data-bt-colors='forest'] {
+  --color-bt-night: #06150f;
+  --color-bt-navy: #0e2a1f;
+  --color-bt-panel: #1a4634;
+  --color-bt-line: #e9dfb4;
+  --color-bt-teal: #2f7f5c;
+  --color-bt-coral: #f08a5d;
+  --color-bt-gold: #f4c95d;
+  --color-bt-cream: #fbf7e6;
+  --color-bt-mist: #b9d3c0;
+  --color-bt-right: #5be38c;
+  --color-bt-wrong: #ff6b63;
+  --color-bt-choice-1: #c4552f;
+  --color-bt-choice-2: #8fd0e6;
+  --color-bt-choice-3: #f4c95d;
+  --color-bt-choice-4: #7b4a8c;
+  --color-bt-ink-1: #fbf7e6;
+  --color-bt-ink-2: #06150f;
+  --color-bt-ink-3: #06150f;
+  --color-bt-ink-4: #fbf7e6;
 }

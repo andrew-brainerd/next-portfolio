@@ -61,6 +61,9 @@ export interface BrainTrustProfile {
 // How the player animals are drawn.
 export type BrainTrustAnimals = 'sticker' | 'cartoon';
 
+// The game's color scheme: `data-bt-colors` in styles/index.css.
+export type BrainTrustColors = 'studio' | 'jewel' | 'arcade' | 'sunset' | 'forest';
+
 export interface BrainTrustSettings {
   rounds: number;
   questionsPerRound: number;
@@ -77,6 +80,7 @@ export interface BrainTrustSettings {
   voice: boolean;
   familyFriendly: boolean;
   animals: BrainTrustAnimals;
+  colors: BrainTrustColors;
   // The targeted player scores more on their own question.
   homeTurf: boolean;
   // Category ids the general mix may use; never empty.

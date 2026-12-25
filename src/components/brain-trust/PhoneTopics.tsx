@@ -63,6 +63,7 @@ export const PhoneTopics = ({ game, player, onChange }: PhoneTopicsProps) => {
       )}
       {editing && (
         <TopicsView
+          colors={game.settings.colors}
           initial={typed}
           max={max}
           notes={[

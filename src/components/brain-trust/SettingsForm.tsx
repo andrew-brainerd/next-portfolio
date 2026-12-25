@@ -11,6 +11,7 @@ import {
   BRAIN_TRUST_AVATARS,
   BRAIN_TRUST_CATEGORIES,
   BRAIN_TRUST_CATEGORY_IDS,
+  BRAIN_TRUST_COLORS,
   BRAIN_TRUST_HOSTS,
   BRAIN_TRUST_HOST_STYLES,
   BRAIN_TRUST_LIMITS,
@@ -43,7 +44,7 @@ const FORMATS: { value: BrainTrustFormat; label: string; glyph: string }[] = [
 
 const STYLES = BRAIN_TRUST_HOST_STYLES.filter(style => style.value !== 'custom');
 
-const ADVANCED = ['hostStyle', 'voice', 'animals', 'questionsPerRound', 'timerSec', 'scoring'] as const;
+const ADVANCED = ['hostStyle', 'voice', 'animals', 'colors', 'questionsPerRound', 'timerSec', 'scoring'] as const;
 
 // How many settings under Advanced settings differ from the defaults.
 const advancedChanged = (settings: BrainTrustSettings) =>
@@ -178,14 +179,14 @@ export const SettingsForm = ({ presets: initialPresets, rematchOf }: SettingsFor
   const changedCount = advancedChanged(settings);
 
   return (
-    <form onSubmit={create} className="relative min-h-dvh overflow-hidden bg-bt-night font-sans text-bt-cream">
+    <form onSubmit={create} data-bt-colors={settings.colors} className="relative min-h-dvh overflow-hidden bg-bt-night font-sans text-bt-cream">
       {/* eslint-disable-next-line @next/next/no-img-element -- blurred stage art behind the page */}
       <img src={brainTrustHostArt(host, 'idle')} alt="" className="pointer-events-none absolute inset-0 size-full scale-110 object-cover opacity-25 blur-xl" />
       <div className="relative mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-8 pb-44 sm:px-6 sm:pb-36">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className={SETUP_TITLE}>Brain Trust</p>
-            <h1 className="font-oswald text-5xl font-bold text-bt-cream drop-shadow-[0_0_18px_rgb(255_210_122/0.35)]">{rematchOf ? 'Rematch' : 'New game'}</h1>
+            <h1 className="font-oswald text-5xl font-bold text-bt-cream drop-shadow-[0_0_18px_color-mix(in_srgb,var(--color-bt-gold)_35%,transparent)]">{rematchOf ? 'Rematch' : 'New game'}</h1>
           </div>
           {presets.length > 0 && (
             <ul aria-label="Presets" className="flex flex-wrap items-center gap-2">
@@ -423,6 +424,33 @@ export const SettingsForm = ({ presets: initialPresets, rematchOf }: SettingsFor
               </section>
 
               <section className={SETUP_PANEL}>
+                <h2 className={SETUP_TITLE}>Colors</h2>
+                <div role="group" aria-label="Colors" className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {BRAIN_TRUST_COLORS.map(({ value, label }) => (
+                    <button
+                      key={value}
+                      type="button"
+                      data-bt-colors={value}
+                      aria-pressed={settings.colors === value}
+                      onClick={() => set('colors', value)}
+                      className={`flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 bg-bt-navy px-2 py-3 transition active:scale-95 ${
+                        settings.colors === value ? 'border-bt-cream ring-2 ring-bt-cream' : 'border-bt-line/30'
+                      }`}
+                    >
+                      <span className="font-oswald font-bold text-bt-gold">{label}</span>
+                      <span aria-hidden className="flex gap-1">
+                        {CHOICE_BG.map((bg, i) => (
+                          <span key={bg} className={`flex size-6 items-center justify-center rounded-full font-oswald text-xs font-bold ${bg} ${CHOICE_TEXT[i]}`}>
+                            {'ABCD'[i]}
+                          </span>
+                        ))}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <section className={SETUP_PANEL}>
                 <h2 className={SETUP_TITLE}>Pace</h2>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <Stepper label="Questions per round" value={questionsPerRound} {...BRAIN_TRUST_LIMITS.questionsPerRound} onChange={n => set('questionsPerRound', n)} />
@@ -536,7 +564,7 @@ export const SettingsForm = ({ presets: initialPresets, rematchOf }: SettingsFor
           <button
             type="submit"
             disabled={busy}
-            className="cursor-pointer rounded-full bg-bt-gold px-6 py-3 font-oswald text-xl font-bold sm:px-10 sm:py-4 sm:text-2xl text-bt-night shadow-[0_0_28px_rgb(255_210_122/0.55)] transition hover:scale-105 active:scale-95 disabled:cursor-wait disabled:opacity-70 disabled:hover:scale-100"
+            className="cursor-pointer rounded-full bg-bt-gold px-6 py-3 font-oswald text-xl font-bold sm:px-10 sm:py-4 sm:text-2xl text-bt-night shadow-[0_0_28px_color-mix(in_srgb,var(--color-bt-gold)_55%,transparent)] transition hover:scale-105 active:scale-95 disabled:cursor-wait disabled:opacity-70 disabled:hover:scale-100"
           >
             {busy ? 'Setting the stage…' : rematchOf ? 'Start the rematch' : 'Create game'}
           </button>

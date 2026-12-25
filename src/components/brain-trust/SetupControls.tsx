@@ -3,7 +3,7 @@
 import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
 
 export const SETUP_PANEL =
-  'rounded-3xl border-2 border-bt-line/70 bg-bt-navy/80 p-5 shadow-[0_0_24px_rgb(243_220_174/0.18)] backdrop-blur';
+  'rounded-3xl border-2 border-bt-line/70 bg-bt-navy/80 p-5 shadow-[0_0_24px_color-mix(in_srgb,var(--color-bt-line)_18%,transparent)] backdrop-blur';
 export const SETUP_TITLE = 'font-oswald text-sm font-bold tracking-[0.2em] text-bt-gold uppercase';
 const IDLE_TILE = 'bg-bt-night/60 text-bt-mist hover:text-bt-cream';
 

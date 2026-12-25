@@ -11,7 +11,7 @@ import { brainTrustJoinUrl, hasRoom, prepLabel, winsLabel, writingLine } from '@
 import type { BrainTrustGame } from '@/types/brainTrust';
 
 const PRIMARY =
-  'shrink-0 cursor-pointer rounded-[0.8cqw] bg-bt-gold px-[2cqw] py-[0.6cqw] text-[1.5cqw] font-bold whitespace-nowrap text-bt-night uppercase shadow-[0_0_1.5cqw_rgb(255_210_122/0.45)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50';
+  'shrink-0 cursor-pointer rounded-[0.8cqw] bg-bt-gold px-[2cqw] py-[0.6cqw] text-[1.5cqw] font-bold whitespace-nowrap text-bt-night uppercase shadow-[0_0_1.5cqw_color-mix(in_srgb,var(--color-bt-gold)_45%,transparent)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50';
 const SECONDARY =
   'cursor-pointer shrink-0 whitespace-nowrap rounded-[0.8cqw] border-[0.15cqw] border-bt-line px-[1.8cqw] py-[0.6cqw] text-[1.5cqw] font-semibold text-bt-cream uppercase transition hover:bg-bt-line/30';
 
