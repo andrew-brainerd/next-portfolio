@@ -86,7 +86,8 @@ interface TvStageProps {
   colors?: BrainTrustColors;
   pose?: BrainTrustHostPose;
   speaking?: boolean;
-  layout?: BrainTrustStageLayout | 'none';
+  // 'none' keeps the board panel but no answer slots; 'bare' leaves out both.
+  layout?: BrainTrustStageLayout | 'none' | 'bare';
   wide?: boolean;
   children: React.ReactNode;
 }
@@ -136,11 +137,13 @@ export const TvStage = ({ host, colors, pose = 'idle', speaking = false, layout 
           </div>
         )}
         </div>
-        <div
-          style={rectStyle(wide ? WIDE.boardPanel : STAGE.boardPanel)}
-          className={`rounded-[2cqw] ${wide ? 'bg-bt-night/80' : 'bg-bt-night/45'} ${PANEL_EDGE}`}
-        />
-        {(layout === 'none' ? [] : (wide ? WIDE_PANELS : PANELS)[layout]).map((slot, i) => (
+        {layout !== 'bare' && (
+          <div
+            style={rectStyle(wide ? WIDE.boardPanel : STAGE.boardPanel)}
+            className={`rounded-[2cqw] ${wide ? 'bg-bt-night/80' : 'bg-bt-night/45'} ${PANEL_EDGE}`}
+          />
+        )}
+        {(layout === 'none' || layout === 'bare' ? [] : (wide ? WIDE_PANELS : PANELS)[layout]).map((slot, i) => (
           <div
             key={`${layout}-${i}`}
             style={rectStyle(slot)}

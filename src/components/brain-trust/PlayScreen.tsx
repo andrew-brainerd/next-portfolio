@@ -15,7 +15,9 @@ import { PhoneDebate } from '@/components/brain-trust/PhoneDebate';
 import { PhoneName } from '@/components/brain-trust/PhoneName';
 import { PhoneReveal } from '@/components/brain-trust/PhoneReveal';
 import { PhoneRoom } from '@/components/brain-trust/PhoneRoom';
+import { PhoneTheme } from '@/components/brain-trust/PhoneTheme';
 import { PhoneTopics } from '@/components/brain-trust/PhoneTopics';
+import { PhoneWager } from '@/components/brain-trust/PhoneWager';
 import { PHONE_LABEL, PHONE_PANEL, PROMPT_TEXT, SMALL_BUTTON } from '@/components/brain-trust/phoneStyles';
 import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
 import { useBrainTrustDebateRefresh, useBrainTrustGame, useBrainTrustNow, useBrainTrustTicker } from '@/hooks/useBrainTrustGame';
@@ -32,7 +34,7 @@ import {
 import { BRAIN_TRUST_ROUTE, brainTrustPlayRoute } from '@/constants/routes';
 import { currentBrainTrustSession, startGuestSession, type BrainTrustSession } from '@/utils/brainTrustGuest';
 import { firebaseAuth } from '@/utils/firebase';
-import { canAnswer, formatPoints, formatSeconds, phaseLabel, playerName, prepLabel, standings } from '@/utils/brainTrust';
+import { canAnswer, formatPoints, formatSeconds, opensTheme, playerName, prepLabel, shortPhaseLabel, standings } from '@/utils/brainTrust';
 import type { BrainTrustGame } from '@/types/brainTrust';
 
 interface PlayScreenProps {
@@ -223,7 +225,7 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
           <Avatar player={me} animals={game.settings.animals} className="w-11 short:w-9" />
           <div className={`min-w-0 flex-1 ${me?.avatar ? '' : 'pl-2.5'}`}>
             <p className="truncate font-oswald text-lg leading-tight font-bold text-bt-gold">{me?.displayName ?? 'Watching'}</p>
-            <p className="truncate text-xs text-bt-mist">{game.status === 'lobby' ? `Game ${game.joinCode}` : phaseLabel(game)}</p>
+            <p className="truncate text-xs text-bt-mist">{game.status === 'lobby' ? `Game ${game.joinCode}` : shortPhaseLabel(game)}</p>
           </div>
           {mine && game.status !== 'lobby' ? (
             <div className="flex shrink-0 items-center gap-2">
@@ -273,7 +275,8 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
 
         {game.status === 'intro' && game.question && (
           <div key={game.question.key} className="flex flex-1 animate-fade-in-up flex-col items-center justify-center gap-3 text-center">
-            <p className={PHONE_LABEL}>Get ready</p>
+            {opensTheme(game) && <PhoneTheme theme={game.question.theme!} round={game.question.round} rounds={game.settings.rounds} />}
+            <p className={PHONE_LABEL}>{opensTheme(game) ? 'First up' : 'Get ready'}</p>
             <p className="font-oswald text-[clamp(2.5rem,12vw,4rem)] leading-tight font-bold break-words text-bt-gold drop-shadow-[0_0_18px_color-mix(in_srgb,var(--color-bt-gold)_40%,transparent)]">
               {game.question.topic}
             </p>
@@ -282,6 +285,8 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
             )}
           </div>
         )}
+
+        {game.status === 'wager' && game.question && <PhoneWager key={game.question.key} game={game} now={now} onChange={onChange} />}
 
         {asking && me && canAnswer(game, userId) && (
           <PhoneAnswer key={game.question!.key} game={game} userId={userId} now={now} serverNow={serverNow} onChange={onChange} />

@@ -9,13 +9,13 @@ import type {
   BrainTrustStanding
 } from '@/types/brainTrust';
 
-const TIMED: BrainTrustGame['status'][] = ['intro', 'reading', 'question', 'answer', 'reveal', 'scoreboard'];
+const TIMED: BrainTrustGame['status'][] = ['intro', 'wager', 'reading', 'question', 'answer', 'reveal', 'scoreboard'];
 
 // During a question everyone having answered also ends the phase early.
 export const advanceDue = (game: BrainTrustGame, now: number, delayMs = 0): boolean => {
   const at = game.current;
   if (!at || game.paused || !TIMED.includes(game.status)) return false;
-  if (game.status === 'question' && game.players.length > 0 && game.answeredUserIds.length >= game.players.length) {
+  if ((game.status === 'question' || game.status === 'wager') && game.players.length > 0 && game.answeredUserIds.length >= game.players.length) {
     return true;
   }
   return now >= at.phaseEndsAt + delayMs;
@@ -117,9 +117,24 @@ export const phaseLabel = (game: Pick<BrainTrustGame, 'current' | 'settings' | '
     ? game.question.tiebreak === 'elimination'
       ? 'Tie-breaker · Sudden death'
       : `Tie-breaker · Question ${(game.current?.index ?? 0) + 1} of 3`
+    : game.current && game.question?.theme
+    ? `Round ${game.current.round + 1}: ${game.question.theme.name} · Question ${game.current.index + 1} of ${game.settings.questionsPerRound}`
     : game.current
     ? `Round ${game.current.round + 1} of ${game.settings.rounds} · Question ${game.current.index + 1} of ${game.settings.questionsPerRound}`
     : '';
+
+// The same for a phone's narrow top bar.
+export const shortPhaseLabel = (game: Pick<BrainTrustGame, 'current' | 'settings' | 'question'>): string =>
+  game.current && game.question?.theme && !game.question.tiebreakUserIds
+    ? `${game.question.theme.name} · ${game.current.index + 1}/${game.settings.questionsPerRound}`
+    : phaseLabel(game);
+
+// A themed round's title card shows with its first question.
+export const opensTheme = (game: Pick<BrainTrustGame, 'status' | 'current' | 'question'>): boolean =>
+  game.status === 'intro' && !!game.question?.theme && game.current?.index === 0;
+
+// The bets offered as buttons: nothing, a quarter, half, and everything allowed.
+export const betSteps = (max: number): number[] => [0, ...[0.25, 0.5].map(share => Math.round((max * share) / 50) * 50), max];
 
 export const prepLabel = (game: Pick<BrainTrustGame, 'prep'>): string | undefined => {
   const prep = game.prep;
@@ -167,7 +182,7 @@ export const brainTrustCues = (prev: CueGame | undefined, next: CueGame): BrainT
   if (prev.status === next.status) {
     if (next.status === 'lobby' && next.players.length > prev.players.length) return [cue('join')];
     const sameQuestion = prev.current?.round === next.current?.round && prev.current?.index === next.current?.index;
-    if (next.status === 'question' && sameQuestion && next.answeredUserIds.length > prev.answeredUserIds.length) {
+    if ((next.status === 'question' || next.status === 'wager') && sameQuestion && next.answeredUserIds.length > prev.answeredUserIds.length) {
       return [cue('lock')];
     }
     return [];
@@ -179,7 +194,7 @@ export const brainTrustCues = (prev: CueGame | undefined, next: CueGame): BrainT
       return [cue('question')];
     case 'question':
       // A question with no reading goes straight from the intro to the timer.
-      return prev.status === 'intro' ? [cue('question')] : [];
+      return prev.status === 'intro' || prev.status === 'wager' ? [cue('question')] : [];
     case 'answer':
       return next.answeredUserIds.length < next.players.length ? [cue('timesup')] : [];
     case 'reveal':

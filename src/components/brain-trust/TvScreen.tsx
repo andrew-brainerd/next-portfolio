@@ -12,6 +12,8 @@ import { TvPaused } from '@/components/brain-trust/TvPaused';
 import { TvQuestion } from '@/components/brain-trust/TvQuestion';
 import { TvStage } from '@/components/brain-trust/TvStage';
 import { TvStandings } from '@/components/brain-trust/TvStandings';
+import { TvTheme } from '@/components/brain-trust/TvTheme';
+import { TvWager } from '@/components/brain-trust/TvWager';
 import { useBrainTrustAudio } from '@/hooks/useBrainTrustAudio';
 import { useBrainTrustSound } from '@/hooks/useBrainTrustSound';
 import { useBrainTrustDebateRefresh, useBrainTrustGame, useBrainTrustNow, useBrainTrustTicker } from '@/hooks/useBrainTrustGame';
@@ -19,7 +21,7 @@ import { useFirebaseUser } from '@/hooks/useFirebaseUser';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import { BRAIN_TRUST_ROUTE, brainTrustTvRoute, LOGIN_ROUTE } from '@/constants/routes';
 import { DEFAULT_BRAIN_TRUST_SETTINGS } from '@/constants/brainTrust';
-import { hostPose } from '@/utils/brainTrust';
+import { hostPose, opensTheme } from '@/utils/brainTrust';
 import { stageLayout } from '@/utils/brainTrustFormats';
 
 interface TvScreenProps {
@@ -77,14 +79,15 @@ export const TvScreen = ({ gameId }: TvScreenProps) => {
       colors={game.settings.colors}
       pose={paused ? 'idle' : hostPose(game)}
       speaking={speaking}
-      layout={paused || game.status === 'lobby' ? 'none' : stageLayout(game)}
-      wide={live || game.status === 'lobby'}
+      layout={paused || game.status === 'lobby' ? 'none' : game.status === 'wager' || opensTheme(game) ? 'bare' : stageLayout(game)}
+      wide={live || game.status === 'lobby' || game.status === 'wager'}
     >
       {game.status === 'lobby' && <TvLobby game={game} isOwner={isOwner} origin={origin} onChange={refetch} />}
-      {!paused && game.status === 'intro' && <TvIntro game={game} now={now} />}
+      {!paused && game.status === 'intro' && (opensTheme(game) ? <TvTheme game={game} now={now} /> : <TvIntro game={game} now={now} />)}
+      {!paused && game.status === 'wager' && <TvWager game={game} now={now} />}
       {live && <TvQuestion game={game} now={now} />}
       {!paused && (game.status === 'scoreboard' || game.status === 'completed') && <TvStandings game={game} isOwner={isOwner} />}
-      {!paused && <HostCaption line={game.status === 'lobby' ? LOBBY_LINE : game.hostLine} />}
+      {!paused && <HostCaption line={game.status === 'lobby' ? LOBBY_LINE : opensTheme(game) || game.status === 'wager' ? null : game.hostLine} />}
       {!soundOn && game.status !== 'completed' && (
         <button
           type="button"

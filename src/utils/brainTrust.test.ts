@@ -16,7 +16,10 @@ import {
   parseTopics,
   placeTopic,
   isFinalRound,
+  betSteps,
+  opensTheme,
   phaseLabel,
+  shortPhaseLabel,
   pickersByChoice,
   prepLabel,
   topicStatus,
@@ -245,6 +248,22 @@ describe('text helpers', () => {
       'Bread baking'
     ]);
     expect(parseTopics('a,b,c,d', 2)).toEqual(['a', 'b']);
+  });
+
+  it('names a themed round, and opens it with a title card on its first question only', () => {
+    const question = { key: 'r1q2', round: 1, index: 2, topic: 'T', theme: { id: 'all_in', name: 'All In', rule: '' } } as BrainTrustGame['question'];
+    const game = makeGame({ status: 'intro', question });
+    expect(phaseLabel(game)).toBe('Round 2: All In · Question 3 of 5');
+    expect(shortPhaseLabel(game)).toBe('All In · 3/5');
+    expect(opensTheme(game)).toBe(false);
+    expect(opensTheme({ ...game, current: { ...game.current!, index: 0 } })).toBe(true);
+    expect(opensTheme(makeGame({ status: 'intro' }))).toBe(false);
+  });
+
+  it('ends betting once everyone has bet, and offers bets up to the most allowed', () => {
+    expect(advanceDue(makeGame({ status: 'wager', answeredUserIds: ['a'] }), 0)).toBe(false);
+    expect(advanceDue(makeGame({ status: 'wager', answeredUserIds: ['a', 'b'] }), 0)).toBe(true);
+    expect(betSteps(1000)).toEqual([0, 250, 500, 1000]);
   });
 
   it('labels the phase and the overall question number', () => {

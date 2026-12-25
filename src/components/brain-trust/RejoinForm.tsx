@@ -16,7 +16,7 @@ interface RejoinFormProps {
   onBack: () => void;
 }
 
-// A phone the game doesn't know, for a game already under way: once it's paused, they say who they were (TB-34).
+// A phone the game doesn't know, for a game already under way: once it's paused, they say who they were (TB-35).
 export const RejoinForm = ({ code, busy, error, onPick, onBack }: RejoinFormProps) => {
   const [found, setFound] = useState<BrainTrustSeats>();
   const [picked, setPicked] = useState<string>();

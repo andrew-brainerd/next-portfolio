@@ -42,14 +42,18 @@ export const PhoneReveal = ({ game, userId, isPlayer, onChange }: PhoneRevealPro
 
   let headline = 'No answer';
   let tone = 'text-bt-mist';
-  if (answer?.correct) {
+  const wager = answer?.wager ?? 0;
+  if (q.theme?.id === 'all_in' && answer && !wager) {
+    headline = answer.correct ? 'Correct, but no bet' : 'Wrong, but no bet';
+    tone = answer.correct ? 'text-bt-right' : 'text-bt-mist';
+  } else if (answer?.correct) {
     headline = `${q.format === 'closest_number' ? 'Closest!' : 'Correct!'} +${formatPoints(answer.points ?? 0)}`;
     tone = 'text-bt-right';
   } else if (answer?.points && answer.points > 0) {
     headline = `Partly right +${formatPoints(answer.points)}`;
     tone = 'text-bt-gold';
   } else if (answer?.points && answer.points < 0) {
-    headline = `Too many wrong −${formatPoints(-answer.points)}`;
+    headline = `${wager ? 'Lost the bet' : 'Too many wrong'} −${formatPoints(-answer.points)}`;
     tone = 'text-bt-wrong';
   } else if (answer) {
     headline = 'Not this time';
@@ -61,6 +65,7 @@ export const PhoneReveal = ({ game, userId, isPlayer, onChange }: PhoneRevealPro
       {isPlayer && results && (
         <p className={`font-oswald text-[clamp(2rem,11vw,3.5rem)] leading-none font-bold drop-shadow-[0_0_18px_currentColor] ${tone}`}>{headline}</p>
       )}
+      {isPlayer && results && !!answer?.streak && <p className="text-bt-gold">Includes a streak bonus of {formatPoints(answer.streak)}</p>}
       <div className={`flex flex-col gap-3 ${PHONE_PANEL}`}>
         {results ? (
           <div>

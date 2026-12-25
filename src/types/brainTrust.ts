@@ -42,7 +42,11 @@ export interface BrainTrustCameraPlacement {
 }
 export type BrainTrustInterestDepth = 'casual' | 'fan' | 'expert';
 export type BrainTrustRating = 'up' | 'down' | 'wrong';
-export type BrainTrustStatus = 'lobby' | 'intro' | 'reading' | 'question' | 'answer' | 'reveal' | 'scoreboard' | 'completed';
+export type BrainTrustGameType = 'classic' | 'themed';
+
+export type BrainTrustTheme = 'warm_up' | 'blitz' | 'odd_one_out' | 'best_guess' | 'all_in';
+
+export type BrainTrustStatus = 'lobby' | 'intro' | 'wager' | 'reading' | 'question' | 'answer' | 'reveal' | 'scoreboard' | 'completed';
 
 export interface BrainTrustInterest {
   label: string;
@@ -65,6 +69,8 @@ export type BrainTrustAnimals = 'sticker' | 'cartoon';
 export type BrainTrustColors = 'studio' | 'jewel' | 'arcade' | 'sunset' | 'forest';
 
 export interface BrainTrustSettings {
+  // Themed gives each round its own question type and rule (spec TB-36).
+  gameType?: BrainTrustGameType;
   rounds: number;
   questionsPerRound: number;
   topicMix: BrainTrustTopicMix;
@@ -126,6 +132,9 @@ export interface BrainTrustAnswer {
   ms: number;
   correct?: boolean;
   points?: number;
+  // Included in the points: the bonus for right answers in a row.
+  streak?: number;
+  wager?: number;
 }
 
 export interface BrainTrustCursor {
@@ -146,6 +155,7 @@ export interface BrainTrustQuestion {
   // A tie-breaker: only these tied players answer it, best of 3 first, then elimination (TM-07).
   tiebreakUserIds?: string[];
   tiebreak?: 'best_of' | 'elimination';
+  theme?: { id: BrainTrustTheme; name: string; rule: string };
   prompt: string;
   choices: string[];
   answerIndex?: number;
@@ -250,6 +260,8 @@ export interface BrainTrustGame {
   question: BrainTrustQuestion | null;
   answeredUserIds: string[];
   answers: Record<string, BrainTrustAnswer>;
+  // All In: this player's bet and the most they can bet; while betting, answeredUserIds is who has bet.
+  wager?: { mine?: number; max: number };
   paused: boolean;
   pausedRemainingMs?: number;
   prep?: BrainTrustPrep;

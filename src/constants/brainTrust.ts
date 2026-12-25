@@ -65,6 +65,7 @@ export const BRAIN_TRUST_COLORS: { value: BrainTrustColors; label: string }[] = 
 
 // Matches brainerd-api DEFAULT_BRAIN_TRUST_SETTINGS.
 export const DEFAULT_BRAIN_TRUST_SETTINGS: BrainTrustSettings = {
+  gameType: 'classic',
   rounds: 3,
   questionsPerRound: 5,
   topicMix: 'blend',
@@ -82,6 +83,9 @@ export const DEFAULT_BRAIN_TRUST_SETTINGS: BrainTrustSettings = {
   homeTurf: false,
   categories: BRAIN_TRUST_CATEGORY_IDS
 };
+
+// Rounds each game type starts from; five is one of each theme.
+export const BRAIN_TRUST_TYPE_ROUNDS = { classic: 3, themed: 5 };
 
 export const BRAIN_TRUST_LIMITS = {
   rounds: { min: 1, max: 10 },

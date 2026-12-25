@@ -69,6 +69,9 @@ export const answerBrainTrustQuestion = async (
 ): Promise<ApiResult<{ accepted: boolean; choice: number; ms: number }>> =>
   apiRequest('post', `/brain-trust/games/${gameId}/answer`, { round, index, ...response, elapsedMs });
 
+export const wagerBrainTrustQuestion = async (gameId: string, round: number, index: number, amount: number): Promise<ApiResult<unknown>> =>
+  apiRequest('post', `/brain-trust/games/${gameId}/wager`, { round, index, amount });
+
 export const advanceBrainTrustGame = async (
   gameId: string
 ): Promise<ApiResult<{ advanced: boolean; game: BrainTrustGame }>> =>

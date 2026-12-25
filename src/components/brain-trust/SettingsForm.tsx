@@ -15,12 +15,13 @@ import {
   BRAIN_TRUST_HOSTS,
   BRAIN_TRUST_HOST_STYLES,
   BRAIN_TRUST_LIMITS,
+  BRAIN_TRUST_TYPE_ROUNDS,
   DEFAULT_BRAIN_TRUST_SETTINGS,
   brainTrustHostArt
 } from '@/constants/brainTrust';
 import { brainTrustTvRoute } from '@/constants/routes';
 import { parseTopics } from '@/utils/brainTrust';
-import type { BrainTrustFormat, BrainTrustPreset, BrainTrustSettings } from '@/types/brainTrust';
+import type { BrainTrustFormat, BrainTrustGameType, BrainTrustPreset, BrainTrustSettings } from '@/types/brainTrust';
 
 interface SettingsFormProps {
   presets: BrainTrustPreset[];
@@ -51,13 +52,13 @@ const advancedChanged = (settings: BrainTrustSettings) =>
   [
     ...ADVANCED.map(key => settings[key] !== DEFAULT_BRAIN_TRUST_SETTINGS[key]),
     !!settings.homeTurf,
-    FORMATS.some(format => !settings.formats.includes(format.value)),
+    settings.gameType !== 'themed' && FORMATS.some(format => !settings.formats.includes(format.value)),
     BRAIN_TRUST_CATEGORY_IDS.some(id => !settings.categories.includes(id))
   ].filter(Boolean).length;
 
 // What a preset sets, to read while its settings are folded away.
 const presetSummary = (settings: BrainTrustSettings) => {
-  const { hostStyle, difficulty, scoring, formats, topicMix, partyTopics, familyFriendly } = settings;
+  const { gameType, hostStyle, difficulty, scoring, formats, topicMix, partyTopics, familyFriendly } = settings;
   const style = STYLES.find(s => s.value === hostStyle)?.label ?? 'Custom';
   const topics =
     topicMix !== 'players' && partyTopics.length
@@ -69,7 +70,7 @@ const presetSummary = (settings: BrainTrustSettings) => {
     `Host: ${style.toLowerCase()}`,
     difficulty === 'adaptive' ? 'Adaptive difficulty' : `${difficulty[0]!.toUpperCase()}${difficulty.slice(1)} questions`,
     scoring === 'speed' ? 'Faster answers score more' : 'Every right answer scores the same',
-    `${FORMATS.filter(f => formats.includes(f.value)).length} of ${FORMATS.length} question types`,
+    gameType === 'themed' ? 'Themed rounds' : `${FORMATS.filter(f => formats.includes(f.value)).length} of ${FORMATS.length} question types`,
     topics,
     familyFriendly ? 'Family friendly' : 'Adult (18+)'
   ].join(' · ');
@@ -100,6 +101,14 @@ export const SettingsForm = ({ presets: initialPresets, rematchOf }: SettingsFor
 
   const set = <K extends keyof BrainTrustSettings>(key: K, value: BrainTrustSettings[K]) =>
     setSettings(current => ({ ...current, [key]: value }));
+
+  // Rounds follow the game type unless they were changed.
+  const setGameType = (gameType: BrainTrustGameType) =>
+    setSettings(current => ({
+      ...current,
+      gameType,
+      rounds: current.rounds === BRAIN_TRUST_TYPE_ROUNDS[current.gameType ?? 'classic'] ? BRAIN_TRUST_TYPE_ROUNDS[gameType] : current.rounds
+    }));
 
   const withDraft = (topics: string[]) => parseTopics([...topics, topicDraft].join(','), BRAIN_TRUST_LIMITS.partyTopics);
 
@@ -275,6 +284,18 @@ export const SettingsForm = ({ presets: initialPresets, rematchOf }: SettingsFor
 
             <div className="flex flex-col gap-6">
               <section className={SETUP_PANEL}>
+                <h2 className={SETUP_TITLE}>Game type</h2>
+                <div className="mt-3 mb-5">
+                  <Tiles
+                    label="Game type"
+                    value={settings.gameType ?? 'classic'}
+                    onChange={setGameType}
+                    options={[
+                      { value: 'classic', label: 'Classic', hint: 'question types mixed together' },
+                      { value: 'themed', label: 'Themed rounds', hint: 'a new type and rule each round, ending with bets', colour: 2 }
+                    ]}
+                  />
+                </div>
                 <h2 className={SETUP_TITLE}>Length</h2>
                 <div className="mt-3 sm:max-w-56">
                   <Stepper label="Rounds" value={rounds} {...BRAIN_TRUST_LIMITS.rounds} onChange={n => set('rounds', n)} />
@@ -480,30 +501,32 @@ export const SettingsForm = ({ presets: initialPresets, rematchOf }: SettingsFor
             </div>
 
             <div className="flex flex-col gap-6">
-              <section className={SETUP_PANEL}>
-                <h2 className={SETUP_TITLE}>Question types</h2>
-                <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {FORMATS.map(format => {
-                    const on = settings.formats.includes(format.value);
-                    return (
-                      <button
-                        key={format.value}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => toggleFormat(format.value)}
-                        className={`flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 text-center transition active:scale-95 ${
-                          on ? 'border-bt-cream bg-bt-teal text-bt-cream' : 'border-bt-line/20 bg-bt-night/60 text-bt-mist/60 hover:text-bt-mist'
-                        }`}
-                      >
-                        <span aria-hidden className="font-oswald text-2xl font-bold">
-                          {format.glyph}
-                        </span>
-                        <span className="text-sm leading-tight font-semibold">{format.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
+              {settings.gameType !== 'themed' && (
+                <section className={SETUP_PANEL}>
+                  <h2 className={SETUP_TITLE}>Question types</h2>
+                  <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {FORMATS.map(format => {
+                      const on = settings.formats.includes(format.value);
+                      return (
+                        <button
+                          key={format.value}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => toggleFormat(format.value)}
+                          className={`flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 text-center transition active:scale-95 ${
+                            on ? 'border-bt-cream bg-bt-teal text-bt-cream' : 'border-bt-line/20 bg-bt-night/60 text-bt-mist/60 hover:text-bt-mist'
+                          }`}
+                        >
+                          <span aria-hidden className="font-oswald text-2xl font-bold">
+                            {format.glyph}
+                          </span>
+                          <span className="text-sm leading-tight font-semibold">{format.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
 
               <section className={SETUP_PANEL}>
                 <div className="flex items-baseline justify-between gap-3">
