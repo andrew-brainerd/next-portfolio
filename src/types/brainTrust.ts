@@ -281,6 +281,13 @@ export interface BrainTrustJoinInput {
   avatar?: string;
   avatarColor?: string;
   interests?: string[];
+  // Coming back as this player, while the game is paused.
+  seat?: string;
+}
+
+export interface BrainTrustSeats {
+  paused: boolean;
+  seats: Pick<BrainTrustPlayer, 'userId' | 'displayName' | 'avatar' | 'avatarColor'>[];
 }
 
 export interface BrainTrustStanding {

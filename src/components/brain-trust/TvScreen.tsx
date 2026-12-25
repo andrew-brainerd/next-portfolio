@@ -95,7 +95,7 @@ export const TvScreen = ({ gameId }: TvScreenProps) => {
         </button>
       )}
 
-      {paused && <TvPaused game={game} />}
+      {paused && <TvPaused game={game} origin={origin} />}
 
       {isOwner && (
         <OwnerControls

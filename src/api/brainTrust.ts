@@ -12,6 +12,7 @@ import type {
   BrainTrustProfile,
   BrainTrustRating,
   BrainTrustResponse,
+  BrainTrustSeats,
   BrainTrustSettings
 } from '@/types/brainTrust';
 
@@ -46,6 +47,9 @@ export const createBrainTrustGame = async (input: {
 
 export const joinBrainTrustGame = async (input: BrainTrustJoinInput): Promise<ApiResult<BrainTrustGame>> =>
   apiRequest<BrainTrustGame>('post', '/brain-trust/games/join', input);
+
+export const listBrainTrustSeats = async (code: string): Promise<ApiResult<BrainTrustSeats>> =>
+  apiRequest<BrainTrustSeats>('get', `/brain-trust/games/seats/${encodeURIComponent(code)}`);
 
 export const getBrainTrustGame = async (gameId: string): Promise<ApiResult<BrainTrustGame>> =>
   apiRequest<BrainTrustGame>('get', `/brain-trust/games/${gameId}`);

@@ -19,6 +19,7 @@ import { PhoneTopics } from '@/components/brain-trust/PhoneTopics';
 import { PHONE_LABEL, PHONE_PANEL, PROMPT_TEXT, SMALL_BUTTON } from '@/components/brain-trust/phoneStyles';
 import { CHOICE_BG, CHOICE_TEXT } from '@/components/brain-trust/choiceStyles';
 import { useBrainTrustDebateRefresh, useBrainTrustGame, useBrainTrustNow, useBrainTrustTicker } from '@/hooks/useBrainTrustGame';
+import { RejoinForm } from '@/components/brain-trust/RejoinForm';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import {
   BRAIN_TRUST_AVATAR_COLOR_KEY,
@@ -48,23 +49,32 @@ const storedLook = () => ({
   avatarColor: localStorage.getItem(BRAIN_TRUST_AVATAR_COLOR_KEY) ?? undefined
 });
 
+// A full lobby is a 409 too.
+const hasStarted = (result: { status?: number; message: string }) => result.status === 409 && result.message.includes('started');
+
 export const PlayScreen = ({ code }: PlayScreenProps) => {
   const router = useRouter();
   const [session, setSession] = useState<BrainTrustSession>();
   const [gameId, setGameId] = useState<string>();
   const [initial, setInitial] = useState<BrainTrustGame>();
   const [needsForm, setNeedsForm] = useState(false);
+  const [rejoining, setRejoining] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [initialName] = useState(() => (typeof window === 'undefined' ? '' : (localStorage.getItem(BRAIN_TRUST_GUEST_NAME_KEY) ?? '')));
 
   const join = useCallback(
-    async (displayName?: string, interests?: string[]) => {
-      const result = await joinBrainTrustGame({ code, displayName, interests, ...storedLook() });
+    async (displayName?: string, interests?: string[], seat?: string) => {
+      const result = await joinBrainTrustGame({ code, displayName, interests, seat, ...storedLook() });
       if (result.ok) {
         setInitial(result.data);
         setGameId(result.data.id);
         setNeedsForm(false);
+        setRejoining(false);
+        return;
+      }
+      if (hasStarted(result) && !seat) {
+        setRejoining(true);
         return;
       }
       if (result.status === 404) setError('No game with that code. Check the TV and try again.');
@@ -86,6 +96,9 @@ export const PlayScreen = ({ code }: PlayScreenProps) => {
       if (result.ok) {
         setInitial(result.data);
         setGameId(result.data.id);
+      } else if (hasStarted(result)) {
+        setNeedsForm(true);
+        setRejoining(true);
       } else if (result.status === 400) {
         setNeedsForm(true);
       } else {
@@ -112,11 +125,29 @@ export const PlayScreen = ({ code }: PlayScreenProps) => {
     }
   };
 
+  const takeSeat = async (seat: string) => {
+    setBusy(true);
+    setError(undefined);
+    await join(undefined, undefined, seat);
+    setBusy(false);
+  };
+
   if (!gameId) {
     return (
       <main className={`${SHELL} items-center justify-center`}>
         {!session || !needsForm ? (
           <p className="font-oswald text-xl text-bt-mist">Finding your game…</p>
+        ) : rejoining ? (
+          <RejoinForm
+            code={code}
+            busy={busy}
+            error={error}
+            onPick={takeSeat}
+            onBack={() => {
+              setRejoining(false);
+              setError(undefined);
+            }}
+          />
         ) : (
           <JoinForm code={code} session={session} initialName={initialName} busy={busy} error={error} onJoin={submit} />
         )}

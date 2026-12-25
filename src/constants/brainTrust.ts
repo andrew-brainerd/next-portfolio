@@ -193,6 +193,8 @@ export const BRAIN_TRUST_PHONE_SHOW_EARLY_MS = 100;
 export const BRAIN_TRUST_MAX_SHOW_WAIT_MS = 1000;
 
 // Phones wait this long past a deadline before advancing, so the TV normally goes first.
+// How often a phone waiting to come back checks for a pause.
+export const BRAIN_TRUST_SEAT_POLL_MS = 3_000;
 export const BRAIN_TRUST_PHONE_ADVANCE_DELAY_MS = 1500;
 
 export const BRAIN_TRUST_GUEST_NAME_KEY = 'brainTrustGuestName';
