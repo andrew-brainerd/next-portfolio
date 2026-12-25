@@ -25,28 +25,24 @@
       const tell = message => window.sendIpcMessage?.(JSON.stringify(message));
       let player;
       let ready = false;
-      let wanted = null;
 
       const at = () => player.getCurrentTime?.() ?? 0;
 
-      window.buzzed = {
-        load: (videoId, startSeconds) => {
-          wanted = { videoId, startSeconds };
-          if (ready) player.cueVideoById(wanted);
-        },
-        play: () => ready && player.playVideo(),
-        pause: () => ready && player.pauseVideo(),
-        seek: seconds => ready && player.seekTo(seconds, true),
-        volume: percent => ready && player.setVolume(percent)
-      };
-
-      window.onYouTubeIframeAPIReady = () => {
+      const create = (videoId, startSeconds) => {
         player = new YT.Player('player', {
-          playerVars: { playsinline: 1, rel: 0, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3 },
+          videoId,
+          playerVars: {
+            playsinline: 1,
+            rel: 0,
+            controls: 0,
+            disablekb: 1,
+            fs: 0,
+            iv_load_policy: 3,
+            start: Math.floor(startSeconds)
+          },
           events: {
             onReady: () => {
               ready = true;
-              if (wanted) player.cueVideoById(wanted);
               tell({ type: 'ready' });
             },
             onStateChange: event => tell({ type: 'state', state: event.data, at: at() }),
@@ -54,6 +50,17 @@
           }
         });
       };
+
+      window.buzzed = {
+        load: (videoId, startSeconds) =>
+          ready ? player.cueVideoById({ videoId, startSeconds }) : player || create(videoId, startSeconds),
+        play: () => ready && player.playVideo(),
+        pause: () => ready && player.pauseVideo(),
+        seek: seconds => ready && player.seekTo(seconds, true),
+        volume: percent => ready && player.setVolume(percent)
+      };
+
+      window.onYouTubeIframeAPIReady = () => tell({ type: 'loaded' });
 
       setInterval(() => ready && tell({ type: 'time', state: player.getPlayerState(), at: at() }), 1000);
 
