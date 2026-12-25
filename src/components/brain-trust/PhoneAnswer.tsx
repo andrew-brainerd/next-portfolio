@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { answerNow } from '@/api/brainTrustClient';
 import { PhoneInput } from '@/components/brain-trust/PhoneInputs';
+import { PhoneLocked } from '@/components/brain-trust/PhoneLocked';
 import { PHONE_PANEL, PROMPT_TEXT } from '@/components/brain-trust/phoneStyles';
 import { remainingMs } from '@/utils/brainTrust';
 import { isChoiceFormat } from '@/utils/brainTrustFormats';
@@ -98,7 +99,7 @@ export const PhoneAnswer = ({ game, userId, now, serverNow, onChange }: PhoneAns
   const status =
     failed ??
     (given
-      ? 'Locked in! Watch the TV.'
+      ? ''
       : game.paused
         ? 'Paused'
         : reading
@@ -126,7 +127,7 @@ export const PhoneAnswer = ({ game, userId, now, serverNow, onChange }: PhoneAns
         )}
       </div>
       {/* Keyed by question so a half-made pick never carries over. */}
-      <PhoneInput key={q.key} q={q} given={given} locked={!!given || game.paused || waiting} dim={waiting} onSubmit={submit} />
+      {given ? <PhoneLocked /> : <PhoneInput key={q.key} q={q} locked={game.paused || waiting} dim={waiting} onSubmit={submit} />}
     </div>
   );
 };
