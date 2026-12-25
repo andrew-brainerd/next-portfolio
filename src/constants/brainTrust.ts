@@ -110,7 +110,11 @@ export const BRAIN_TRUST_AVATARS: { id: string; label: string }[] = [
   { id: 'corgi', label: 'Corgi' },
   { id: 'cat', label: 'Cat' },
   { id: 'duck', label: 'Duck' },
-  { id: 'octopus', label: 'Octopus' }
+  { id: 'octopus', label: 'Octopus' },
+  { id: 'jellyfish', label: 'Jellyfish' },
+  { id: 'monkey', label: 'Monkey' },
+  { id: 'lion', label: 'Lion' },
+  { id: 'otter', label: 'Otter' }
 ];
 
 export const BRAIN_TRUST_HOST_STYLES: { value: BrainTrustHostStyle; label: string }[] = [

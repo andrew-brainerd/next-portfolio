@@ -33,7 +33,7 @@ export const PhoneAvatar = ({ game, player, onChange }: PhoneAvatarProps) => {
     <div className={`w-full ${PHONE_PANEL}`}>
       <p className={PHONE_LABEL}>Pick your animal</p>
       <div className="mt-3 grid grid-cols-6 gap-2">
-        {BRAIN_TRUST_AVATARS.map(({ id, label }) => (
+        {BRAIN_TRUST_AVATARS.map(({ id, label }, i) => (
           <button
             key={id}
             type="button"
@@ -43,7 +43,7 @@ export const PhoneAvatar = ({ game, player, onChange }: PhoneAvatarProps) => {
             onClick={() => pick(id)}
             className={`cursor-pointer rounded-full transition active:scale-95 disabled:cursor-default ${
               taken.has(id) ? 'opacity-25 grayscale' : ''
-            } ${chosen === id ? 'ring-3 ring-bt-gold ring-offset-2 ring-offset-bt-night' : ''}`}
+            } ${i === 12 ? 'col-start-2' : ''} ${chosen === id ? 'ring-3 ring-bt-gold ring-offset-2 ring-offset-bt-night' : ''}`}
           >
             <Avatar id={id} animals={game.settings.animals} className="w-full" />
           </button>
