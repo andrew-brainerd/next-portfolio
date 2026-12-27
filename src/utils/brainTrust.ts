@@ -165,6 +165,12 @@ export const editorsLine = (game: Pick<BrainTrustGame, 'players'>): string | und
   return `Waiting for ${nameList(names)} to finish picking topics…`;
 };
 
+// Who hasn't locked in yet; their questions aren't being written (spec TK-22).
+export const pickingLine = (game: Pick<BrainTrustGame, 'players'>): string | undefined => {
+  const names = game.players.filter(p => p.picking).map(p => p.displayName);
+  return names.length ? `Waiting for ${nameList(names)} to lock in…` : undefined;
+};
+
 // How the vote to throw out a paused game stands (spec TB-38); undefined until someone votes.
 export const discardLine = (game: Pick<BrainTrustGame, 'players' | 'discard'>): string | undefined => {
   const { userIds = [], needed = 0 } = game.discard ?? {};

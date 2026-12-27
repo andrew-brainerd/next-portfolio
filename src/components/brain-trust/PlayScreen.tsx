@@ -35,7 +35,7 @@ import {
 import { BRAIN_TRUST_ROUTE, brainTrustPlayRoute } from '@/constants/routes';
 import { currentBrainTrustSession, startGuestSession, type BrainTrustSession } from '@/utils/brainTrustGuest';
 import { firebaseAuth } from '@/utils/firebase';
-import { canAnswer, editorsLine, formatPoints, formatSeconds, opensTheme, playerName, prepLabel, shortPhaseLabel, standings } from '@/utils/brainTrust';
+import { canAnswer, editorsLine, formatPoints, formatSeconds, opensTheme, pickingLine, playerName, prepLabel, shortPhaseLabel, standings } from '@/utils/brainTrust';
 import type { BrainTrustGame } from '@/types/brainTrust';
 
 interface PlayScreenProps {
@@ -245,6 +245,7 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
             </p>
             <p className="text-bt-mist">
               {editorsLine(game) ??
+                (me?.picking ? 'Pick your look and topics, then lock in.' : pickingLine(game)) ??
                 (game.autoStart ? "Everyone's in! The next game is about to start." : 'Watch the TV. The game starts when the host is ready.')}
             </p>
             {prepLabel(game) && <p className="text-sm text-bt-mist">{prepLabel(game)}</p>}

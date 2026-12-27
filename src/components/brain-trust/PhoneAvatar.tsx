@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { updateBrainTrustAvatar } from '@/api/brainTrust';
+import { lockInBrainTrust, updateBrainTrustAvatar } from '@/api/brainTrust';
 import { Avatar, avatarColorId } from '@/components/brain-trust/Avatar';
 import { GOLD_BUTTON, PHONE_LABEL, PHONE_PANEL, SMALL_BUTTON } from '@/components/brain-trust/phoneStyles';
 import {
@@ -26,7 +26,8 @@ const CHOSEN = 'ring-3 ring-bt-gold ring-offset-2 ring-offset-bt-night';
 export const PhoneAvatar = ({ game, player, onChange }: PhoneAvatarProps) => {
   const [saving, setSaving] = useState<Pick>();
   const [error, setError] = useState<string>();
-  const [locked, setLocked] = useState(false);
+  const [changing, setChanging] = useState(false);
+  const [locking, setLocking] = useState(false);
   const mine = { avatar: player.avatar, avatarColor: player.avatarColor, ...saving };
   const taken = new Map(game.players.filter(p => p.userId !== player.userId).map(p => [p.avatar, p.displayName]));
 
@@ -43,12 +44,23 @@ export const PhoneAvatar = ({ game, player, onChange }: PhoneAvatarProps) => {
     setSaving(undefined);
   };
 
-  if (locked) {
+  // Their questions get written from here on (spec TK-22).
+  const lock = async () => {
+    setChanging(false);
+    if (!player.picking) return;
+    setLocking(true);
+    const result = await lockInBrainTrust(game.id);
+    setError(result.ok ? undefined : result.message);
+    await onChange();
+    setLocking(false);
+  };
+
+  if (!player.picking && !changing) {
     return (
       <div className={`flex w-full items-center gap-3 text-left ${PHONE_PANEL}`}>
         <Avatar player={mine} animals={game.settings.animals} className="w-12" />
         <p className={`flex-1 ${PHONE_LABEL}`}>Locked in</p>
-        <button type="button" className={SMALL_BUTTON} onClick={() => setLocked(false)}>
+        <button type="button" className={SMALL_BUTTON} onClick={() => setChanging(true)}>
           Change
         </button>
       </div>
@@ -93,7 +105,8 @@ export const PhoneAvatar = ({ game, player, onChange }: PhoneAvatarProps) => {
         ))}
       </div>
       {error && <p className="mt-2 text-sm text-bt-wrong">{error}</p>}
-      <button type="button" disabled={!!saving} onClick={() => setLocked(true)} className={`mt-4 ${GOLD_BUTTON}`}>
+      {player.picking && <p className="mt-4 text-sm text-bt-mist">Your questions get written once you lock in.</p>}
+      <button type="button" disabled={!!saving || locking} onClick={lock} className={`mt-4 ${GOLD_BUTTON}`}>
         Lock in
       </button>
     </div>

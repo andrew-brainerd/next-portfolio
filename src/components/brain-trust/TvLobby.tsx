@@ -7,7 +7,7 @@ import { Avatar, furStyle } from '@/components/brain-trust/Avatar';
 import { QrCode } from '@/components/brain-trust/QrCode';
 import { TvDebate } from '@/components/brain-trust/TvDebate';
 import { rectStyle, WIDE } from '@/components/brain-trust/TvStage';
-import { brainTrustJoinUrl, editorsLine, hasRoom, prepLabel, winsLabel, writingLine } from '@/utils/brainTrust';
+import { brainTrustJoinUrl, editorsLine, hasRoom, pickingLine, prepLabel, winsLabel, writingLine } from '@/utils/brainTrust';
 import type { BrainTrustGame } from '@/types/brainTrust';
 
 const PRIMARY =
@@ -43,7 +43,8 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
   const wins = new Map(hasRoom(game) ? game.room!.players.map(p => [p.userId, p.wins]) : []);
 
   const editors = editorsLine(game);
-  const autoStarting = waiting && !writing && !editors;
+  const picking = pickingLine(game);
+  const autoStarting = waiting && !writing && !editors && !picking;
   const launching = starting || autoStarting;
 
   const requestStart = () =>
@@ -145,19 +146,19 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
               </>
             ) : game.autoStart && game.players.length > 0 ? (
               <>
-                <p className="text-[1.6cqw] font-bold text-bt-gold">Everyone&apos;s in! Starting as soon as the questions are ready…</p>
+                <p className="text-[1.6cqw] font-bold text-bt-gold">{picking ?? 'Everyone’s in! Starting as soon as the questions are ready…'}</p>
                 <button type="button" onClick={start} className={SECONDARY}>
                   Start now
                 </button>
               </>
             ) : waiting ? (
               <>
-                <p className="text-[1.4cqw] text-bt-cream">The game starts as soon as your questions are written.</p>
+                <p className="text-[1.4cqw] text-bt-cream">{picking ?? 'The game starts as soon as your questions are written.'}</p>
                 <button type="button" onClick={() => setWaiting(false)} className={SECONDARY}>
                   Cancel
                 </button>
               </>
-            ) : writing ? (
+            ) : writing || picking ? (
               <div className="flex items-center gap-[1.4cqw]">
                 <div className="flex shrink-0 items-center gap-[1cqw]">
                   <button
@@ -174,7 +175,11 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
                     Start now
                   </button>
                 </div>
-                <p className="min-w-0 text-[1.1cqw] leading-snug text-bt-mist">Start now fills the gaps with questions from past games.</p>
+                {picking ? (
+                  <p className="min-w-0 truncate text-[1.5cqw] font-bold text-bt-gold">{picking}</p>
+                ) : (
+                  <p className="min-w-0 text-[1.1cqw] leading-snug text-bt-mist">Start now fills the gaps with questions from past games.</p>
+                )}
               </div>
             ) : (
               <button type="button" disabled={game.players.length === 0} onClick={start} className={PRIMARY}>

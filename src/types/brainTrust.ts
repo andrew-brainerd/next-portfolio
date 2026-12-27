@@ -113,6 +113,8 @@ export interface BrainTrustPlayer {
   refusedInterests?: string[];
   // Has their topics open in the lobby, so the game waits (spec TK-20).
   editing?: boolean;
+  // Hasn't locked in yet, so nothing is written for them (spec TK-22).
+  picking?: boolean;
   joinedAt: number;
 }
 

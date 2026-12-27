@@ -14,6 +14,7 @@ import {
   canAnswer,
   hasRoom,
   hostPose,
+  pickingLine,
   normalizeJoinCode,
   parseTopics,
   placeTopic,
@@ -393,6 +394,11 @@ describe('waiting on people', () => {
     expect(editorsLine({ players: names('Ana', 'Bo', 'Cy').map(p => ({ ...p, editing: p.userId !== 'Bo' })) })).toBe(
       'Waiting for Ana and Cy to finish picking topics…'
     );
+  });
+
+  it('names everyone who has not locked in', () => {
+    expect(pickingLine({ players: names('Ana') })).toBeUndefined();
+    expect(pickingLine({ players: names('Ana', 'Bo').map(p => ({ ...p, picking: true })) })).toBe('Waiting for Ana and Bo to lock in…');
   });
 
   it('says how many more votes would discard the game', () => {

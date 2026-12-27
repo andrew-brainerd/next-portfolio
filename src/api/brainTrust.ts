@@ -46,7 +46,7 @@ export const createBrainTrustGame = async (input: {
 }): Promise<ApiResult<BrainTrustGame>> => apiRequest<BrainTrustGame>('post', '/brain-trust/games', input);
 
 export const joinBrainTrustGame = async (input: BrainTrustJoinInput): Promise<ApiResult<BrainTrustGame>> =>
-  apiRequest<BrainTrustGame>('post', '/brain-trust/games/join', input);
+  apiRequest<BrainTrustGame>('post', '/brain-trust/games/join', { ...input, locksIn: true });
 
 export const listBrainTrustSeats = async (code: string): Promise<ApiResult<BrainTrustSeats>> =>
   apiRequest<BrainTrustSeats>('get', `/brain-trust/games/seats/${encodeURIComponent(code)}`);
@@ -116,6 +116,9 @@ export const updateBrainTrustInterests = async (
 
 export const setBrainTrustEditing = async (gameId: string, editing: boolean): Promise<ApiResult<BrainTrustGame>> =>
   apiRequest<BrainTrustGame>('put', `/brain-trust/games/${gameId}/editing`, { editing });
+
+export const lockInBrainTrust = async (gameId: string): Promise<ApiResult<BrainTrustGame>> =>
+  apiRequest<BrainTrustGame>('put', `/brain-trust/games/${gameId}/locked`);
 
 export const voteBrainTrustDiscard = async (gameId: string, isFor: boolean): Promise<ApiResult<BrainTrustGame>> =>
   apiRequest<BrainTrustGame>('post', `/brain-trust/games/${gameId}/discard`, { in: isFor });
