@@ -114,6 +114,12 @@ export const updateBrainTrustInterests = async (
 ): Promise<ApiResult<BrainTrustGame>> =>
   apiRequest<BrainTrustGame>('put', `/brain-trust/games/${gameId}/interests`, { interests });
 
+export const setBrainTrustEditing = async (gameId: string, editing: boolean): Promise<ApiResult<BrainTrustGame>> =>
+  apiRequest<BrainTrustGame>('put', `/brain-trust/games/${gameId}/editing`, { editing });
+
+export const voteBrainTrustDiscard = async (gameId: string, isFor: boolean): Promise<ApiResult<BrainTrustGame>> =>
+  apiRequest<BrainTrustGame>('post', `/brain-trust/games/${gameId}/discard`, { in: isFor });
+
 export const updateBrainTrustName = async (gameId: string, displayName: string): Promise<ApiResult<BrainTrustGame>> =>
   apiRequest<BrainTrustGame>('put', `/brain-trust/games/${gameId}/name`, { displayName });
 

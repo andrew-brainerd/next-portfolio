@@ -4,6 +4,8 @@ import { DEFAULT_BRAIN_TRUST_SETTINGS } from '@/constants/brainTrust';
 import type { BrainTrustGame, BrainTrustPlayer } from '@/types/brainTrust';
 import {
   debateSplit,
+  discardLine,
+  editorsLine,
   advanceDue,
   againLine,
   brainTrustCues,
@@ -380,6 +382,24 @@ describe('showDelay', () => {
 
   it('never holds longer than a second, whatever the clocks say', () => {
     expect(showDelay(game('answer'), game('reveal', 90_000), 1000)).toBe(1000);
+  });
+});
+
+describe('waiting on people', () => {
+  const names = (...ids: string[]) => ids.map(id => player(id));
+
+  it('names everyone still picking topics', () => {
+    expect(editorsLine({ players: names('Ana', 'Bo') })).toBeUndefined();
+    expect(editorsLine({ players: names('Ana', 'Bo', 'Cy').map(p => ({ ...p, editing: p.userId !== 'Bo' })) })).toBe(
+      'Waiting for Ana and Cy to finish picking topics…'
+    );
+  });
+
+  it('says how many more votes would discard the game', () => {
+    const players = names('Ana', 'Bo', 'Cy', 'Di');
+    expect(discardLine({ players, discard: { userIds: [], needed: 3 } })).toBeUndefined();
+    expect(discardLine({ players, discard: { userIds: ['Ana'], needed: 3 } })).toBe('Ana voted to discard this game. 2 more votes needed.');
+    expect(discardLine({ players, discard: { userIds: ['Ana', 'Bo'], needed: 3 } })).toBe('Ana and Bo voted to discard this game. 1 more vote needed.');
   });
 });
 

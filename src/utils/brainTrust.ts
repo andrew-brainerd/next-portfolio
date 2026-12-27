@@ -155,6 +155,25 @@ export const topicStatus = (game: Pick<BrainTrustGame, 'prep'>, label: string): 
   return entry.ready > 0 ? `${entry.ready} of ${entry.needed}` : 'none yet';
 };
 
+const nameList = (names: string[]) =>
+  names.length < 3 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+
+// Who the lobby is waiting for while they pick topics (spec TK-20).
+export const editorsLine = (game: Pick<BrainTrustGame, 'players'>): string | undefined => {
+  const names = game.players.filter(p => p.editing).map(p => p.displayName);
+  if (!names.length) return undefined;
+  return `Waiting for ${nameList(names)} to finish picking topics…`;
+};
+
+// How the vote to throw out a paused game stands (spec TB-38); undefined until someone votes.
+export const discardLine = (game: Pick<BrainTrustGame, 'players' | 'discard'>): string | undefined => {
+  const { userIds = [], needed = 0 } = game.discard ?? {};
+  const names = game.players.filter(p => userIds.includes(p.userId)).map(p => p.displayName);
+  if (!names.length) return undefined;
+  const more = needed - names.length;
+  return `${nameList(names)} voted to discard this game. ${more} more ${more === 1 ? 'vote' : 'votes'} needed.`;
+};
+
 // The topics still being written about, for the TV's lobby.
 export const writingLine = (game: Pick<BrainTrustGame, 'prep'>): string | undefined => {
   const waiting = (game.prep?.topics ?? []).map(t => t.topic).filter(t => topicStatus(game, t) === 'writing…');

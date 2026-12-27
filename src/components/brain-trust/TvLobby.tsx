@@ -7,7 +7,7 @@ import { Avatar, furStyle } from '@/components/brain-trust/Avatar';
 import { QrCode } from '@/components/brain-trust/QrCode';
 import { TvDebate } from '@/components/brain-trust/TvDebate';
 import { rectStyle, WIDE } from '@/components/brain-trust/TvStage';
-import { brainTrustJoinUrl, hasRoom, prepLabel, winsLabel, writingLine } from '@/utils/brainTrust';
+import { brainTrustJoinUrl, editorsLine, hasRoom, prepLabel, winsLabel, writingLine } from '@/utils/brainTrust';
 import type { BrainTrustGame } from '@/types/brainTrust';
 
 const PRIMARY =
@@ -42,7 +42,8 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
   // Wins from the room's earlier games (spec TB-31).
   const wins = new Map(hasRoom(game) ? game.room!.players.map(p => [p.userId, p.wins]) : []);
 
-  const autoStarting = waiting && !writing;
+  const editors = editorsLine(game);
+  const autoStarting = waiting && !writing && !editors;
   const launching = starting || autoStarting;
 
   const requestStart = () =>
@@ -133,6 +134,15 @@ export const TvLobby = ({ game, isOwner, origin, onChange }: TvLobbyProps) => {
           <div className="flex items-center gap-[1.2cqw]">
             {launching ? (
               <p className="text-[1.8cqw] font-bold text-bt-gold uppercase">Warming up the host…</p>
+            ) : editors ? (
+              <>
+                {!game.autoStart && (
+                  <button type="button" onClick={() => setWaiting(!waiting)} className={waiting ? SECONDARY : PRIMARY}>
+                    {waiting ? 'Cancel' : 'Start when ready'}
+                  </button>
+                )}
+                <p className="min-w-0 truncate text-[1.5cqw] font-bold text-bt-gold">{editors}</p>
+              </>
             ) : game.autoStart && game.players.length > 0 ? (
               <>
                 <p className="text-[1.6cqw] font-bold text-bt-gold">Everyone&apos;s in! Starting as soon as the questions are ready…</p>

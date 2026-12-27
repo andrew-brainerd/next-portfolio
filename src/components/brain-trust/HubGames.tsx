@@ -35,12 +35,12 @@ export const HubGames = ({ games, userId }: HubGamesProps) => {
           <li key={game.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4">
             <div className="min-w-0">
               <p className="font-semibold text-fg">
-                {STATUS_LABEL[game.status]} · <span className="font-mono">{game.joinCode}</span>
+                {game.discarded ? 'Discarded' : STATUS_LABEL[game.status]} · <span className="font-mono">{game.joinCode}</span>
               </p>
               <p className="truncate text-sm text-muted">
                 {game.players.map(p => p.displayName).join(', ') || 'No players yet'}
-                {!open && winner && ` · ${winner.player.displayName} won with ${formatPoints(winner.score)}`}
-                {!open && mine && ` · you were #${mine.rank}`}
+                {!open && !game.discarded && winner && ` · ${winner.player.displayName} won with ${formatPoints(winner.score)}`}
+                {!open && !game.discarded && mine && ` · you were #${mine.rank}`}
               </p>
             </div>
             {open && (

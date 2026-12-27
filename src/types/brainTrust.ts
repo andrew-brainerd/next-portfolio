@@ -111,6 +111,8 @@ export interface BrainTrustPlayer {
   interests: BrainTrustInterest[];
   // Their topics this family-friendly game won't use (TN-09); their profile keeps them.
   refusedInterests?: string[];
+  // Has their topics open in the lobby, so the game waits (spec TK-20).
+  editing?: boolean;
   joinedAt: number;
 }
 
@@ -277,6 +279,9 @@ export interface BrainTrustGame {
   again?: BrainTrustAgainVote;
   // A lobby everyone voted for, starting by itself.
   autoStart?: boolean;
+  // While paused: who voted to throw the game out, and how many votes it takes (spec TB-38).
+  discard?: { userIds: string[]; needed: number };
+  discarded?: boolean;
   // Totals over the games this room has played, a finished one included (spec TB-31).
   room?: BrainTrustRoom;
   // A tie no tie-breaker settled, decided on right answers then speed.

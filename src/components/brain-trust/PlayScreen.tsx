@@ -9,6 +9,7 @@ import { JoinForm } from '@/components/brain-trust/JoinForm';
 import { OwnerControls } from '@/components/brain-trust/OwnerControls';
 import { PauseButton, PausedScreen } from '@/components/brain-trust/PauseControl';
 import { PhoneAgain } from '@/components/brain-trust/PhoneAgain';
+import { PhoneDiscard } from '@/components/brain-trust/PhoneDiscard';
 import { PhoneAnswer } from '@/components/brain-trust/PhoneAnswer';
 import { PhoneAvatar } from '@/components/brain-trust/PhoneAvatar';
 import { PhoneDebate } from '@/components/brain-trust/PhoneDebate';
@@ -34,7 +35,7 @@ import {
 import { BRAIN_TRUST_ROUTE, brainTrustPlayRoute } from '@/constants/routes';
 import { currentBrainTrustSession, startGuestSession, type BrainTrustSession } from '@/utils/brainTrustGuest';
 import { firebaseAuth } from '@/utils/firebase';
-import { canAnswer, formatPoints, formatSeconds, opensTheme, playerName, prepLabel, shortPhaseLabel, standings } from '@/utils/brainTrust';
+import { canAnswer, editorsLine, formatPoints, formatSeconds, opensTheme, playerName, prepLabel, shortPhaseLabel, standings } from '@/utils/brainTrust';
 import type { BrainTrustGame } from '@/types/brainTrust';
 
 interface PlayScreenProps {
@@ -243,7 +244,8 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
               {me ? "You're in!" : 'Watching'}
             </p>
             <p className="text-bt-mist">
-              {game.autoStart ? "Everyone's in! The next game is about to start." : 'Watch the TV. The game starts when the host is ready.'}
+              {editorsLine(game) ??
+                (game.autoStart ? "Everyone's in! The next game is about to start." : 'Watch the TV. The game starts when the host is ready.')}
             </p>
             {prepLabel(game) && <p className="text-sm text-bt-mist">{prepLabel(game)}</p>}
             <div className={`w-full ${PHONE_PANEL}`}>
@@ -372,6 +374,7 @@ export const PhoneGameView = ({ game, userId, now, serverNow, onChange, onRematc
       </main>
       {game.paused && (
         <PausedScreen game={game} onChange={onChange} canResume={!!me}>
+          {me && <PhoneDiscard game={game} userId={userId} onChange={onChange} />}
           {isOwner && <OwnerControls game={game} onChange={onChange} canPause={false} className="justify-center" buttonClassName={SMALL_BUTTON} />}
         </PausedScreen>
       )}

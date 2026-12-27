@@ -1,6 +1,6 @@
 import { QrCode } from '@/components/brain-trust/QrCode';
 import { TvDebate } from '@/components/brain-trust/TvDebate';
-import { brainTrustJoinUrl } from '@/utils/brainTrust';
+import { brainTrustJoinUrl, discardLine } from '@/utils/brainTrust';
 import type { BrainTrustGame } from '@/types/brainTrust';
 
 // A paused game covers the question; after a minute the room gets debate cards to vote on (spec TB-29).
@@ -14,6 +14,7 @@ export const TvPaused = ({ game, origin }: { game: BrainTrustGame; origin: strin
     ) : (
       <p className="text-[1.9cqw] text-bt-mist">Anyone can resume from their phone.</p>
     )}
+    {discardLine(game) && <p className="text-[1.6cqw] text-bt-coral">{discardLine(game)}</p>}
     <div className="flex items-center gap-[1.5cqw] text-left">
       <QrCode url={brainTrustJoinUrl(origin, game.joinCode)} className="size-[14cqw] shrink-0 rounded-[0.6cqw] p-[0.3cqw]" />
       <div>
