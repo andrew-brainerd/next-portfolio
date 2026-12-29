@@ -41,6 +41,13 @@ export interface MadisonTv {
   cons: string[];
 }
 
+export interface OwnedTv extends Omit<MadisonTv, 'brand'> {
+  brand: 'Roku';
+  owned: true;
+}
+
+export type AnyTv = MadisonTv | OwnedTv;
+
 export interface TvBrandReport {
   brand: TvBrand;
   verdict: string;

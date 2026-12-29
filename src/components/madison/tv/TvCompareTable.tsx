@@ -1,27 +1,31 @@
 import { TvThumb } from '@/components/madison/tv/TvSet';
 import { TV_BRAND_RELIABILITY, TV_DIMMING_LABELS } from '@/constants/madisonTv';
-import type { MadisonTv, TvWeights } from '@/types/madisonTv';
+import type { AnyTv, TvWeights } from '@/types/madisonTv';
 import { formatTvPrice, matchScore, storePrice } from '@/utils/madisonTv';
 
 interface CompareRow {
   label: string;
-  text: (tv: MadisonTv) => string;
+  text: (tv: AnyTv) => string;
   // Higher is better; rows without it have no winner
-  rank?: (tv: MadisonTv) => number;
+  rank?: (tv: AnyTv) => number;
 }
+
+const NOT_RANKED = -Infinity;
 
 const compareRowsFor = (weights: TvWeights): CompareRow[] => [
   {
     label: 'Best store price',
     text: tv => {
+      if ('owned' in tv) return 'You own it';
       const price = storePrice(tv);
       return price === null ? 'Unavailable' : formatTvPrice(price);
     },
-    rank: tv => -(storePrice(tv) ?? Infinity)
+    rank: tv => ('owned' in tv ? NOT_RANKED : -(storePrice(tv) ?? Infinity))
   },
   {
     label: 'Amazon tracker',
-    text: tv => (tv.amazon ? `${formatTvPrice(tv.amazon.price)}, ${tv.amazon.checked}` : 'No recent price')
+    text: tv =>
+      'owned' in tv ? '–' : tv.amazon ? `${formatTvPrice(tv.amazon.price)}, ${tv.amazon.checked}` : 'No recent price'
   },
   { label: 'Refresh rate', text: tv => `${tv.hz}Hz`, rank: tv => tv.hz },
   { label: 'Panel', text: tv => tv.panel },
@@ -30,33 +34,38 @@ const compareRowsFor = (weights: TvWeights): CompareRow[] => [
   { label: 'Dolby Vision', text: tv => tv.dolbyVision, rank: tv => Number(tv.dolbyVision === 'Yes') },
   {
     label: 'Brand reliability',
-    text: tv => `${TV_BRAND_RELIABILITY[tv.brand]}/100`,
-    rank: tv => TV_BRAND_RELIABILITY[tv.brand]
+    text: tv => ('owned' in tv ? 'Not in our source' : `${TV_BRAND_RELIABILITY[tv.brand]}/100`),
+    rank: tv => ('owned' in tv ? NOT_RANKED : TV_BRAND_RELIABILITY[tv.brand])
   },
   {
     label: 'Five-year coverage',
-    text: tv => (tv.costco ? 'Included at Costco' : 'Extra cost'),
+    text: tv => ('owned' in tv ? '–' : tv.costco ? 'Included at Costco' : 'Extra cost'),
     rank: tv => Number(Boolean(tv.costco))
   },
   { label: 'Smart system', text: tv => tv.os },
-  { label: 'Your match score', text: tv => String(matchScore(tv, weights)), rank: tv => matchScore(tv, weights) }
+  {
+    label: 'Your match score',
+    text: tv => ('owned' in tv ? '–' : String(matchScore(tv, weights))),
+    rank: tv => ('owned' in tv ? NOT_RANKED : matchScore(tv, weights))
+  }
 ];
 
 interface TvCompareTableProps {
-  tvs: MadisonTv[];
+  tvs: AnyTv[];
   weights: TvWeights;
   night: boolean;
 }
 
 export const TvCompareTable = ({ tvs, weights, night }: TvCompareTableProps) => (
   <div className="overflow-x-auto">
-    <table className="w-full min-w-2xl table-fixed text-left text-sm">
+    <table className={`w-full table-fixed text-left text-sm ${tvs.length > 4 ? 'min-w-3xl' : 'min-w-2xl'}`}>
       <thead>
         <tr className="align-bottom">
           <th className="w-36" />
           {tvs.map(tv => (
             <th key={tv.id} scope="col" className="p-3 font-semibold text-fg">
               <TvThumb tv={tv} night={night} className="mb-3 w-full drop-shadow-lg" />
+              {'owned' in tv && <span className="block font-normal text-muted">Your TV now</span>}
               {tv.size}&quot; {tv.brand} {tv.model}
             </th>
           ))}

@@ -3,7 +3,7 @@ import { TvThumb } from '@/components/madison/tv/TvSet';
 import { TvPriorities } from '@/components/madison/tv/TvShelfPicker';
 import { TvStores } from '@/components/madison/tv/TvStores';
 import { TvProsCons } from '@/components/madison/tv/TvUI';
-import { MADISON_TVS, TV_CEILING, TV_SALES_TAX, TV_TIERS } from '@/constants/madisonTv';
+import { CURRENT_TV, MADISON_TVS, TV_CEILING, TV_SALES_TAX, TV_TIERS } from '@/constants/madisonTv';
 import type { TvPick, TvShowroomState } from '@/types/madisonTv';
 import { closeCall, fitsCeiling, formatTvPrice, recommendTvs, tierOf, tradeOffs, withTax } from '@/utils/madisonTv';
 
@@ -134,8 +134,14 @@ export const TvPicksTab = ({ state, onChange, onShow }: TvPicksTabProps) => {
 
       <section>
         <h2 className="font-oswald text-3xl text-fg">Features</h2>
-        <p className="mt-1 mb-4 text-muted">The best value in each row is highlighted.</p>
-        <TvCompareTable tvs={contenders.map(({ tv }) => tv)} weights={state.weights} night={state.night} />
+        <p className="mt-1 mb-4 text-muted">
+          Your current TV against the top picks. The best value in each row is highlighted.
+        </p>
+        <TvCompareTable
+          tvs={[CURRENT_TV, ...contenders.map(({ tv }) => tv)]}
+          weights={state.weights}
+          night={state.night}
+        />
       </section>
 
       <section>

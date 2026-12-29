@@ -1,11 +1,11 @@
 import { TvScreen } from '@/components/madison/tv/TvScreen';
-import type { MadisonTv } from '@/types/madisonTv';
+import type { AnyTv } from '@/types/madisonTv';
 import { screenSize } from '@/utils/madisonTv';
 
 const TAB = { width: 6, height: 0.7 };
 
 interface TvSetProps {
-  tv: MadisonTv;
+  tv: AnyTv;
   night: boolean;
   on?: boolean;
 }

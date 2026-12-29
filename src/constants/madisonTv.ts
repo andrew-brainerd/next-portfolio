@@ -1,5 +1,6 @@
 import type {
   MadisonTv,
+  OwnedTv,
   TvBrand,
   TvBrandReport,
   TvPosition,
@@ -509,6 +510,25 @@ export const MADISON_TVS: MadisonTv[] = [
     ]
   }
 ];
+
+// Refresh rate and ports per TechRadar, zones per CNET's test of the 65-inch
+export const CURRENT_TV: OwnedTv = {
+  id: 'current',
+  owned: true,
+  brand: 'Roku',
+  model: 'Pro Series',
+  size: 65,
+  hz: 120,
+  dimming: 2,
+  glare: 0.4,
+  panel: 'QLED Mini-LED, 720 zones',
+  hdmi21: '2',
+  os: 'Roku',
+  dolbyVision: 'Yes',
+  frame: { side: 0.3, bottom: 0.6, color: '#1c1d1f' },
+  pros: [],
+  cons: []
+};
 
 export const TV_BRAND_REPORTS: TvBrandReport[] = [
   {

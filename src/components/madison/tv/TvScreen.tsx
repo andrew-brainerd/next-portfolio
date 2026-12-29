@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-import type { MadisonTv } from '@/types/madisonTv';
+import type { AnyTv } from '@/types/madisonTv';
 
 const GLOW = [0.85, 0.4, 0.16, 0.07] as const;
 const BLACKS = ['#23262d', '#0e1014', '#06070a', '#030406'] as const;
@@ -11,7 +11,7 @@ const STARS = Array.from({ length: 38 }, (_, i) => ({
 }));
 
 interface SceneProps {
-  tv: MadisonTv;
+  tv: AnyTv;
 }
 
 const NightScene = ({ tv }: SceneProps) => {
@@ -78,7 +78,7 @@ const GameScene = ({ tv }: SceneProps) => {
 };
 
 interface TvScreenProps extends React.SVGProps<SVGSVGElement> {
-  tv: MadisonTv;
+  tv: AnyTv;
   night?: boolean;
   on?: boolean;
 }
