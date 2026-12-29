@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_TV_SHOWROOM, MADISON_TVS, ROOM, TV_ON_MOUNT, TV_TIERS, WALL_CENTER } from '@/constants/madisonTv';
+import {
+  COUCH_FEET,
+  DEFAULT_TV_SHOWROOM,
+  MADISON_TVS,
+  ROOM,
+  TV_ON_MOUNT,
+  TV_TIERS,
+  WALL_CENTER
+} from '@/constants/madisonTv';
 import type { MadisonTv, TvTier, TvWeights } from '@/types/madisonTv';
 import {
   amazonIsLower,
   clampPosition,
+  couchView,
   matchScore,
   rankTvs,
   storePrice,
@@ -97,6 +106,29 @@ describe('viewing angles', () => {
     expect(viewingAngles(85, 8, 42).fill).toBeGreaterThan(viewingAngles(85, 14, 42).fill);
     expect(viewingAngles(85, 11, 42).tilt).toBe(0);
     expect(viewingAngles(85, 11, 64).tilt).toBeCloseTo(9.5, 1);
+  });
+});
+
+describe('couch view', () => {
+  const inPhoto = ({ x, y, width }: ReturnType<typeof couchView>) => {
+    expect(x).toBeGreaterThanOrEqual(ROOM.left);
+    expect(x + width).toBeLessThanOrEqual(ROOM.left + ROOM.width);
+    expect(y).toBeGreaterThanOrEqual(ROOM.top);
+    expect(y + (width * ROOM.height) / ROOM.width).toBeLessThanOrEqual(ROOM.top + ROOM.height + 1e-9);
+  };
+
+  it.each([COUCH_FEET.min, 11, COUCH_FEET.max])('stays inside the photo from %d feet', feet => {
+    inPhoto(couchView(feet, TV_ON_MOUNT));
+    inPhoto(couchView(feet, clampPosition(100, { height: 0, shift: 999 })));
+  });
+
+  it('shows twice as much wall from twice as far, up to the farthest seat', () => {
+    expect(couchView(16, TV_ON_MOUNT).width).toBeCloseTo(2 * couchView(8, TV_ON_MOUNT).width);
+    expect(couchView(COUCH_FEET.max, TV_ON_MOUNT).width).toBeLessThan(ROOM.width);
+  });
+
+  it('fits the largest set from the closest seat', () => {
+    expect(couchView(COUCH_FEET.min, TV_ON_MOUNT).width).toBeGreaterThan(tvDimensions(100).width);
   });
 });
 

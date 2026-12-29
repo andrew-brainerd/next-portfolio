@@ -77,6 +77,8 @@ export interface TvShowroomState {
   screenOn: boolean;
   person: boolean;
   lowCeiling: boolean;
+  fromCouch: boolean;
+  oldTv: boolean;
   position: TvPosition;
   distance: number;
   weights: TvWeights;

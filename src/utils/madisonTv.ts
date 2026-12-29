@@ -1,4 +1,5 @@
 import {
+  COUCH_VIEW_DEGREES,
   LOW_CEILING,
   PICKS_PER_TIER,
   ROOM,
@@ -65,6 +66,18 @@ export const clampPosition = (size: number, { height, shift }: TvPosition): TvPo
       Math.ceil(ROOM.wallLeft + tv.width / 2),
       Math.floor(ROOM.cornerFromMount - tv.width / 2)
     )
+  };
+};
+
+/** The part of the room photo seen from the couch, facing the TV. Closer seats show less wall, so the TV looks larger. */
+export const couchView = (distanceFeet: number, { height, shift }: TvPosition, scale = 1) => {
+  const seen = 2 * distanceFeet * 12 * Math.tan(COUCH_VIEW_DEGREES / 2 / DEGREES) * scale;
+  const width = Math.min(ROOM.width, seen);
+  const tall = (width * ROOM.height) / ROOM.width;
+  return {
+    x: between(shift - width / 2, ROOM.left, ROOM.left + ROOM.width - width),
+    y: between(-height - tall / 2, ROOM.top, ROOM.top + ROOM.height - tall),
+    width
   };
 };
 

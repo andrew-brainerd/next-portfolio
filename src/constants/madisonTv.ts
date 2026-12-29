@@ -30,6 +30,11 @@ export const ROOM = {
 } as const;
 export const LOW_CEILING = 97;
 export const TV_ON_MOUNT: TvPosition = { height: MOUNT_HEIGHT, shift: 0 };
+// Where the tour video shows it. It stood on a console, so it looks slightly larger than it would on the wall.
+export const OLD_TV = { width: 63, height: 35.5, shift: -20.5, up: 55 } as const;
+// The width of view a phone or monitor shows from the couch. At the far end it reaches the edges of the room photo.
+export const COUCH_VIEW_DEGREES = 56;
+export const COUCH_FEET = { min: 7, max: 18.5 } as const;
 export const WALL_CENTER = Math.round((ROOM.wallLeft + ROOM.cornerFromMount) / 2);
 
 // Consumer Reports 2026 predicted brand reliability, out of 100
@@ -65,6 +70,8 @@ export const DEFAULT_TV_SHOWROOM: TvShowroomState = {
   screenOn: true,
   person: false,
   lowCeiling: false,
+  fromCouch: false,
+  oldTv: false,
   position: TV_ON_MOUNT,
   distance: 11,
   weights: { hz: 3, picture: 3, size: 1, reliability: 2, price: 2, coverage: 1 },

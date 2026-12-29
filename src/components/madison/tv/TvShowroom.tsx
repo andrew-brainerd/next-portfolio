@@ -10,6 +10,7 @@ import { TvStage } from '@/components/madison/tv/TvStage';
 import { TvStores } from '@/components/madison/tv/TvStores';
 import { TvProsCons } from '@/components/madison/tv/TvUI';
 import {
+  COUCH_FEET,
   DEFAULT_TV_SHOWROOM,
   MADISON_TVS,
   MAX_COMPARE,
@@ -34,6 +35,7 @@ export const TvShowroom = () => {
     ...saved,
     weights: { ...DEFAULT_TV_SHOWROOM.weights, ...saved?.weights }
   };
+  state.distance = Math.min(state.distance, COUCH_FEET.max);
   const tv = MADISON_TVS.find(({ id }) => id === state.tvId) ?? MADISON_TVS[0];
   const scale = roomScale(state.lowCeiling);
   const position = clampPosition(tv.size * scale, state.position);
@@ -127,6 +129,11 @@ export const TvShowroom = () => {
           The room is stitched from a tour video and squared up, with people and belongings cleared from the wall. Its
           scale assumes a 9-foot wall. If yours measures 8 feet, use the 8-ft wall button: every TV looks about 11%
           bigger. The mount’s position is approximate and its weight rating is unknown.
+        </p>
+        <p>
+          “From the couch” zooms to a 56° wide view from your seat, so sizes are right relative to each other and to the
+          wall. How big it looks still depends on your screen. The dashed outline is the TV as it appeared in the video.
+          It stood on a console in front of the wall, so it looks a little larger than it was.
         </p>
         <p>
           Frame widths and colors are matched by eye to store photos. The QM7K, M97L and U65 Pro borrow a sibling

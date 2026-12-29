@@ -1,4 +1,5 @@
 import { Slider } from '@/components/madison/tv/TvUI';
+import { COUCH_FEET } from '@/constants/madisonTv';
 import type { MadisonTv } from '@/types/madisonTv';
 import { fillAdvice, tvDimensions, viewingAngles } from '@/utils/madisonTv';
 
@@ -34,8 +35,7 @@ export const SeatingPanel = ({ tv, screenHeight, distance, onDistance }: Seating
           label="Couch to screen"
           value={distance}
           display={`${distance} ft`}
-          min={7}
-          max={20}
+          {...COUCH_FEET}
           step={0.5}
           onChange={onDistance}
         />
