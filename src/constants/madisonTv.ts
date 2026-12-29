@@ -19,17 +19,18 @@ export const MAX_COMPARE = 4;
 // Inches from the wall mount and the floor, for the squared-up room photo. Assumes the wall is 9 feet high.
 export const ROOM = {
   photo: '/madison/living-room.webp',
-  left: -169,
+  left: -164,
   top: -126,
   width: 241,
   height: 158,
   wallHeight: 108,
-  wallLeft: -98,
-  cornerFromMount: 63,
+  wallLeft: -93,
+  cornerFromMount: 68,
   sofaTop: 17
 } as const;
 export const LOW_CEILING = 97;
 export const TV_ON_MOUNT: TvPosition = { height: MOUNT_HEIGHT, shift: 0 };
+export const WALL_CENTER = Math.round((ROOM.wallLeft + ROOM.cornerFromMount) / 2);
 
 // Consumer Reports 2026 predicted brand reliability, out of 100
 export const TV_BRAND_RELIABILITY: Record<TvBrand, number> = { LG: 94, Samsung: 86, Sony: 86, Hisense: 57, TCL: 56 };

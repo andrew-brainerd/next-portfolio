@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { RoomScene } from '@/components/madison/tv/RoomScene';
-import { SEATED_EYE_HEIGHT, TV_ON_MOUNT } from '@/constants/madisonTv';
+import { SEATED_EYE_HEIGHT, TV_ON_MOUNT, WALL_CENTER } from '@/constants/madisonTv';
 import type { MadisonTv, TvPosition, TvShowroomState } from '@/types/madisonTv';
 import { clampPosition, formatTvPrice, roomScale, storePrice, storesAtBestPrice } from '@/utils/madisonTv';
 
@@ -86,6 +86,13 @@ export const TvStage = ({ tv, state, position, onChange }: TvStageProps) => {
           onClick={() => onChange({ position: TV_ON_MOUNT })}
         >
           <path d="M4 5h16v11H4zM12 16v4M8 20h8" />
+        </StageButton>
+        <StageButton
+          label="Centered"
+          pressed={position.shift === WALL_CENTER}
+          onClick={() => onChange({ position: { ...position, shift: WALL_CENTER } })}
+        >
+          <path d="M3 4v16M21 4v16M8 9h8v6H8zM5 12h1M18 12h1" />
         </StageButton>
         <StageButton
           label="Eye level"

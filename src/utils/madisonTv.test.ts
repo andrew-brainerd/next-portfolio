@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_TV_SHOWROOM, MADISON_TVS, ROOM, TV_ON_MOUNT, TV_TIERS } from '@/constants/madisonTv';
+import { DEFAULT_TV_SHOWROOM, MADISON_TVS, ROOM, TV_ON_MOUNT, TV_TIERS, WALL_CENTER } from '@/constants/madisonTv';
 import type { MadisonTv, TvTier, TvWeights } from '@/types/madisonTv';
 import {
   amazonIsLower,
@@ -76,6 +76,11 @@ describe('prices', () => {
 describe('room placement', () => {
   it.each([85, 98, 100])('leaves a %i-inch set on the mount', size => {
     expect(clampPosition(size, TV_ON_MOUNT)).toEqual(TV_ON_MOUNT);
+  });
+
+  it.each([85, 98, 100])('can center a %i-inch set on the wall', size => {
+    const { shift } = clampPosition(size, { ...TV_ON_MOUNT, shift: WALL_CENTER });
+    expect(Math.abs(shift - ROOM.wallLeft - (ROOM.cornerFromMount - shift))).toBeLessThanOrEqual(1);
   });
 
   it('stops at the fireplace corner, the sofa and the ceiling', () => {

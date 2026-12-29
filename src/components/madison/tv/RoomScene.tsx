@@ -7,6 +7,9 @@ import { clampPosition, roomScale, tvDimensions, tvName } from '@/utils/madisonT
 
 const ROOM_BOX = { x: ROOM.left, y: ROOM.top, width: ROOM.width, height: ROOM.height };
 
+const PERSON_GAP = 11;
+const SOFA_EDGE = -50;
+
 const NUDGES: Record<string, TvPosition> = {
   ArrowLeft: { shift: -2, height: 0 },
   ArrowRight: { shift: 2, height: 0 },
@@ -32,6 +35,8 @@ export const RoomScene = ({ tv, position, night, screenOn, person, lowCeiling, o
   const size = tv.size * scale;
   const { width, height } = tvDimensions(size);
   const { shift, height: up } = position;
+  const leftOfTv = shift - width / 2 - PERSON_GAP;
+  const personAt = leftOfTv < SOFA_EDGE ? shift + width / 2 + PERSON_GAP : leftOfTv;
 
   const pointerInRoom = (event: React.PointerEvent): TvPosition | null => {
     const matrix = room.current?.getScreenCTM();
@@ -88,7 +93,7 @@ export const RoomScene = ({ tv, position, night, screenOn, person, lowCeiling, o
       <image href={ROOM.photo} {...ROOM_BOX} preserveAspectRatio="none" />
 
       {person && (
-        <g fill="#56636f" opacity=".85" transform={`translate(-51 5) scale(${scale})`}>
+        <g fill="#56636f" opacity=".85" transform={`translate(${personAt} 5) scale(${scale})`}>
           <circle cx="0" cy="-65.5" r="4.6" />
           <path d="M-8-56Q-8-59.500-4-59.500H4Q8-59.500 8-56L9-33H5.500L5-52 4.500-31 4 0H.6L0-29-.6 0H-4L-4.500-31-5-52-5.500-33H-9Z" />
         </g>
