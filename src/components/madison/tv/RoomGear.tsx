@@ -27,7 +27,7 @@ interface GamingPcProps {
   left: number;
 }
 
-/** A black HYTE Y70: glass on the left side, the angled corner and most of the front. */
+/** A white HYTE Y70: glass on the left side, the angled corner and most of the front. */
 export const GamingPc = ({ couchFeet, left }: GamingPcProps) => {
   const face = facePath(couchFeet);
   const { width, height, depth, fromWall } = GAMING_PC;
@@ -51,7 +51,7 @@ export const GamingPc = ({ couchFeet, left }: GamingPcProps) => {
           [left, height, front - corner],
           [left, 0, front - corner]
         )}
-        fill="#17181b"
+        fill="#c9cbd1"
       />
       <path
         d={face(
@@ -69,7 +69,7 @@ export const GamingPc = ({ couchFeet, left }: GamingPcProps) => {
           [left + corner, height, front],
           [left + corner, 0, front]
         )}
-        fill="#1b1c20"
+        fill="#e9eaee"
       />
       <path
         d={face(
@@ -88,10 +88,10 @@ export const GamingPc = ({ couchFeet, left }: GamingPcProps) => {
           [left + corner, height, front],
           [left, height, front - corner]
         )}
-        fill="#2b2d32"
+        fill="#f8f8fa"
       />
       <g transform={frontOf(couchFeet, front)}>
-        <rect x={left + corner} y={-height} width={width - corner} height={height} fill="#1b1c20" />
+        <rect x={left + corner} y={-height} width={width - corner} height={height} fill="#e9eaee" />
         <rect x={left + corner} y={-rim} width={glassRight - left - corner} height={rim - base} fill="#1d1b33" />
         <circle cx={left + 5.9} cy={-rim + 3.4} r="1.900" fill="#15151f" stroke="#7f7bff" strokeWidth=".45" />
         <circle cx={left + 5.9} cy={-rim + 3.4} r=".6" fill="#7f7bff" />
@@ -117,7 +117,7 @@ export const GamingPc = ({ couchFeet, left }: GamingPcProps) => {
             width="2.200"
             height=".5"
             rx=".25"
-            fill="#0c0d0f"
+            fill="#a9acb5"
           />
         ))}
       </g>
