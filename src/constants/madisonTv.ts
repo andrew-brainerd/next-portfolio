@@ -53,6 +53,9 @@ export const TV_TIERS: Record<TvTier, { label: string; max: number }> = {
 };
 export const TV_SHELVES = [...(Object.keys(TV_TIERS) as TvTier[]), 'all'] as const satisfies readonly TvShelf[];
 export const PICKS_PER_TIER = 3;
+export const TV_CEILING = 2000;
+// Wisconsin 5% plus Dane County 0.5%
+export const TV_SALES_TAX = 0.055;
 export const MAX_WEIGHT = 3;
 
 export const TV_PRIORITIES: Record<TvPriority, string> = {

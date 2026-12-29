@@ -14,16 +14,20 @@ import type { MadisonTv, TvTier, TvWeights } from '@/types/madisonTv';
 import {
   amazonIsLower,
   clampPosition,
+  closeCall,
   couchView,
   matchScore,
   rankTvs,
+  recommendTvs,
   storePrice,
   storesAtBestPrice,
   tierOf,
   topPicks,
+  tradeOffs,
   tvDimensions,
   tvStoreUrls,
-  viewingAngles
+  viewingAngles,
+  withTax
 } from '@/utils/madisonTv';
 
 const tv = (over: Partial<MadisonTv> = {}): MadisonTv => ({
@@ -191,5 +195,49 @@ describe('price tiers', () => {
     expect(short.at(-1)).toMatchObject({ price: 990, store: 'Amazon tracker on Dec 1, may have changed' });
     const full = topPicks([borrowed, store('a'), store('b'), store('c')], only('hz'), 'under1000');
     expect(full.map(pick => pick.tv.id)).not.toContain('amazon');
+  });
+});
+
+describe('recommendations', () => {
+  const { weights } = DEFAULT_TV_SHOWROOM;
+
+  it('recommends the best match that stays under the ceiling after tax', () => {
+    const tvs = [
+      tv({ id: 'over', hz: 165, bestBuy: 1950 }),
+      tv({ id: 'under', hz: 144, bestBuy: 1850 }),
+      tv({ id: 'slow', hz: 120, bestBuy: 900 })
+    ];
+    const { best, contenders } = recommendTvs(tvs, only('hz'));
+    expect(best?.tv.id).toBe('under');
+    expect(contenders.map(pick => pick.tv.id)).toEqual(['slow', 'under', 'over']);
+  });
+
+  it('has one contender per budget, cheapest first, with the recommended set among them', () => {
+    const { best, contenders } = recommendTvs(MADISON_TVS, weights);
+    const prices = contenders.map(({ price }) => price ?? 0);
+    expect(new Set(prices.map(tierOf)).size).toBe(4);
+    expect(prices).toEqual([...prices].sort((a, b) => a - b));
+    expect(contenders.map(pick => pick.tv.id)).toContain(best?.tv.id);
+  });
+
+  it('points out a cheaper set that scores nearly the same', () => {
+    const pick = (id: string, price: number, score: number) => ({ tv: tv({ id }), price, score, store: '' });
+    const best = pick('best', 1500, 66);
+    expect(closeCall(best, [pick('near', 1200, 65), best, pick('dearer', 2000, 70)])?.tv.id).toBe('near');
+    expect(closeCall(best, [pick('far', 1200, 50), best])).toBeUndefined();
+  });
+
+  it('lists what improves and what gets worse', () => {
+    const { gains, losses } = tradeOffs(
+      tv({ brand: 'Samsung', dimming: 1, dolbyVision: 'No' }),
+      tv({ brand: 'TCL', dimming: 3 })
+    );
+    expect(gains).toEqual(['Better contrast: Top Mini-LED', 'Dolby Vision']);
+    expect(losses).toEqual(['Brand reliability 56/100, down from 86']);
+    expect(tradeOffs(tv(), tv())).toEqual({ gains: [], losses: [] });
+  });
+
+  it('adds sales tax', () => {
+    expect(withTax(1000)).toBe(1055);
   });
 });

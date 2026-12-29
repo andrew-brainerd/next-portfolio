@@ -5,6 +5,9 @@ import {
   ROOM,
   SEATED_EYE_HEIGHT,
   TV_BRAND_RELIABILITY,
+  TV_CEILING,
+  TV_DIMMING_LABELS,
+  TV_SALES_TAX,
   TV_TIERS
 } from '@/constants/madisonTv';
 import type { MadisonTv, TvPick, TvPosition, TvPriority, TvTier, TvWeights } from '@/types/madisonTv';
@@ -155,4 +158,60 @@ export const topPicks = (tvs: readonly MadisonTv[], weights: TvWeights, tier: Tv
       store: `Amazon tracker on ${pick.tv.amazon?.checked}, may have changed`
     }));
   return [...inStores, ...onAmazon].slice(0, PICKS_PER_TIER);
+};
+
+export const withTax = (price: number) => Math.round(price * (1 + TV_SALES_TAX) * 100) / 100;
+
+export const fitsCeiling = ({ price }: TvPick) => price !== null && withTax(price) <= TV_CEILING;
+
+/** The best match that stays under the ceiling after tax, set against the winner of every budget, cheapest first. */
+export const recommendTvs = (tvs: readonly MadisonTv[], weights: TvWeights) => {
+  const best = rankTvs(tvs, weights).find(fitsCeiling);
+  const winners = (Object.keys(TV_TIERS) as TvTier[]).flatMap(tier => topPicks(tvs, weights, tier).slice(0, 1));
+  const missing = best && !winners.some(({ tv }) => tv.id === best.tv.id) ? [best] : [];
+  const contenders = [...winners, ...missing].sort((a, b) => (a.price ?? 0) - (b.price ?? 0));
+  return { best, contenders };
+};
+
+const CLOSE_CALL = 3;
+
+/** A cheaper contender that scores nearly as well as the recommended one. */
+export const closeCall = (best: TvPick, contenders: readonly TvPick[]): TvPick | undefined =>
+  contenders
+    .filter(({ price, score }) => (price ?? Infinity) < (best.price ?? 0) && best.score - score <= CLOSE_CALL)
+    .sort(byScore)[0];
+
+const GLARE_STEP = 0.2;
+
+/** What changes when you buy `to` instead of `from`. */
+export const tradeOffs = (from: MadisonTv, to: MadisonTv) => {
+  const gains: string[] = [];
+  const losses: string[] = [];
+  const weigh = (change: number, better: string, worse: string) => {
+    if (change > 0) gains.push(better);
+    if (change < 0) losses.push(worse);
+  };
+  const inches = Math.abs(to.size - from.size);
+  const glare = from.glare - to.glare;
+  const reliability = TV_BRAND_RELIABILITY[to.brand];
+  weigh(to.size - from.size, `${inches}" larger screen`, `${inches}" smaller screen`);
+  weigh(to.hz - from.hz, `${to.hz}Hz, up from ${from.hz}Hz`, `${to.hz}Hz, down from ${from.hz}Hz`);
+  weigh(
+    to.dimming - from.dimming,
+    `Better contrast: ${TV_DIMMING_LABELS[to.dimming]}`,
+    `Weaker contrast: ${TV_DIMMING_LABELS[to.dimming]}`
+  );
+  weigh(Math.abs(glare) >= GLARE_STEP ? glare : 0, 'Fewer reflections', 'More reflections');
+  weigh(Number(to.dolbyVision === 'Yes') - Number(from.dolbyVision === 'Yes'), 'Dolby Vision', 'No Dolby Vision');
+  weigh(
+    reliability - TV_BRAND_RELIABILITY[from.brand],
+    `Brand reliability ${reliability}/100, up from ${TV_BRAND_RELIABILITY[from.brand]}`,
+    `Brand reliability ${reliability}/100, down from ${TV_BRAND_RELIABILITY[from.brand]}`
+  );
+  weigh(
+    Number(Boolean(to.costco)) - Number(Boolean(from.costco)),
+    'Five-year coverage at Costco',
+    'No included five-year coverage'
+  );
+  return { gains, losses };
 };

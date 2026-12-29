@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { SeatingPanel } from '@/components/madison/tv/SeatingPanel';
 import { TvBrandsTab } from '@/components/madison/tv/TvBrandsTab';
 import { TvCompareTab } from '@/components/madison/tv/TvCompareTab';
+import { TvPicksTab } from '@/components/madison/tv/TvPicksTab';
 import { TvPriorities, TvShelfPicker } from '@/components/madison/tv/TvShelfPicker';
 import { TvStage } from '@/components/madison/tv/TvStage';
 import { TvStores } from '@/components/madison/tv/TvStores';
@@ -25,6 +26,7 @@ import { clampPosition, roomScale } from '@/utils/madisonTv';
 
 const TABS = [
   { key: 'room', label: 'In the room' },
+  { key: 'picks', label: 'Top picks' },
   { key: 'compare', label: 'Compare' },
   { key: 'brands', label: 'Brands' }
 ] as const;
@@ -70,7 +72,7 @@ export const TvShowroom = () => {
               aria-selected={tab === key}
               aria-controls="tv-panel"
               onClick={() => setTab(key)}
-              className={`min-h-10 cursor-pointer rounded-full px-4 text-sm font-medium transition-colors ${
+              className={`min-h-10 cursor-pointer rounded-full px-3 text-sm sm:px-4 font-medium transition-colors ${
                 tab === key ? 'bg-accent text-on-accent' : 'text-muted hover:text-fg'
               }`}
             >
@@ -116,6 +118,7 @@ export const TvShowroom = () => {
         )}
         {tab !== 'room' && (
           <div className="page-shell py-4">
+            {tab === 'picks' && <TvPicksTab state={state} onChange={update} onShow={show} />}
             {tab === 'compare' && <TvCompareTab state={state} onCompare={toggleCompare} />}
             {tab === 'brands' && <TvBrandsTab onShow={show} />}
           </div>
