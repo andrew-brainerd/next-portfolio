@@ -1,0 +1,138 @@
+'use client';
+
+import { useState } from 'react';
+
+import { SeatingPanel } from '@/components/madison/tv/SeatingPanel';
+import { TvBrandsTab } from '@/components/madison/tv/TvBrandsTab';
+import { TvCompareTab } from '@/components/madison/tv/TvCompareTab';
+import { TvPriorities, TvShelfPicker } from '@/components/madison/tv/TvShelfPicker';
+import { TvStage } from '@/components/madison/tv/TvStage';
+import { TvStores } from '@/components/madison/tv/TvStores';
+import { TvProsCons } from '@/components/madison/tv/TvUI';
+import {
+  DEFAULT_TV_SHOWROOM,
+  MADISON_TVS,
+  MAX_COMPARE,
+  TV_PRICES_CHECKED,
+  TV_STORAGE_KEY
+} from '@/constants/madisonTv';
+import { useLocalJson } from '@/hooks/useLocalJson';
+import type { TvShowroomState } from '@/types/madisonTv';
+import { clampPosition, roomScale } from '@/utils/madisonTv';
+
+const TABS = [
+  { key: 'room', label: 'In the room' },
+  { key: 'compare', label: 'Compare' },
+  { key: 'brands', label: 'Brands' }
+] as const;
+
+export const TvShowroom = () => {
+  const [tab, setTab] = useState<(typeof TABS)[number]['key']>('room');
+  const [saved, setSaved] = useLocalJson<Partial<TvShowroomState>>(TV_STORAGE_KEY);
+  const state: TvShowroomState = {
+    ...DEFAULT_TV_SHOWROOM,
+    ...saved,
+    weights: { ...DEFAULT_TV_SHOWROOM.weights, ...saved?.weights }
+  };
+  const tv = MADISON_TVS.find(({ id }) => id === state.tvId) ?? MADISON_TVS[0];
+  const scale = roomScale(state.lowCeiling);
+  const position = clampPosition(tv.size * scale, state.position);
+
+  const update = (change: Partial<TvShowroomState>) => setSaved({ ...state, ...change });
+  const show = (tvId: string) => {
+    update({ tvId });
+    setTab('room');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const toggleCompare = (id: string) =>
+    update({
+      compare: state.compare.includes(id)
+        ? state.compare.filter(other => other !== id)
+        : [...state.compare, id].slice(-MAX_COMPARE)
+    });
+
+  return (
+    <>
+      <div className="page-shell flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4">
+        <h1 className="font-oswald text-3xl text-fg sm:text-4xl">Madison TV</h1>
+        <div role="tablist" aria-label="View" className="flex rounded-full border border-line bg-surface p-1">
+          {TABS.map(({ key, label }) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              id={`tv-tab-${key}`}
+              aria-selected={tab === key}
+              aria-controls="tv-panel"
+              onClick={() => setTab(key)}
+              className={`min-h-10 cursor-pointer rounded-full px-4 text-sm font-medium transition-colors ${
+                tab === key ? 'bg-accent text-on-accent' : 'text-muted hover:text-fg'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div id="tv-panel" role="tabpanel" aria-labelledby={`tv-tab-${tab}`}>
+        {tab === 'room' && (
+          <>
+            <div className="lg:page-shell lg:grid lg:grid-cols-[minmax(0,1.8fr)_minmax(21rem,1fr)] lg:gap-6">
+              <TvStage tv={tv} state={state} position={position} onChange={update} />
+              <div className="relative">
+                <TvShelfPicker state={state} onChange={update} onShow={show} onCompare={toggleCompare} />
+              </div>
+            </div>
+            <div className="page-shell">
+              <div className="pt-2 pb-8 lg:pt-6">
+                <TvPriorities weights={state.weights} onChange={update} />
+              </div>
+              <section className="grid items-start gap-6 border-t border-line pt-8 lg:grid-cols-[2fr_3fr] lg:gap-10">
+                <div>
+                  <h2 className="mb-1 font-oswald text-3xl text-fg">
+                    {tv.brand} {tv.model}
+                  </h2>
+                  <p className="mb-4 text-muted">
+                    {tv.panel}, {tv.os}. HDMI 2.1: {tv.hdmi21}. Dolby Vision: {tv.dolbyVision.toLowerCase()}.
+                  </p>
+                  <TvStores tv={tv} />
+                </div>
+                <TvProsCons pros={tv.pros} cons={tv.cons} />
+              </section>
+              <SeatingPanel
+                tv={tv}
+                screenHeight={position.height / scale}
+                distance={state.distance}
+                onDistance={distance => update({ distance })}
+              />
+            </div>
+          </>
+        )}
+        {tab !== 'room' && (
+          <div className="page-shell py-4">
+            {tab === 'compare' && <TvCompareTab state={state} onCompare={toggleCompare} />}
+            {tab === 'brands' && <TvBrandsTab onShow={show} />}
+          </div>
+        )}
+      </div>
+
+      <footer className="page-shell my-10 flex flex-col gap-2 text-sm text-muted">
+        <p>
+          Costco and Best Buy prices were read on {TV_PRICES_CHECKED}, before tax, for the Madison area. Amazon prices
+          come from third-party trackers on the dates shown, so they don’t count toward the best price or the ranking.
+          They only fill a budget that has fewer than three store picks.
+        </p>
+        <p>
+          The room is stitched from a tour video and squared up, with people and belongings cleared from the wall. Its
+          scale assumes a 9-foot wall. If yours measures 8 feet, use the 8-ft wall button: every TV looks about 11%
+          bigger. The mount’s position is approximate and its weight rating is unknown.
+        </p>
+        <p>
+          Frame widths and colors are matched by eye to store photos. The QM7K, M97L and U65 Pro borrow a sibling
+          model’s frame. The glow and window reflections illustrate each panel type. They aren’t measurements.
+        </p>
+      </footer>
+    </>
+  );
+};

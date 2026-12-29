@@ -1,0 +1,141 @@
+import { describe, expect, it } from 'vitest';
+
+import { DEFAULT_TV_SHOWROOM, MADISON_TVS, ROOM, TV_ON_MOUNT, TV_TIERS } from '@/constants/madisonTv';
+import type { MadisonTv, TvTier, TvWeights } from '@/types/madisonTv';
+import {
+  amazonIsLower,
+  clampPosition,
+  matchScore,
+  rankTvs,
+  storePrice,
+  storesAtBestPrice,
+  tierOf,
+  topPicks,
+  tvDimensions,
+  tvStoreUrls,
+  viewingAngles
+} from '@/utils/madisonTv';
+
+const tv = (over: Partial<MadisonTv> = {}): MadisonTv => ({
+  id: 'x',
+  brand: 'LG',
+  model: 'X1 / X1 Pro',
+  size: 85,
+  hz: 144,
+  dimming: 1,
+  glare: 0,
+  panel: '',
+  hdmi21: '4',
+  frame: { side: 0, bottom: 0, color: '' },
+  os: '',
+  dolbyVision: 'Yes',
+  pros: [],
+  cons: [],
+  ...over
+});
+
+const only = (key: keyof TvWeights): TvWeights => ({
+  hz: 0,
+  picture: 0,
+  size: 0,
+  reliability: 0,
+  price: 0,
+  coverage: 0,
+  [key]: 5
+});
+
+describe('prices', () => {
+  it('takes the lower store price and leaves Amazon out', () => {
+    const set = tv({ costco: { price: 1200 }, bestBuy: 1100, amazon: { price: 900, checked: 'Dec 1', source: '' } });
+    expect(storePrice(set)).toBe(1100);
+    expect(storesAtBestPrice(set)).toBe('Best Buy');
+    expect(amazonIsLower(set)).toBe(true);
+  });
+
+  it('names both stores on a tie and ignores a rounding difference on Amazon', () => {
+    const set = tv({
+      costco: { price: 1199.99 },
+      bestBuy: 1199.99,
+      amazon: { price: 1197.99, checked: 'Dec 1', source: '' }
+    });
+    expect(storesAtBestPrice(set)).toBe('Costco, Best Buy');
+    expect(amazonIsLower(set)).toBe(false);
+  });
+
+  it('has no price when no store sells it', () => {
+    expect(storePrice(tv())).toBeNull();
+    expect(storesAtBestPrice(tv())).toBe('');
+  });
+
+  it('links to the Amazon product when known and to a search otherwise', () => {
+    expect(tvStoreUrls(tv({ asin: 'B0' })).amazon).toBe('https://www.amazon.com/dp/B0');
+    expect(tvStoreUrls(tv()).amazon).toBe('https://www.amazon.com/s?k=LG%2085%20inch%20X1');
+  });
+});
+
+describe('room placement', () => {
+  it.each([85, 98, 100])('leaves a %i-inch set on the mount', size => {
+    expect(clampPosition(size, TV_ON_MOUNT)).toEqual(TV_ON_MOUNT);
+  });
+
+  it('stops at the fireplace corner, the sofa and the ceiling', () => {
+    const { width, height } = tvDimensions(98);
+    const far = clampPosition(98, { height: 999, shift: 999 });
+    expect(far.shift + width / 2).toBeLessThanOrEqual(ROOM.cornerFromMount);
+    expect(far.height + height / 2).toBeLessThanOrEqual(ROOM.wallHeight);
+    expect(clampPosition(98, { height: 0, shift: 0 }).height - height / 2).toBeGreaterThanOrEqual(ROOM.sofaTop);
+  });
+});
+
+describe('viewing angles', () => {
+  it('fills more of the view up close and is level at eye height', () => {
+    expect(viewingAngles(85, 8, 42).fill).toBeGreaterThan(viewingAngles(85, 14, 42).fill);
+    expect(viewingAngles(85, 11, 42).tilt).toBe(0);
+    expect(viewingAngles(85, 11, 64).tilt).toBeCloseTo(9.5, 1);
+  });
+});
+
+describe('ranking', () => {
+  it('follows the one priority that has weight', () => {
+    expect(matchScore(tv({ hz: 165 }), only('hz'))).toBe(100);
+    expect(matchScore(tv({ dimming: 0 }), only('picture'))).toBe(0);
+    expect(matchScore(tv({ costco: { price: 1 } }), only('coverage'))).toBe(100);
+  });
+
+  it('scores zero when nothing matters', () => {
+    expect(matchScore(tv(), { ...only('hz'), hz: 0 })).toBe(0);
+  });
+
+  it('puts sets no store has last, whatever they score', () => {
+    const ranked = rankTvs([tv({ id: 'gone', hz: 165 }), tv({ id: 'here', hz: 120, bestBuy: 1000 })], only('hz'));
+    expect(ranked.map(pick => pick.tv.id)).toEqual(['here', 'gone']);
+  });
+});
+
+describe('price tiers', () => {
+  it('splits at the top of each range', () => {
+    expect([1000, 1000.01, 1300, 1699.99, 1700.01].map(tierOf)).toEqual([
+      'under1000',
+      'to1300',
+      'to1300',
+      'to1700',
+      'over1700'
+    ]);
+  });
+
+  it.each(Object.keys(TV_TIERS) as TvTier[])('has three picks for %s', tier => {
+    const picks = topPicks(MADISON_TVS, DEFAULT_TV_SHOWROOM.weights, tier);
+    expect(picks).toHaveLength(3);
+    picks.forEach(({ price }) => expect(tierOf(price ?? 0)).toBe(tier));
+  });
+
+  it('borrows an Amazon price only when stores leave a gap, and says so', () => {
+    const amazon = { price: 990, checked: 'Dec 1', source: '' };
+    const borrowed = tv({ id: 'amazon', bestBuy: 1200, amazon });
+    const store = (id: string) => tv({ id, bestBuy: 900 });
+    const short = topPicks([borrowed, store('a'), store('b')], only('hz'), 'under1000');
+    expect(short.at(-1)).toMatchObject({ price: 990, store: 'Amazon tracker on Dec 1, may have changed' });
+    const full = topPicks([borrowed, store('a'), store('b'), store('c')], only('hz'), 'under1000');
+    expect(full.map(pick => pick.tv.id)).not.toContain('amazon');
+  });
+});

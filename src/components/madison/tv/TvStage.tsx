@@ -1,0 +1,114 @@
+import type { ReactNode } from 'react';
+
+import { RoomScene } from '@/components/madison/tv/RoomScene';
+import { SEATED_EYE_HEIGHT, TV_ON_MOUNT } from '@/constants/madisonTv';
+import type { MadisonTv, TvPosition, TvShowroomState } from '@/types/madisonTv';
+import { clampPosition, formatTvPrice, roomScale, storePrice, storesAtBestPrice } from '@/utils/madisonTv';
+
+interface StageButtonProps {
+  label: string;
+  pressed: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}
+
+const StageButton = ({ label, pressed, onClick, children }: StageButtonProps) => (
+  <button
+    type="button"
+    aria-pressed={pressed}
+    aria-label={label}
+    title={label}
+    onClick={onClick}
+    className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3 text-sm font-medium shadow-lg backdrop-blur-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+      pressed ? 'bg-accent text-on-accent' : 'bg-surface/85 text-fg hover:bg-surface'
+    }`}
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      className="h-5 w-5"
+    >
+      {children}
+    </svg>
+    <span className="hidden xl:inline">{label}</span>
+  </button>
+);
+
+interface TvStageProps {
+  tv: MadisonTv;
+  state: TvShowroomState;
+  position: TvPosition;
+  onChange: (change: Partial<TvShowroomState>) => void;
+}
+
+export const TvStage = ({ tv, state, position, onChange }: TvStageProps) => {
+  const { night, screenOn, person, lowCeiling } = state;
+  const scale = roomScale(lowCeiling);
+  const price = storePrice(tv);
+  const eyeLevel = clampPosition(tv.size * scale, { height: SEATED_EYE_HEIGHT * scale, shift: position.shift });
+
+  return (
+    <section
+      aria-label="Living room"
+      className="relative h-[26rem] overflow-hidden sm:h-auto sm:aspect-[241/158] lg:rounded-2xl"
+    >
+      <RoomScene
+        tv={tv}
+        position={position}
+        night={night}
+        screenOn={screenOn}
+        person={person}
+        lowCeiling={lowCeiling}
+        onMove={next => onChange({ position: next })}
+      />
+
+      <div className="absolute inset-x-3 top-3 flex flex-wrap justify-end gap-2 sm:inset-x-4 sm:top-4">
+        <StageButton label="Night" pressed={night} onClick={() => onChange({ night: !night })}>
+          <path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z" />
+        </StageButton>
+        <StageButton label="Screen" pressed={screenOn} onClick={() => onChange({ screenOn: !screenOn })}>
+          <path d="M12 3v9M6.300 6.800a8 8 0 1 0 11.400 0" />
+        </StageButton>
+        <StageButton label={'5\'10"'} pressed={person} onClick={() => onChange({ person: !person })}>
+          <path d="M12 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM8 10h8M12 10v5m0 0-2.500 6M12 15l2.500 6" />
+        </StageButton>
+        <StageButton label="8-ft wall" pressed={lowCeiling} onClick={() => onChange({ lowCeiling: !lowCeiling })}>
+          <path d="M4 4h16M4 20h16M12 8v8m0-8-2.500 2.500M12 8l2.500 2.500M12 16l-2.500-2.500M12 16l2.500-2.500" />
+        </StageButton>
+        <StageButton
+          label="On mount"
+          pressed={position.shift === 0 && position.height === TV_ON_MOUNT.height}
+          onClick={() => onChange({ position: TV_ON_MOUNT })}
+        >
+          <path d="M4 5h16v11H4zM12 16v4M8 20h8" />
+        </StageButton>
+        <StageButton
+          label="Eye level"
+          pressed={position.height === eyeLevel.height}
+          onClick={() => onChange({ position: eyeLevel })}
+        >
+          <path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12ZM12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5Z" />
+        </StageButton>
+      </div>
+
+      <div className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] rounded-2xl bg-surface/85 px-4 py-3 shadow-lg backdrop-blur-md sm:bottom-5 sm:left-5 sm:px-5">
+        <h2 className="font-oswald text-2xl leading-tight text-fg sm:text-3xl">
+          {tv.brand} {tv.model}
+        </h2>
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-3 text-muted">
+          <span className="font-oswald text-xl text-link sm:text-2xl">
+            {price === null ? 'Unavailable' : formatTvPrice(price)}
+          </span>
+          <span className="text-sm">
+            {[storesAtBestPrice(tv), `${tv.size}"`, `${tv.hz}Hz`].filter(Boolean).join(' · ')}
+          </span>
+        </p>
+      </div>
+    </section>
+  );
+};
