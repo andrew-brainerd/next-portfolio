@@ -87,6 +87,7 @@ export const DEFAULT_TV_SHOWROOM: TvShowroomState = {
   oldTv: false,
   stand: false,
   pc: false,
+  pcSide: 'right',
   ps5: false,
   position: TV_ON_MOUNT,
   distance: 11,

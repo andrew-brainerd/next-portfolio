@@ -77,6 +77,8 @@ export interface TvPick {
   store: string;
 }
 
+export type PcSide = 'left' | 'right';
+
 export interface TvShowroomState {
   tvId: string;
   shelf: TvShelf;
@@ -89,6 +91,7 @@ export interface TvShowroomState {
   stand: boolean;
   // Shown only with the stand
   pc: boolean;
+  pcSide: PcSide;
   ps5: boolean;
   position: TvPosition;
   distance: number;

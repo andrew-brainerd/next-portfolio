@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   COUCH_FEET,
   DEFAULT_TV_SHOWROOM,
+  GAMING_PC,
   MADISON_TVS,
   PS5,
   ROOM,
@@ -127,9 +128,16 @@ describe('TV stand', () => {
   });
 
   it('has room for the computer unless it is pushed toward the fireplace', () => {
-    expect(pcSpot(0, 1).fits).toBe(true);
-    expect(pcSpot(WALL_CENTER, 1).fits).toBe(true);
-    expect(pcSpot(10, 1).fits).toBe(false);
+    expect(pcSpot(0, 1, 'right').fits).toBe(true);
+    expect(pcSpot(WALL_CENTER, 1, 'right').fits).toBe(true);
+    expect(pcSpot(10, 1, 'right').fits).toBe(false);
+  });
+
+  it('puts the computer clear of the stand on either side', () => {
+    expect(pcSpot(0, 1, 'right').left).toBeGreaterThan(TV_STAND.width / 2);
+    const { left, fits } = pcSpot(0, 1, 'left');
+    expect(fits).toBe(true);
+    expect(left + GAMING_PC.width).toBeLessThan(-TV_STAND.width / 2);
   });
 
   it('is brought into the couch view without cutting off the TV', () => {

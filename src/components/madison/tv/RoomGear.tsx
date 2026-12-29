@@ -27,7 +27,7 @@ interface GamingPcProps {
   left: number;
 }
 
-/** A white HYTE Y70: glass on the left side, the angled corner and most of the front. */
+/** A white HYTE Y70: glass on its left side, the angled corner and most of the front, and a solid right side. */
 export const GamingPc = ({ couchFeet, left }: GamingPcProps) => {
   const face = facePath(couchFeet);
   const { width, height, depth, fromWall } = GAMING_PC;
@@ -44,24 +44,33 @@ export const GamingPc = ({ couchFeet, left }: GamingPcProps) => {
         fill="#000"
         opacity=".4"
       />
-      <path
-        d={face(
-          [left, 0, fromWall],
-          [left, height, fromWall],
-          [left, height, front - corner],
-          [left, 0, front - corner]
-        )}
-        fill="#c9cbd1"
-      />
-      <path
-        d={face(
-          [left, base, fromWall + 1],
-          [left, rim, fromWall + 1],
-          [left, rim, front - corner],
-          [left, base, front - corner]
-        )}
-        fill="#3a3566"
-      />
+      {left > 0 ? (
+        <>
+          <path
+            d={face(
+              [left, 0, fromWall],
+              [left, height, fromWall],
+              [left, height, front - corner],
+              [left, 0, front - corner]
+            )}
+            fill="#c9cbd1"
+          />
+          <path
+            d={face(
+              [left, base, fromWall + 1],
+              [left, rim, fromWall + 1],
+              [left, rim, front - corner],
+              [left, base, front - corner]
+            )}
+            fill="#3a3566"
+          />
+        </>
+      ) : (
+        <path
+          d={face([right, 0, fromWall], [right, height, fromWall], [right, height, front], [right, 0, front])}
+          fill="#c9cbd1"
+        />
+      )}
       <path
         d={face(
           [left, 0, front - corner],

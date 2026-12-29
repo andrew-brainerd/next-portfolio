@@ -15,7 +15,16 @@ import {
   TV_STAND,
   TV_TIERS
 } from '@/constants/madisonTv';
-import type { MadisonTv, TvPick, TvPosition, TvPriority, TvShowroomState, TvTier, TvWeights } from '@/types/madisonTv';
+import type {
+  MadisonTv,
+  PcSide,
+  TvPick,
+  TvPosition,
+  TvPriority,
+  TvShowroomState,
+  TvTier,
+  TvWeights
+} from '@/types/madisonTv';
 
 // Height of the view the buttons cover
 const TOOLBAR_SHARE = 0.12;
@@ -74,12 +83,13 @@ export const lowestTv = ({ stand, ps5 }: Pick<TvShowroomState, 'stand' | 'ps5'>,
 export const standGap = (size: number, { height }: TvPosition, scale: number) =>
   (height - tvDimensions(size * scale).height / 2) / scale - TV_STAND.height;
 
-/** Real inches of floor from the stand to the fireplace base, and where the case sits in them. */
-export const pcSpot = (shift: number, scale: number) => {
-  const floor = (HEARTH_CORNER - shift) / scale - TV_STAND.width / 2;
+/** Real inches of floor beside the stand, to the fireplace base or the end of the wall, and where the case sits in them. */
+export const pcSpot = (shift: number, scale: number, side: PcSide) => {
+  const reach = side === 'right' ? HEARTH_CORNER - shift : shift - ROOM.wallLeft;
+  const floor = reach / scale - TV_STAND.width / 2;
   const spare = floor - GAMING_PC.width;
-  const gap = between(spare / 2, GAMING_PC.gap.min, GAMING_PC.gap.max);
-  return { floor, fits: spare >= 0, left: TV_STAND.width / 2 + gap };
+  const near = TV_STAND.width / 2 + between(spare / 2, GAMING_PC.gap.min, GAMING_PC.gap.max);
+  return { floor, fits: spare >= 0, left: side === 'right' ? near : -near - GAMING_PC.width };
 };
 
 /** Keeps the whole set on the wall: above the sofa (or the stand), under the ceiling and clear of the fireplace corner. */

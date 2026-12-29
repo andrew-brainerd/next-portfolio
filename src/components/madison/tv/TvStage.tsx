@@ -71,10 +71,10 @@ interface TvStageProps {
 }
 
 export const TvStage = ({ tv, state, position, lowest, onChange }: TvStageProps) => {
-  const { night, screenOn, person, lowCeiling, fromCouch, oldTv, stand, pc, ps5, distance } = state;
+  const { night, screenOn, person, lowCeiling, fromCouch, oldTv, stand, pc, pcSide, ps5, distance } = state;
   const scale = roomScale(lowCeiling);
   const price = storePrice(tv);
-  const floor = pcSpot(position.shift, scale);
+  const floor = pcSpot(position.shift, scale, pcSide);
   const gap = standGap(tv.size, position, scale);
   const eyeLevel = clampPosition(tv.size * scale, { height: SEATED_EYE_HEIGHT * scale, shift: position.shift }, lowest);
 
@@ -94,6 +94,7 @@ export const TvStage = ({ tv, state, position, lowest, onChange }: TvStageProps)
           oldTv={oldTv}
           stand={stand}
           pc={pc}
+          pcSide={pcSide}
           ps5={ps5}
           lowest={lowest}
           couchFeet={fromCouch ? distance : null}
@@ -170,6 +171,11 @@ export const TvStage = ({ tv, state, position, lowest, onChange }: TvStageProps)
         <Chip selected={stand && pc} onClick={() => onChange(stand && pc ? { pc: false } : { pc: true, stand: true })}>
           Computer
         </Chip>
+        {stand && pc && (
+          <Chip selected={pcSide === 'left'} onClick={() => onChange({ pcSide: pcSide === 'left' ? 'right' : 'left' })}>
+            Computer on the left
+          </Chip>
+        )}
         <Chip
           selected={stand && ps5}
           onClick={() => onChange(stand && ps5 ? { ps5: false } : { ps5: true, stand: true })}
@@ -197,8 +203,9 @@ export const TvStage = ({ tv, state, position, lowest, onChange }: TvStageProps)
           {pc && (
             <p className={floor.fits ? undefined : 'text-danger'}>
               {pcVerdict(floor)}: it’s {GAMING_PC.width}″ wide, and there’s about {Math.max(0, floor.floor).toFixed(0)}″
-              between the stand and the fireplace base.
-              {!floor.fits && ' Move the TV and stand left.'}
+              between the stand and
+              {pcSide === 'left' ? ' the end of the wall' : ' the fireplace base'}.
+              {!floor.fits && ` Move the TV and stand ${pcSide === 'left' ? 'right' : 'left'}.`}
             </p>
           )}
           {ps5 && (
