@@ -7,6 +7,9 @@ export interface MoveSettings {
   moveDate?: string;
   origin: string;
   destination: string;
+  // The home (a listing id) and the TV we've chosen
+  homeId?: string;
+  tvId?: string;
 }
 
 export interface MoveCategory {
@@ -71,6 +74,8 @@ export interface MoveSettingsInput {
   moveDate?: string | null;
   origin?: string;
   destination?: string;
+  homeId?: string | null;
+  tvId?: string | null;
 }
 
 export interface MoveBudget {

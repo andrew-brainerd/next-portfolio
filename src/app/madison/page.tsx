@@ -6,6 +6,7 @@ import { cookies } from 'next/headers';
 import { getMoveBoard } from '@/api/move';
 import { isWeddingAdmin } from '@/api/weddingAccount';
 import { getZillowProperties } from '@/api/zillow';
+import { MadisonChooser, type MadisonOption } from '@/components/madison/MadisonChooser';
 import { MadisonSkyline } from '@/components/madison/MadisonSkyline';
 import { MadisonTile } from '@/components/madison/MadisonTile';
 import { TvThumb } from '@/components/madison/tv/TvSet';
@@ -20,11 +21,20 @@ import {
   ZILLOW_TOUR_ROUTE,
   zillowPropertyRoute
 } from '@/constants/routes';
+import type { MadisonTv } from '@/types/madisonTv';
 import type { MoveBoard } from '@/types/move';
 import type { ZillowProperty } from '@/types/zillow';
-import { formatTvPrice, recommendTvs, tvName } from '@/utils/madisonTv';
+import { formatTvPrice, rankTvs, recommendTvs, storePrice, tvName } from '@/utils/madisonTv';
 import { dueLabel, formatLongDate, moveCountdown, nextUp, progressOf } from '@/utils/move';
-import { cardPhoto, formatCommuteRange, formatRent, getCommuteRange, ourTop, shortAddress } from '@/utils/zillow';
+import {
+  cardPhoto,
+  formatCommuteRange,
+  formatRent,
+  getCommuteRange,
+  hasStreetAddress,
+  ourTop,
+  shortAddress
+} from '@/utils/zillow';
 
 const DESCRIPTION = 'Homes for rent and a TV for the living room in Madison, Wisconsin';
 const MOSAIC_PHOTOS = 5;
@@ -51,6 +61,32 @@ const homesSummary = (homes: ZillowProperty[]) => {
   const count = `${homes.length} ${homes.length === 1 ? 'home' : 'homes'} saved`;
   return commute ? `${count} · ${formatCommuteRange(commute)} drive to work` : count;
 };
+
+const homeLabel = ({ address }: ZillowProperty) =>
+  hasStreetAddress(address) ? shortAddress(address) : 'No address listed';
+
+const homeOptions = (homes: ZillowProperty[]): MadisonOption[] =>
+  [...homes]
+    .sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.address.localeCompare(b.address))
+    .map(home => ({
+      id: home.id,
+      label: homeLabel(home),
+      detail: `${home.rank != null ? `#${home.rank} · ` : ''}${formatRent(home.monthlyRent)}/mo`,
+      picture: home.image && <Image src={cardPhoto(home.image)} alt="" fill sizes="8rem" className="object-cover" />
+    }));
+
+const tvPriceLabel = (tv: MadisonTv) => {
+  const price = storePrice(tv);
+  return price === null ? 'unavailable right now' : formatTvPrice(price);
+};
+
+const tvOptions = (): MadisonOption[] =>
+  rankTvs(MADISON_TVS, DEFAULT_TV_SHOWROOM.weights).map(({ tv }) => ({
+    id: tv.id,
+    label: tvName(tv),
+    detail: tvPriceLabel(tv),
+    picture: <TvThumb tv={tv} night={false} className="w-full p-1" />
+  }));
 
 interface HomeMosaicProps {
   photos: string[];
@@ -114,8 +150,11 @@ export default async function MadisonPage() {
   const today = todayInMadison();
   const homes = (all ?? []).filter(home => home.monthlyRent && !home.hidden);
   const photos = homes.flatMap(home => (home.image ? [home.image] : [])).slice(0, MOSAIC_PHOTOS);
-  const [topHome] = isMember ? ourTop(homes, 1) : [];
+  const chosenHome = all?.find(home => home.id === board?.settings.homeId);
+  const home = chosenHome ?? (isMember ? ourTop(homes, 1)[0] : undefined);
   const { best } = recommendTvs(MADISON_TVS, DEFAULT_TV_SHOWROOM.weights);
+  const chosenTv = MADISON_TVS.find(({ id }) => id === board?.settings.tvId);
+  const tv = chosenTv ?? best?.tv;
   const moveDate = board?.settings.moveDate;
   const countdown = moveDate ? moveCountdown(moveDate, today) : null;
 
@@ -160,33 +199,41 @@ export default async function MadisonPage() {
           href={MADISON_TV_ROUTE}
           title="Living room TV"
           summary={
-            best ? `Top pick: ${tvName(best.tv)}, ${formatTvPrice(best.price ?? 0)}` : 'Gaming TVs, drawn to scale'
+            tv
+              ? `${chosenTv ? 'Our choice' : 'Top pick'}: ${tvName(tv)}, ${tvPriceLabel(tv)}`
+              : 'Gaming TVs, drawn to scale'
           }
           picture={
-            best && (
+            tv && (
               <div className="flex flex-1 items-center justify-center bg-surface-raised p-6">
-                <TvThumb tv={best.tv} night={false} className="w-full max-w-md drop-shadow-xl" />
+                <TvThumb tv={tv} night={false} className="w-full max-w-md drop-shadow-xl" />
               </div>
             )
           }
-        />
+        >
+          {board && <MadisonChooser field="tvId" noun="TV" options={tvOptions()} chosenId={chosenTv?.id} />}
+        </MadisonTile>
 
         {isMember && <MoveTile board={board} today={today} />}
 
-        {topHome && (
+        {isMember && (board || home) && (
           <MadisonTile
-            href={zillowPropertyRoute(topHome.id)}
-            title="Our top home"
-            summary={`${shortAddress(topHome.address)} · ${formatRent(topHome.monthlyRent)}/mo`}
+            href={home ? zillowPropertyRoute(home.id) : ZILLOW_ROUTE}
+            title={home && !chosenHome ? 'Our top home' : 'Our home'}
+            summary={home ? `${homeLabel(home)} · ${formatRent(home.monthlyRent || home.price)}/mo` : 'Not chosen yet'}
             picture={
-              topHome.image && (
+              home?.image && (
                 <div className="relative min-h-56 flex-1 bg-surface-raised">
-                  <Image src={cardPhoto(topHome.image)} alt="" fill sizes="66vw" className="object-cover" />
+                  <Image src={cardPhoto(home.image)} alt="" fill sizes="66vw" className="object-cover" />
                 </div>
               )
             }
             className="lg:col-span-2"
-          />
+          >
+            {board && (
+              <MadisonChooser field="homeId" noun="home" options={homeOptions(homes)} chosenId={chosenHome?.id} />
+            )}
+          </MadisonTile>
         )}
       </div>
     </>
