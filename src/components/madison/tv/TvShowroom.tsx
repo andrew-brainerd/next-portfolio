@@ -16,14 +16,12 @@ import {
   DEFAULT_TV_SHOWROOM,
   MADISON_TVS,
   MAX_COMPARE,
-  ROOM,
   TV_PRICES_CHECKED,
-  TV_STAND,
   TV_STORAGE_KEY
 } from '@/constants/madisonTv';
 import { useLocalJson } from '@/hooks/useLocalJson';
 import type { TvShowroomState } from '@/types/madisonTv';
-import { clampPosition, roomScale } from '@/utils/madisonTv';
+import { clampPosition, lowestTv, roomScale } from '@/utils/madisonTv';
 
 const TABS = [
   { key: 'room', label: 'In the room' },
@@ -43,7 +41,7 @@ export const TvShowroom = () => {
   state.distance = Math.min(state.distance, COUCH_FEET.max);
   const tv = MADISON_TVS.find(({ id }) => id === state.tvId) ?? MADISON_TVS[0];
   const scale = roomScale(state.lowCeiling);
-  const lowest = state.stand ? TV_STAND.height * scale : ROOM.sofaTop;
+  const lowest = lowestTv(state, scale);
   const position = clampPosition(tv.size * scale, state.position, lowest);
 
   const update = (change: Partial<TvShowroomState>) => setSaved({ ...state, ...change });
@@ -144,7 +142,9 @@ export const TvShowroom = () => {
           “From the couch” zooms to a 56° wide view from your seat, so sizes are right relative to each other and to the
           wall. How big it looks still depends on your screen. The dashed outline is the TV as it appeared in the video.
           It stood on a console in front of the wall, so it looks a little larger than it was. The TV stand is drawn
-          from its listed size, 71.38″ wide, 26.57″ high and 18.7″ deep, and Eye level stops at its top.
+          from its listed size, 71.38″ wide, 26.57″ high and 18.7″ deep, and Eye level stops at its top. The computer is
+          a HYTE Y70, 12.6″ wide, 18.5″ high and 18.5″ deep. The PlayStation is the original PS5, the largest one, lying
+          flat.
         </p>
         <p>
           Frame widths and colors are matched by eye to store photos. The QM7K, M97L and U65 Pro borrow a sibling

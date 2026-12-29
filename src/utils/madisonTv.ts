@@ -1,16 +1,21 @@
 import {
   COUCH_VIEW_DEGREES,
+  GAMING_PC,
+  HEARTH_CORNER,
   LOW_CEILING,
   PICKS_PER_TIER,
+  PS5,
   ROOM,
   SEATED_EYE_HEIGHT,
+  TOUR_CAMERA,
   TV_BRAND_RELIABILITY,
   TV_CEILING,
   TV_DIMMING_LABELS,
   TV_SALES_TAX,
+  TV_STAND,
   TV_TIERS
 } from '@/constants/madisonTv';
-import type { MadisonTv, TvPick, TvPosition, TvPriority, TvTier, TvWeights } from '@/types/madisonTv';
+import type { MadisonTv, TvPick, TvPosition, TvPriority, TvShowroomState, TvTier, TvWeights } from '@/types/madisonTv';
 
 // Height of the view the buttons cover
 const TOOLBAR_SHARE = 0.12;
@@ -56,6 +61,26 @@ const between = (n: number, min: number, max: number) => Math.max(min, Math.min(
 
 /** How much larger a TV looks in the room photo than at the assumed 9-foot wall height. */
 export const roomScale = (lowCeiling: boolean) => (lowCeiling ? ROOM.wallHeight / LOW_CEILING : 1);
+
+/** Where the room is seen from, in inches from the wall and the floor. */
+export const roomCamera = (couchFeet: number | null) =>
+  couchFeet === null ? TOUR_CAMERA : { away: couchFeet * 12, height: SEATED_EYE_HEIGHT };
+
+/** The lowest the bottom of the TV can go, in photo inches: the sofa, the stand, or a PS5 on it with room for air. */
+export const lowestTv = ({ stand, ps5 }: Pick<TvShowroomState, 'stand' | 'ps5'>, scale: number) =>
+  stand ? (TV_STAND.height + (ps5 ? PS5.height + PS5.air : 0)) * scale : ROOM.sofaTop;
+
+/** Real inches between the top of the stand and the bottom of the TV. */
+export const standGap = (size: number, { height }: TvPosition, scale: number) =>
+  (height - tvDimensions(size * scale).height / 2) / scale - TV_STAND.height;
+
+/** Real inches of floor from the stand to the fireplace base, and where the case sits in them. */
+export const pcSpot = (shift: number, scale: number) => {
+  const floor = (HEARTH_CORNER - shift) / scale - TV_STAND.width / 2;
+  const spare = floor - GAMING_PC.width;
+  const gap = between(spare / 2, GAMING_PC.gap.min, GAMING_PC.gap.max);
+  return { floor, fits: spare >= 0, left: TV_STAND.width / 2 + gap };
+};
 
 /** Keeps the whole set on the wall: above the sofa (or the stand), under the ceiling and clear of the fireplace corner. */
 export const clampPosition = (

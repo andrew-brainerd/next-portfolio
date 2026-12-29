@@ -87,6 +87,9 @@ export interface TvShowroomState {
   fromCouch: boolean;
   oldTv: boolean;
   stand: boolean;
+  // Shown only with the stand
+  pc: boolean;
+  ps5: boolean;
   position: TvPosition;
   distance: number;
   weights: TvWeights;

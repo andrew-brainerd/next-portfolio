@@ -2,9 +2,17 @@ import type { ReactNode } from 'react';
 
 import { RoomScene } from '@/components/madison/tv/RoomScene';
 import { Chip, Slider } from '@/components/madison/tv/TvUI';
-import { COUCH_FEET, SEATED_EYE_HEIGHT, TV_ON_MOUNT, WALL_CENTER } from '@/constants/madisonTv';
+import { COUCH_FEET, GAMING_PC, PS5, SEATED_EYE_HEIGHT, TV_ON_MOUNT, WALL_CENTER } from '@/constants/madisonTv';
 import type { MadisonTv, TvPosition, TvShowroomState } from '@/types/madisonTv';
-import { clampPosition, formatTvPrice, roomScale, storePrice, storesAtBestPrice } from '@/utils/madisonTv';
+import {
+  clampPosition,
+  formatTvPrice,
+  pcSpot,
+  roomScale,
+  standGap,
+  storePrice,
+  storesAtBestPrice
+} from '@/utils/madisonTv';
 
 interface StageButtonProps {
   label: string;
@@ -40,6 +48,19 @@ const StageButton = ({ label, pressed, onClick, children }: StageButtonProps) =>
   </button>
 );
 
+// Less spare room than this, in inches, is called tight
+const TIGHT = 2;
+
+const pcVerdict = ({ floor, fits }: ReturnType<typeof pcSpot>) => {
+  if (!fits) return 'The computer doesn’t fit';
+  return floor - GAMING_PC.width < TIGHT ? 'The computer only just fits' : 'The computer fits';
+};
+
+const uprightNote = (gap: number) => {
+  if (gap < PS5.width) return ` Upright it’s ${PS5.width}″, too tall to go here.`;
+  return gap - PS5.width < TIGHT ? ` Upright it’s ${PS5.width}″, a tight squeeze.` : null;
+};
+
 interface TvStageProps {
   tv: MadisonTv;
   state: TvShowroomState;
@@ -50,9 +71,11 @@ interface TvStageProps {
 }
 
 export const TvStage = ({ tv, state, position, lowest, onChange }: TvStageProps) => {
-  const { night, screenOn, person, lowCeiling, fromCouch, oldTv, stand, distance } = state;
+  const { night, screenOn, person, lowCeiling, fromCouch, oldTv, stand, pc, ps5, distance } = state;
   const scale = roomScale(lowCeiling);
   const price = storePrice(tv);
+  const floor = pcSpot(position.shift, scale);
+  const gap = standGap(tv.size, position, scale);
   const eyeLevel = clampPosition(tv.size * scale, { height: SEATED_EYE_HEIGHT * scale, shift: position.shift }, lowest);
 
   return (
@@ -70,6 +93,8 @@ export const TvStage = ({ tv, state, position, lowest, onChange }: TvStageProps)
           lowCeiling={lowCeiling}
           oldTv={oldTv}
           stand={stand}
+          pc={pc}
+          ps5={ps5}
           lowest={lowest}
           couchFeet={fromCouch ? distance : null}
           onMove={next => onChange({ position: next })}
@@ -142,6 +167,15 @@ export const TvStage = ({ tv, state, position, lowest, onChange }: TvStageProps)
         <Chip selected={stand} onClick={() => onChange({ stand: !stand })}>
           TV stand
         </Chip>
+        <Chip selected={stand && pc} onClick={() => onChange(stand && pc ? { pc: false } : { pc: true, stand: true })}>
+          Computer
+        </Chip>
+        <Chip
+          selected={stand && ps5}
+          onClick={() => onChange(stand && ps5 ? { ps5: false } : { ps5: true, stand: true })}
+        >
+          PS5
+        </Chip>
         <Chip selected={oldTv} onClick={() => onChange({ oldTv: !oldTv })}>
           Outline the TV from the tour
         </Chip>
@@ -158,6 +192,23 @@ export const TvStage = ({ tv, state, position, lowest, onChange }: TvStageProps)
           </div>
         )}
       </div>
+      {stand && (pc || ps5) && (
+        <div aria-live="polite" className="px-4 pt-3 text-sm text-muted lg:px-0">
+          {pc && (
+            <p className={floor.fits ? undefined : 'text-danger'}>
+              {pcVerdict(floor)}: it’s {GAMING_PC.width}″ wide, and there’s about {Math.max(0, floor.floor).toFixed(0)}″
+              between the stand and the fireplace base.
+              {!floor.fits && ' Move the TV and stand left.'}
+            </p>
+          )}
+          {ps5 && (
+            <p>
+              The PS5 is {PS5.height}″ high lying flat, and there’s {gap.toFixed(1)}″ between the stand and the TV.
+              {uprightNote(gap)}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 };

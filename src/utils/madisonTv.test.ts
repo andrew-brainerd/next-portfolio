@@ -4,6 +4,7 @@ import {
   COUCH_FEET,
   DEFAULT_TV_SHOWROOM,
   MADISON_TVS,
+  PS5,
   ROOM,
   TV_ON_MOUNT,
   TV_STAND,
@@ -16,9 +17,12 @@ import {
   clampPosition,
   closeCall,
   couchView,
+  lowestTv,
   matchScore,
+  pcSpot,
   rankTvs,
   recommendTvs,
+  standGap,
   storePrice,
   storesAtBestPrice,
   tierOf,
@@ -112,6 +116,20 @@ describe('TV stand', () => {
     expect(clampPosition(size, TV_ON_MOUNT, TV_STAND.height)).toEqual(TV_ON_MOUNT);
     const low = clampPosition(size, { height: 0, shift: 0 }, TV_STAND.height);
     expect(low.height - height / 2).toBeGreaterThanOrEqual(TV_STAND.height);
+  });
+
+  it('leaves room for a PS5 lying flat, at eye level too', () => {
+    for (const size of [85, 98, 100]) {
+      expect(standGap(size, TV_ON_MOUNT, 1)).toBeGreaterThan(PS5.height + PS5.air);
+      const low = clampPosition(size, { height: 0, shift: 0 }, lowestTv({ stand: true, ps5: true }, 1));
+      expect(standGap(size, low, 1)).toBeGreaterThanOrEqual(PS5.height + PS5.air);
+    }
+  });
+
+  it('has room for the computer unless it is pushed toward the fireplace', () => {
+    expect(pcSpot(0, 1).fits).toBe(true);
+    expect(pcSpot(WALL_CENTER, 1).fits).toBe(true);
+    expect(pcSpot(10, 1).fits).toBe(false);
   });
 
   it('is brought into the couch view without cutting off the TV', () => {

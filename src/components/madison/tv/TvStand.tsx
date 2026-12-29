@@ -1,7 +1,5 @@
-import { SEATED_EYE_HEIGHT, TV_STAND } from '@/constants/madisonTv';
-
-// Roughly where the tour video was filmed from, in inches
-const TOUR_CAMERA = { away: 240, height: 60 };
+import { TV_STAND } from '@/constants/madisonTv';
+import { roomCamera } from '@/utils/madisonTv';
 
 const { width: WIDTH, height: HEIGHT, depth: DEPTH } = TV_STAND;
 const LEFT = -WIDTH / 2;
@@ -18,7 +16,7 @@ interface TvStandProps {
 
 /** The stand in inches with its back on the wall, and the floor at the origin. The front is nearer, so it looks larger. */
 export const TvStand = ({ couchFeet }: TvStandProps) => {
-  const camera = couchFeet === null ? TOUR_CAMERA : { away: couchFeet * 12, height: SEATED_EYE_HEIGHT };
+  const camera = roomCamera(couchFeet);
   const nearer = camera.away / (camera.away - DEPTH);
   const drop = camera.height * (nearer - 1);
   const surface = (height: number, inset = 0) => {

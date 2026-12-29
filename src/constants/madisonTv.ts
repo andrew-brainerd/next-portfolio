@@ -37,6 +37,14 @@ export const OLD_TV = { width: 63, height: 35.5, shift: -20.5, up: 55 } as const
 export const COUCH_VIEW_DEGREES = 56;
 export const COUCH_FEET = { min: 7, max: 18.5 } as const;
 export const TV_STAND = { width: 71.38, height: 26.57, depth: 18.7 } as const;
+// Roughly where the tour video was filmed from, in inches
+export const TOUR_CAMERA = { away: 240, height: 60 } as const;
+// The corner of the stone fireplace base, right of the mount. Read off the room photo, so it's approximate.
+export const HEARTH_CORNER = 49.5;
+// HYTE Y70, 320 x 470 x 470 mm, with room behind it for cables
+export const GAMING_PC = { width: 12.6, height: 18.5, depth: 18.5, fromWall: 3, gap: { min: 0.75, max: 4 } } as const;
+// The original PS5 with a disc drive, lying flat. The Slim and Pro are smaller every way.
+export const PS5 = { width: 15.4, height: 4.1, depth: 10.2, fromWall: 5, air: 2 } as const;
 export const WALL_CENTER = Math.round((ROOM.wallLeft + ROOM.cornerFromMount) / 2);
 
 // Consumer Reports 2026 predicted brand reliability, out of 100
@@ -78,6 +86,8 @@ export const DEFAULT_TV_SHOWROOM: TvShowroomState = {
   fromCouch: false,
   oldTv: false,
   stand: false,
+  pc: false,
+  ps5: false,
   position: TV_ON_MOUNT,
   distance: 11,
   weights: { hz: 3, picture: 3, size: 1, reliability: 2, price: 2, coverage: 1 },

@@ -1,10 +1,11 @@
 import { useId, useRef, useState } from 'react';
 
+import { GamingPc, PlayStation } from '@/components/madison/tv/RoomGear';
 import { TvSet } from '@/components/madison/tv/TvSet';
 import { TvStand } from '@/components/madison/tv/TvStand';
 import { OLD_TV, ROOM } from '@/constants/madisonTv';
 import type { MadisonTv, TvPosition } from '@/types/madisonTv';
-import { clampPosition, couchView, roomScale, tvDimensions, tvName } from '@/utils/madisonTv';
+import { clampPosition, couchView, pcSpot, roomScale, tvDimensions, tvName } from '@/utils/madisonTv';
 
 const ROOM_BOX = { x: ROOM.left, y: ROOM.top, width: ROOM.width, height: ROOM.height };
 
@@ -32,6 +33,8 @@ interface RoomSceneProps {
   lowCeiling: boolean;
   oldTv: boolean;
   stand: boolean;
+  pc: boolean;
+  ps5: boolean;
   lowest: number;
   // Feet from the screen, or null to see the whole room
   couchFeet: number | null;
@@ -47,6 +50,8 @@ export const RoomScene = ({
   lowCeiling,
   oldTv,
   stand,
+  pc,
+  ps5,
   lowest,
   couchFeet,
   onMove
@@ -140,6 +145,8 @@ export const RoomScene = ({
           <g clipPath={`url(#${id}-behind-sofa)`}>
             <g transform={`translate(${shift} 0) scale(${scale})`}>
               <TvStand couchFeet={couchFeet} />
+              {pc && <GamingPc couchFeet={couchFeet} left={pcSpot(shift, scale).left} />}
+              {ps5 && <PlayStation couchFeet={couchFeet} />}
             </g>
           </g>
         )}
