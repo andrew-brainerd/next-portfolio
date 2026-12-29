@@ -10,6 +10,8 @@ import {
   groupTimeline,
   itemsByDate,
   monthGrid,
+  moveCountdown,
+  nextUp,
   parseMoney,
   progressOf,
   shiftMonth,
@@ -142,5 +144,29 @@ describe('calendar', () => {
     const map = itemsByDate([item({ id: 'a', dueDate: TODAY }), item({ id: 'b', dueDate: TODAY }), item({ id: 'c' })]);
     expect(Object.keys(map)).toEqual([TODAY]);
     expect(map[TODAY].map(i => i.id)).toEqual(['a', 'b']);
+  });
+});
+
+describe('landing page', () => {
+  it('counts down to the move and up from it', () => {
+    const at = (today: string) => Object.values(moveCountdown('2027-01-10', today)).join(' ');
+    expect(['2027-01-01', '2027-01-09', '2027-01-10', '2027-01-11', '2027-01-12'].map(at)).toEqual([
+      '9 days to go',
+      '1 day to go',
+      'Today is moving day',
+      '1 day in Madison',
+      '2 days in Madison'
+    ]);
+  });
+
+  it('puts the soonest open items first and undated ones last', () => {
+    const items = [
+      item({ id: 'undated' }),
+      item({ id: 'important', priority: 'high' }),
+      item({ id: 'done', done: true, dueDate: '2027-01-01' }),
+      item({ id: 'later', dueDate: '2027-02-01' }),
+      item({ id: 'soon', dueDate: '2027-01-02' })
+    ];
+    expect(nextUp(items, 4).map(({ id }) => id)).toEqual(['soon', 'later', 'important', 'undated']);
   });
 });

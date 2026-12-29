@@ -1,11 +1,4 @@
-import type {
-  CalendarDay,
-  MoveBudget,
-  MoveCategoryStats,
-  MoveItem,
-  MovePriority,
-  TimelineBucket
-} from '@/types/move';
+import type { CalendarDay, MoveBudget, MoveCategoryStats, MoveItem, MovePriority, TimelineBucket } from '@/types/move';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_DAYS = 7;
@@ -17,7 +10,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 export const toIsoDate = (date: Date): string =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
-const isoToUtc = (iso: string) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
+const isoToUtc = (iso: string) =>
+  Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
 
 export const daysBetween = (from: string, to: string): number => Math.round((isoToUtc(to) - isoToUtc(from)) / DAY_MS);
 
@@ -51,6 +45,14 @@ export const dueLabel = (dueDate: string, today: string): string => {
   return formatShortDate(dueDate);
 };
 
+export const moveCountdown = (moveDate: string, today: string): { value: string; unit: string } => {
+  const days = daysBetween(today, moveDate);
+  if (days > 1) return { value: String(days), unit: 'days to go' };
+  if (days === 1) return { value: '1', unit: 'day to go' };
+  if (days === 0) return { value: 'Today', unit: 'is moving day' };
+  return { value: String(-days), unit: days === -1 ? 'day in Madison' : 'days in Madison' };
+};
+
 export const progressOf = (items: MoveItem[]) => {
   const done = items.filter(item => item.done).length;
   return { done, total: items.length, percent: items.length ? Math.round((done / items.length) * 100) : 0 };
@@ -81,6 +83,12 @@ export const sortChecklist = (items: MoveItem[]): MoveItem[] =>
       a.order - b.order ||
       a.createdAt - b.createdAt
   );
+
+/** The open items to do next: soonest due first, then the ones with no date. */
+export const nextUp = (items: MoveItem[], count: number): MoveItem[] =>
+  sortChecklist(items.filter(item => !item.done))
+    .sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999'))
+    .slice(0, count);
 
 export const timelineBucketOf = (item: MoveItem, today: string): TimelineBucket => {
   if (item.done) return 'done';

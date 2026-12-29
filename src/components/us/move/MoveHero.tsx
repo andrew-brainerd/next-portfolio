@@ -1,5 +1,5 @@
 import type { MoveBudget, MoveSettings } from '@/types/move';
-import { daysBetween, formatLongDate, formatMoney } from '@/utils/move';
+import { formatLongDate, formatMoney, moveCountdown } from '@/utils/move';
 import { ProgressRing, TruckIcon } from '@/components/us/move/MoveUI';
 
 interface MoveHeroProps {
@@ -10,17 +10,8 @@ interface MoveHeroProps {
   onEditSettings: () => void;
 }
 
-const countdownText = (settings: MoveSettings, today: string) => {
-  if (!settings.moveDate) return null;
-  const days = daysBetween(today, settings.moveDate);
-  if (days > 1) return { value: String(days), unit: 'days to go' };
-  if (days === 1) return { value: '1', unit: 'day to go' };
-  if (days === 0) return { value: 'Today', unit: 'is moving day' };
-  return { value: String(-days), unit: days === -1 ? 'day in Madison' : 'days in Madison' };
-};
-
 export const MoveHero = ({ settings, today, progress, budget, onEditSettings }: MoveHeroProps) => {
-  const countdown = countdownText(settings, today);
+  const countdown = settings.moveDate ? moveCountdown(settings.moveDate, today) : null;
   const overBudget = budget.actual > budget.estimated && budget.estimated > 0;
 
   return (

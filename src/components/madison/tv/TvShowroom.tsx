@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { MadisonBackLink } from '@/components/madison/MadisonBackLink';
 import { SeatingPanel } from '@/components/madison/tv/SeatingPanel';
 import { TvBrandsTab } from '@/components/madison/tv/TvBrandsTab';
 import { TvCompareTab } from '@/components/madison/tv/TvCompareTab';
@@ -61,7 +62,10 @@ export const TvShowroom = () => {
   return (
     <>
       <div className="page-shell flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4">
-        <h1 className="font-oswald text-3xl text-fg sm:text-4xl">Madison TV</h1>
+        <div>
+          <MadisonBackLink />
+          <h1 className="font-oswald text-3xl text-fg sm:text-4xl">Madison TV</h1>
+        </div>
         <div role="tablist" aria-label="View" className="flex rounded-full border border-line bg-surface p-1">
           {TABS.map(({ key, label }) => (
             <button

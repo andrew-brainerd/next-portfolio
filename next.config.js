@@ -17,7 +17,9 @@ const nextConfig = {
       },
       // Condensate's built-in poll links use the old address (condensate spec AC-26.2)
       { source: '/condensate', destination: '/game-nights', permanent: true },
-      { source: '/condensate/polls/:id', destination: '/game-nights/:id', permanent: true }
+      { source: '/condensate/polls/:id', destination: '/game-nights/:id', permanent: true },
+      { source: '/zillow/:path*', destination: '/madison/zillow/:path*', permanent: true },
+      { source: '/us/move', destination: '/madison/move', permanent: true }
     ];
   },
 

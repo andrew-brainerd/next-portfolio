@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { getTourDrives } from '@/api/zillow';
 import { Button } from '@/components/Button';
-import { zillowPropertyRoute } from '@/constants/routes';
+import { ZILLOW_ROUTE, zillowPropertyRoute } from '@/constants/routes';
 import { TourBookingForm } from '@/components/zillow/TourBookingForm';
 import {
   ZILLOW_TOUR_DEFAULTS,
@@ -16,14 +16,7 @@ import {
   ZILLOW_TOUR_TOP
 } from '@/constants/zillow';
 import { useLocalJson } from '@/hooks/useLocalJson';
-import type {
-  TourBookings,
-  TourDay,
-  TourDaySettings,
-  TourDrives,
-  TourSettings,
-  ZillowProperty
-} from '@/types/zillow';
+import type { TourBookings, TourDay, TourDaySettings, TourDrives, TourSettings, ZillowProperty } from '@/types/zillow';
 import { formatRent, shortAddress } from '@/utils/zillow';
 import {
   appleMapsLink,
@@ -353,9 +346,10 @@ export const TourPlanner = ({ properties, bookings }: TourPlannerProps) => {
           </div>
           <p className="basis-full text-xs text-subtle">
             {inTop < ZILLOW_TOUR_TOP && <>Only {inTop} ranked homes with a street address are in. </>}
-            The top {ZILLOW_TOUR_FIRST_DAY} go on the first day and the next {ZILLOW_TOUR_TOP - ZILLOW_TOUR_FIRST_DAY} on
-            the second; a booked home goes on its booked day. Leaving a home out, or one with no street address, brings in the next one. Set ranks on the{' '}
-            <Link href="/zillow" className="text-link hover:underline">
+            The top {ZILLOW_TOUR_FIRST_DAY} go on the first day and the next {ZILLOW_TOUR_TOP - ZILLOW_TOUR_FIRST_DAY}{' '}
+            on the second; a booked home goes on its booked day. Leaving a home out, or one with no street address,
+            brings in the next one. Set ranks on the{' '}
+            <Link href={ZILLOW_ROUTE} className="text-link hover:underline">
               home cards
             </Link>
             .
@@ -365,7 +359,10 @@ export const TourPlanner = ({ properties, bookings }: TourPlannerProps) => {
 
       <div className="flex min-w-0 flex-col gap-5">
         {error && (
-          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4">
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4"
+          >
             <p className="text-danger">{error}</p>
             <Button variant="secondary" size="sm" disabled={pending} onClick={loadDrives}>
               Try again
@@ -390,7 +387,10 @@ export const TourPlanner = ({ properties, bookings }: TourPlannerProps) => {
                 <ul className="mt-2 flex flex-col gap-1.5">
                   {[...plan.leftOver, ...plan.noAddress].map(property => (
                     <li key={property.id} className="flex items-center gap-2 text-sm">
-                      <Link href={zillowPropertyRoute(property.id)} className="min-w-0 flex-1 text-link hover:underline">
+                      <Link
+                        href={zillowPropertyRoute(property.id)}
+                        className="min-w-0 flex-1 text-link hover:underline"
+                      >
                         {shortAddress(property.address)}
                       </Link>
                       <span className="text-subtle">

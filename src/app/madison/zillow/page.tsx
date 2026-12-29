@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { isWeddingAdmin } from '@/api/weddingAccount';
 import { getZillowFavorites, getZillowProperties } from '@/api/zillow';
+import { MadisonBackLink } from '@/components/madison/MadisonBackLink';
 import { ZillowHomes } from '@/components/zillow/ZillowHomes';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -54,7 +55,8 @@ export default async function ZillowPage() {
     <div className="page-shell py-6 sm:py-8">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-oswald text-4xl text-fg sm:text-5xl">Madison rentals</h1>
+          <MadisonBackLink />
+          <h1 className="mt-2 font-oswald text-4xl text-fg sm:text-5xl">Madison rentals</h1>
           <p className="mt-1 text-muted">
             {shown.length} {shown.length === 1 ? 'home' : 'homes'} saved on Zillow
             {commuteRange && <> · {formatCommuteRange(commuteRange)} drive to work</>}

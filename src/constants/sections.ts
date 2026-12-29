@@ -16,6 +16,7 @@ import {
   GAMES_ROUTE,
   KALSHME_ROUTE,
   KEIKEN_ROUTE,
+  MADISON_ROUTE,
   OISHII_ROUTE,
   PEAPOD_ROUTE,
   ROLL_WITH_ME_ROUTE,
@@ -24,8 +25,7 @@ import {
   STEAM_ROUTE,
   US_ROUTE,
   WATCH_ROUTE,
-  WEDDING_ROUTE,
-  ZILLOW_ROUTE
+  WEDDING_ROUTE
 } from '@/constants/routes';
 import type { NavLink, SectionGroup, SectionLink } from '@/types/navigation';
 
@@ -50,7 +50,7 @@ export const SECTIONS: SectionLink[] = [
   { href: OISHII_ROUTE, label: 'Oishii', group: 'everyday', requiresLogin: true },
   { href: WATCH_ROUTE, label: 'Watch', group: 'everyday', requiresLogin: true },
   { href: KEIKEN_ROUTE, label: 'Keiken', group: 'everyday', Icon: KeikenIcon, requiresLogin: true },
-  { href: ZILLOW_ROUTE, label: 'Zillow', group: 'everyday', requiresLogin: true },
+  { href: MADISON_ROUTE, label: 'Madison', group: 'everyday', requiresLogin: true },
   { href: KALSHME_ROUTE, label: 'Kalshme', group: 'everyday', requiresLogin: true },
   { href: APPS_ROUTE, label: 'Apps', group: 'downloads', Icon: AppsIcon, requiresLogin: false },
   { href: ADDONS_ROUTE, label: 'Add-ons', group: 'downloads', Icon: AddonsIcon, requiresLogin: false },
