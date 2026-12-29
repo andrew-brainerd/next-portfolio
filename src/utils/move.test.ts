@@ -11,7 +11,6 @@ import {
   itemsByDate,
   monthGrid,
   moveCountdown,
-  nextUp,
   parseMoney,
   progressOf,
   shiftMonth,
@@ -147,7 +146,7 @@ describe('calendar', () => {
   });
 });
 
-describe('landing page', () => {
+describe('moveCountdown', () => {
   it('counts down to the move and up from it', () => {
     const at = (today: string) => Object.values(moveCountdown('2027-01-10', today)).join(' ');
     expect(['2027-01-01', '2027-01-09', '2027-01-10', '2027-01-11', '2027-01-12'].map(at)).toEqual([
@@ -157,16 +156,5 @@ describe('landing page', () => {
       '1 day in Madison',
       '2 days in Madison'
     ]);
-  });
-
-  it('puts the soonest open items first and undated ones last', () => {
-    const items = [
-      item({ id: 'undated' }),
-      item({ id: 'important', priority: 'high' }),
-      item({ id: 'done', done: true, dueDate: '2027-01-01' }),
-      item({ id: 'later', dueDate: '2027-02-01' }),
-      item({ id: 'soon', dueDate: '2027-01-02' })
-    ];
-    expect(nextUp(items, 4).map(({ id }) => id)).toEqual(['soon', 'later', 'important', 'undated']);
   });
 });

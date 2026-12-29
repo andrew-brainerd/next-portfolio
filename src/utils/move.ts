@@ -84,12 +84,6 @@ export const sortChecklist = (items: MoveItem[]): MoveItem[] =>
       a.createdAt - b.createdAt
   );
 
-/** The open items to do next: soonest due first, then the ones with no date. */
-export const nextUp = (items: MoveItem[], count: number): MoveItem[] =>
-  sortChecklist(items.filter(item => !item.done))
-    .sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999'))
-    .slice(0, count);
-
 export const timelineBucketOf = (item: MoveItem, today: string): TimelineBucket => {
   if (item.done) return 'done';
   if (!item.dueDate) return 'undated';

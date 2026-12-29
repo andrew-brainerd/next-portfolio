@@ -10,12 +10,10 @@ import { MadisonChooser, type MadisonOption } from '@/components/madison/Madison
 import { MadisonSkyline } from '@/components/madison/MadisonSkyline';
 import { MadisonTile } from '@/components/madison/MadisonTile';
 import { TvThumb } from '@/components/madison/tv/TvSet';
-import { ProgressRing } from '@/components/us/move/MoveUI';
 import { TOKEN_COOKIE } from '@/constants/authentication';
 import { DEFAULT_TV_SHOWROOM, MADISON_TVS } from '@/constants/madisonTv';
 import {
   MADISON_TV_ROUTE,
-  MOVE_ROUTE,
   ZILLOW_ROUTE,
   ZILLOW_TOP_ROUTE,
   ZILLOW_TOUR_ROUTE,
@@ -25,7 +23,7 @@ import type { MadisonTv } from '@/types/madisonTv';
 import type { MoveBoard } from '@/types/move';
 import type { ZillowProperty } from '@/types/zillow';
 import { formatTvPrice, rankTvs, recommendTvs, storePrice, tvName } from '@/utils/madisonTv';
-import { dueLabel, formatLongDate, moveCountdown, nextUp, progressOf } from '@/utils/move';
+import { formatLongDate, moveCountdown } from '@/utils/move';
 import {
   cardPhoto,
   formatCommuteRange,
@@ -38,7 +36,6 @@ import {
 
 const DESCRIPTION = 'Homes for rent and a TV for the living room in Madison, Wisconsin';
 const MOSAIC_PHOTOS = 5;
-const NEXT_ITEMS = 3;
 
 export const metadata: Metadata = {
   title: 'Madison',
@@ -102,46 +99,6 @@ const HomeMosaic = ({ photos }: HomeMosaicProps) => (
   </div>
 );
 
-interface MoveTileProps {
-  board?: MoveBoard;
-  today: string;
-}
-
-const MoveTile = ({ board, today }: MoveTileProps) => {
-  const progress = progressOf(board?.items ?? []);
-  const next = nextUp(board?.items ?? [], NEXT_ITEMS);
-  return (
-    <MadisonTile
-      href={MOVE_ROUTE}
-      title="The move"
-      summary={
-        board ? `${progress.done} of ${progress.total} things done` : 'The checklist didn’t load. Open it to try again.'
-      }
-    >
-      {board && (
-        <div className="mt-5 flex items-center gap-6">
-          <div className="relative shrink-0">
-            <ProgressRing percent={progress.percent} />
-            <span className="absolute inset-0 flex items-center justify-center font-oswald text-3xl text-fg">
-              {progress.percent}%
-            </span>
-          </div>
-          {next.length > 0 && (
-            <ul className="flex min-w-0 flex-1 flex-col gap-2">
-              {next.map(item => (
-                <li key={item.id}>
-                  <span className="block truncate text-fg">{item.title}</span>
-                  {item.dueDate && <span className="text-sm text-muted">{dueLabel(item.dueDate, today)}</span>}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
-    </MadisonTile>
-  );
-};
-
 export default async function MadisonPage() {
   const [all, { isMember, board }] = await Promise.all([
     getZillowProperties().catch(() => undefined),
@@ -157,6 +114,24 @@ export default async function MadisonPage() {
   const tv = chosenTv ?? best?.tv;
   const moveDate = board?.settings.moveDate;
   const countdown = moveDate ? moveCountdown(moveDate, today) : null;
+
+  const homeTile = isMember && (board || home) && (
+    <MadisonTile
+      href={home ? zillowPropertyRoute(home.id) : ZILLOW_ROUTE}
+      title={home && !chosenHome ? 'Our top home' : 'Our home'}
+      summary={home ? `${homeLabel(home)} · ${formatRent(home.monthlyRent || home.price)}/mo` : 'Not chosen yet'}
+      picture={
+        home?.image && (
+          <div className="relative min-h-56 flex-1 bg-surface-raised">
+            <Image src={cardPhoto(home.image)} alt="" fill sizes="66vw" className="object-cover" />
+          </div>
+        )
+      }
+      className={chosenHome ? 'lg:col-span-2' : 'lg:col-span-3'}
+    >
+      {board && <MadisonChooser field="homeId" noun="home" options={homeOptions(homes)} chosenId={chosenHome?.id} />}
+    </MadisonTile>
+  );
 
   return (
     <>
@@ -176,24 +151,27 @@ export default async function MadisonPage() {
       </header>
 
       <div className="page-shell grid gap-4 py-6 sm:gap-6 sm:py-8 lg:grid-cols-3">
-        <MadisonTile
-          href={ZILLOW_ROUTE}
-          title="Homes"
-          summary={homesSummary(homes)}
-          picture={photos.length === MOSAIC_PHOTOS ? <HomeMosaic photos={photos} /> : undefined}
-          className="lg:col-span-2"
-        >
-          {isMember && (
-            <p className="relative mt-4 flex flex-wrap gap-x-5 gap-y-2 self-start text-sm font-medium">
-              <Link href={ZILLOW_TOP_ROUTE} className="text-link hover:underline">
-                Our top 2
-              </Link>
-              <Link href={ZILLOW_TOUR_ROUTE} className="text-link hover:underline">
-                Tour planner
-              </Link>
-            </p>
-          )}
-        </MadisonTile>
+        {chosenHome && homeTile}
+        {!chosenHome && (
+          <MadisonTile
+            href={ZILLOW_ROUTE}
+            title="Homes"
+            summary={homesSummary(homes)}
+            picture={photos.length === MOSAIC_PHOTOS ? <HomeMosaic photos={photos} /> : undefined}
+            className="lg:col-span-2"
+          >
+            {isMember && (
+              <p className="relative mt-4 flex flex-wrap gap-x-5 gap-y-2 self-start text-sm font-medium">
+                <Link href={ZILLOW_TOP_ROUTE} className="text-link hover:underline">
+                  Our top 2
+                </Link>
+                <Link href={ZILLOW_TOUR_ROUTE} className="text-link hover:underline">
+                  Tour planner
+                </Link>
+              </p>
+            )}
+          </MadisonTile>
+        )}
 
         <MadisonTile
           href={MADISON_TV_ROUTE}
@@ -214,27 +192,7 @@ export default async function MadisonPage() {
           {board && <MadisonChooser field="tvId" noun="TV" options={tvOptions()} chosenId={chosenTv?.id} />}
         </MadisonTile>
 
-        {isMember && <MoveTile board={board} today={today} />}
-
-        {isMember && (board || home) && (
-          <MadisonTile
-            href={home ? zillowPropertyRoute(home.id) : ZILLOW_ROUTE}
-            title={home && !chosenHome ? 'Our top home' : 'Our home'}
-            summary={home ? `${homeLabel(home)} · ${formatRent(home.monthlyRent || home.price)}/mo` : 'Not chosen yet'}
-            picture={
-              home?.image && (
-                <div className="relative min-h-56 flex-1 bg-surface-raised">
-                  <Image src={cardPhoto(home.image)} alt="" fill sizes="66vw" className="object-cover" />
-                </div>
-              )
-            }
-            className="lg:col-span-2"
-          >
-            {board && (
-              <MadisonChooser field="homeId" noun="home" options={homeOptions(homes)} chosenId={chosenHome?.id} />
-            )}
-          </MadisonTile>
-        )}
+        {!chosenHome && homeTile}
       </div>
     </>
   );
