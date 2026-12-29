@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react';
 
 import { TvSet } from '@/components/madison/tv/TvSet';
+import { TvStand } from '@/components/madison/tv/TvStand';
 import { OLD_TV, ROOM } from '@/constants/madisonTv';
 import type { MadisonTv, TvPosition } from '@/types/madisonTv';
 import { clampPosition, couchView, roomScale, tvDimensions, tvName } from '@/utils/madisonTv';
@@ -11,6 +12,9 @@ const PERSON_GAP = 11;
 const SOFA_EDGE = -50;
 
 const WHOLE_ROOM = { x: ROOM.left, y: ROOM.top, width: ROOM.width };
+
+// Everything the sofa in the photo doesn't cover
+const BEHIND_SOFA = 'M-164-126H77V32H-48.600V2L-51 0-87-.500-92-10-97-16-164-18Z';
 
 const NUDGES: Record<string, TvPosition> = {
   ArrowLeft: { shift: -2, height: 0 },
@@ -27,6 +31,8 @@ interface RoomSceneProps {
   person: boolean;
   lowCeiling: boolean;
   oldTv: boolean;
+  stand: boolean;
+  lowest: number;
   // Feet from the screen, or null to see the whole room
   couchFeet: number | null;
   onMove: (position: TvPosition) => void;
@@ -40,6 +46,8 @@ export const RoomScene = ({
   person,
   lowCeiling,
   oldTv,
+  stand,
+  lowest,
   couchFeet,
   onMove
 }: RoomSceneProps) => {
@@ -53,7 +61,8 @@ export const RoomScene = ({
   const leftOfTv = shift - width / 2 - PERSON_GAP;
   const personAt = leftOfTv < SOFA_EDGE ? shift + width / 2 + PERSON_GAP : leftOfTv;
 
-  const liveView = couchFeet === null ? WHOLE_ROOM : couchView(couchFeet, position, scale);
+  const liveView =
+    couchFeet === null ? WHOLE_ROOM : couchView(couchFeet, position, scale, stand ? up + height / 2 : undefined);
   // The view follows the TV, so it stays still during a drag
   const [heldView, setHeldView] = useState<typeof liveView | null>(null);
   const view = heldView ?? liveView;
@@ -76,10 +85,14 @@ export const RoomScene = ({
   const drag = (event: React.PointerEvent) => {
     const pointer = grab.current && pointerInRoom(event);
     if (!pointer || !grab.current) return;
-    const next = clampPosition(size, {
-      shift: pointer.shift + grab.current.shift,
-      height: pointer.height + grab.current.height
-    });
+    const next = clampPosition(
+      size,
+      {
+        shift: pointer.shift + grab.current.shift,
+        height: pointer.height + grab.current.height
+      },
+      lowest
+    );
     if (next.shift !== shift || next.height !== up) onMove(next);
   };
 
@@ -92,7 +105,7 @@ export const RoomScene = ({
     const by = NUDGES[event.key];
     if (!by) return;
     event.preventDefault();
-    onMove(clampPosition(size, { shift: shift + by.shift, height: up + by.height }));
+    onMove(clampPosition(size, { shift: shift + by.shift, height: up + by.height }, lowest));
   };
 
   return (
@@ -109,6 +122,9 @@ export const RoomScene = ({
         <filter id={`${id}-soft`} x="-30%" y="-30%" width="160%" height="180%">
           <feGaussianBlur stdDeviation="2.6" />
         </filter>
+        <clipPath id={`${id}-behind-sofa`}>
+          <path d={BEHIND_SOFA} />
+        </clipPath>
       </defs>
 
       <g
@@ -119,6 +135,14 @@ export const RoomScene = ({
         }}
       >
         <image href={ROOM.photo} {...ROOM_BOX} preserveAspectRatio="none" />
+
+        {stand && (
+          <g clipPath={`url(#${id}-behind-sofa)`}>
+            <g transform={`translate(${shift} 0) scale(${scale})`}>
+              <TvStand couchFeet={couchFeet} />
+            </g>
+          </g>
+        )}
 
         {person && (
           <g fill="#56636f" opacity=".85" transform={`translate(${personAt} 5) scale(${scale})`}>

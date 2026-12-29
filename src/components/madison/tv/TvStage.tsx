@@ -44,14 +44,16 @@ interface TvStageProps {
   tv: MadisonTv;
   state: TvShowroomState;
   position: TvPosition;
+  // Inches above the floor the bottom of the TV has to clear
+  lowest: number;
   onChange: (change: Partial<TvShowroomState>) => void;
 }
 
-export const TvStage = ({ tv, state, position, onChange }: TvStageProps) => {
-  const { night, screenOn, person, lowCeiling, fromCouch, oldTv, distance } = state;
+export const TvStage = ({ tv, state, position, lowest, onChange }: TvStageProps) => {
+  const { night, screenOn, person, lowCeiling, fromCouch, oldTv, stand, distance } = state;
   const scale = roomScale(lowCeiling);
   const price = storePrice(tv);
-  const eyeLevel = clampPosition(tv.size * scale, { height: SEATED_EYE_HEIGHT * scale, shift: position.shift });
+  const eyeLevel = clampPosition(tv.size * scale, { height: SEATED_EYE_HEIGHT * scale, shift: position.shift }, lowest);
 
   return (
     <div>
@@ -67,6 +69,8 @@ export const TvStage = ({ tv, state, position, onChange }: TvStageProps) => {
           person={person}
           lowCeiling={lowCeiling}
           oldTv={oldTv}
+          stand={stand}
+          lowest={lowest}
           couchFeet={fromCouch ? distance : null}
           onMove={next => onChange({ position: next })}
         />
@@ -107,21 +111,23 @@ export const TvStage = ({ tv, state, position, onChange }: TvStageProps) => {
           </StageButton>
         </div>
 
-        <div
-          className={`${fromCouch ? 'hidden sm:block ' : ''}absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] rounded-2xl bg-surface/85 px-4 py-3 shadow-lg backdrop-blur-md sm:bottom-5 sm:left-5 sm:px-5`}
-        >
-          <h2 className="font-oswald text-2xl leading-tight text-fg sm:text-3xl">
-            {tv.brand} {tv.model}
-          </h2>
-          <p className="mt-1 flex flex-wrap items-baseline gap-x-3 text-muted">
-            <span className="font-oswald text-xl text-link sm:text-2xl">
-              {price === null ? 'Unavailable' : formatTvPrice(price)}
-            </span>
-            <span className="text-sm">
-              {[storesAtBestPrice(tv), `${tv.size}"`, `${tv.hz}Hz`].filter(Boolean).join(' · ')}
-            </span>
-          </p>
-        </div>
+        {!fromCouch && (
+          <div
+            className={`${stand ? 'hidden sm:block ' : ''}absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] rounded-2xl bg-surface/85 px-4 py-3 shadow-lg backdrop-blur-md sm:bottom-5 sm:left-5 sm:px-5`}
+          >
+            <h2 className="font-oswald text-2xl leading-tight text-fg sm:text-3xl">
+              {tv.brand} {tv.model}
+            </h2>
+            <p className="mt-1 flex flex-wrap items-baseline gap-x-3 text-muted">
+              <span className="font-oswald text-xl text-link sm:text-2xl">
+                {price === null ? 'Unavailable' : formatTvPrice(price)}
+              </span>
+              <span className="text-sm">
+                {[storesAtBestPrice(tv), `${tv.size}"`, `${tv.hz}Hz`].filter(Boolean).join(' · ')}
+              </span>
+            </p>
+          </div>
+        )}
       </section>
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 pt-3 lg:px-0">
@@ -133,6 +139,9 @@ export const TvStage = ({ tv, state, position, onChange }: TvStageProps) => {
             From the couch
           </Chip>
         </div>
+        <Chip selected={stand} onClick={() => onChange({ stand: !stand })}>
+          TV stand
+        </Chip>
         <Chip selected={oldTv} onClick={() => onChange({ oldTv: !oldTv })}>
           Outline the TV from the tour
         </Chip>

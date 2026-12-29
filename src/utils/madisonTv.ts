@@ -9,6 +9,8 @@ import {
 } from '@/constants/madisonTv';
 import type { MadisonTv, TvPick, TvPosition, TvPriority, TvTier, TvWeights } from '@/types/madisonTv';
 
+// Height of the view the buttons cover
+const TOOLBAR_SHARE = 0.12;
 const DEGREES = 180 / Math.PI;
 
 export const tvName = (tv: MadisonTv) => `${tv.brand} ${tv.size}" ${tv.model}`;
@@ -52,15 +54,15 @@ const between = (n: number, min: number, max: number) => Math.max(min, Math.min(
 /** How much larger a TV looks in the room photo than at the assumed 9-foot wall height. */
 export const roomScale = (lowCeiling: boolean) => (lowCeiling ? ROOM.wallHeight / LOW_CEILING : 1);
 
-/** Keeps the whole set on the wall: above the sofa, under the ceiling and clear of the fireplace corner. */
-export const clampPosition = (size: number, { height, shift }: TvPosition): TvPosition => {
+/** Keeps the whole set on the wall: above the sofa (or the stand), under the ceiling and clear of the fireplace corner. */
+export const clampPosition = (
+  size: number,
+  { height, shift }: TvPosition,
+  lowest: number = ROOM.sofaTop
+): TvPosition => {
   const tv = tvDimensions(size);
   return {
-    height: between(
-      Math.round(height),
-      Math.ceil(ROOM.sofaTop + tv.height / 2),
-      Math.floor(ROOM.wallHeight - tv.height / 2)
-    ),
+    height: between(Math.round(height), Math.ceil(lowest + tv.height / 2), Math.floor(ROOM.wallHeight - tv.height / 2)),
     shift: between(
       Math.round(shift),
       Math.ceil(ROOM.wallLeft + tv.width / 2),
@@ -69,14 +71,17 @@ export const clampPosition = (size: number, { height, shift }: TvPosition): TvPo
   };
 };
 
-/** The part of the room photo seen from the couch, facing the TV. Closer seats show less wall, so the TV looks larger. */
-export const couchView = (distanceFeet: number, { height, shift }: TvPosition, scale = 1) => {
+/** The part of the room photo seen from the couch, facing the TV. Closer seats show less wall, so the TV looks larger.
+ * Given the top of the TV, the view dips to take in as much of the stand below it as fits. */
+export const couchView = (distanceFeet: number, { height, shift }: TvPosition, scale = 1, tvTop?: number) => {
   const seen = 2 * distanceFeet * 12 * Math.tan(COUCH_VIEW_DEGREES / 2 / DEGREES) * scale;
   const width = Math.min(ROOM.width, seen);
   const tall = (width * ROOM.height) / ROOM.width;
+  const centered = -height - tall / 2;
+  const y = tvTop === undefined ? centered : Math.max(centered, -tvTop - tall * TOOLBAR_SHARE);
   return {
     x: between(shift - width / 2, ROOM.left, ROOM.left + ROOM.width - width),
-    y: between(-height - tall / 2, ROOM.top, ROOM.top + ROOM.height - tall),
+    y: between(y, ROOM.top, ROOM.top + ROOM.height - tall),
     width
   };
 };

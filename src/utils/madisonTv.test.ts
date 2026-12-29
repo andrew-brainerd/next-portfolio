@@ -6,6 +6,7 @@ import {
   MADISON_TVS,
   ROOM,
   TV_ON_MOUNT,
+  TV_STAND,
   TV_TIERS,
   WALL_CENTER
 } from '@/constants/madisonTv';
@@ -98,6 +99,22 @@ describe('room placement', () => {
     expect(far.shift + width / 2).toBeLessThanOrEqual(ROOM.cornerFromMount);
     expect(far.height + height / 2).toBeLessThanOrEqual(ROOM.wallHeight);
     expect(clampPosition(98, { height: 0, shift: 0 }).height - height / 2).toBeGreaterThanOrEqual(ROOM.sofaTop);
+  });
+});
+
+describe('TV stand', () => {
+  it.each([85, 98, 100])('fits under a mounted %i-inch set, which cannot be lowered into it', size => {
+    const { height } = tvDimensions(size);
+    expect(clampPosition(size, TV_ON_MOUNT, TV_STAND.height)).toEqual(TV_ON_MOUNT);
+    const low = clampPosition(size, { height: 0, shift: 0 }, TV_STAND.height);
+    expect(low.height - height / 2).toBeGreaterThanOrEqual(TV_STAND.height);
+  });
+
+  it('is brought into the couch view without cutting off the TV', () => {
+    const top = TV_ON_MOUNT.height + tvDimensions(85).height / 2;
+    const { y } = couchView(11, TV_ON_MOUNT, 1, top);
+    expect(y).toBeGreaterThan(couchView(11, TV_ON_MOUNT).y);
+    expect(y).toBeLessThan(-top);
   });
 });
 

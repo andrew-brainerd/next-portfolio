@@ -14,7 +14,9 @@ import {
   DEFAULT_TV_SHOWROOM,
   MADISON_TVS,
   MAX_COMPARE,
+  ROOM,
   TV_PRICES_CHECKED,
+  TV_STAND,
   TV_STORAGE_KEY
 } from '@/constants/madisonTv';
 import { useLocalJson } from '@/hooks/useLocalJson';
@@ -38,7 +40,8 @@ export const TvShowroom = () => {
   state.distance = Math.min(state.distance, COUCH_FEET.max);
   const tv = MADISON_TVS.find(({ id }) => id === state.tvId) ?? MADISON_TVS[0];
   const scale = roomScale(state.lowCeiling);
-  const position = clampPosition(tv.size * scale, state.position);
+  const lowest = state.stand ? TV_STAND.height * scale : ROOM.sofaTop;
+  const position = clampPosition(tv.size * scale, state.position, lowest);
 
   const update = (change: Partial<TvShowroomState>) => setSaved({ ...state, ...change });
   const show = (tvId: string) => {
@@ -81,7 +84,7 @@ export const TvShowroom = () => {
         {tab === 'room' && (
           <>
             <div className="lg:page-shell lg:grid lg:grid-cols-[minmax(0,1.8fr)_minmax(21rem,1fr)] lg:gap-6">
-              <TvStage tv={tv} state={state} position={position} onChange={update} />
+              <TvStage tv={tv} state={state} position={position} lowest={lowest} onChange={update} />
               <div className="relative">
                 <TvShelfPicker state={state} onChange={update} onShow={show} onCompare={toggleCompare} />
               </div>
@@ -133,7 +136,8 @@ export const TvShowroom = () => {
         <p>
           “From the couch” zooms to a 56° wide view from your seat, so sizes are right relative to each other and to the
           wall. How big it looks still depends on your screen. The dashed outline is the TV as it appeared in the video.
-          It stood on a console in front of the wall, so it looks a little larger than it was.
+          It stood on a console in front of the wall, so it looks a little larger than it was. The TV stand is drawn
+          from its listed size, 71.38″ wide, 26.57″ high and 18.7″ deep, and Eye level stops at its top.
         </p>
         <p>
           Frame widths and colors are matched by eye to store photos. The QM7K, M97L and U65 Pro borrow a sibling
