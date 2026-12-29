@@ -156,6 +156,7 @@ describe('couch view', () => {
 describe('ranking', () => {
   it('follows the one priority that has weight', () => {
     expect(matchScore(tv({ hz: 165 }), only('hz'))).toBe(100);
+    expect(matchScore(tv({ hz: 60 }), only('hz'))).toBe(0);
     expect(matchScore(tv({ dimming: 0 }), only('picture'))).toBe(0);
     expect(matchScore(tv({ costco: { price: 1 } }), only('coverage'))).toBe(100);
   });

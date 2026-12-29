@@ -110,7 +110,7 @@ const unit = (n: number) => between(n, 0, 1);
 export const priorityScores = (tv: MadisonTv): TvWeights => {
   const price = storePrice(tv);
   return {
-    hz: tv.hz >= 165 ? 1 : tv.hz >= 144 ? 0.75 : 0.25,
+    hz: tv.hz >= 165 ? 1 : tv.hz >= 144 ? 0.75 : tv.hz >= 120 ? 0.25 : 0,
     picture: tv.dimming / 3,
     size: tv.size > 90 ? 1 : 0.45,
     reliability: unit((TV_BRAND_RELIABILITY[tv.brand] - 50) / 44),

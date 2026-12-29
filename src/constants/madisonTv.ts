@@ -93,7 +93,7 @@ export const MADISON_TVS: MadisonTv[] = [
     dimming: 3,
     glare: 0.1,
     panel: 'SQD Mini-LED, anti-reflective',
-    hdmi21: '4 (Pro, per Costco)',
+    hdmi21: '4 on the Pro, 2 on the standard',
     os: 'Google TV',
     dolbyVision: 'Yes',
     costco: {
@@ -113,7 +113,7 @@ export const MADISON_TVS: MadisonTv[] = [
     cons: [
       'TCL scores 56/100 for reliability',
       '3.8 stars from 83 Costco reviews',
-      'Sources disagree on dimming zones and HDMI 2.1 ports'
+      'Best Buy and Amazon sell the standard version: two HDMI 2.1 ports, no included coverage'
     ]
   },
   {
@@ -172,7 +172,7 @@ export const MADISON_TVS: MadisonTv[] = [
     dimming: 2,
     glare: 0.4,
     panel: 'Mini-LED',
-    hdmi21: 'Yes, count unconfirmed',
+    hdmi21: '2',
     os: 'Google TV',
     dolbyVision: 'Yes',
     bestBuy: 1799.99,
@@ -184,7 +184,11 @@ export const MADISON_TVS: MadisonTv[] = [
       'PS5 tone mapping and Dolby Vision',
       'Reliability score of 86/100'
     ],
-    cons: ['120Hz, below your preferred 144Hz', '$300 more than the QM7L', 'No 85-inch at Costco']
+    cons: [
+      '120Hz, below your preferred 144Hz',
+      'Two HDMI 2.1 ports, and a soundbar uses one',
+      '$300 more than the QM7L'
+    ]
   },
   {
     id: 'qm7k',
@@ -195,7 +199,7 @@ export const MADISON_TVS: MadisonTv[] = [
     dimming: 2,
     glare: 0.35,
     panel: 'QD Mini-LED',
-    hdmi21: 'Not confirmed',
+    hdmi21: '2',
     os: 'Google TV',
     dolbyVision: 'Yes',
     unavailable: 'Unavailable at Best Buy',
@@ -212,13 +216,13 @@ export const MADISON_TVS: MadisonTv[] = [
     dimming: 0,
     glare: 0.5,
     panel: 'NanoCell LED, no Mini-LED',
-    hdmi21: 'Not confirmed',
+    hdmi21: '4, per one review',
     os: 'webOS',
-    dolbyVision: 'Not confirmed',
+    dolbyVision: 'No',
     bestBuy: 1499.99,
     frame: { side: 0.4, bottom: 0.55, color: '#444547' },
     pros: ['98 inches from the most reliable brand', 'Pickup available near Madison'],
-    cons: ['No Mini-LED, so blacks look gray', '120Hz']
+    cons: ['No Mini-LED, so blacks look gray', '120Hz', 'No Dolby Vision']
   },
   {
     id: 'u6100',
@@ -229,7 +233,7 @@ export const MADISON_TVS: MadisonTv[] = [
     dimming: 1,
     glare: 0.05,
     panel: 'Mini-LED, glare-free',
-    hdmi21: 'Not confirmed',
+    hdmi21: '2',
     os: 'Fire TV',
     dolbyVision: 'Yes',
     bestBuy: 1999.99,
@@ -307,14 +311,14 @@ export const MADISON_TVS: MadisonTv[] = [
     dimming: 0,
     glare: 0.5,
     panel: 'QLED, no Mini-LED',
-    hdmi21: 'Not confirmed',
+    hdmi21: '4, per Best Buy',
     os: 'Google TV',
     dolbyVision: 'Yes',
     bestBuy: 1299.99,
     amazon: { price: 1299.99, checked: 'Dec 9', source: 'https://camelcamelcamel.com/product/B0F9LRX1LY' },
     asin: 'B0F9LRX1LY',
     frame: { side: 0.8, bottom: 1.3, color: '#3a3a3c', tab: true },
-    pros: ['Google TV at 98 inches', '162 reviews averaging 4.6'],
+    pros: ['144Hz and Google TV at 98 inches', '162 reviews averaging 4.6'],
     cons: ['$350 more than the 2026 model', 'No Mini-LED dimming']
   },
   {
@@ -326,7 +330,7 @@ export const MADISON_TVS: MadisonTv[] = [
     dimming: 0,
     glare: 0.5,
     panel: 'QLED, no Mini-LED',
-    hdmi21: 'Not confirmed',
+    hdmi21: '4, per Best Buy',
     os: 'Fire TV',
     dolbyVision: 'Yes',
     bestBuy: 999.99,
@@ -339,17 +343,22 @@ export const MADISON_TVS: MadisonTv[] = [
     brand: 'Hisense',
     model: 'QD5 (2026)',
     size: 98,
-    hz: 144,
+    hz: 60,
     dimming: 0,
     glare: 0.5,
     panel: 'QLED, no Mini-LED',
-    hdmi21: 'Not confirmed',
+    hdmi21: 'None',
     os: 'Fire TV',
     dolbyVision: 'Yes',
     bestBuy: 949.99,
     frame: { side: 0.8, bottom: 1.3, color: '#3a3a3c', tab: true },
-    pros: ['The cheapest 98-inch here', 'Native 144Hz'],
-    cons: ['No Mini-LED dimming', 'Hisense scores 57/100 for reliability']
+    pros: ['The cheapest 98-inch here', 'Dolby Vision'],
+    cons: [
+      '60Hz, below your 120Hz minimum',
+      'No HDMI 2.1 ports',
+      'No Mini-LED dimming',
+      'Hisense scores 57/100 for reliability'
+    ]
   },
   {
     id: 'b3',
@@ -374,16 +383,21 @@ export const MADISON_TVS: MadisonTv[] = [
     model: '84B QNED evo',
     size: 85,
     hz: 120,
-    dimming: 1,
+    dimming: 0,
     glare: 0.45,
-    panel: 'Mini-LED QNED',
-    hdmi21: 'Not confirmed',
+    panel: 'Mini-LED QNED, no local dimming',
+    hdmi21: '3',
     os: 'webOS',
     dolbyVision: 'Not confirmed',
     bestBuy: 1499.99,
     frame: { side: 0.45, bottom: 0.9, color: '#3b3c3e' },
-    pros: ['Mini-LED from the most reliable brand', '144Hz variable refresh on PC'],
-    cons: ['Same price as the stronger QM7L', 'Thin speakers', '$200 more than your earlier snapshot']
+    pros: ['From the most reliable brand', '144Hz variable refresh on PC'],
+    cons: [
+      'No local dimming, per RTINGS',
+      'Same price as the stronger QM7L',
+      'Thin speakers',
+      '$200 more than your earlier snapshot'
+    ]
   },
   {
     id: 'u685',
@@ -394,13 +408,13 @@ export const MADISON_TVS: MadisonTv[] = [
     dimming: 1,
     glare: 0.05,
     panel: 'Mini-LED, glare-free',
-    hdmi21: 'Not confirmed',
+    hdmi21: '2',
     os: 'Fire TV',
     dolbyVision: 'Yes',
     bestBuy: 1199.99,
     frame: { side: 0.15, bottom: 1.1, color: '#1b1a1b', tab: true },
     pros: ['Glare-free finish for $1,200', 'Dolby Vision gaming'],
-    cons: ['Hisense scores 57/100 for reliability', 'Fire TV is heavy on ads']
+    cons: ['Two HDMI 2.1 ports', 'Hisense scores 57/100 for reliability', 'Fire TV is heavy on ads']
   },
   {
     id: 'u65',
@@ -411,12 +425,12 @@ export const MADISON_TVS: MadisonTv[] = [
     dimming: 1,
     glare: 0.08,
     panel: 'Mini-LED, anti-glare',
-    hdmi21: '4',
+    hdmi21: 'At least 3, per Costco',
     os: 'Fire TV',
     dolbyVision: 'Yes',
     costco: { price: 1299.99 },
     frame: { side: 0.15, bottom: 1.1, color: '#1b1a1b', tab: true },
-    pros: ['Five years of coverage offsets the brand’s reliability', 'Four HDMI 2.1 ports, Devialet speakers'],
+    pros: ['Five years of coverage offsets the brand’s reliability', 'Six HDMI inputs, Devialet speakers'],
     cons: ['Was about $999 in your earlier notes', 'Close to QM7L Pro money']
   },
   {
@@ -428,7 +442,7 @@ export const MADISON_TVS: MadisonTv[] = [
     dimming: 1,
     glare: 0.35,
     panel: 'QD Mini-LED',
-    hdmi21: '4',
+    hdmi21: '4 on the Pro, 2 on the standard',
     os: 'Google TV',
     dolbyVision: 'Yes',
     costco: { price: 1199.99 },
@@ -440,7 +454,11 @@ export const MADISON_TVS: MadisonTv[] = [
     },
     asin: 'B0DSR9Q461',
     frame: { side: 0.3, bottom: 0.6, color: '#202226', tab: true },
-    pros: ['Five years of coverage at Costco', 'Four HDMI 2.1 ports', 'Well tested, with 717 Best Buy reviews at 4.7'],
+    pros: [
+      'Five years of coverage at Costco',
+      'Four HDMI 2.1 ports on the Pro, per Costco',
+      'Well tested, with 717 Best Buy reviews at 4.7'
+    ],
     cons: ['Fewer dimming zones than the QM7L', 'Was about $999 in your earlier notes']
   },
   {
@@ -452,13 +470,18 @@ export const MADISON_TVS: MadisonTv[] = [
     dimming: 1,
     glare: 0.55,
     panel: 'Neo QLED Mini-LED',
-    hdmi21: 'Not confirmed',
+    hdmi21: '4, per one review',
     os: 'Tizen',
     dolbyVision: 'No',
     unavailable: 'Unavailable at Best Buy',
     frame: { side: 0.35, bottom: 0.6, color: '#23282d' },
     pros: ['9.8 ms input lag', 'Clearance model'],
-    cons: ['Unavailable at Best Buy on December 28', 'Direct reflections', 'No Dolby Vision']
+    cons: [
+      'Unavailable at Best Buy on December 28',
+      'Very weak local dimming, per RTINGS',
+      'Direct reflections',
+      'No Dolby Vision'
+    ]
   },
   {
     id: 'm80h',
@@ -466,10 +489,10 @@ export const MADISON_TVS: MadisonTv[] = [
     model: 'M80H',
     size: 85,
     hz: 144,
-    dimming: 1,
+    dimming: 0,
     glare: 0.55,
-    panel: 'Mini-LED, glossy',
-    hdmi21: '4',
+    panel: 'Mini-LED, glossy, no local dimming',
+    hdmi21: '3',
     os: 'Tizen',
     dolbyVision: 'No',
     costco: { price: 1199.99, until: 'Dec 31' },
@@ -477,8 +500,13 @@ export const MADISON_TVS: MadisonTv[] = [
     amazon: { price: 997.99, checked: 'Dec 16', source: 'https://camelcamelcamel.com/product/B0GP992TYC' },
     asin: 'B0GP992TYC',
     frame: { side: 0.4, bottom: 0.6, color: '#212224' },
-    pros: ['Samsung reliability with coverage at Costco', 'Four HDMI 2.1 ports'],
-    cons: ['Glossy screen next to a window', 'No Dolby Vision', 'Rose from $999.99 during the December 28 check']
+    pros: ['Samsung reliability with coverage at Costco', '144Hz on all three HDMI ports'],
+    cons: [
+      'No local dimming, so blacks look washed out, per RTINGS',
+      'Glossy screen next to a window',
+      'No Dolby Vision',
+      'Rose from $999.99 during the December 28 check'
+    ]
   }
 ];
 
@@ -513,9 +541,9 @@ export const TV_BRAND_REPORTS: TvBrandReport[] = [
     cons: [
       'No Dolby Vision on any model',
       'TechRadar finds the home screen distracting, with ads',
-      '“Mini LED” on the cheap M70H comes without local dimming, per RTINGS'
+      '“Mini LED” on the M70H and M80H comes without local dimming, per RTINGS'
     ],
-    advice: 'Choose Samsung if the QN90H fits your budget, or the M80H if you want coverage and a known brand for less.'
+    advice: 'Choose Samsung if the QN90H fits your budget. The M80H costs less but has no local dimming.'
   },
   {
     brand: 'Sony',
