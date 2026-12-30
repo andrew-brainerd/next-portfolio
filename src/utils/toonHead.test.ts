@@ -13,11 +13,11 @@ const createModel = () => {
 };
 
 describe('toonStep', () => {
-  it('goes from dark through a flat middle tone to full light', () => {
+  it('is flat on both sides of one crisp step', () => {
     expect(toonStep(-1)).toBe(0);
-    expect(toonStep(0.2)).toBeCloseTo(0.62);
-    expect(toonStep(0.35)).toBeCloseTo(0.62);
-    expect(toonStep(1)).toBeCloseTo(1);
+    expect(toonStep(0.2)).toBe(0);
+    expect(toonStep(0.26)).toBeCloseTo(1);
+    expect(toonStep(1)).toBe(1);
   });
 });
 

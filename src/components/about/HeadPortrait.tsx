@@ -42,7 +42,7 @@ export const HeadPortrait = () => {
       onPointerDown={() => setTapped(count => count + 1)}
       className={clsx(
         'mx-auto size-80 max-w-full transition-opacity duration-700 sm:size-112',
-        'mask-[linear-gradient(to_bottom,black_78%,transparent)]',
+        'mask-[linear-gradient(to_bottom,black_78%,transparent),linear-gradient(to_right,transparent,black_14%,black_86%,transparent)] mask-intersect',
         ready ? 'opacity-100' : 'opacity-0'
       )}
     >

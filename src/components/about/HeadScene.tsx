@@ -7,7 +7,7 @@ import type { Mesh } from 'three';
 
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import type { Point } from '@/types/headPortrait';
-import { easeFactor, gazeToward } from '@/utils/headGaze';
+import { easeFactor, gazeToward, RESTING_GAZE } from '@/utils/headGaze';
 import { layerMorphs } from '@/utils/headMorphs';
 import { applyToonLook, OUTLINE, syncOutlines } from '@/utils/toonHead';
 
@@ -24,25 +24,24 @@ interface HeadProps {
 }
 
 const MODEL = '/models/head.glb';
-const SMILE = { smileL: 0.62, smileR: 0.55, upperUp: 0.08, browUpL: 0.35, browUpR: 0.25 };
+const SMILE = { smileL: 0.42, smileR: 0.36, browUpL: 0.35, browUpR: 0.25 };
 const SMILE_SQUINT = 0.12;
 const LOOK_AWAY_MS = 4000;
 
 const Lighting = () => (
   <>
-    <hemisphereLight args={['#ece4ff', '#c99a9c', 1.75]} />
+    <ambientLight intensity={2.6} color="#d4abad" />
     <directionalLight
-      position={[-2.2, 3, 4.2]}
-      intensity={1.75}
-      color="#fff3e4"
+      position={[-3.2, 3.2, 3.6]}
+      intensity={1.65}
+      color="#f7fbf6"
       castShadow
       shadow-mapSize={[2048, 2048]}
       shadow-normalBias={0.05}
-      shadow-radius={3}
+      shadow-radius={1.5}
     >
-      <orthographicCamera attach="shadow-camera" args={[-2, 2, 2, -2, 0.5, 10]} />
+      <orthographicCamera attach="shadow-camera" args={[-2.4, 2.4, 2.2, -2.6, 0.5, 11]} />
     </directionalLight>
-    <directionalLight position={[1.9, 1.1, -4.6]} intensity={1.5} color="#7fa6ff" />
   </>
 );
 
@@ -54,7 +53,7 @@ const Head = ({ smiling, reducedMotion, onReady }: HeadProps) => {
   const pointer = useRef<(Point & { at: number }) | null>(null);
   const smile = useRef(0);
   const poses = useRef(new Map<Mesh, number[]>());
-  const gaze = useRef({ headYaw: 0, headPitch: 0, eyeYaw: 0, eyePitch: 0 });
+  const gaze = useRef({ ...RESTING_GAZE });
 
   useEffect(() => {
     applyToonLook(scene);
@@ -101,7 +100,7 @@ const Head = ({ smiling, reducedMotion, onReady }: HeadProps) => {
     const box = canvas.getBoundingClientRect();
     const center = { x: box.left + box.width / 2, y: box.top + box.height * 0.45 };
     const following = target && performance.now() - target.at < LOOK_AWAY_MS;
-    const goal = gazeToward(following ? target : center, center);
+    const goal = following ? gazeToward(target, center) : RESTING_GAZE;
     const current = gaze.current;
     const headEase = easeFactor(delta, 4);
     const eyeEase = easeFactor(delta, 14);

@@ -13,18 +13,27 @@ import {
 } from 'three';
 
 const INK = '#2a1a1c';
-const RAMP_SIZE = 64;
-const SHADED = ['Skin', 'SkinBack', 'Hair', 'Hoodie'];
-const LINE_WIDTHS: Record<string, number> = { Skin: 0.011, SkinBack: 0.011, Hair: 0.011, Hoodie: 0.013 };
+const RAMP_SIZE = 256;
+const LINE_WIDTHS: Record<string, number> = {
+  Skin: 0.015,
+  SkinBack: 0.015,
+  Hair: 0.012,
+  Cap: 0.016,
+  CapStrap: 0.014,
+  Brim: 0.016,
+  Frame: 0.01,
+  Shirt: 0.016,
+  Collar: 0.014,
+  Pack: 0.016
+};
+const NO_SHADOW_ON = ['Hair', 'Frame'];
+const LENS = 'Lens';
 export const OUTLINE = 'Outline';
 
-/** Brightness, 0 to 1, of a surface facing the light by `facing` (-1 away, 1 straight on): two soft-edged steps. */
+/** Brightness, 0 to 1, of a surface facing the light by `facing` (-1 away, 1 straight on): one crisp step. */
 export const toonStep = (facing: number): number => {
-  const ease = (from: number, to: number) => {
-    const t = Math.min(1, Math.max(0, (facing - from) / (to - from)));
-    return t * t * (3 - 2 * t);
-  };
-  return 0.62 * ease(-0.02, 0.1) + 0.38 * ease(0.38, 0.6);
+  const t = Math.min(1, Math.max(0, (facing - 0.2) / 0.06));
+  return t * t * (3 - 2 * t);
 };
 
 const createRamp = (): DataTexture => {
@@ -66,12 +75,13 @@ export const applyToonLook = (scene: Object3D): void => {
   meshes.forEach(mesh => {
     const source = mesh.material as MeshStandardMaterial;
     const { name, map, color, side, transparent, opacity, vertexColors } = source;
-    const shaded = SHADED.includes(name);
+    const shaded = name in LINE_WIDTHS;
     const shared = { name, map, color, side, transparent, opacity, vertexColors, depthWrite: !transparent };
     mesh.material = shaded ? new MeshToonMaterial({ ...shared, gradientMap: ramp }) : new MeshBasicMaterial(shared);
     mesh.userData.toon = true;
     mesh.castShadow = shaded;
-    mesh.receiveShadow = shaded && name !== 'Hair';
+    mesh.receiveShadow = shaded && !NO_SHADOW_ON.includes(name);
+    if (name === LENS) mesh.renderOrder = 2;
     if (shaded) mesh.add(createOutline(mesh, LINE_WIDTHS[name]));
   });
 };
