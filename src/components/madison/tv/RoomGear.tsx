@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 import { GAMING_PC, PS5, TV_STAND } from '@/constants/madisonTv';
 import { roomCamera } from '@/utils/madisonTv';
 
@@ -29,6 +31,7 @@ interface GamingPcProps {
 
 /** A white HYTE Y70: glass on its left side, the angled corner and most of the front, and a solid right side. */
 export const GamingPc = ({ couchFeet, left }: GamingPcProps) => {
+  const blur = useId();
   const face = facePath(couchFeet);
   const { width, height, depth, fromWall } = GAMING_PC;
   const right = left + width;
@@ -40,9 +43,23 @@ export const GamingPc = ({ couchFeet, left }: GamingPcProps) => {
   return (
     <g>
       <path
-        d={face([left - 1, 0, fromWall], [right + 1, 0, fromWall], [right + 1, 0, front + 2], [left - 1, 0, front + 2])}
+        d={face(
+          [left - 0.4, 0, fromWall],
+          [right + 0.4, 0, fromWall],
+          [right + 0.4, 0, front + 0.4],
+          [left - 0.4, 0, front + 0.4]
+        )}
         fill="#000"
         opacity=".4"
+      />
+      <filter id={blur} x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="1.1" />
+      </filter>
+      <path
+        d={face([left, 0, 0], [left, height, 0], [right, height, 0], [right, 0, 0])}
+        fill="#000"
+        opacity=".45"
+        filter={`url(#${blur})`}
       />
       {left > 0 ? (
         <>

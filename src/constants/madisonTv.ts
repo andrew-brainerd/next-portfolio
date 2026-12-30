@@ -41,8 +41,8 @@ export const TV_STAND = { width: 71.38, height: 26.57, depth: 18.7 } as const;
 export const TOUR_CAMERA = { away: 240, height: 60 } as const;
 // The corner of the stone fireplace base, right of the mount. Read off the room photo, so it's approximate.
 export const HEARTH_CORNER = 49.5;
-// HYTE Y70, 320 x 470 x 470 mm, with room behind it for cables
-export const GAMING_PC = { width: 12.6, height: 18.5, depth: 18.5, fromWall: 3, gap: { min: 0.75, max: 4 } } as const;
+// HYTE Y70, 320 x 470 x 470 mm, pushed back to the wall like the stand
+export const GAMING_PC = { width: 12.6, height: 18.5, depth: 18.5, fromWall: 0, gap: { min: 0.75, max: 4 } } as const;
 // The original PS5 with a disc drive, lying flat. The Slim and Pro are smaller every way.
 export const PS5 = { width: 15.4, height: 4.1, depth: 10.2, fromWall: 5, air: 2 } as const;
 export const WALL_CENTER = Math.round((ROOM.wallLeft + ROOM.cornerFromMount) / 2);

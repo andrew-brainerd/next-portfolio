@@ -137,7 +137,7 @@ export const TvStage = ({ tv, state, position, lowest, onChange }: TvStageProps)
           </StageButton>
         </div>
 
-        {!fromCouch && (
+        {!fromCouch && !(stand && pc && pcSide === 'left') && (
           <div
             className={`${stand ? 'hidden sm:block ' : ''}absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] rounded-2xl bg-surface/85 px-4 py-3 shadow-lg backdrop-blur-md sm:bottom-5 sm:left-5 sm:px-5`}
           >
