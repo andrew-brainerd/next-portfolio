@@ -3,13 +3,13 @@
 import { useAnimations, useGLTF } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
-import { type Mesh, type MeshStandardMaterial, type Object3D, PMREMGenerator } from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import type { Mesh } from 'three';
 
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import type { Point } from '@/types/headPortrait';
 import { easeFactor, gazeToward } from '@/utils/headGaze';
 import { layerMorphs } from '@/utils/headMorphs';
+import { applyToonLook, OUTLINE, syncOutlines } from '@/utils/toonHead';
 
 interface HeadSceneProps {
   visible: boolean;
@@ -26,42 +26,25 @@ interface HeadProps {
 const MODEL = '/models/head.glb';
 const SMILE = { smileL: 0.62, smileR: 0.55, upperUp: 0.08, browUpL: 0.35, browUpR: 0.25 };
 const SMILE_SQUINT = 0.12;
-const HAIR_MATERIALS = ['Hair', 'Strands'];
 const LOOK_AWAY_MS = 4000;
 
-const Lighting = () => {
-  const getState = useThree(state => state.get);
-
-  useEffect(() => {
-    const { gl, scene } = getState();
-    const generator = new PMREMGenerator(gl);
-    const environment = generator.fromScene(new RoomEnvironment(), 0.04);
-    scene.environment = environment.texture;
-    scene.environmentIntensity = 0.55;
-    return () => {
-      scene.environment = null;
-      environment.dispose();
-      generator.dispose();
-    };
-  }, [getState]);
-
-  return (
-    <>
-      <directionalLight
-        position={[-2, 2.5, 4]}
-        intensity={2.6}
-        color="#fff1e0"
-        castShadow
-        shadow-mapSize={[1024, 1024]}
-        shadow-normalBias={0.02}
-        shadow-radius={4}
-      >
-        <orthographicCamera attach="shadow-camera" args={[-2, 2, 2, -2, 0.5, 10]} />
-      </directionalLight>
-      <directionalLight position={[2.5, 1.2, -5]} intensity={0.45} color="#c3d6f5" />
-    </>
-  );
-};
+const Lighting = () => (
+  <>
+    <hemisphereLight args={['#ece4ff', '#c99a9c', 1.75]} />
+    <directionalLight
+      position={[-2.2, 3, 4.2]}
+      intensity={1.75}
+      color="#fff3e4"
+      castShadow
+      shadow-mapSize={[2048, 2048]}
+      shadow-normalBias={0.05}
+      shadow-radius={3}
+    >
+      <orthographicCamera attach="shadow-camera" args={[-2, 2, 2, -2, 0.5, 10]} />
+    </directionalLight>
+    <directionalLight position={[1.9, 1.1, -4.6]} intensity={1.5} color="#7fa6ff" />
+  </>
+);
 
 const Head = ({ smiling, reducedMotion, onReady }: HeadProps) => {
   const { scene, animations } = useGLTF(MODEL, false, true);
@@ -74,13 +57,7 @@ const Head = ({ smiling, reducedMotion, onReady }: HeadProps) => {
   const gaze = useRef({ headYaw: 0, headPitch: 0, eyeYaw: 0, eyePitch: 0 });
 
   useEffect(() => {
-    scene.traverse((object: Object3D) => {
-      object.frustumCulled = false;
-      const material = (object as Mesh).material as MeshStandardMaterial | undefined;
-      if (!material) return;
-      object.castShadow = !material.transparent;
-      object.receiveShadow = !HAIR_MATERIALS.includes(material.name);
-    });
+    applyToonLook(scene);
     onReady();
   }, [scene, onReady]);
 
@@ -116,7 +93,7 @@ const Head = ({ smiling, reducedMotion, onReady }: HeadProps) => {
 
     const faces: Mesh[] = [];
     face.traverse(object => {
-      if ((object as Mesh).morphTargetInfluences) faces.push(object as Mesh);
+      if ((object as Mesh).morphTargetInfluences && object.name !== OUTLINE) faces.push(object as Mesh);
     });
     if (reducedMotion) faces.forEach(mesh => mesh.morphTargetInfluences?.fill(0));
 
@@ -148,6 +125,7 @@ const Head = ({ smiling, reducedMotion, onReady }: HeadProps) => {
         lookDown: Math.max(0, current.eyePitch) * 0.9 * eyesOpen,
         lookUp: Math.max(0, -current.eyePitch) * 0.9
       });
+      syncOutlines(mesh);
     });
   });
 
@@ -164,7 +142,8 @@ export const HeadScene = ({ visible, smiling, onReady }: HeadSceneProps) => {
       dpr={[1, 2]}
       frameloop={visible ? activeLoop : 'never'}
       camera={{ fov: 29, near: 0.1, far: 50, position: [0, -0.05, 6.9] }}
-      gl={{ alpha: true, toneMappingExposure: 0.82 }}
+      flat
+      gl={{ alpha: true }}
       onCreated={({ camera }) => camera.lookAt(0, -0.05, 0)}
       aria-hidden
     >
