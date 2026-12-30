@@ -36,7 +36,11 @@ const BLOCKS = [
   { ...EAST, shift: -912 },
   { ...WEST, shift: -742 },
   { ...WEST, shift: 912 },
-  { ...EAST, shift: 742 }
+  { ...EAST, shift: 742 },
+  { ...EAST, shift: -1654 },
+  { ...WEST, shift: -1484 },
+  { ...WEST, shift: 1654 },
+  { ...EAST, shift: 1484 }
 ] as const;
 const SHORE = 190;
 const RIPPLES = [
@@ -48,12 +52,18 @@ const RIPPLES = [
   [-300, 210, 210],
   [-90, 236, 170],
   [1130, 208, 190],
-  [1380, 228, 220]
+  [1380, 228, 220],
+  [-620, 224, 190],
+  [-960, 208, 230],
+  [-1240, 234, 170],
+  [1720, 210, 200],
+  [2040, 232, 180],
+  [2300, 214, 210]
 ] as const;
 
 /** The capitol between downtown and the lake, in the site's accent color. */
 export const MadisonSkyline = ({ className }: { className?: string }) => (
-  <svg viewBox="-600 0 2400 250" preserveAspectRatio="xMidYMax slice" aria-hidden className={className}>
+  <svg viewBox="-1330 0 3860 250" preserveAspectRatio="xMidYMax slice" aria-hidden className={className}>
     <circle cx="820" cy="78" r="44" className="fill-accent" opacity=".22" />
     <g className="fill-accent" opacity=".22">
       {BLOCKS.flatMap(({ far, shift }) =>
@@ -90,7 +100,7 @@ export const MadisonSkyline = ({ className }: { className?: string }) => (
         <rect key={x} x={x} y="162" width="7" height="12" />
       ))}
     </g>
-    <rect x="-600" y={SHORE} width="2400" height="60" className="fill-accent" opacity=".16" />
+    <rect x="-1330" y={SHORE} width="3860" height="60" className="fill-accent" opacity=".16" />
     <g className="stroke-accent" strokeWidth="2" strokeLinecap="round" opacity=".45">
       {RIPPLES.map(([x, y, width]) => (
         <path key={x} d={`M${x} ${y}h${width}`} />

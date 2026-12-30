@@ -136,18 +136,18 @@ export default async function MadisonPage() {
   return (
     <>
       <header className="relative overflow-hidden bg-accent-soft">
-        <div className="page-shell pt-8 pb-48 sm:pt-12 sm:pb-64">
-          <h1 className="font-oswald text-6xl text-fg sm:text-8xl">Madison</h1>
+        <div className="page-shell pt-5 pb-36 sm:pt-7 sm:pb-44 xl:pb-28">
+          <h1 className="font-oswald text-5xl text-fg sm:text-7xl">Madison</h1>
           {countdown && moveDate ? (
-            <p className="mt-2 text-lg text-fg">
+            <p className="mt-1 text-lg text-fg">
               <span className="font-oswald text-3xl">{countdown.value}</span> {countdown.unit} ·{' '}
               {formatLongDate(moveDate)}
             </p>
           ) : (
-            <p className="mt-2 text-lg text-fg">{DESCRIPTION}</p>
+            <p className="mt-1 text-lg text-fg">{DESCRIPTION}</p>
           )}
         </div>
-        <MadisonSkyline className="absolute inset-x-0 bottom-0 h-44 w-full sm:h-60" />
+        <MadisonSkyline className="absolute inset-x-0 bottom-0 h-32 w-full overflow-visible sm:h-44 xl:h-48" />
       </header>
 
       <div className="page-shell grid gap-4 py-6 sm:gap-6 sm:py-8 lg:grid-cols-3">
