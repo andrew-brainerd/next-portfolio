@@ -10,7 +10,7 @@ import { Battleshit3DCells } from '@/components/battleshit3d/Battleshit3DCells';
 import { Button } from '@/components/Button';
 import { LOW_PLUNGERS, START_PLUNGERS } from '@/constants/battleshit';
 import { BATTLESHIT_3D_STATS_KEY } from '@/constants/battleshit3d';
-import { BATTLESHIT_ROUTE, GAMES_ROUTE } from '@/constants/routes';
+import { BATTLESHIT_ROUTE } from '@/constants/routes';
 import { useBattleshitGame } from '@/hooks/useBattleshitGame';
 import { useWebgl2 } from '@/hooks/useWebgl2';
 import { statusText } from '@/utils/battleshit';
@@ -39,12 +39,7 @@ export const Battleshit3D = () => {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-6">
       <div className="mb-4 flex items-end justify-between gap-4">
-        <div>
-          <Link href={GAMES_ROUTE} className="text-sm text-muted hover:text-fg">
-            ← Games
-          </Link>
-          <h1 className="text-3xl font-bold text-fg">Battleshit 3D</h1>
-        </div>
+        <h1 className="text-3xl font-bold text-fg">Battleshit 3D</h1>
         <Button variant="secondary" size="sm" onClick={toggleMuted} aria-pressed={muted}>
           {muted ? 'Sound off' : 'Sound on'}
         </Button>

@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation';
 
 import { isWeddingAdmin } from '@/api/weddingAccount';
 import { getZillowFavorites, getZillowProperties, getZillowResearch, getZillowWorkAddress } from '@/api/zillow';
-import { BackToHomes } from '@/components/zillow/BackToHomes';
 import { BriefView } from '@/components/zillow/BriefView';
 import { DescriptionView } from '@/components/zillow/DescriptionView';
 import { FavoriteTags } from '@/components/zillow/FavoriteTags';
@@ -69,8 +68,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 pt-6 pb-24 sm:px-6 sm:pt-8">
-      <BackToHomes />
-      <header className="mt-3 mb-6">
+      <header className="mb-6">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <h1 className="font-oswald text-3xl text-fg sm:text-4xl">{shortAddress(property.address)}</h1>
           {ZILLOW_RANKING_ENABLED &&

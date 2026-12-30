@@ -8,8 +8,7 @@ import {
   LOGIN_ROUTE,
   SCOREBOOK_FRISBEE_GOLF_NEW_ROUTE,
   SCOREBOOK_FRISBEE_GOLF_ROUTE,
-  SCOREBOOK_FRISBEE_GOLF_STATS_ROUTE,
-  SCOREBOOK_ROUTE
+  SCOREBOOK_FRISBEE_GOLF_STATS_ROUTE
 } from 'constants/routes';
 import { buttonClass } from '@/components/Button';
 import { Loading } from '@/components/Loading';
@@ -40,11 +39,6 @@ export default async function FrisbeeGolfPage() {
 
   return (
     <div className="page-shell py-6 sm:py-8">
-      <div className="mb-4">
-        <Link href={SCOREBOOK_ROUTE} className="text-sm text-muted hover:text-fg">
-          ← Back to Scorebook
-        </Link>
-      </div>
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-oswald text-4xl text-fg sm:text-5xl">Frisbee Golf</h1>

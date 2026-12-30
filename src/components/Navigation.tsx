@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { LazyUserMenu } from '@/components/LazyUserMenu';
 import { SectionsMenu } from '@/components/SectionsMenu';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { HomeIcon } from '@/components/icons/HomeIcon';
 import { STEAM_ONLY_NAV_LINKS } from '@/constants/sections';
-import { isActivePath } from '@/utils/navigation';
+import { breadcrumbsFor, isActivePath } from '@/utils/navigation';
 import { GAME_NIGHTS_ROUTE, LOGIN_ROUTE } from 'constants/routes';
 
 interface NavigationProps {
@@ -24,16 +25,23 @@ export const Navigation = ({ isLoggedIn, isSteamOnly, pathname }: NavigationProp
   return (
     <nav className="border-b border-line/60">
       <div className="page-shell py-4">
-        <div className="flex justify-between items-center">
-          <Link
-            href={isSteamOnly ? GAME_NIGHTS_ROUTE : '/'}
-            aria-label="Home"
-            className="text-fg hover:text-link transition-colors"
-          >
-            <HomeIcon className="w-7 h-7" />
-          </Link>
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-0">
+            <Link
+              href={isSteamOnly ? GAME_NIGHTS_ROUTE : '/'}
+              aria-label="Home"
+              className="shrink-0 text-fg hover:text-link transition-colors"
+            >
+              <HomeIcon className="w-7 h-7" />
+            </Link>
+            <Breadcrumbs
+              crumbs={breadcrumbsFor(pathname)}
+              className="-my-2"
+              linkClassName="flex min-h-11 min-w-0 items-center gap-1 rounded-md font-medium text-fg transition-colors hover:text-link focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            />
+          </div>
 
-          <div className="flex items-center gap-5">
+          <div className="flex shrink-0 items-center gap-5">
             {links.map(link => {
               const active = isActivePath(pathname, link.href);
               return (

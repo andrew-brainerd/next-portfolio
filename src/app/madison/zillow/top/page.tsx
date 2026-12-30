@@ -8,7 +8,7 @@ import { getZillowFavorites, getZillowProperties, getZillowResearch } from '@/ap
 import { CompareTable } from '@/components/zillow/CompareTable';
 import { FavoriteTags } from '@/components/zillow/FavoriteTags';
 import { TOKEN_COOKIE } from '@/constants/authentication';
-import { ZILLOW_ROUTE, zillowPropertyRoute } from '@/constants/routes';
+import { zillowPropertyRoute } from '@/constants/routes';
 import { ZILLOW_PROS_CONS } from '@/constants/zillowProsCons';
 import type { ZillowFavorites, ZillowProperty, ZillowProsCons } from '@/types/zillow';
 import {
@@ -136,10 +136,7 @@ export default async function TopHomesPage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
-      <Link href={ZILLOW_ROUTE} className="text-sm text-link hover:underline">
-        ← All homes
-      </Link>
-      <h1 className="mt-3 mb-6 font-oswald text-4xl text-fg">Our top {TOP_COUNT}</h1>
+      <h1 className="mb-6 font-oswald text-4xl text-fg">Our top {TOP_COUNT}</h1>
       {top.length < TOP_COUNT ? (
         <p className="text-muted">Rank at least {TOP_COUNT} homes to see them side by side.</p>
       ) : (

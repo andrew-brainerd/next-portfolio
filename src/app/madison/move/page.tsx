@@ -4,7 +4,6 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { getMoveBoard } from '@/api/move';
-import { MadisonBackLink } from '@/components/madison/MadisonBackLink';
 import { MoveBoard } from '@/components/us/move/MoveBoard';
 import { TOKEN_COOKIE } from '@/constants/authentication';
 import { LOGIN_ROUTE, MOVE_ROUTE } from '@/constants/routes';
@@ -44,9 +43,6 @@ export default async function MovePage() {
 
   return (
     <div className="page-shell py-6 sm:py-8">
-      <div className="mb-4">
-        <MadisonBackLink />
-      </div>
       <MoveBoard initialBoard={result.data} serverToday={new Date().toISOString().slice(0, 10)} />
     </div>
   );

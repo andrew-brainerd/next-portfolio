@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { getReleaseManifest } from '@/api/apps';
 import { DownloadButtons } from '@/components/apps/DownloadButtons';
 import { ScreenshotGallery } from '@/components/apps/ScreenshotGallery';
 import { SectionHeading } from '@/components/apps/SectionHeading';
 import { DownloadAllIcon } from '@/components/icons/DownloadAllIcon';
 import { DOWNLOAD_ALL } from '@/constants/apps';
-import { APPS_ROUTE } from '@/constants/routes';
 import { formatReleaseDate } from '@/utils/apps';
 import type { AppScreenshot } from '@/types/apps';
 
@@ -106,23 +104,6 @@ export default async function DownloadAllPage() {
       <header className="relative overflow-hidden">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwwLjAzKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-40"></div>
         <div className="relative container mx-auto max-w-5xl px-6 py-10 sm:py-14">
-          <Link
-            href={APPS_ROUTE}
-            className="mb-6 inline-flex items-center gap-1 text-sm text-link transition-colors hover:text-fg focus:outline-none focus:ring-2 focus:ring-focus rounded"
-          >
-            <svg
-              className="h-4 w-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-            All apps
-          </Link>
-
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
             <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-[28px] bg-gradient-to-b from-[#2A2D32] to-[#111214] shadow-2xl">
               <DownloadAllIcon className="h-16 w-16 fill-white" aria-hidden="true" />
@@ -132,9 +113,7 @@ export default async function DownloadAllPage() {
                 {DOWNLOAD_ALL.name}
               </h1>
               <p className="mt-1 text-link sm:text-lg">{DOWNLOAD_ALL.tagline}</p>
-              <p className="mt-3 max-w-2xl text-sm text-muted sm:text-base">
-                {DOWNLOAD_ALL.summary}
-              </p>
+              <p className="mt-3 max-w-2xl text-sm text-muted sm:text-base">{DOWNLOAD_ALL.summary}</p>
             </div>
           </div>
 

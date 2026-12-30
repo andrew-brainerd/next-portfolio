@@ -1,9 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 
-import { BUZZED_ROUTE } from '@/constants/routes';
 import { RosterToggle } from '@/components/buzzed/RosterToggle';
 import type { BuzzedGame } from '@/types/buzzed';
 
@@ -66,10 +64,6 @@ export const GameMenu = ({ game, currentUserId, onChange }: GameMenuProps) => {
 
       {open && (
         <div className="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-md border border-line bg-surface shadow-lg">
-          <Link href={BUZZED_ROUTE} className={ITEM}>
-            Back to games
-          </Link>
-
           <RosterToggle
             game={game}
             currentUserId={currentUserId}

@@ -56,11 +56,6 @@ export default async function FrisbeeGolfRoundPage({ params }: RoundDetailPagePr
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
-      <div className="mb-4">
-        <Link href={SCOREBOOK_FRISBEE_GOLF_ROUTE} className="text-sm text-muted hover:text-fg">
-          ← Back to rounds
-        </Link>
-      </div>
       <h1 className="mb-1 font-oswald text-3xl text-fg sm:text-4xl">{round.name}</h1>
       <p className="text-muted mb-6">
         {STATUS_LABEL[round.status]} · {round.holes.length} holes · {round.players.length}{' '}

@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { ProfessionTextures } from '@/components/addons/ProfessionTextures';
 import { TextureBar } from '@/components/addons/TextureBar';
 import { TextureGrid } from '@/components/addons/TextureGrid';
-import { ADDONS_ROUTE, TRUE_TEXTURES_ROUTE } from '@/constants/routes';
+import { TRUE_TEXTURES_ROUTE } from '@/constants/routes';
 import { BUFF_TEXTURES, GATHERING_TEXTURES, SPELL_TEXTURES, TRUE_TEXTURES_URL } from '@/constants/trueTextures';
 
 const DESCRIPTION = 'Every cast bar and buff bar texture in True Textures, a WoW: Forever addon.';
@@ -40,12 +39,7 @@ export default function TrueTexturesPage() {
   return (
     <main className="container mx-auto min-h-screen max-w-7xl px-6 pb-16">
       <header className="py-10 sm:pt-14">
-        <Link href={ADDONS_ROUTE} className="text-sm text-link hover:opacity-80">
-          <span aria-hidden="true">←</span> WoW Addons
-        </Link>
-        <h1 className="mt-4 font-roboto text-3xl font-bold tracking-tight text-fg sm:text-4xl lg:text-5xl">
-          True Textures
-        </h1>
+        <h1 className="font-roboto text-3xl font-bold tracking-tight text-fg sm:text-4xl lg:text-5xl">True Textures</h1>
         <p className="mt-3 max-w-2xl text-sm text-muted sm:text-base">
           Every texture in the addon. It gives your cast bar and tracked buff bars art that matches the spell, on top of
           True Colors.{' '}

@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
@@ -34,12 +33,6 @@ export default async function OishiiPantryPage({ params }: PantryDetailPageProps
 
   return (
     <div className="page-shell py-8">
-      <div className="mb-4">
-        <Link href={OISHII_ROUTE} className="text-sm text-muted hover:text-fg">
-          ← Pantries
-        </Link>
-      </div>
-
       <PantryDetail initialPantry={pantry} currentUserId={userId ?? ''} gmailConnected={gmailConnected} />
     </div>
   );

@@ -1,5 +1,4 @@
 import { cookies } from 'next/headers';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { getExperienceGroup, getExperiences, getGroupMembers } from '@/api/keiken';
@@ -29,10 +28,7 @@ export default async function ExperienceGroupPage({ params }: ExperienceGroupPag
   if (!group) {
     return (
       <div className="page-shell py-8">
-        <Link href={KEIKEN_ROUTE} className="text-sm text-muted hover:text-fg">
-          ← Keiken
-        </Link>
-        <p className="mt-4 text-xl text-fg">This group doesn’t exist, or it isn’t shared with you.</p>
+        <p className="text-xl text-fg">This group doesn’t exist, or it isn’t shared with you.</p>
       </div>
     );
   }

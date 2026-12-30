@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { cookies } from 'next/headers';
 
 import { isWeddingAdmin } from '@/api/weddingAccount';
 import { getTourBookings, getZillowProperties } from '@/api/zillow';
 import { TourPlanner } from '@/components/zillow/TourPlanner';
 import { TOKEN_COOKIE } from '@/constants/authentication';
-import { ZILLOW_ROUTE } from '@/constants/routes';
 
 export const metadata: Metadata = { title: 'Tour planner' };
 
@@ -21,10 +19,7 @@ export default async function ZillowTourPage() {
 
   return (
     <div className="page-shell py-6 sm:py-8">
-      <Link href={ZILLOW_ROUTE} className="text-sm text-link hover:underline">
-        ← All homes
-      </Link>
-      <h1 className="mt-3 font-oswald text-4xl text-fg">Tour planner</h1>
+      <h1 className="font-oswald text-4xl text-fg">Tour planner</h1>
       <p className="mt-1 mb-6 text-muted">
         Our top 10 homes over the two days of the Madison trip, the top 5 on Friday, and when to see each one.
       </p>

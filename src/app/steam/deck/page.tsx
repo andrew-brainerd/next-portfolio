@@ -1,9 +1,7 @@
-import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getOwnedGames, getStoreArt } from 'api/steam';
 import { getDeck60List } from 'api/steamDeck';
 import { DeckGrid, type DeckGridGame } from 'components/steam/DeckGrid';
-import { STEAM_ROUTE } from 'constants/routes';
 import { sortGamesByName } from 'utils/steam';
 
 const title = 'Steam Deck 60fps Games';
@@ -36,9 +34,6 @@ const SteamDeck = async () => {
           <h1 className="font-pacifico text-4xl sm:text-5xl">Steam Deck 60fps</h1>
           <p className="mt-3 text-muted">{criteria || description}</p>
         </div>
-        <Link href={STEAM_ROUTE} className="font-oswald text-lg text-muted hover:text-fg">
-          My Steam games →
-        </Link>
       </header>
       {gridGames.length > 0 ? (
         <DeckGrid games={gridGames} />

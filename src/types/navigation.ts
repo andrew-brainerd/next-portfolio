@@ -26,3 +26,8 @@ export interface GroupedSections {
   group: SectionGroup;
   sections: SectionLink[];
 }
+
+export interface Breadcrumb {
+  href: string;
+  label: string;
+}

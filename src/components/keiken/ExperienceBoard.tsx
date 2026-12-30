@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { PrimaryButton } from '@/components/auth/AuthButtons';
@@ -122,11 +121,7 @@ export const ExperienceBoard = ({
 
   return (
     <div className="page-shell py-8">
-      <Link href={KEIKEN_ROUTE} className="text-sm text-muted hover:text-fg">
-        ← Keiken
-      </Link>
-
-      <header className="mt-3 flex flex-wrap items-start justify-between gap-4">
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="text-3xl font-bold text-fg sm:text-4xl">{group.name}</h1>
           {group.description && <p className="mt-1 text-muted">{group.description}</p>}

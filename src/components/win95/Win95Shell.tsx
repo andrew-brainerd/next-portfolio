@@ -4,7 +4,9 @@ import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useWin95Mode } from '@/hooks/useWin95Mode';
 import { WIN95_APPS, WIN95_DEFAULT_TITLE } from '@/constants/win95Apps';
+import { breadcrumbsFor } from '@/utils/navigation';
 import { win95AppForPath } from '@/utils/win95';
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { Win95AppIcon, StartLogo } from '@/components/win95/Win95Icons';
 import { StartMenu } from '@/components/win95/StartMenu';
 import { Win95Clock } from '@/components/win95/Win95Clock';
@@ -99,6 +101,12 @@ export const Win95Shell = ({ pathname, children }: Win95ShellProps) => {
             </span>
           ))}
         </div>
+
+        <Breadcrumbs
+          crumbs={breadcrumbsFor(pathname)}
+          className="px-1 py-0.5 text-[11px] text-black"
+          linkClassName="win95-focusable flex min-w-0 items-center gap-1 underline"
+        />
 
         <div className="win95-surface m-0.5 min-h-0 flex-1 overflow-auto text-black">{children}</div>
 

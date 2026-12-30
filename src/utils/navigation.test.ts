@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { SECTION_GROUPS, SECTIONS } from '@/constants/sections';
 import type { SectionLink } from '@/types/navigation';
-import { groupSections, isActivePath, visibleSections } from './navigation';
+import { breadcrumbsFor, groupSections, isActivePath, visibleSections } from './navigation';
 
 const section = (href: string, group: SectionLink['group'], requiresLogin: boolean): SectionLink => ({
   href,
@@ -48,5 +48,30 @@ describe('SECTIONS', () => {
     expect(new Set(hrefs).size).toBe(hrefs.length);
     const groupIds = SECTION_GROUPS.map(g => g.id);
     expect(SECTIONS.every(s => groupIds.includes(s.group))).toBe(true);
+  });
+});
+
+describe('breadcrumbsFor', () => {
+  const labels = (pathname: string) => breadcrumbsFor(pathname).map(({ label }) => label);
+
+  it('names the pages above, but not the page itself', () => {
+    expect(breadcrumbsFor('/madison/zillow/abc123')).toEqual([
+      { href: '/madison', label: 'Madison' },
+      { href: '/madison/zillow', label: 'Homes' }
+    ]);
+    expect(labels('/madison')).toEqual([]);
+    expect(labels('/')).toEqual([]);
+  });
+
+  it('skips parts of the address that are not pages', () => {
+    expect(labels('/scorebook/frisbee-golf/r1/join')).toEqual(['Scorebook', 'Frisbee Golf']);
+    expect(labels('/keiken/invite/token')).toEqual(['Keiken']);
+    expect(labels('/login/forgot')).toEqual([]);
+  });
+
+  it('puts Plowed under Games, and leaves the Kalshme portfolio to its tabs', () => {
+    expect(labels('/plowed')).toEqual(['Games']);
+    expect(labels('/kalshme/orders')).toEqual([]);
+    expect(labels('/kalshme/lol')).toEqual(['Kalshme']);
   });
 });

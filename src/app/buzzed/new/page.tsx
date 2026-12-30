@@ -1,9 +1,8 @@
-import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { TOKEN_COOKIE } from '@/constants/authentication';
-import { BUZZED_NEW_ROUTE, BUZZED_ROUTE, LOGIN_ROUTE } from '@/constants/routes';
+import { BUZZED_NEW_ROUTE, LOGIN_ROUTE } from '@/constants/routes';
 import { NewGameForm } from '@/components/buzzed/NewGameForm';
 
 export const metadata = {
@@ -20,11 +19,6 @@ export default async function NewBuzzedGamePage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 sm:py-6">
-      <div className="mb-4">
-        <Link href={BUZZED_ROUTE} className="text-sm text-muted hover:text-fg">
-          ← Back to games
-        </Link>
-      </div>
       <h1 className="mb-6 font-oswald text-3xl text-fg sm:text-4xl">New game</h1>
 
       <NewGameForm />

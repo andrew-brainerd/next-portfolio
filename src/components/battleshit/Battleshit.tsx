@@ -1,7 +1,6 @@
 'use client';
 
 /* eslint-disable @next/next/no-img-element -- pixel art must not be resampled by the image optimizer */
-import Link from 'next/link';
 import { useEffect } from 'react';
 
 import { BattleshitBoard } from '@/components/battleshit/BattleshitBoard';
@@ -9,7 +8,6 @@ import { BattleshitFleet } from '@/components/battleshit/BattleshitFleet';
 import { BattleshitVolume } from '@/components/battleshit/BattleshitVolume';
 import { Button } from '@/components/Button';
 import { BATTLESHIT_ART, LOW_PLUNGERS, START_PLUNGERS } from '@/constants/battleshit';
-import { GAMES_ROUTE } from '@/constants/routes';
 import { useBattleshitGame } from '@/hooks/useBattleshitGame';
 import { statusText } from '@/utils/battleshit';
 
@@ -27,12 +25,7 @@ export const Battleshit = () => {
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-6">
       <div className="mb-4 flex items-end justify-between gap-4">
-        <div>
-          <Link href={GAMES_ROUTE} className="text-sm text-muted hover:text-fg">
-            ← Games
-          </Link>
-          <h1 className="text-3xl font-bold text-fg">Battleshit</h1>
-        </div>
+        <h1 className="text-3xl font-bold text-fg">Battleshit</h1>
         <Button variant="secondary" size="sm" onClick={toggleMuted} aria-pressed={muted}>
           {muted ? 'Sound off' : 'Sound on'}
         </Button>
