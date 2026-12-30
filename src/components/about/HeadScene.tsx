@@ -163,7 +163,7 @@ export const HeadScene = ({ visible, smiling, onReady }: HeadSceneProps) => {
       shadows="percentage"
       dpr={[1, 2]}
       frameloop={visible ? activeLoop : 'never'}
-      camera={{ fov: 24, near: 0.1, far: 50, position: [0, -0.05, 8.4] }}
+      camera={{ fov: 29, near: 0.1, far: 50, position: [0, -0.05, 6.9] }}
       gl={{ alpha: true, toneMappingExposure: 0.82 }}
       onCreated={({ camera }) => camera.lookAt(0, -0.05, 0)}
       aria-hidden
