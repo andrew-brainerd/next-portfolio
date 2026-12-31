@@ -62,3 +62,5 @@ export const zillowPropertyRoute = (id: string) => `${ZILLOW_ROUTE}/${id}`;
 export const zillowCompareRoute = (ids: string[]) =>
   ids.length > 0 ? `${ZILLOW_ROUTE}/compare?ids=${ids.join(',')}` : `${ZILLOW_ROUTE}/compare`;
 export const US_ROUTE = '/us';
+export const AMAZON_ROUTE = '/amazon';
+export const AMAZON_TECH_ROUTE = '/amazon/tech';
