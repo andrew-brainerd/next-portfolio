@@ -10,17 +10,11 @@ export interface AmazonItem {
   asin: string;
   store: string;
   cancelled: boolean;
-  sensitive: boolean;
 }
 
 export interface AmazonHistory {
   updatedAt: number;
   items: AmazonItem[];
-}
-
-export interface AmazonReveal {
-  prices: boolean;
-  sensitive: boolean;
 }
 
 export type AmazonView = 'all' | 'tech';

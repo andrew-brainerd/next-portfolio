@@ -3,10 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_AMAZON_FILTERS } from '@/constants/amazon';
 import type { AmazonItem } from '@/types/amazon';
 import {
-  concealItems,
+  concealPrices,
   formatOrderDate,
   groupItems,
   itemsInView,
+  productImageUrl,
   productUrl,
   searchItems,
   sortItems,
@@ -24,7 +25,6 @@ const item = (id: string, overrides: Partial<AmazonItem> = {}): AmazonItem => ({
   asin: 'B000000000',
   store: 'Amazon',
   cancelled: false,
-  sensitive: false,
   ...overrides
 });
 
@@ -96,14 +96,11 @@ describe('views and groups', () => {
   });
 });
 
-describe('concealItems', () => {
-  const secret = item('secret', { sensitive: true, price: 5 });
-
-  it('drops prices and sensitive items that are no longer revealed', () => {
-    const hidden = concealItems([gpu, secret], { prices: false, sensitive: false });
-    expect(ids(hidden)).toEqual(['gpu']);
-    expect(hidden[0].price).toBeUndefined();
-    expect(concealItems([gpu, secret], { prices: true, sensitive: true })).toEqual([gpu, secret]);
+describe('concealPrices', () => {
+  it('drops every price', () => {
+    const hidden = concealPrices([gpu, mug]);
+    expect(ids(hidden)).toEqual(['gpu', 'mug']);
+    expect(hidden.every(({ price }) => price === undefined)).toBe(true);
   });
 });
 
@@ -119,5 +116,7 @@ describe('formatting', () => {
   it('links only Amazon products', () => {
     expect(productUrl(gpu)).toBe('https://www.amazon.com/dp/B000000000');
     expect(productUrl(item('wf', { store: 'Whole Foods' }))).toBeNull();
+    expect(productImageUrl(gpu)).toContain('/B000000000.');
+    expect(productImageUrl(item('wf', { store: 'Whole Foods' }))).toBeNull();
   });
 });

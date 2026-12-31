@@ -9,9 +9,9 @@ import { AmazonItemList } from '@/components/amazon/AmazonItemList';
 import { Button } from '@/components/Button';
 import { AMAZON_PAGE_SIZE, AMAZON_SORTS, DEFAULT_AMAZON_FILTERS, TECH_PREVIEW_SIZE } from '@/constants/amazon';
 import { AMAZON_ROUTE, AMAZON_TECH_ROUTE } from '@/constants/routes';
-import type { AmazonFilters, AmazonHistory, AmazonReveal, AmazonSort, AmazonView } from '@/types/amazon';
+import type { AmazonFilters, AmazonHistory, AmazonSort, AmazonView } from '@/types/amazon';
 import {
-  concealItems,
+  concealPrices,
   formatPrice,
   groupItems,
   groupNameOf,
@@ -42,7 +42,7 @@ const chipClass = (active: boolean) =>
 export const AmazonBrowser = ({ history }: AmazonBrowserProps) => {
   const view: AmazonView = usePathname() === AMAZON_TECH_ROUTE ? 'tech' : 'all';
   const [items, setItems] = useState(history.items);
-  const [reveal, setReveal] = useState<AmazonReveal>({ prices: false, sensitive: false });
+  const [showPrices, setShowPrices] = useState(false);
   const [filters, setFilters] = useState<AmazonFilters>(DEFAULT_AMAZON_FILTERS);
   const [limit, setLimit] = useState(AMAZON_PAGE_SIZE);
   const [error, setError] = useState('');
@@ -63,23 +63,22 @@ export const AmazonBrowser = ({ history }: AmazonBrowserProps) => {
     setLimit(AMAZON_PAGE_SIZE);
   };
 
-  const toggleReveal = (key: keyof AmazonReveal) => {
-    const next = { ...reveal, [key]: !reveal[key] };
+  const togglePrices = () => {
     setError('');
-    if (!next[key]) {
-      setReveal(next);
-      setItems(current => concealItems(current, next));
-      if (key === 'prices' && filters.sort.startsWith('price')) change({ sort: 'newest' });
+    if (showPrices) {
+      setShowPrices(false);
+      setItems(concealPrices);
+      if (filters.sort.startsWith('price')) change({ sort: 'newest' });
       return;
     }
     startTransition(async () => {
-      const result = await getAmazonHistory(next);
+      const result = await getAmazonHistory(true);
       if (!result.ok) {
         setError(result.message);
         return;
       }
       setItems(result.data.items);
-      setReveal(next);
+      setShowPrices(true);
     });
   };
 
@@ -90,26 +89,9 @@ export const AmazonBrowser = ({ history }: AmazonBrowserProps) => {
     <div className="page-shell py-6 sm:py-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="font-oswald text-4xl text-fg">Amazon history</h1>
-        <div className="flex flex-wrap gap-2" aria-busy={isPending}>
-          <Button
-            variant="secondary"
-            size="sm"
-            aria-pressed={reveal.prices}
-            disabled={isPending}
-            onClick={() => toggleReveal('prices')}
-          >
-            {reveal.prices ? 'Hide prices' : 'Show prices'}
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            aria-pressed={reveal.sensitive}
-            disabled={isPending}
-            onClick={() => toggleReveal('sensitive')}
-          >
-            {reveal.sensitive ? 'Hide private items' : 'Show private items'}
-          </Button>
-        </div>
+        <Button variant="secondary" size="sm" aria-busy={isPending} disabled={isPending} onClick={togglePrices}>
+          {showPrices ? 'Hide prices' : 'Show prices'}
+        </Button>
       </header>
 
       <nav aria-label="Views" className="mt-5 flex gap-6 border-b border-line">
@@ -174,7 +156,7 @@ export const AmazonBrowser = ({ history }: AmazonBrowserProps) => {
           onChange={event => change({ sort: event.target.value as AmazonSort })}
           className={FIELD_CLASS}
         >
-          {AMAZON_SORTS.filter(({ needsPrices }) => reveal.prices || !needsPrices).map(({ id, label }) => (
+          {AMAZON_SORTS.filter(({ needsPrices }) => showPrices || !needsPrices).map(({ id, label }) => (
             <option key={id} value={id}>
               {label}
             </option>
@@ -209,7 +191,7 @@ export const AmazonBrowser = ({ history }: AmazonBrowserProps) => {
       <div className="mt-5 mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
         <p role="status">
           {results.length.toLocaleString('en-US')} {results.length === 1 ? 'item' : 'items'}
-          {reveal.prices && `, ${formatPrice(totalSpent(results))}`}
+          {showPrices && `, ${formatPrice(totalSpent(results))}`}
         </p>
         {isFiltered && (
           <button
@@ -237,7 +219,7 @@ export const AmazonBrowser = ({ history }: AmazonBrowserProps) => {
               <AmazonItemList
                 items={grouped.slice(0, TECH_PREVIEW_SIZE)}
                 view={view}
-                showPrices={reveal.prices}
+                showPrices={showPrices}
                 showGroup={false}
               />
               {grouped.length > TECH_PREVIEW_SIZE && (
@@ -249,7 +231,7 @@ export const AmazonBrowser = ({ history }: AmazonBrowserProps) => {
           ))}
         </div>
       ) : (
-        results.length > 0 && <AmazonItemList items={results.slice(0, limit)} view={view} showPrices={reveal.prices} />
+        results.length > 0 && <AmazonItemList items={results.slice(0, limit)} view={view} showPrices={showPrices} />
       )}
 
       {!showGrouped && results.length > limit && (

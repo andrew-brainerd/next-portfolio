@@ -15,12 +15,12 @@ interface AmazonLayoutProps {
   children: React.ReactNode;
 }
 
-// The browser lives here rather than in the pages so search and revealed items survive switching views
+// The browser lives here rather than in the pages so search and shown prices survive switching views
 export default async function AmazonLayout({ children }: AmazonLayoutProps) {
   const cookieJar = await cookies();
   if (!cookieJar.get(TOKEN_COOKIE)?.value) redirect(LOGIN_REDIRECT);
 
-  const result = await getAmazonHistory({ prices: false, sensitive: false });
+  const result = await getAmazonHistory(false);
 
   if (!result.ok) {
     if (result.status === 401) redirect(LOGIN_REDIRECT);

@@ -1,5 +1,6 @@
+import { AmazonThumbnail } from '@/components/amazon/AmazonThumbnail';
 import type { AmazonItem, AmazonView } from '@/types/amazon';
-import { formatOrderDate, formatPrice, groupNameOf, productUrl } from '@/utils/amazon';
+import { formatOrderDate, formatPrice, groupNameOf, productImageUrl, productUrl } from '@/utils/amazon';
 
 interface AmazonItemListProps {
   items: AmazonItem[];
@@ -14,6 +15,7 @@ export const AmazonItemList = ({ items, view, showPrices, showGroup = true }: Am
       const url = productUrl(item);
       return (
         <li key={item.id} className="flex items-start gap-4 px-4 py-3">
+          <AmazonThumbnail src={productImageUrl(item)} />
           <div className="min-w-0 flex-1">
             <p className="line-clamp-2 text-fg" title={item.name}>
               {url ? (

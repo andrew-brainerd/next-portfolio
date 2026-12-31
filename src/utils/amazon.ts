@@ -1,5 +1,5 @@
 import { TECH_TYPES } from '@/constants/amazon';
-import type { AmazonFilters, AmazonGroup, AmazonItem, AmazonReveal, AmazonSort, AmazonView } from '@/types/amazon';
+import type { AmazonFilters, AmazonGroup, AmazonItem, AmazonSort, AmazonView } from '@/types/amazon';
 
 export const groupNameOf = (item: AmazonItem, view: AmazonView): string =>
   view === 'tech' ? (item.tech ?? '') : item.category;
@@ -63,9 +63,8 @@ export const groupItems = (items: AmazonItem[], view: AmazonView): AmazonGroup[]
 export const yearsOf = (items: AmazonItem[]): string[] =>
   [...new Set(items.map(item => item.date.slice(0, 4)))].sort().reverse();
 
-/** Drops whatever is no longer revealed, without another request */
-export const concealItems = (items: AmazonItem[], { prices, sensitive }: AmazonReveal): AmazonItem[] =>
-  items.filter(item => sensitive || !item.sensitive).map(item => (prices ? item : { ...item, price: undefined }));
+/** Drops the prices again without another request */
+export const concealPrices = (items: AmazonItem[]): AmazonItem[] => items.map(item => ({ ...item, price: undefined }));
 
 /** Cancelled orders were never paid for */
 export const totalSpent = (items: AmazonItem[]): number =>
@@ -78,5 +77,11 @@ const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', y
 export const formatOrderDate = (date: string): string => day.format(new Date(`${date}T00:00:00Z`));
 
 /** Whole Foods and Audible lines have no useful Amazon product page */
-export const productUrl = ({ asin, store }: AmazonItem): string | null =>
-  store === 'Amazon' && /^[A-Z0-9]{10}$/.test(asin) ? `https://www.amazon.com/dp/${asin}` : null;
+const hasProductPage = ({ asin, store }: AmazonItem) => store === 'Amazon' && /^[A-Z0-9]{10}$/.test(asin);
+
+export const productUrl = (item: AmazonItem): string | null =>
+  hasProductPage(item) ? `https://www.amazon.com/dp/${item.asin}` : null;
+
+/** Amazon answers with a 1x1 image when it has no photo under that id, which is about half the time */
+export const productImageUrl = (item: AmazonItem): string | null =>
+  hasProductPage(item) ? `https://m.media-amazon.com/images/P/${item.asin}.01._SL160_.jpg` : null;
