@@ -1,7 +1,7 @@
 import { TvThumb } from '@/components/madison/tv/TvSet';
 import { TV_BRAND_RELIABILITY, TV_DIMMING_LABELS } from '@/constants/madisonTv';
 import type { AnyTv, TvWeights } from '@/types/madisonTv';
-import { formatTvPrice, matchScore, storePrice } from '@/utils/madisonTv';
+import { formatTvPrice, hasCoverage, matchScore, storePrice } from '@/utils/madisonTv';
 
 interface CompareRow {
   label: string;
@@ -39,8 +39,8 @@ const compareRowsFor = (weights: TvWeights): CompareRow[] => [
   },
   {
     label: 'Five-year coverage',
-    text: tv => ('owned' in tv ? '–' : tv.costco ? 'Included at Costco' : 'Extra cost'),
-    rank: tv => Number(Boolean(tv.costco))
+    text: tv => ('owned' in tv ? '–' : hasCoverage(tv) ? 'Included at Costco' : 'Extra cost'),
+    rank: tv => Number(hasCoverage(tv))
   },
   { label: 'Smart system', text: tv => tv.os },
   {

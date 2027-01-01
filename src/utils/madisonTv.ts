@@ -16,6 +16,7 @@ import {
   TV_TIERS
 } from '@/constants/madisonTv';
 import type {
+  AnyTv,
   MadisonTv,
   PcSide,
   TvPick,
@@ -45,6 +46,8 @@ export const storesAtBestPrice = (tv: MadisonTv): string => {
   if (best === null) return '';
   return [tv.costco?.price === best && 'Costco', tv.bestBuy === best && 'Best Buy'].filter(Boolean).join(', ');
 };
+
+export const hasCoverage = (tv: AnyTv): boolean => Boolean(tv.costco && !tv.costco.noCoverage);
 
 export const amazonIsLower = (tv: MadisonTv): boolean => {
   const best = storePrice(tv);
@@ -149,8 +152,8 @@ export const priorityScores = (tv: MadisonTv): TvWeights => {
     picture: tv.dimming / 3,
     size: tv.size > 90 ? 1 : 0.45,
     reliability: unit((TV_BRAND_RELIABILITY[tv.brand] - 50) / 44),
-    price: price === null ? 0 : unit((2100 - price) / 1200),
-    coverage: tv.costco ? 1 : 0
+    price: price === null ? 0 : unit((TV_CEILING + 100 - price) / (TV_CEILING - 800)),
+    coverage: hasCoverage(tv) ? 1 : 0
   };
 };
 
@@ -244,7 +247,7 @@ export const tradeOffs = (from: MadisonTv, to: MadisonTv) => {
     `Brand reliability ${reliability}/100, down from ${TV_BRAND_RELIABILITY[from.brand]}`
   );
   weigh(
-    Number(Boolean(to.costco)) - Number(Boolean(from.costco)),
+    Number(hasCoverage(to)) - Number(hasCoverage(from)),
     'Five-year coverage at Costco',
     'No included five-year coverage'
   );

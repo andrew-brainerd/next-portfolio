@@ -10,7 +10,7 @@ import type {
   TvTier
 } from '@/types/madisonTv';
 
-export const TV_PRICES_CHECKED = 'December 28, 2026';
+export const TV_PRICES_CHECKED = 'December 31, 2026';
 export const TV_STORAGE_KEY = 'madisonTv';
 
 export const MOUNT_HEIGHT = 64;
@@ -62,7 +62,7 @@ export const TV_TIERS: Record<TvTier, { label: string; max: number }> = {
 };
 export const TV_SHELVES = [...(Object.keys(TV_TIERS) as TvTier[]), 'all'] as const satisfies readonly TvShelf[];
 export const PICKS_PER_TIER = 3;
-export const TV_CEILING = 2000;
+export const TV_CEILING = 2500;
 // Wisconsin 5% plus Dane County 0.5%
 export const TV_SALES_TAX = 0.055;
 export const MAX_WEIGHT = 3;
@@ -173,7 +173,7 @@ export const MADISON_TVS: MadisonTv[] = [
     asin: 'B0HJWX8Q7X',
     frame: { side: 0.25, bottom: 0.7, color: '#17181a' },
     pros: ['Glare-free flagship, good beside a window', 'Reliability score of 86/100', 'Four HDMI 2.1 ports at 144Hz'],
-    cons: ['Tax takes it past your $2,000 ceiling', 'No Dolby Vision', 'Tizen shows a lot of promotions']
+    cons: ['No Dolby Vision', 'Tizen shows a lot of promotions']
   },
   {
     id: 'b5',
@@ -251,11 +251,7 @@ export const MADISON_TVS: MadisonTv[] = [
     bestBuy: 1999.99,
     frame: { side: 0.15, bottom: 1.1, color: '#1b1a1b', tab: true },
     pros: ['The largest screen here', 'Mini-LED with a glare-free finish'],
-    cons: [
-      'Tax takes it past your $2,000 ceiling',
-      'More glow around bright objects than the U7',
-      'Hisense scores 57/100 for reliability'
-    ]
+    cons: ['More glow around bright objects than the U7', 'Hisense scores 57/100 for reliability']
   },
   {
     id: 'm97l',
@@ -548,10 +544,211 @@ export const MADISON_TVS: MadisonTv[] = [
     cons: [
       'No local dimming, so blacks look gray in a dark room, per RTINGS',
       'Dim HDR, per RTINGS',
-      'Costs $500 more than the QN90H and is over your $2,000 ceiling',
+      'Costs $500 more than the QN90H, and tax takes it past your $2,500 ceiling',
       'No Dolby Vision',
       '2.7 stars from 11 Costco reviews'
     ]
+  },
+  {
+    id: 'qm7l98',
+    brand: 'TCL',
+    model: 'QM7L / QM7L Pro',
+    size: 98,
+    hz: 144,
+    dimming: 3,
+    glare: 0.1,
+    panel: 'SQD Mini-LED, anti-reflective',
+    hdmi21: '4 on the Pro, 2 on the standard',
+    os: 'Google TV',
+    dolbyVision: 'Yes',
+    costco: { price: 2499.99, url: 'https://www.costco.com/p/-/4201023220' },
+    bestBuy: 2499.99,
+    frame: { side: 0.2, bottom: 0.6, color: '#1d1f22', tab: true },
+    pros: [
+      'The QM7L Pro’s picture and gaming hardware at 98 inches',
+      'Deep, even blacks, per RTINGS’ 65-inch test',
+      'Costco price includes five years of coverage'
+    ],
+    cons: [
+      'Tax takes it past your $2,500 ceiling',
+      'Picture fades quickly from the sides, per RTINGS',
+      'TCL scores 56/100 for reliability'
+    ]
+  },
+  {
+    id: 'qm6k98',
+    brand: 'TCL',
+    model: 'QM6K / QM6K Pro',
+    size: 98,
+    hz: 144,
+    dimming: 1,
+    glare: 0.2,
+    panel: 'QD Mini-LED, anti-reflective',
+    hdmi21: '4 on the Pro, 2 on the standard',
+    os: 'Google TV',
+    dolbyVision: 'Yes',
+    costco: { price: 2199.99, url: 'https://www.costco.com/p/-/4000362946' },
+    bestBuy: 2199.99,
+    frame: { side: 0.3, bottom: 0.6, color: '#202226', tab: true },
+    pros: [
+      '98-inch Mini-LED with real local dimming',
+      'Anti-reflective screen at this size, per RTINGS',
+      'Five years of coverage at Costco'
+    ],
+    cons: ['Dim HDR, per RTINGS', 'Costs $700 more than the 98-inch M97L', 'TCL scores 56/100 for reliability']
+  },
+  {
+    id: 'qn80h',
+    brand: 'Samsung',
+    model: 'QN80H',
+    size: 85,
+    hz: 144,
+    dimming: 2,
+    glare: 0.5,
+    panel: 'Neo QLED Mini-LED, glossy',
+    hdmi21: '4',
+    os: 'Tizen',
+    dolbyVision: 'No',
+    costco: { price: 2199.99, until: 'Jan 10', url: 'https://www.costco.com/p/-/4201005051' },
+    bestBuy: 2199.99,
+    frame: { side: 0.35, bottom: 0.6, color: '#1c1d1f' },
+    pros: [
+      'Great peak brightness and good contrast, per RTINGS',
+      'Four HDMI 2.1 ports',
+      'Samsung reliability with coverage at Costco'
+    ],
+    cons: [
+      'Costs $200 more than the better QN90H',
+      'Glossy screen does little for glare, per RTINGS',
+      'Motion is blurry, per RTINGS',
+      'No Dolby Vision'
+    ]
+  },
+  {
+    id: 'qn70h',
+    brand: 'Samsung',
+    model: 'QN70H',
+    size: 85,
+    hz: 60,
+    dimming: 1,
+    glare: 0.55,
+    panel: 'Neo QLED Mini-LED, edge-lit',
+    hdmi21: 'None',
+    os: 'Tizen',
+    dolbyVision: 'No',
+    costco: { price: 1799.99, until: 'Dec 31', url: 'https://www.costco.com/p/-/4201004801' },
+    bestBuy: 1497.99,
+    frame: { side: 0.35, bottom: 0.6, color: '#1c1d1f' },
+    pros: ['Dark scenes hold up well in a lit room, per RTINGS', 'Samsung’s 86/100 reliability score'],
+    cons: [
+      '60Hz panel with no HDMI 2.1 or variable refresh, so a poor fit for gaming',
+      'Washed-out image from poor contrast, per RTINGS',
+      'Costco’s price is $302 higher than Best Buy’s, but includes coverage',
+      'No Dolby Vision'
+    ]
+  },
+  {
+    id: 'qd7100',
+    brand: 'Hisense',
+    model: 'QD7',
+    size: 100,
+    hz: 144,
+    dimming: 0,
+    glare: 0.3,
+    panel: 'Hi-QLED, no local dimming confirmed',
+    hdmi21: '2, per Costco',
+    os: 'Fire TV',
+    dolbyVision: 'Yes',
+    costco: { price: 1599.99, until: 'Jan 24', url: 'https://www.costco.com/p/-/4201013747' },
+    frame: { side: 0.15, bottom: 1.1, color: '#1b1a1b', tab: true },
+    pros: [
+      '100 inches for $400 less than the Hisense U6',
+      'Native 144Hz with two HDMI 2.1 ports',
+      'Five years of coverage at Costco'
+    ],
+    cons: [
+      'Buyers report gray blacks in a dark room',
+      'No lab review of this Costco model yet',
+      'Hisense scores 57/100 for reliability'
+    ]
+  },
+  {
+    id: 'q77k98',
+    brand: 'TCL',
+    model: 'Q77K',
+    size: 98,
+    hz: 144,
+    dimming: 0,
+    glare: 0.1,
+    panel: 'QLED, matte, no local dimming',
+    hdmi21: '4 ports, 4K/144Hz on at least 2',
+    os: 'Google TV',
+    dolbyVision: 'Yes',
+    costco: { price: 1299.99, url: 'https://www.costco.com/p/-/4000364015' },
+    frame: { side: 0.3, bottom: 0.6, color: '#202226', tab: true },
+    pros: ['98 inches with five years of coverage for $1,300', 'Matte screen, per Costco', '144Hz with low input lag'],
+    cons: [
+      'No local dimming, so weak in a dark room, per RTINGS',
+      'Blurry motion at 60Hz, per RTINGS',
+      'TCL scores 56/100 for reliability'
+    ]
+  },
+  {
+    id: 'm70h',
+    brand: 'Samsung',
+    model: 'M70H',
+    size: 85,
+    hz: 60,
+    dimming: 0,
+    glare: 0.55,
+    panel: 'Mini-LED, glossy, no local dimming',
+    hdmi21: 'None',
+    os: 'Tizen',
+    dolbyVision: 'No',
+    costco: { price: 799.99, until: 'Jan 10', noCoverage: true, url: 'https://www.costco.com/p/-/4201000511' },
+    bestBuy: 799.99,
+    frame: { side: 0.35, bottom: 0.6, color: '#1c1d1f' },
+    pros: ['Samsung’s 86/100 reliability score for $800', 'Three-year manufacturer warranty at Costco'],
+    cons: [
+      '60Hz panel with no HDMI 2.1, so a poor fit for gaming',
+      'Mini-LED in name only: no local dimming, per RTINGS',
+      'Too dim for a moderately lit room, per RTINGS',
+      'No five-year coverage, unlike the other Costco sets'
+    ]
+  },
+  {
+    id: 'nu87',
+    brand: 'LG',
+    model: 'NU87',
+    size: 85,
+    hz: 120,
+    dimming: 0,
+    glare: 0.5,
+    panel: 'NanoCell LED, no local dimming confirmed',
+    hdmi21: '3',
+    os: 'webOS',
+    dolbyVision: 'Not confirmed',
+    costco: { price: 699.99, until: 'Dec 31', url: 'https://www.costco.com/p/-/4201018723' },
+    frame: { side: 0.4, bottom: 0.55, color: '#444547' },
+    pros: ['The most reliable brand, with five years of coverage, for $700', '120Hz with HDMI 2.1, per LG'],
+    cons: ['No professional review yet', 'No local dimming or Dolby Vision listed']
+  },
+  {
+    id: 'q77l',
+    brand: 'TCL',
+    model: 'Q77L',
+    size: 85,
+    hz: 144,
+    dimming: 0,
+    glare: 0.5,
+    panel: 'QLED, no local dimming confirmed',
+    hdmi21: '4 ports, 4K/144Hz on 3',
+    os: 'Fire TV',
+    dolbyVision: 'Yes',
+    costco: { price: 599.99, until: 'Dec 31', url: 'https://www.costco.com/p/-/4201046245' },
+    frame: { side: 0.3, bottom: 0.6, color: '#202226', tab: true },
+    pros: ['The cheapest set here, with five years of coverage', 'Native 144Hz on three ports'],
+    cons: ['No independent review yet', 'No local dimming listed', 'TCL scores 56/100 for reliability']
   }
 ];
 

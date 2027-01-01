@@ -31,7 +31,8 @@ export interface MadisonTv {
   hdmi21: string;
   os: string;
   dolbyVision: 'Yes' | 'No' | 'Not confirmed';
-  costco?: { price: number; until?: string; url?: string };
+  // Costco bundles five years of coverage with most sets, but not all
+  costco?: { price: number; until?: string; url?: string; noCoverage?: true };
   bestBuy?: number;
   amazon?: TvAmazonPrice;
   asin?: string;

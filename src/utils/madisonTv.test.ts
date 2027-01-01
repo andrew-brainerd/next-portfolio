@@ -185,6 +185,7 @@ describe('ranking', () => {
     expect(matchScore(tv({ hz: 60 }), only('hz'))).toBe(0);
     expect(matchScore(tv({ dimming: 0 }), only('picture'))).toBe(0);
     expect(matchScore(tv({ costco: { price: 1 } }), only('coverage'))).toBe(100);
+    expect(matchScore(tv({ costco: { price: 1, noCoverage: true } }), only('coverage'))).toBe(0);
   });
 
   it('scores zero when nothing matters', () => {
@@ -230,8 +231,8 @@ describe('recommendations', () => {
 
   it('recommends the best match that stays under the ceiling after tax', () => {
     const tvs = [
-      tv({ id: 'over', hz: 165, bestBuy: 1950 }),
-      tv({ id: 'under', hz: 144, bestBuy: 1850 }),
+      tv({ id: 'over', hz: 165, bestBuy: 2450 }),
+      tv({ id: 'under', hz: 144, bestBuy: 2350 }),
       tv({ id: 'slow', hz: 120, bestBuy: 900 })
     ];
     const { best, contenders } = recommendTvs(tvs, only('hz'));

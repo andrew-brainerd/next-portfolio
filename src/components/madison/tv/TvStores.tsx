@@ -33,7 +33,10 @@ export const TvStores = ({ tv }: TvStoresProps) => {
         price={costco?.price}
         url={urls.costco}
         empty="Not found"
-        note={costco && `5-year coverage${costco.until ? `, until ${costco.until}` : ''}`}
+        note={
+          costco &&
+          `${costco.noCoverage ? 'No 5-year coverage' : '5-year coverage'}${costco.until ? `, until ${costco.until}` : ''}`
+        }
       />
       <Store name="Best Buy" price={bestBuy} url={urls.bestBuy} empty={tv.unavailable ? 'Unavailable' : 'Not found'} />
       <Store
