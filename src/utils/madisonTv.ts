@@ -60,9 +60,19 @@ const searchTerm = (tv: MadisonTv) =>
 
 export const tvStoreUrls = (tv: MadisonTv) => ({
   costco: tv.costco?.url ?? `https://www.costco.com/s?keyword=${searchTerm(tv)}`,
-  bestBuy: `https://www.bestbuy.com/site/searchpage.jsp?st=${searchTerm(tv)}`,
+  bestBuy: tv.bestBuyUrl ?? `https://www.bestbuy.com/site/searchpage.jsp?st=${searchTerm(tv)}`,
   amazon: tv.asin ? `https://www.amazon.com/dp/${tv.asin}` : `https://www.amazon.com/s?k=${searchTerm(tv)}`
 });
+
+/** The stores with a product page for this exact set. Amazon is a listing only, since its price isn't checked. */
+export const tvBuyLinks = (tv: MadisonTv) => {
+  const urls = tvStoreUrls(tv);
+  return [
+    { store: 'Costco', url: urls.costco, sold: tv.costco },
+    { store: 'Best Buy', url: urls.bestBuy, sold: tv.bestBuy },
+    { store: 'Amazon', url: urls.amazon, sold: tv.asin }
+  ].flatMap(({ store, url, sold }) => (sold ? [{ store, url }] : []));
+};
 
 export const screenSize = (size: number) => ({ width: size * 0.8716, height: size * 0.4903 });
 

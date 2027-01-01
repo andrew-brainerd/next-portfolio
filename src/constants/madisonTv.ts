@@ -114,6 +114,8 @@ export const MADISON_TVS: MadisonTv[] = [
       url: 'https://www.costco.com/p/-/tcl-85-class-qm7l-pro-series-4k-uhd-sqd-mini-led-smart-tv-allstate-3-year-protection-plan-bundle-included-for-5-years-of-total-coverage/4201023331'
     },
     bestBuy: 1499.99,
+    bestBuyUrl:
+      'https://www.bestbuy.com/product/tcl-85-class-qm7l-series-4k-uhd-hdr-sqd-mini-led-smart-tv-with-google-tv-with-gemini-2026/J36QYTHL64',
     amazon: { price: 1497.99, checked: 'late Dec', source: 'https://trackpin.co/p/B0GQ9QW1P5' },
     asin: 'B0GQ9QW1P5',
     frame: { side: 0.2, bottom: 0.6, color: '#1d1f22', tab: true },
@@ -141,6 +143,8 @@ export const MADISON_TVS: MadisonTv[] = [
     os: 'Google TV',
     dolbyVision: 'Yes',
     bestBuy: 1699.99,
+    bestBuyUrl:
+      'https://www.bestbuy.com/product/hisense-85-class-u7-miniled-qled-uhd-4k-hdr-glare-free-smart-google-tv-with-gemini-2026/J3Z9Z42HQQ',
     amazon: { price: 1697.99, checked: 'Dec 10', source: 'https://camelcamelcamel.com/product/B0GR9C4H3H' },
     asin: 'B0GR9C4H3H',
     frame: { side: 0.2, bottom: 0.55, color: '#1a1b1d', tab: true },
@@ -167,8 +171,10 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '4',
     os: 'Tizen',
     dolbyVision: 'No',
-    costco: { price: 1999.99, until: 'Jan 10' },
+    costco: { price: 1999.99, until: 'Jan 10', url: 'https://www.costco.com/p/-/4201055338' },
     bestBuy: 1999.99,
+    bestBuyUrl:
+      'https://www.bestbuy.com/product/samsung-85-class-qn90h-series-neo-qled-mini-led-4k-uhd-glare-free-samsungvision-ai-smart-tizen-tv/JJGRF87P9G',
     amazon: { price: 1997.99, checked: 'Nov 2', source: 'https://camelcamelcamel.com/product/B0HJWX8Q7X?cpf=amazon' },
     asin: 'B0HJWX8Q7X',
     frame: { side: 0.25, bottom: 0.7, color: '#17181a' },
@@ -188,6 +194,8 @@ export const MADISON_TVS: MadisonTv[] = [
     os: 'Google TV',
     dolbyVision: 'Yes',
     bestBuy: 1799.99,
+    bestBuyUrl:
+      'https://www.bestbuy.com/product/sony-85-class-bravia-5-mini-led-4k-uhd-smart-google-tv-with-gemini-2025/J7XSRH5T9R',
     amazon: { price: 1898, checked: 'Oct 26', source: 'https://camelcamelcamel.com/product/B0DYK871WY' },
     asin: 'B0DYK871WY',
     frame: { side: 0.35, bottom: 0.8, color: '#131415' },
@@ -232,6 +240,8 @@ export const MADISON_TVS: MadisonTv[] = [
     os: 'webOS',
     dolbyVision: 'No',
     bestBuy: 1499.99,
+    bestBuyUrl:
+      'https://www.bestbuy.com/product/lg-98-class-nu85-series-led-nano-4k-uhd-smart-webos-tv-2026/JJ8VPZZQCX',
     frame: { side: 0.4, bottom: 0.55, color: '#444547' },
     pros: ['98 inches from the most reliable brand', 'Pickup available near Madison'],
     cons: ['No Mini-LED, so blacks look gray', '120Hz', 'No Dolby Vision']
@@ -249,6 +259,8 @@ export const MADISON_TVS: MadisonTv[] = [
     os: 'Fire TV',
     dolbyVision: 'Yes',
     bestBuy: 1999.99,
+    bestBuyUrl:
+      'https://www.bestbuy.com/product/hisense-100-class-u6-miniled-qled-uhd-4k-hdr-glare-free-smart-fire-tv-with-alexa-2026/J3Z9Z42QZZ',
     frame: { side: 0.15, bottom: 1.1, color: '#1b1a1b', tab: true },
     pros: ['The largest screen here', 'Mini-LED with a glare-free finish'],
     cons: ['More glow around bright objects than the U7', 'Hisense scores 57/100 for reliability']
@@ -265,7 +277,7 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '2',
     os: 'Fire TV',
     dolbyVision: 'Yes',
-    costco: { price: 1499.99, until: 'Jan 10' },
+    costco: { price: 1499.99, until: 'Jan 10', url: 'https://www.costco.com/p/-/4201060461' },
     frame: { side: 0.4, bottom: 0.7, color: '#1f2023', tab: true },
     pros: ['98-inch Mini-LED with five years of coverage', 'Matte screen'],
     cons: ['Two HDMI 2.1 ports', 'Only four Costco reviews so far', 'TCL scores 56/100 for reliability']
@@ -283,6 +295,8 @@ export const MADISON_TVS: MadisonTv[] = [
     os: 'Fire TV',
     dolbyVision: 'Yes',
     bestBuy: 1499.99,
+    bestBuyUrl:
+      'https://www.bestbuy.com/product/tcl-98-class-m9lf-series-4k-uhd-hdr-mini-led-smart-tv-with-fire-tv-2026/J36QYTQWR4',
     frame: { side: 0.4, bottom: 0.7, color: '#1f2023', tab: true },
     pros: ['98-inch Mini-LED', 'Onkyo 2.1 speakers'],
     cons: [
@@ -303,8 +317,10 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '3',
     os: 'Tizen',
     dolbyVision: 'No',
-    costco: { price: 1599.99, until: 'Jan 3' },
+    costco: { price: 1599.99, until: 'Jan 3', url: 'https://www.costco.com/p/-/4201019049' },
     bestBuy: 1599.99,
+    bestBuyUrl:
+      'https://www.bestbuy.com/product/samsung-98-class-u9000h-series-crystal-uhd-4k-smart-tizen-tv-2026/JJGRF3HRCP',
     amazon: { price: 1397.99, checked: 'Dec 25', source: 'https://camelcamelcamel.com/product/B0GZPYYNGH' },
     frame: { side: 0.35, bottom: 0.5, color: '#1c1d1f' },
     pros: ['144Hz at 98 inches from Samsung', 'HDMI 2.1 on every port', 'Five years of coverage at Costco'],
@@ -323,6 +339,8 @@ export const MADISON_TVS: MadisonTv[] = [
     os: 'Google TV',
     dolbyVision: 'Yes',
     bestBuy: 1299.99,
+    bestBuyUrl:
+      'https://www.bestbuy.com/product/hisense-98-class-qd5-series-hi-qled-4k-uhd-smart-google-tv-2025/J3Z9Z42625',
     amazon: { price: 1299.99, checked: 'Dec 9', source: 'https://camelcamelcamel.com/product/B0F9LRX1LY' },
     asin: 'B0F9LRX1LY',
     frame: { side: 0.8, bottom: 1.3, color: '#3a3a3c', tab: true },
@@ -342,6 +360,8 @@ export const MADISON_TVS: MadisonTv[] = [
     os: 'Fire TV',
     dolbyVision: 'Yes',
     bestBuy: 999.99,
+    bestBuyUrl:
+      'https://www.bestbuy.com/product/tcl-98-q5cf-series-4k-uhd-hdr-qled-smart-tv-with-fire-tv-2026/J36QYTQWYH',
     frame: { side: 0.4, bottom: 0.7, color: '#1f2023', tab: true },
     pros: ['98 inches and 144Hz for $1,000', 'Built-in subwoofer'],
     cons: ['No Mini-LED dimming', 'Fire TV is heavy on ads']
@@ -359,6 +379,8 @@ export const MADISON_TVS: MadisonTv[] = [
     os: 'Google TV',
     dolbyVision: 'Yes',
     bestBuy: 1099.99,
+    bestBuyUrl:
+      'https://www.bestbuy.com/product/sony-85-class-bravia-3-ii-4k-hdr-led-google-tv-with-gemini-2026/J7XSRH54YP',
     frame: { side: 0.35, bottom: 0.9, color: '#131415' },
     pros: ['Sony processing for $1,100', 'Four HDMI 2.1 ports'],
     cons: ['No Mini-LED', '120Hz']
@@ -376,6 +398,8 @@ export const MADISON_TVS: MadisonTv[] = [
     os: 'webOS',
     dolbyVision: 'Not confirmed',
     bestBuy: 1499.99,
+    bestBuyUrl:
+      'https://www.bestbuy.com/product/lg-85-class-84b-series-qned-evo-ai-mini-led-4k-smart-webos-tv-2026/JJ8VPZZ3LR',
     frame: { side: 0.45, bottom: 0.9, color: '#3b3c3e' },
     pros: ['From the most reliable brand', '144Hz variable refresh on PC'],
     cons: [
@@ -398,6 +422,8 @@ export const MADISON_TVS: MadisonTv[] = [
     os: 'Fire TV',
     dolbyVision: 'Yes',
     bestBuy: 1199.99,
+    bestBuyUrl:
+      'https://www.bestbuy.com/product/hisense-85-class-u6-miniled-qled-uhd-4k-hdr-glare-free-smart-fire-tv-with-alexa-2026/J3Z9Z42Q49',
     frame: { side: 0.15, bottom: 1.1, color: '#1b1a1b', tab: true },
     pros: ['Glare-free finish for $1,200', 'Dolby Vision gaming'],
     cons: ['Two HDMI 2.1 ports', 'Hisense scores 57/100 for reliability', 'Fire TV is heavy on ads']
@@ -414,7 +440,7 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: 'At least 3, per Costco',
     os: 'Fire TV',
     dolbyVision: 'Yes',
-    costco: { price: 1299.99 },
+    costco: { price: 1299.99, url: 'https://www.costco.com/p/-/4201018126' },
     frame: { side: 0.15, bottom: 1.1, color: '#1b1a1b', tab: true },
     pros: ['Five years of coverage offsets the brand’s reliability', 'Six HDMI inputs, Devialet speakers'],
     cons: ['Was about $999 in your earlier notes', 'Close to QM7L Pro money']
@@ -431,8 +457,10 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '4 on the Pro, 2 on the standard',
     os: 'Google TV',
     dolbyVision: 'Yes',
-    costco: { price: 1199.99 },
+    costco: { price: 1199.99, url: 'https://www.costco.com/p/-/4000364009' },
     bestBuy: 1199.99,
+    bestBuyUrl:
+      'https://www.bestbuy.com/product/tcl-85-class-qm6k-series-4k-uhd-hdr-qd-mini-led-smart-tv-with-google-tv-with-gemini-2025/J36QYTQWFL',
     amazon: {
       price: 1097.99,
       checked: 'Dec 24',
@@ -481,8 +509,10 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '3',
     os: 'Tizen',
     dolbyVision: 'No',
-    costco: { price: 1199.99, until: 'Dec 31' },
+    costco: { price: 1199.99, until: 'Dec 31', url: 'https://www.costco.com/p/-/4201031637' },
     bestBuy: 1199.99,
+    bestBuyUrl:
+      'https://www.bestbuy.com/product/samsung-85-class-m80h-series-mini-led-4k-uhd-samsungvision-ai-smart-tizen-tv-2026/JJGRF3QQFX',
     amazon: { price: 997.99, checked: 'Dec 16', source: 'https://camelcamelcamel.com/product/B0GP992TYC' },
     asin: 'B0GP992TYC',
     frame: { side: 0.4, bottom: 0.6, color: '#212224' },
@@ -512,6 +542,8 @@ export const MADISON_TVS: MadisonTv[] = [
       url: 'https://www.costco.com/p/-/samsung-85-class---the-frame-series---qled-4k---art-mode-vision-ai-smart-tv---allstate-3-year-protection-plan-bundle-included-for-5-years-of-total-coverage/4201007853'
     },
     bestBuy: 2499.99,
+    bestBuyUrl:
+      'https://www.bestbuy.com/product/samsung-85-class-ls03h-series-the-frame-4k-uhd-samsungvision-ai-smart-tizen-tv-2026/JJGRF3HJ8Y',
     frame: { side: 0.5, bottom: 0.5, color: '#1c1d1f' },
     pros: [
       'Matte screen removes most glare, per RTINGS',
@@ -541,6 +573,8 @@ export const MADISON_TVS: MadisonTv[] = [
     dolbyVision: 'Yes',
     costco: { price: 2499.99, url: 'https://www.costco.com/p/-/4201023220' },
     bestBuy: 2499.99,
+    bestBuyUrl:
+      'https://www.bestbuy.com/product/tcl-98-class-qm7l-series-4k-uhd-hdr-sqd-mini-led-smart-tv-with-google-tv-with-gemini-2026/J36QYTH8GG',
     frame: { side: 0.2, bottom: 0.6, color: '#1d1f22', tab: true },
     pros: [
       'The QM7L Pro’s picture and gaming hardware at 98 inches',
@@ -567,6 +601,8 @@ export const MADISON_TVS: MadisonTv[] = [
     dolbyVision: 'Yes',
     costco: { price: 2199.99, url: 'https://www.costco.com/p/-/4000362946' },
     bestBuy: 2199.99,
+    bestBuyUrl:
+      'https://www.bestbuy.com/product/tcl-98-class-qm6k-series-4k-uhd-hdr-qd-mini-led-smart-tv-with-google-tv-with-gemini-2025/J36QYTQ5JG',
     frame: { side: 0.3, bottom: 0.6, color: '#202226', tab: true },
     pros: [
       '98-inch Mini-LED with real local dimming',
@@ -589,6 +625,8 @@ export const MADISON_TVS: MadisonTv[] = [
     dolbyVision: 'No',
     costco: { price: 2199.99, until: 'Jan 10', url: 'https://www.costco.com/p/-/4201005051' },
     bestBuy: 2199.99,
+    bestBuyUrl:
+      'https://www.bestbuy.com/product/samsung-85-class-qn80h-series-neo-qled-mini-led-4k-uhd-samsungvision-ai-smart-tizen-tv-2026/JJGRF3QXZV',
     frame: { side: 0.35, bottom: 0.6, color: '#1c1d1f' },
     pros: [
       'Great peak brightness and good contrast, per RTINGS',

@@ -30,6 +30,7 @@ import {
   topPicks,
   tradeOffs,
   tvDimensions,
+  tvBuyLinks,
   tvStoreUrls,
   viewingAngles,
   withTax
@@ -89,6 +90,21 @@ describe('prices', () => {
   it('links to the Amazon product when known and to a search otherwise', () => {
     expect(tvStoreUrls(tv({ asin: 'B0' })).amazon).toBe('https://www.amazon.com/dp/B0');
     expect(tvStoreUrls(tv()).amazon).toBe('https://www.amazon.com/s?k=LG%2085%20inch%20X1');
+  });
+});
+
+describe('buying links', () => {
+  it('opens the product page at every store with a price', () => {
+    MADISON_TVS.forEach(set => {
+      if (set.costco) expect(set.costco.url, set.id).toMatch(/^https:\/\/www\.costco\.com\/p\/-\/.*\d{10}$/);
+      if (set.bestBuy) expect(set.bestBuyUrl, set.id).toMatch(/^https:\/\/www\.bestbuy\.com\/product\/.+\/\w{10}$/);
+    });
+  });
+
+  it('leaves out stores that do not sell the set', () => {
+    const set = tv({ costco: { price: 1, url: 'https://costco' }, asin: 'B0' });
+    expect(tvBuyLinks(set).map(({ store }) => store)).toEqual(['Costco', 'Amazon']);
+    expect(tvBuyLinks(tv())).toEqual([]);
   });
 });
 

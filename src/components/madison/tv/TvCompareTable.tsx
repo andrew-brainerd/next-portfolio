@@ -1,7 +1,7 @@
 import { TvThumb } from '@/components/madison/tv/TvSet';
 import { TV_BRAND_RELIABILITY, TV_DIMMING_LABELS } from '@/constants/madisonTv';
 import type { AnyTv, TvWeights } from '@/types/madisonTv';
-import { formatTvPrice, hasCoverage, matchScore, storePrice } from '@/utils/madisonTv';
+import { formatTvPrice, hasCoverage, matchScore, storePrice, tvBuyLinks, tvName } from '@/utils/madisonTv';
 
 interface CompareRow {
   label: string;
@@ -92,6 +92,29 @@ export const TvCompareTable = ({ tvs, weights, night }: TvCompareTableProps) => 
             </tr>
           );
         })}
+        <tr className="border-t border-line align-top">
+          <th scope="row" className="py-3 pr-3 font-medium text-muted">
+            Buy
+          </th>
+          {tvs.map(tv => (
+            <td key={tv.id} className={`px-3 ${'owned' in tv ? 'py-3 text-fg' : 'py-0.5'}`}>
+              {'owned' in tv
+                ? '–'
+                : tvBuyLinks(tv).map(({ store, url }) => (
+                    <a
+                      key={store}
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Buy the ${tvName(tv)} at ${store} (opens in a new tab)`}
+                      className="flex min-h-11 items-center text-link hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    >
+                      {store}
+                    </a>
+                  ))}
+            </td>
+          ))}
+        </tr>
       </tbody>
     </table>
   </div>

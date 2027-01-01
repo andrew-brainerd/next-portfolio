@@ -34,6 +34,7 @@ export interface MadisonTv {
   // Costco bundles five years of coverage with most sets, but not all
   costco?: { price: number; until?: string; url?: string; noCoverage?: true };
   bestBuy?: number;
+  bestBuyUrl?: string;
   amazon?: TvAmazonPrice;
   asin?: string;
   unavailable?: string;
