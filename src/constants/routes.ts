@@ -64,3 +64,4 @@ export const zillowCompareRoute = (ids: string[]) =>
 export const US_ROUTE = '/us';
 export const AMAZON_ROUTE = '/amazon';
 export const AMAZON_TECH_ROUTE = '/amazon/tech';
+export const GPU_ROUTE = '/gpu';
