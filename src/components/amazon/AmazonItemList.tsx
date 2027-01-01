@@ -31,13 +31,10 @@ export const AmazonItemList = ({ items, view, showPrices, showGroup = true }: Am
               {showGroup && <span>{groupNameOf(item, view)}</span>}
               {item.quantity > 1 && <span>Qty {item.quantity}</span>}
               {item.store !== 'Amazon' && <span>{item.store}</span>}
-              {item.cancelled && <span className="text-danger">Cancelled</span>}
             </p>
           </div>
           {showPrices && item.price !== undefined && (
-            <span className={`shrink-0 tabular-nums ${item.cancelled ? 'text-subtle line-through' : 'text-fg'}`}>
-              {formatPrice(item.price)}
-            </span>
+            <span className="shrink-0 tabular-nums text-fg">{formatPrice(item.price)}</span>
           )}
         </li>
       );

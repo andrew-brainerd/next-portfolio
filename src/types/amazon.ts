@@ -9,7 +9,6 @@ export interface AmazonItem {
   price?: number;
   asin: string;
   store: string;
-  cancelled: boolean;
 }
 
 export interface AmazonHistory {

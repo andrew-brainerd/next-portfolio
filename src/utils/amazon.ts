@@ -66,9 +66,7 @@ export const yearsOf = (items: AmazonItem[]): string[] =>
 /** Drops the prices again without another request */
 export const concealPrices = (items: AmazonItem[]): AmazonItem[] => items.map(item => ({ ...item, price: undefined }));
 
-/** Cancelled orders were never paid for */
-export const totalSpent = (items: AmazonItem[]): number =>
-  items.reduce((sum, item) => sum + (item.cancelled ? 0 : (item.price ?? 0)), 0);
+export const totalSpent = (items: AmazonItem[]): number => items.reduce((sum, item) => sum + (item.price ?? 0), 0);
 
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 export const formatPrice = (price: number): string => dollars.format(price);

@@ -24,7 +24,6 @@ const item = (id: string, overrides: Partial<AmazonItem> = {}): AmazonItem => ({
   quantity: 1,
   asin: 'B000000000',
   store: 'Amazon',
-  cancelled: false,
   ...overrides
 });
 
@@ -105,8 +104,8 @@ describe('concealPrices', () => {
 });
 
 describe('formatting', () => {
-  it('leaves cancelled orders out of the total', () => {
-    expect(totalSpent([gpu, mug, item('c', { price: 99, cancelled: true })])).toBe(2012);
+  it('adds up the prices', () => {
+    expect(totalSpent([gpu, mug, item('unpriced')])).toBe(2012);
   });
 
   it('formats the order date without a timezone shift', () => {
