@@ -519,6 +519,39 @@ export const MADISON_TVS: MadisonTv[] = [
       'No Dolby Vision',
       'Rose from $999.99 during the December 28 check'
     ]
+  },
+  {
+    id: 'frame85',
+    brand: 'Samsung',
+    model: 'The Frame (LS03HE)',
+    size: 85,
+    hz: 144,
+    dimming: 0,
+    glare: 0.02,
+    panel: 'QLED, matte, no local dimming',
+    hdmi21: '4',
+    os: 'Tizen',
+    dolbyVision: 'No',
+    costco: {
+      price: 2499.99,
+      until: 'Jan 10',
+      url: 'https://www.costco.com/p/-/samsung-85-class---the-frame-series---qled-4k---art-mode-vision-ai-smart-tv---allstate-3-year-protection-plan-bundle-included-for-5-years-of-total-coverage/4201007853'
+    },
+    bestBuy: 2499.99,
+    frame: { side: 0.5, bottom: 0.5, color: '#1c1d1f' },
+    pros: [
+      'Matte screen removes most glare, per RTINGS',
+      'Shows art when off and sits close to the wall',
+      'Costco price includes a slim wall mount, a custom bezel and five years of coverage',
+      'Four full-speed HDMI 2.1 ports'
+    ],
+    cons: [
+      'No local dimming, so blacks look gray in a dark room, per RTINGS',
+      'Dim HDR, per RTINGS',
+      'Costs $500 more than the QN90H and is over your $2,000 ceiling',
+      'No Dolby Vision',
+      '2.7 stars from 11 Costco reviews'
+    ]
   }
 ];
 
