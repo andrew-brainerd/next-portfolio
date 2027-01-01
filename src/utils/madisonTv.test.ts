@@ -180,6 +180,10 @@ describe('couch view', () => {
 });
 
 describe('ranking', () => {
+  it('lists only sets that run at 120Hz or more', () => {
+    expect(MADISON_TVS.filter(({ hz }) => hz < 120)).toEqual([]);
+  });
+
   it('follows the one priority that has weight', () => {
     expect(matchScore(tv({ hz: 165 }), only('hz'))).toBe(100);
     expect(matchScore(tv({ hz: 60 }), only('hz'))).toBe(0);

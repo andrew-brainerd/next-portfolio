@@ -347,28 +347,6 @@ export const MADISON_TVS: MadisonTv[] = [
     cons: ['No Mini-LED dimming', 'Fire TV is heavy on ads']
   },
   {
-    id: 'qd526',
-    brand: 'Hisense',
-    model: 'QD5 (2026)',
-    size: 98,
-    hz: 60,
-    dimming: 0,
-    glare: 0.5,
-    panel: 'QLED, no Mini-LED',
-    hdmi21: 'None',
-    os: 'Fire TV',
-    dolbyVision: 'Yes',
-    bestBuy: 949.99,
-    frame: { side: 0.8, bottom: 1.3, color: '#3a3a3c', tab: true },
-    pros: ['The cheapest 98-inch here', 'Dolby Vision'],
-    cons: [
-      '60Hz, below your 120Hz minimum',
-      'No HDMI 2.1 ports',
-      'No Mini-LED dimming',
-      'Hisense scores 57/100 for reliability'
-    ]
-  },
-  {
     id: 'b3',
     brand: 'Sony',
     model: 'BRAVIA 3 II',
@@ -625,29 +603,6 @@ export const MADISON_TVS: MadisonTv[] = [
     ]
   },
   {
-    id: 'qn70h',
-    brand: 'Samsung',
-    model: 'QN70H',
-    size: 85,
-    hz: 60,
-    dimming: 1,
-    glare: 0.55,
-    panel: 'Neo QLED Mini-LED, edge-lit',
-    hdmi21: 'None',
-    os: 'Tizen',
-    dolbyVision: 'No',
-    costco: { price: 1799.99, until: 'Dec 31', url: 'https://www.costco.com/p/-/4201004801' },
-    bestBuy: 1497.99,
-    frame: { side: 0.35, bottom: 0.6, color: '#1c1d1f' },
-    pros: ['Dark scenes hold up well in a lit room, per RTINGS', 'Samsung’s 86/100 reliability score'],
-    cons: [
-      '60Hz panel with no HDMI 2.1 or variable refresh, so a poor fit for gaming',
-      'Washed-out image from poor contrast, per RTINGS',
-      'Costco’s price is $302 higher than Best Buy’s, but includes coverage',
-      'No Dolby Vision'
-    ]
-  },
-  {
     id: 'qd7100',
     brand: 'Hisense',
     model: 'QD7',
@@ -691,29 +646,6 @@ export const MADISON_TVS: MadisonTv[] = [
       'No local dimming, so weak in a dark room, per RTINGS',
       'Blurry motion at 60Hz, per RTINGS',
       'TCL scores 56/100 for reliability'
-    ]
-  },
-  {
-    id: 'm70h',
-    brand: 'Samsung',
-    model: 'M70H',
-    size: 85,
-    hz: 60,
-    dimming: 0,
-    glare: 0.55,
-    panel: 'Mini-LED, glossy, no local dimming',
-    hdmi21: 'None',
-    os: 'Tizen',
-    dolbyVision: 'No',
-    costco: { price: 799.99, until: 'Jan 10', noCoverage: true, url: 'https://www.costco.com/p/-/4201000511' },
-    bestBuy: 799.99,
-    frame: { side: 0.35, bottom: 0.6, color: '#1c1d1f' },
-    pros: ['Samsung’s 86/100 reliability score for $800', 'Three-year manufacturer warranty at Costco'],
-    cons: [
-      '60Hz panel with no HDMI 2.1, so a poor fit for gaming',
-      'Mini-LED in name only: no local dimming, per RTINGS',
-      'Too dim for a moderately lit room, per RTINGS',
-      'No five-year coverage, unlike the other Costco sets'
     ]
   },
   {
