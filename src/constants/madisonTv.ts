@@ -108,6 +108,8 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '4 on the Pro, 2 on the standard',
     os: 'Google TV',
     dolbyVision: 'Yes',
+    freeSync: 'FreeSync Premium Pro',
+    gSync: true,
     costco: {
       price: 1499.99,
       until: 'Jan 3',
@@ -142,6 +144,7 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '4',
     os: 'Google TV',
     dolbyVision: 'Yes',
+    freeSync: 'FreeSync Premium Pro',
     bestBuy: 1699.99,
     bestBuyUrl:
       'https://www.bestbuy.com/product/hisense-85-class-u7-miniled-qled-uhd-4k-hdr-glare-free-smart-google-tv-with-gemini-2026/J3Z9Z42HQQ',
@@ -171,6 +174,7 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '4',
     os: 'Tizen',
     dolbyVision: 'No',
+    freeSync: 'FreeSync Premium Pro',
     costco: { price: 1999.99, until: 'Jan 10', url: 'https://www.costco.com/p/-/4201055338' },
     bestBuy: 1999.99,
     bestBuyUrl:
@@ -193,6 +197,7 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '2',
     os: 'Google TV',
     dolbyVision: 'Yes',
+    gSync: true,
     bestBuy: 1799.99,
     bestBuyUrl:
       'https://www.bestbuy.com/product/sony-85-class-bravia-5-mini-led-4k-uhd-smart-google-tv-with-gemini-2025/J7XSRH5T9R',
@@ -222,6 +227,8 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '2',
     os: 'Google TV',
     dolbyVision: 'Yes',
+    freeSync: 'FreeSync Premium Pro',
+    gSync: true,
     unavailable: 'Unavailable at Best Buy',
     frame: { side: 0.3, bottom: 0.6, color: '#1d1f22', tab: true },
     pros: ['Close to the QM7L on paper', 'FreeSync Premium Pro'],
@@ -239,6 +246,7 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '4, per one review',
     os: 'webOS',
     dolbyVision: 'No',
+    freeSync: 'FreeSync Premium',
     bestBuy: 1499.99,
     bestBuyUrl:
       'https://www.bestbuy.com/product/lg-98-class-nu85-series-led-nano-4k-uhd-smart-webos-tv-2026/JJ8VPZZQCX',
@@ -258,6 +266,7 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '2',
     os: 'Fire TV',
     dolbyVision: 'Yes',
+    freeSync: 'FreeSync Premium',
     bestBuy: 1999.99,
     bestBuyUrl:
       'https://www.bestbuy.com/product/hisense-100-class-u6-miniled-qled-uhd-4k-hdr-glare-free-smart-fire-tv-with-alexa-2026/J3Z9Z42QZZ',
@@ -294,6 +303,7 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '2',
     os: 'Fire TV',
     dolbyVision: 'Yes',
+    freeSync: 'FreeSync Premium Pro',
     bestBuy: 1499.99,
     bestBuyUrl:
       'https://www.bestbuy.com/product/tcl-98-class-m9lf-series-4k-uhd-hdr-mini-led-smart-tv-with-fire-tv-2026/J36QYTQWR4',
@@ -317,6 +327,7 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '3',
     os: 'Tizen',
     dolbyVision: 'No',
+    freeSync: 'FreeSync Premium',
     costco: { price: 1599.99, until: 'Jan 3', url: 'https://www.costco.com/p/-/4201019049' },
     bestBuy: 1599.99,
     bestBuyUrl:
@@ -338,6 +349,8 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '4, per Best Buy',
     os: 'Google TV',
     dolbyVision: 'Yes',
+    freeSync: 'FreeSync Premium',
+    gSync: true,
     bestBuy: 1299.99,
     bestBuyUrl:
       'https://www.bestbuy.com/product/hisense-98-class-qd5-series-hi-qled-4k-uhd-smart-google-tv-2025/J3Z9Z42625',
@@ -359,6 +372,7 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '4, per Best Buy',
     os: 'Fire TV',
     dolbyVision: 'Yes',
+    freeSync: 'FreeSync Premium',
     bestBuy: 999.99,
     bestBuyUrl:
       'https://www.bestbuy.com/product/tcl-98-q5cf-series-4k-uhd-hdr-qled-smart-tv-with-fire-tv-2026/J36QYTQWYH',
@@ -378,6 +392,7 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '4',
     os: 'Google TV',
     dolbyVision: 'Yes',
+    freeSync: 'FreeSync',
     bestBuy: 1099.99,
     bestBuyUrl:
       'https://www.bestbuy.com/product/sony-85-class-bravia-3-ii-4k-hdr-led-google-tv-with-gemini-2026/J7XSRH54YP',
@@ -397,6 +412,7 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '3',
     os: 'webOS',
     dolbyVision: 'Not confirmed',
+    freeSync: 'FreeSync Premium',
     bestBuy: 1499.99,
     bestBuyUrl:
       'https://www.bestbuy.com/product/lg-85-class-84b-series-qned-evo-ai-mini-led-4k-smart-webos-tv-2026/JJ8VPZZ3LR',
@@ -421,6 +437,7 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '2',
     os: 'Fire TV',
     dolbyVision: 'Yes',
+    freeSync: 'FreeSync Premium',
     bestBuy: 1199.99,
     bestBuyUrl:
       'https://www.bestbuy.com/product/hisense-85-class-u6-miniled-qled-uhd-4k-hdr-glare-free-smart-fire-tv-with-alexa-2026/J3Z9Z42Q49',
@@ -440,6 +457,7 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: 'At least 3, per Costco',
     os: 'Fire TV',
     dolbyVision: 'Yes',
+    freeSync: 'FreeSync Premium Pro',
     costco: { price: 1299.99, url: 'https://www.costco.com/p/-/4201018126' },
     frame: { side: 0.15, bottom: 1.1, color: '#1b1a1b', tab: true },
     pros: ['Five years of coverage offsets the brand’s reliability', 'Six HDMI inputs, Devialet speakers'],
@@ -457,6 +475,8 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '4 on the Pro, 2 on the standard',
     os: 'Google TV',
     dolbyVision: 'Yes',
+    freeSync: 'FreeSync Premium Pro',
+    gSync: true,
     costco: { price: 1199.99, url: 'https://www.costco.com/p/-/4000364009' },
     bestBuy: 1199.99,
     bestBuyUrl:
@@ -487,6 +507,7 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '4, per one review',
     os: 'Tizen',
     dolbyVision: 'No',
+    freeSync: 'FreeSync Premium Pro',
     unavailable: 'Unavailable at Best Buy',
     frame: { side: 0.35, bottom: 0.6, color: '#23282d' },
     pros: ['9.8 ms input lag', 'Clearance model'],
@@ -509,6 +530,8 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '3',
     os: 'Tizen',
     dolbyVision: 'No',
+    freeSync: 'FreeSync Premium Pro',
+    gSync: true,
     costco: { price: 1199.99, until: 'Dec 31', url: 'https://www.costco.com/p/-/4201031637' },
     bestBuy: 1199.99,
     bestBuyUrl:
@@ -536,6 +559,8 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '4',
     os: 'Tizen',
     dolbyVision: 'No',
+    freeSync: 'FreeSync Premium Pro',
+    gSync: true,
     costco: {
       price: 2499.99,
       until: 'Jan 10',
@@ -571,6 +596,8 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '4 on the Pro, 2 on the standard',
     os: 'Google TV',
     dolbyVision: 'Yes',
+    freeSync: 'FreeSync Premium Pro',
+    gSync: true,
     costco: { price: 2499.99, url: 'https://www.costco.com/p/-/4201023220' },
     bestBuy: 2499.99,
     bestBuyUrl:
@@ -599,6 +626,8 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '4 on the Pro, 2 on the standard',
     os: 'Google TV',
     dolbyVision: 'Yes',
+    freeSync: 'FreeSync Premium Pro',
+    gSync: true,
     costco: { price: 2199.99, url: 'https://www.costco.com/p/-/4000362946' },
     bestBuy: 2199.99,
     bestBuyUrl:
@@ -623,6 +652,8 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '4',
     os: 'Tizen',
     dolbyVision: 'No',
+    freeSync: 'FreeSync Premium Pro',
+    gSync: true,
     costco: { price: 2199.99, until: 'Jan 10', url: 'https://www.costco.com/p/-/4201005051' },
     bestBuy: 2199.99,
     bestBuyUrl:
@@ -677,6 +708,8 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '4 ports, 4K/144Hz on at least 2',
     os: 'Google TV',
     dolbyVision: 'Yes',
+    freeSync: 'FreeSync Premium Pro',
+    gSync: true,
     costco: { price: 1299.99, url: 'https://www.costco.com/p/-/4000364015' },
     frame: { side: 0.3, bottom: 0.6, color: '#202226', tab: true },
     pros: ['98 inches with five years of coverage for $1,300', 'Matte screen, per Costco', '144Hz with low input lag'],
@@ -698,6 +731,7 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '3',
     os: 'webOS',
     dolbyVision: 'Not confirmed',
+    freeSync: 'FreeSync Premium',
     costco: { price: 699.99, until: 'Dec 31', url: 'https://www.costco.com/p/-/4201018723' },
     frame: { side: 0.4, bottom: 0.55, color: '#444547' },
     pros: ['The most reliable brand, with five years of coverage, for $700', '120Hz with HDMI 2.1, per LG'],
@@ -736,6 +770,8 @@ export const CURRENT_TV: OwnedTv = {
   hdmi21: '2',
   os: 'Roku',
   dolbyVision: 'Yes',
+  freeSync: 'FreeSync Premium Pro',
+  gSync: true,
   frame: { side: 0.3, bottom: 0.6, color: '#1c1d1f' },
   pros: [],
   cons: []

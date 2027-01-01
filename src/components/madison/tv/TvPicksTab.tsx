@@ -1,6 +1,7 @@
 import { TvCompareTable } from '@/components/madison/tv/TvCompareTable';
 import { TvThumb } from '@/components/madison/tv/TvSet';
 import { TvPriorities } from '@/components/madison/tv/TvShelfPicker';
+import { TvSyncBadges } from '@/components/madison/tv/TvSyncBadges';
 import { TvStores } from '@/components/madison/tv/TvStores';
 import { TvProsCons } from '@/components/madison/tv/TvUI';
 import { CURRENT_TV, MADISON_TVS, TV_CEILING, TV_SALES_TAX, TV_TIERS } from '@/constants/madisonTv';
@@ -92,6 +93,7 @@ export const TvPicksTab = ({ state, onChange, onShow }: TvPicksTabProps) => {
             <h2 className="font-oswald text-4xl text-fg sm:text-5xl">
               {best.tv.brand} {best.tv.size}&quot; {best.tv.model}
             </h2>
+            <TvSyncBadges tv={best.tv} className="mt-3" />
             <p className="mt-3 mb-4 text-fg">
               It’s your best match, at {best.score} out of 100, that stays under {dollars(TV_CEILING)} with tax.
               {close &&

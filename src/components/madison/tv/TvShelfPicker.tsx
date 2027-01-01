@@ -1,4 +1,5 @@
 import { TvThumb } from '@/components/madison/tv/TvSet';
+import { TvSyncBadges } from '@/components/madison/tv/TvSyncBadges';
 import { MADISON_TVS, MAX_WEIGHT, TV_PRIORITIES, TV_SHELVES, TV_TIERS } from '@/constants/madisonTv';
 import type { TvPick, TvPriority, TvShowroomState } from '@/types/madisonTv';
 import { amazonIsLower, formatTvPrice, rankTvs, topPicks } from '@/utils/madisonTv';
@@ -49,6 +50,7 @@ const PickCard = ({
           <span className="block text-sm text-muted">
             {tv.size}&quot; · {tv.hz}Hz · match {score}
           </span>
+          <TvSyncBadges tv={tv} compact className="my-1.5" />
           <span className="mt-1 block font-oswald text-xl text-fg">
             {price === null ? 'Unavailable' : formatTvPrice(price)}
           </span>
