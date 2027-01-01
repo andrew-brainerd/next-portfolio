@@ -1,5 +1,5 @@
+import { FreeSyncBadge } from '@/components/madison/tv/FreeSyncBadge';
 import { TvThumb } from '@/components/madison/tv/TvSet';
-import { TvSyncBadges } from '@/components/madison/tv/TvSyncBadges';
 import { TV_BRAND_RELIABILITY, TV_DIMMING_LABELS } from '@/constants/madisonTv';
 import type { AnyTv, TvWeights } from '@/types/madisonTv';
 import { formatTvPrice, hasCoverage, matchScore, storePrice, tvBuyLinks, tvName } from '@/utils/madisonTv';
@@ -95,11 +95,11 @@ export const TvCompareTable = ({ tvs, weights, night }: TvCompareTableProps) => 
         })}
         <tr className="border-t border-line align-top">
           <th scope="row" className="py-3 pr-3 font-medium text-muted">
-            FreeSync / G-SYNC
+            FreeSync
           </th>
           {tvs.map(tv => (
             <td key={tv.id} className="p-3 text-fg">
-              {tv.freeSync || tv.gSync ? <TvSyncBadges tv={tv} /> : 'Not confirmed'}
+              {tv.freeSync === 'No' ? 'No' : tv.freeSync ? <FreeSyncBadge tv={tv} /> : 'Not confirmed'}
             </td>
           ))}
         </tr>

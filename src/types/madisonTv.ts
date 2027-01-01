@@ -32,8 +32,7 @@ export interface MadisonTv {
   os: string;
   dolbyVision: 'Yes' | 'No' | 'Not confirmed';
   // Left out when no source confirms it
-  freeSync?: 'FreeSync' | 'FreeSync Premium' | 'FreeSync Premium Pro';
-  gSync?: true;
+  freeSync?: 'No' | 'FreeSync' | 'FreeSync Premium' | 'FreeSync Premium Pro';
   // Costco bundles five years of coverage with most sets, but not all
   costco?: { price: number; until?: string; url?: string; noCoverage?: true };
   bestBuy?: number;

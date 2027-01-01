@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { FreeSyncBadge } from '@/components/madison/tv/FreeSyncBadge';
 import { SeatingPanel } from '@/components/madison/tv/SeatingPanel';
 import { TvBrandsTab } from '@/components/madison/tv/TvBrandsTab';
 import { TvCompareTab } from '@/components/madison/tv/TvCompareTab';
@@ -9,7 +10,6 @@ import { TvPicksTab } from '@/components/madison/tv/TvPicksTab';
 import { TvPriorities, TvShelfPicker } from '@/components/madison/tv/TvShelfPicker';
 import { TvStage } from '@/components/madison/tv/TvStage';
 import { TvStores } from '@/components/madison/tv/TvStores';
-import { TvSyncBadges } from '@/components/madison/tv/TvSyncBadges';
 import { TvProsCons } from '@/components/madison/tv/TvUI';
 import {
   COUCH_FEET,
@@ -104,7 +104,7 @@ export const TvShowroom = () => {
                   <p className="mb-4 text-muted">
                     {tv.panel}, {tv.os}. HDMI 2.1: {tv.hdmi21}. Dolby Vision: {tv.dolbyVision.toLowerCase()}.
                   </p>
-                  <TvSyncBadges tv={tv} className="mb-4" />
+                  <FreeSyncBadge tv={tv} className="mb-4" />
                   <TvStores tv={tv} />
                 </div>
                 <TvProsCons pros={tv.pros} cons={tv.cons} />
@@ -151,10 +151,9 @@ export const TvShowroom = () => {
           model’s frame. The glow and window reflections illustrate each panel type. They aren’t measurements.
         </p>
         <p>
-          A FreeSync badge means AMD, the maker, a store or an independent test lists support. A G-SYNC badge means it
-          worked in RTINGS’ testing: none of these TVs is certified by NVIDIA. Some results come from another size of
-          the same model. No badge means not confirmed. AMD FreeSync is a trademark of Advanced Micro Devices, Inc. and
-          G-SYNC is a trademark of NVIDIA Corporation. Neither company is connected with this page.
+          A FreeSync badge means AMD, the maker, a store or an independent test lists support, sometimes on another size
+          of the same model. AMD FreeSync is a trademark of Advanced Micro Devices, Inc., which isn’t connected with
+          this page.
         </p>
       </footer>
     </>

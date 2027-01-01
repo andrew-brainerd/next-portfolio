@@ -1,23 +1,4 @@
-import type { ReactNode } from 'react';
-
 import type { AnyTv } from '@/types/madisonTv';
-
-interface BadgeProps {
-  name: string;
-  children: ReactNode;
-}
-
-const Badge = ({ name, children }: BadgeProps) => (
-  <span
-    title={name}
-    className="inline-flex h-6 items-center gap-1.5 rounded border border-line bg-surface-raised px-2 text-xs whitespace-nowrap text-fg"
-  >
-    <span className="sr-only">{name}</span>
-    <span aria-hidden className="contents">
-      {children}
-    </span>
-  </span>
-);
 
 // The FreeSync wordmark, from commons.wikimedia.org/wiki/File:AMD_FreeSync_logo_2024.svg
 const FreeSyncMark = () => (
@@ -33,26 +14,25 @@ const FreeSyncMark = () => (
   </svg>
 );
 
-interface TvSyncBadgesProps {
+interface FreeSyncBadgeProps {
   tv: AnyTv;
   // Leaves the FreeSync level to the badge's title
   compact?: boolean;
   className?: string;
 }
 
-export const TvSyncBadges = ({ tv: { freeSync, gSync }, compact = false, className = '' }: TvSyncBadgesProps) =>
-  freeSync || gSync ? (
-    <span className={`flex flex-wrap gap-1.5 ${className}`}>
-      {freeSync && (
-        <Badge name={`AMD ${freeSync}`}>
+export const FreeSyncBadge = ({ tv: { freeSync }, compact = false, className = '' }: FreeSyncBadgeProps) =>
+  freeSync && freeSync !== 'No' ? (
+    <span className={`flex ${className}`}>
+      <span
+        title={`AMD ${freeSync}`}
+        className="inline-flex h-6 items-center gap-1.5 rounded border border-line bg-surface-raised px-2 text-xs whitespace-nowrap text-fg"
+      >
+        <span className="sr-only">{`AMD ${freeSync}`}</span>
+        <span aria-hidden className="contents">
           <FreeSyncMark />
           {!compact && freeSync.replace(/^FreeSync ?/, '')}
-        </Badge>
-      )}
-      {gSync && (
-        <Badge name="Works with NVIDIA G-SYNC">
-          <span className="font-bold tracking-wide">G-SYNC</span>
-        </Badge>
-      )}
+        </span>
+      </span>
     </span>
   ) : null;

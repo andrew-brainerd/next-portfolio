@@ -109,7 +109,6 @@ export const MADISON_TVS: MadisonTv[] = [
     os: 'Google TV',
     dolbyVision: 'Yes',
     freeSync: 'FreeSync Premium Pro',
-    gSync: true,
     costco: {
       price: 1499.99,
       until: 'Jan 3',
@@ -197,7 +196,7 @@ export const MADISON_TVS: MadisonTv[] = [
     hdmi21: '2',
     os: 'Google TV',
     dolbyVision: 'Yes',
-    gSync: true,
+    freeSync: 'No',
     bestBuy: 1799.99,
     bestBuyUrl:
       'https://www.bestbuy.com/product/sony-85-class-bravia-5-mini-led-4k-uhd-smart-google-tv-with-gemini-2025/J7XSRH5T9R',
@@ -228,7 +227,6 @@ export const MADISON_TVS: MadisonTv[] = [
     os: 'Google TV',
     dolbyVision: 'Yes',
     freeSync: 'FreeSync Premium Pro',
-    gSync: true,
     unavailable: 'Unavailable at Best Buy',
     frame: { side: 0.3, bottom: 0.6, color: '#1d1f22', tab: true },
     pros: ['Close to the QM7L on paper', 'FreeSync Premium Pro'],
@@ -350,7 +348,6 @@ export const MADISON_TVS: MadisonTv[] = [
     os: 'Google TV',
     dolbyVision: 'Yes',
     freeSync: 'FreeSync Premium',
-    gSync: true,
     bestBuy: 1299.99,
     bestBuyUrl:
       'https://www.bestbuy.com/product/hisense-98-class-qd5-series-hi-qled-4k-uhd-smart-google-tv-2025/J3Z9Z42625',
@@ -476,7 +473,6 @@ export const MADISON_TVS: MadisonTv[] = [
     os: 'Google TV',
     dolbyVision: 'Yes',
     freeSync: 'FreeSync Premium Pro',
-    gSync: true,
     costco: { price: 1199.99, url: 'https://www.costco.com/p/-/4000364009' },
     bestBuy: 1199.99,
     bestBuyUrl:
@@ -531,7 +527,6 @@ export const MADISON_TVS: MadisonTv[] = [
     os: 'Tizen',
     dolbyVision: 'No',
     freeSync: 'FreeSync Premium Pro',
-    gSync: true,
     costco: { price: 1199.99, until: 'Dec 31', url: 'https://www.costco.com/p/-/4201031637' },
     bestBuy: 1199.99,
     bestBuyUrl:
@@ -560,7 +555,6 @@ export const MADISON_TVS: MadisonTv[] = [
     os: 'Tizen',
     dolbyVision: 'No',
     freeSync: 'FreeSync Premium Pro',
-    gSync: true,
     costco: {
       price: 2499.99,
       until: 'Jan 10',
@@ -597,7 +591,6 @@ export const MADISON_TVS: MadisonTv[] = [
     os: 'Google TV',
     dolbyVision: 'Yes',
     freeSync: 'FreeSync Premium Pro',
-    gSync: true,
     costco: { price: 2499.99, url: 'https://www.costco.com/p/-/4201023220' },
     bestBuy: 2499.99,
     bestBuyUrl:
@@ -627,7 +620,6 @@ export const MADISON_TVS: MadisonTv[] = [
     os: 'Google TV',
     dolbyVision: 'Yes',
     freeSync: 'FreeSync Premium Pro',
-    gSync: true,
     costco: { price: 2199.99, url: 'https://www.costco.com/p/-/4000362946' },
     bestBuy: 2199.99,
     bestBuyUrl:
@@ -653,7 +645,6 @@ export const MADISON_TVS: MadisonTv[] = [
     os: 'Tizen',
     dolbyVision: 'No',
     freeSync: 'FreeSync Premium Pro',
-    gSync: true,
     costco: { price: 2199.99, until: 'Jan 10', url: 'https://www.costco.com/p/-/4201005051' },
     bestBuy: 2199.99,
     bestBuyUrl:
@@ -709,7 +700,6 @@ export const MADISON_TVS: MadisonTv[] = [
     os: 'Google TV',
     dolbyVision: 'Yes',
     freeSync: 'FreeSync Premium Pro',
-    gSync: true,
     costco: { price: 1299.99, url: 'https://www.costco.com/p/-/4000364015' },
     frame: { side: 0.3, bottom: 0.6, color: '#202226', tab: true },
     pros: ['98 inches with five years of coverage for $1,300', 'Matte screen, per Costco', '144Hz with low input lag'],
@@ -771,7 +761,6 @@ export const CURRENT_TV: OwnedTv = {
   os: 'Roku',
   dolbyVision: 'Yes',
   freeSync: 'FreeSync Premium Pro',
-  gSync: true,
   frame: { side: 0.3, bottom: 0.6, color: '#1c1d1f' },
   pros: [],
   cons: []
