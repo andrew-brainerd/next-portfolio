@@ -133,8 +133,8 @@ export const TvShowroom = () => {
         </p>
         <p>
           The room is stitched from a tour video and squared up, with people and belongings cleared from the wall. Its
-          scale assumes a 9-foot wall. If yours measures 8 feet, use the 8-ft wall button: every TV looks about 11%
-          bigger. The mount’s position is approximate and its weight rating is unknown.
+          scale assumes a 9-foot wall. If yours measures 8 feet, turn on 8-ft wall in Room options: every TV looks about
+          11% bigger. The mount’s position is approximate and its weight rating is unknown.
         </p>
         <p>
           “From the couch” zooms to a 56° wide view from your seat, so sizes are right relative to each other and to the
